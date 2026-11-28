@@ -1,0 +1,285 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { generateKeyPairSync, sign } from 'node:crypto';
+import {
+  makeApp, creditsFor, MODELS, planFor, bucketFor, nextMonthStart, readGoldenLicence, readCeeveeLicence, LIMITS,
+} from '../src/core.mjs';
+
+const NOW = Date.parse('2026-11-28T12:00:00Z');
+const raw32 = (pub) => pub.export({ format: 'der', type: 'spki' }).subarray(12);
+
+// App licence signers (stand-ins for the billing service).
+const goldenKeys = generateKeyPairSync('ed25519');
+const ceeveeKeys = generateKeyPairSync('ed25519');
+const signToken = (priv, obj) => {
+  const body = Buffer.from(JSON.stringify(obj));
+  return `${body.toString('base64url')}.${sign(null, body, priv).toString('base64url')}`;
+};
+const goldenLicence = (buyer = 'ctm_gold1') => signToken(goldenKeys.privateKey, { product: 'golden', major: 1, issued: '2026-11-20', plaid_until: null, buyer });
+const ceeveeLicence = (key = 'CEEV-AAAAA') => signToken(ceeveeKeys.privateKey, { kind: 'license', key, machine: 'm1', issued_at: '2026-11-20T00:00:00Z', major: 1, seats: 2 });
+
+// One install key per test app.
+const install = generateKeyPairSync('ed25519');
+const installHex = raw32(install.publicKey).toString('hex');
+
+function memDeps(over = {}) {
+  const limitRows = new Map();
+  const usageRows = new Map();
+  const deps = {
+    now: () => NOW,
+    mode: async () => 'on',
+    keys: async () => ({ session: 'test-session-key', origin: 'origin-secret' }),
+    licenceKeys: { golden: raw32(goldenKeys.publicKey).toString('base64url'), ceevee: raw32(ceeveeKeys.publicKey).toString('hex') },
+    prices: { golden: new Set(['pri_gold_m', 'pri_gold_y']), ceevee: new Set(['pri_cv_m']) },
+    subs: { ctm_gold1: [{ status: 'active', price_id: 'pri_core', items: [{ price_id: 'pri_gold_m' }] }] },
+    billing: {
+      async subscriptions(c) { return deps.subs[c] || []; },
+      async ceeveeLicence(k) { return k === 'CEEV-AAAAA' ? { license_key: k, status: 'active', transaction_id: 'txn_1' } : null; },
+      async transaction(id) { return id === 'txn_1' ? { transaction_id: id, customer_id: 'ctm_cv1' } : null; },
+    },
+    limits: {
+      async hit(k) { const n = (limitRows.get(k) || 0) + 1; limitRows.set(k, n); return n; },
+      async add(k, d) { const n = (limitRows.get(k) || 0) + d; limitRows.set(k, n); return n; },
+      async claim(k) { if (limitRows.has(k)) return false; limitRows.set(k, 1); return true; },
+    },
+    usage: {
+      async reserve(k, n, limit) { const u = usageRows.get(k) || 0; if (u + n > limit) return null; usageRows.set(k, u + n); return u + n; },
+      async adjust(k, d) { const u = (usageRows.get(k) || 0) + d; usageRows.set(k, u); return Math.max(0, u); },
+      async get(k) { return usageRows.get(k) || 0; },
+    },
+    calls: [],
+    bedrock: {
+      async converse(req) { deps.calls.push(req); return { text: '{"category":"Dining"}', inputTokens: 800, outputTokens: 90 }; },
+      async* stream(req) { deps.calls.push(req); yield { text: 'Restaurants came to ' }; yield { text: '$612' }; yield { inputTokens: 4000, outputTokens: 120 }; },
+    },
+    log: () => {},
+    limitRows,
+    usageRows,
+    ...over,
+  };
+  return deps;
+}
+
+let tsBump = 0;
+function req(method, path, body, { app = 'golden', token, origin = 'origin-secret', priv = install.privateKey, hex = installHex, ts } = {}) {
+  const raw = body === undefined ? '' : JSON.stringify(body);
+  // Distinct timestamps keep signatures unique between requests in one test.
+  const stamp = String(ts ?? Math.floor(NOW / 1000) - (tsBump++ % 200));
+  const sig = sign(null, Buffer.from(`${app}.${hex}.${stamp}.${raw}`), priv).toString('hex');
+  return {
+    rawPath: path,
+    requestContext: { http: { method } },
+    headers: {
+      'x-ht-app': app, 'x-ht-install': hex, 'x-ht-timestamp': stamp, 'x-ht-signature': sig,
+      ...(origin ? { 'x-ht-origin': origin } : {}), ...(token ? { authorization: `Bearer ${token}` } : {}),
+    },
+    body: raw,
+  };
+}
+const parse = (res) => JSON.parse(res.body);
+async function collect(res) { let s = ''; for await (const c of res.stream) s += c; return s.trim().split('\n').map((l) => JSON.parse(l)); }
+
+async function startSession(handle, opts = {}) {
+  const licence = opts.app === 'ceevee' ? ceeveeLicence() : goldenLicence(opts.buyer);
+  const res = await handle(req('POST', '/v1/session', { licence, appVersion: '1.4.0', platform: 'macos' }, opts));
+  return { res, body: parse(res) };
+}
+
+test('health needs no auth and reports the mode', async () => {
+  const handle = makeApp(memDeps({ mode: async () => 'paid-only' }));
+  const res = await handle({ rawPath: '/v1/health', requestContext: { http: { method: 'GET' } }, headers: { 'x-ht-origin': 'origin-secret' } });
+  assert.equal(res.statusCode, 200);
+  assert.deepEqual(parse(res), { ok: true, mode: 'paid-only' });
+});
+
+test('requests that bypass CloudFront are refused', async () => {
+  const handle = makeApp(memDeps());
+  const res = await handle({ rawPath: '/v1/health', requestContext: { http: { method: 'GET' } }, headers: {} });
+  assert.equal(res.statusCode, 403);
+});
+
+test('golden session with a Turtle AI subscription', async () => {
+  const handle = makeApp(memDeps());
+  const { res, body } = await startSession(handle);
+  assert.equal(res.statusCode, 200);
+  assert.equal(body.plan, 'turtle-ai');
+  assert.deepEqual(body.credits, { used: 0, limit: 1000, resetsAt: '2026-12-01T00:00:00Z' });
+  assert.equal(body.expiresAt, '2026-11-28T13:00:00Z');
+});
+
+test('ceevee session goes licence key -> transaction -> customer', async () => {
+  const deps = memDeps();
+  deps.subs.ctm_cv1 = [{ status: 'active', price_id: 'pri_cv_m', items: [{ price_id: 'pri_cv_m' }] }];
+  const { body } = await startSession(makeApp(deps), { app: 'ceevee' });
+  assert.equal(body.plan, 'turtle-ai-ceevee');
+});
+
+test('CeeVee-only plan does not cover Golden; no plan falls to the trial', async () => {
+  const deps = memDeps();
+  deps.subs.ctm_gold1 = [{ status: 'active', items: [{ price_id: 'pri_cv_m' }] }];
+  const { body } = await startSession(makeApp(deps));
+  assert.equal(body.plan, 'trial');
+  assert.equal(body.credits.limit, 50);
+  assert.equal(body.credits.resetsAt, null);
+});
+
+test('canceled subscription gives no paid plan; used-up trial is NO_PLAN', async () => {
+  const deps = memDeps();
+  deps.subs.ctm_gold1 = [{ status: 'canceled', items: [{ price_id: 'pri_gold_m' }] }];
+  deps.usageRows.set('ctm_gold1#trial', 50);
+  const { res, body } = await startSession(makeApp(deps));
+  assert.equal(res.statusCode, 402);
+  assert.equal(body.error_code, 'NO_PLAN');
+});
+
+test('bad signature, replay, old timestamp and forged licence are refused', async () => {
+  const handle = makeApp(memDeps());
+  const other = generateKeyPairSync('ed25519');
+  let r = await handle(req('POST', '/v1/session', { licence: goldenLicence() }, { priv: other.privateKey }));
+  assert.equal(parse(r).error_code, 'SIGNATURE');
+
+  const once = req('POST', '/v1/session', { licence: goldenLicence() });
+  assert.equal((await handle(once)).statusCode, 200);
+  r = await handle(once);
+  assert.equal(r.statusCode, 401);
+
+  r = await handle(req('POST', '/v1/session', { licence: goldenLicence() }, { ts: Math.floor(NOW / 1000) - 600 }));
+  assert.equal(r.statusCode, 401);
+
+  const forged = signToken(other.privateKey, { product: 'golden', major: 1, buyer: 'ctm_gold1' });
+  r = await handle(req('POST', '/v1/session', { licence: forged }));
+  assert.equal(r.statusCode, 403);
+  assert.equal(parse(r).error_code, 'LICENCE');
+
+  r = await handle(req('POST', '/v1/session', { licence: goldenLicence() }, { app: 'ceevee' }));
+  assert.equal(parse(r).error_code, 'LICENCE', 'a Golden licence is not a CeeVee one');
+});
+
+test('task: reserves the worst case, charges actual use, returns credits', async () => {
+  const deps = memDeps();
+  const handle = makeApp(deps);
+  const { body: s } = await startSession(handle);
+  const res = await handle(req('POST', '/v1/task', { task: 'golden.categorize', prompt: 'Merchant: Blue Bottle, $6.50', schema: { type: 'object' } }, { token: s.token }));
+  assert.equal(res.statusCode, 200);
+  const b = parse(res);
+  assert.equal(b.model, 'nova');
+  assert.equal(b.text, '{"category":"Dining"}');
+  assert.equal(b.usage.credits, 1);
+  assert.equal(b.credits.used, 1);
+  assert.match(deps.calls[0].system, /JSON Schema/);
+  assert.equal(deps.calls[0].modelId, MODELS.nova.id);
+  assert.equal(deps.calls[0].maxTokens, 1500);
+  assert.equal(deps.limitRows.get(`busy#${installHex}`), 0, 'concurrency slot released');
+});
+
+test('quality best picks Sonnet where the task allows it', async () => {
+  const deps = memDeps();
+  const handle = makeApp(deps);
+  const { body: s } = await startSession(handle);
+  await handle(req('POST', '/v1/task', { task: 'golden.explain', prompt: 'why', quality: 'best' }, { token: s.token }));
+  assert.equal(deps.calls[0].modelId, MODELS.sonnet.id);
+});
+
+test('chat streams deltas then a done line with usage', async () => {
+  const deps = memDeps();
+  const handle = makeApp(deps);
+  const { body: s } = await startSession(handle);
+  const res = await handle(req('POST', '/v1/chat', { task: 'golden.chat', messages: [{ role: 'user', content: 'Restaurants in October?' }], system: 'Household summary' }, { token: s.token }));
+  assert.equal(res.headers['content-type'], 'application/x-ndjson');
+  const lines = await collect(res);
+  assert.deepEqual(lines.slice(0, 2), [{ type: 'delta', text: 'Restaurants came to ' }, { type: 'delta', text: '$612' }]);
+  const done = lines[2];
+  assert.equal(done.type, 'done');
+  assert.equal(done.usage.credits, creditsFor(MODELS.haiku, 4000, 120));
+  assert.equal(done.credits.used, done.usage.credits);
+});
+
+test('chat error mid-stream refunds and ends with an error line', async () => {
+  const deps = memDeps({
+    bedrock: { async* stream() { yield { text: 'Hel' }; throw Object.assign(new Error('x'), { name: 'ThrottlingException' }); } },
+  });
+  const handle = makeApp(deps);
+  const { body: s } = await startSession(handle);
+  const lines = await collect(await handle(req('POST', '/v1/chat', { task: 'golden.chat', messages: [{ role: 'user', content: 'hi' }] }, { token: s.token })));
+  assert.equal(lines.at(-1).type, 'error');
+  assert.equal(deps.usageRows.get('ctm_gold1#2026-11'), 0);
+});
+
+test('task with a failing model refunds and returns 502', async () => {
+  const deps = memDeps({ bedrock: { async converse() { throw new Error('boom'); } } });
+  const handle = makeApp(deps);
+  const { body: s } = await startSession(handle);
+  const res = await handle(req('POST', '/v1/task', { task: 'golden.explain', prompt: 'x' }, { token: s.token }));
+  assert.equal(res.statusCode, 502);
+  assert.equal(deps.usageRows.get('ctm_gold1#2026-11'), 0);
+});
+
+test('credits run out: 402 CREDITS', async () => {
+  const deps = memDeps();
+  deps.usageRows.set('ctm_gold1#2026-11', 1000);
+  const handle = makeApp(deps);
+  const { body: s } = await startSession(handle);
+  const res = await handle(req('POST', '/v1/task', { task: 'golden.explain', prompt: 'x' }, { token: s.token }));
+  assert.equal(res.statusCode, 402);
+  assert.equal(parse(res).error_code, 'CREDITS');
+});
+
+test('tasks: unknown, other app, and malformed chat are 400', async () => {
+  const handle = makeApp(memDeps());
+  const { body: s } = await startSession(handle);
+  const t = (body) => handle(req('POST', body.messages ? '/v1/chat' : '/v1/task', body, { token: s.token })).then(parse);
+  assert.equal((await t({ task: 'golden.nope', prompt: 'x' })).error_code, 'TASK');
+  assert.equal((await t({ task: 'ceevee.tailor_resume', prompt: 'x' })).error_code, 'TASK');
+  assert.equal((await t({ task: 'golden.chat', messages: [{ role: 'assistant', content: 'x' }] })).error_code, 'BAD_REQUEST');
+  assert.equal((await t({ task: 'golden.chat', messages: [{ role: 'user', content: 'a' }, { role: 'user', content: 'b' }] })).error_code, 'BAD_REQUEST');
+});
+
+test('too large prompt is 413', async () => {
+  const handle = makeApp(memDeps());
+  const { body: s } = await startSession(handle);
+  const res = await handle(req('POST', '/v1/task', { task: 'golden.explain', prompt: 'x'.repeat(120_000) }, { token: s.token }));
+  assert.equal(res.statusCode, 413);
+});
+
+test('token is bound to the install and app', async () => {
+  const handle = makeApp(memDeps());
+  const { body: s } = await startSession(handle);
+  const other = generateKeyPairSync('ed25519');
+  const res = await handle(req('GET', '/v1/usage', undefined, { token: s.token, priv: other.privateKey, hex: raw32(other.publicKey).toString('hex') }));
+  assert.equal(parse(res).error_code, 'TOKEN');
+  const ok = await handle(req('GET', '/v1/usage', undefined, { token: s.token }));
+  assert.deepEqual(parse(ok), { plan: 'turtle-ai', credits: { used: 0, limit: 1000, resetsAt: '2026-12-01T00:00:00Z' } });
+});
+
+test('rate limit: 10 a minute per install', async () => {
+  const handle = makeApp(memDeps());
+  const { body: s } = await startSession(handle);
+  let last;
+  for (let i = 0; i < LIMITS.perInstallPerMinute + 1; i++) {
+    last = await handle(req('POST', '/v1/task', { task: 'golden.categorize', prompt: `p${i}` }, { token: s.token }));
+  }
+  assert.equal(last.statusCode, 429);
+  assert.equal(parse(last).error_code, 'RATE');
+});
+
+test('mode off and paid-only', async () => {
+  let mode = 'off';
+  const deps = memDeps({ mode: async () => mode });
+  const handle = makeApp(deps);
+  assert.equal(parse((await startSession(handle)).res).error_code, 'PAUSED');
+  mode = 'paid-only';
+  assert.equal((await startSession(handle)).body.plan, 'turtle-ai');
+  deps.subs.ctm_gold1 = [];
+  assert.equal((await startSession(handle)).res.statusCode, 503, 'trial paused');
+});
+
+test('pure helpers', () => {
+  assert.equal(creditsFor(MODELS.haiku, 812, 94), 1);
+  assert.equal(creditsFor(MODELS.sonnet, 6000, 2500), 37); // $0.012 + $0.025
+  assert.equal(nextMonthStart(Date.parse('2026-12-15T00:00:00Z')), '2027-01-01T00:00:00Z');
+  assert.equal(bucketFor('turtle-ai', 'c', NOW).key, 'c#2026-11');
+  assert.equal(planFor('golden', [{ status: 'past_due', items: [{ price_id: 'g' }] }], { golden: new Set(['g']), ceevee: new Set() }), 'turtle-ai');
+  assert.equal(planFor('golden', [{ status: 'paused', items: [{ price_id: 'g' }] }], { golden: new Set(['g']), ceevee: new Set() }), null);
+  assert.equal(readGoldenLicence('nope', 'x'), null);
+  assert.equal(readCeeveeLicence(goldenLicence(), raw32(ceeveeKeys.publicKey).toString('hex')), null);
+});

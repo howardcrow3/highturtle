@@ -1,0 +1,201 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: >
+  Turtle AI: optional cloud AI for Golden and CeeVee at https://ai.turtlebox.studio. CloudFront in front of one
+  streaming arm64 Lambda Function URL that calls Amazon Bedrock (US inference profiles), two on-demand DynamoDB
+  tables, and read-only access to the billing service's Paddle mirror. Pay-per-use only. API contract: README.md.
+  Deployed by .github/workflows/ai-deploy.yml.
+
+Parameters:
+  DomainName:
+    Type: String
+    Default: ai.turtlebox.studio
+  HostedZoneId:
+    Type: String
+    Description: Route 53 zone that holds DomainName (the workflow looks it up).
+  CertificateArn:
+    Type: String
+    Description: us-east-1 certificate for DomainName (stack highturtle-ai-cert, cert.yaml).
+  GoldenLicensePublicKey:
+    Type: String
+    Description: Golden's licence public key, base64url (apps/desktop/src-tauri/license_public_key.txt in the golden repo).
+  CeeveeLicensePublicKey:
+    Type: String
+    Description: CeeVee's licence public key, hex (CEEVEE_LICENSE_PUBKEY).
+  GoldenAiPriceIds:
+    Type: String
+    Description: Comma-separated Paddle prices that give Turtle AI (the Golden add-on, monthly and yearly, old and new).
+  CeeveeAiPriceIds:
+    Type: String
+    Default: ''
+    Description: Comma-separated Paddle prices for Turtle AI for CeeVee. Empty until those prices exist.
+  ModeParameterName:
+    Type: String
+    Default: /highturtle/ai/mode
+    Description: SSM parameter holding on, paid-only or off. The workflow creates it as "on" if missing; edit it to pause.
+
+Resources:
+  # Credits used: <customer>#<yyyy-mm> for paid plans, <customer>#trial for the one-time trial. No content is stored.
+  UsageTable:
+    Type: AWS::DynamoDB::Table
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      TableName: highturtle-ai-usage
+      BillingMode: PAY_PER_REQUEST
+      DeletionProtectionEnabled: true
+      PointInTimeRecoverySpecification: { PointInTimeRecoveryEnabled: true }
+      AttributeDefinitions:
+        - { AttributeName: pk, AttributeType: S }
+      KeySchema:
+        - { AttributeName: pk, KeyType: HASH }
+
+  # Short-lived rate-limit counters, in-flight counts and used signatures. Rows expire on their own (TTL).
+  LimitsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: highturtle-ai-limits
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - { AttributeName: pk, AttributeType: S }
+      KeySchema:
+        - { AttributeName: pk, KeyType: HASH }
+      TimeToLiveSpecification: { AttributeName: expiresAt, Enabled: true }
+
+  SessionSecret:
+    Type: AWS::SecretsManager::Secret
+    Properties:
+      Name: highturtle/ai
+      Description: Signs Turtle AI session tokens. Rotating it signs everyone out of cloud AI for up to an hour.
+      GenerateSecretString: { PasswordLength: 64, ExcludePunctuation: true }
+
+  # CloudFront sends this header to the Function URL; requests without it are refused, so the raw URL is useless.
+  OriginSecret:
+    Type: AWS::SecretsManager::Secret
+    Properties:
+      Name: highturtle/ai-origin
+      Description: Shared header value between the Turtle AI CloudFront distribution and its Lambda.
+      GenerateSecretString: { PasswordLength: 48, ExcludePunctuation: true }
+
+  FunctionLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: /aws/lambda/highturtle-ai
+      RetentionInDays: 30
+
+  AiFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: highturtle-ai
+      CodeUri: src/
+      Handler: handler.handler
+      Runtime: nodejs22.x
+      Architectures: [arm64]
+      MemorySize: 512
+      Timeout: 300
+      LoggingConfig: { LogGroup: !Ref FunctionLogs }
+      FunctionUrlConfig:
+        AuthType: NONE
+        InvokeMode: RESPONSE_STREAM
+      Environment:
+        Variables:
+          USAGE_TABLE: !Ref UsageTable
+          LIMITS_TABLE: !Ref LimitsTable
+          SUBSCRIPTIONS_TABLE: highturtle-billing-subscriptions
+          TRANSACTIONS_TABLE: highturtle-billing-transactions
+          CEEVEE_LICENSES_TABLE: highturtle-ceevee-licenses
+          SESSION_SECRET: !Ref SessionSecret
+          ORIGIN_SECRET: !Ref OriginSecret
+          MODE_PARAM: !Ref ModeParameterName
+          GOLDEN_LICENSE_PUBKEY: !Ref GoldenLicensePublicKey
+          CEEVEE_LICENSE_PUBKEY: !Ref CeeveeLicensePublicKey
+          GOLDEN_AI_PRICE_IDS: !Ref GoldenAiPriceIds
+          CEEVEE_AI_PRICE_IDS: !Ref CeeveeAiPriceIds
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action: [dynamodb:GetItem, dynamodb:UpdateItem]
+              Resource: !GetAtt UsageTable.Arn
+            - Effect: Allow
+              Action: [dynamodb:PutItem, dynamodb:UpdateItem]
+              Resource: !GetAtt LimitsTable.Arn
+            - Effect: Allow
+              Action: [dynamodb:GetItem, dynamodb:Query]
+              Resource:
+                - !Sub arn:aws:dynamodb:${AWS::Region}:${AWS::AccountId}:table/highturtle-billing-subscriptions
+                - !Sub arn:aws:dynamodb:${AWS::Region}:${AWS::AccountId}:table/highturtle-billing-subscriptions/index/customer-index
+                - !Sub arn:aws:dynamodb:${AWS::Region}:${AWS::AccountId}:table/highturtle-billing-transactions
+                - !Sub arn:aws:dynamodb:${AWS::Region}:${AWS::AccountId}:table/highturtle-ceevee-licenses
+            - Effect: Allow
+              Action: secretsmanager:GetSecretValue
+              Resource: [!Ref SessionSecret, !Ref OriginSecret]
+            - Effect: Allow
+              Action: ssm:GetParameter
+              Resource: !Sub arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter${ModeParameterName}
+            # US cross-region inference profiles and the foundation models they route to.
+            - Effect: Allow
+              Action: [bedrock:InvokeModel, bedrock:InvokeModelWithResponseStream]
+              Resource:
+                - !Sub arn:aws:bedrock:${AWS::Region}:${AWS::AccountId}:inference-profile/us.*
+                - arn:aws:bedrock:*::foundation-model/anthropic.*
+                - arn:aws:bedrock:*::foundation-model/amazon.nova-*
+
+  Distribution:
+    Type: AWS::CloudFront::Distribution
+    Properties:
+      DistributionConfig:
+        Enabled: true
+        Comment: Turtle AI
+        Aliases: [!Ref DomainName]
+        HttpVersion: http2and3
+        PriceClass: PriceClass_100
+        ViewerCertificate:
+          AcmCertificateArn: !Ref CertificateArn
+          SslSupportMethod: sni-only
+          MinimumProtocolVersion: TLSv1.2_2021
+        Origins:
+          - Id: fn
+            DomainName: !Select [2, !Split ['/', !GetAtt AiFunctionUrl.FunctionUrl]]
+            CustomOriginConfig:
+              OriginProtocolPolicy: https-only
+              OriginSSLProtocols: [TLSv1.2]
+              OriginReadTimeout: 60
+            OriginCustomHeaders:
+              - HeaderName: x-ht-origin
+                HeaderValue: !Sub '{{resolve:secretsmanager:${OriginSecret}}}'
+        DefaultCacheBehavior:
+          TargetOriginId: fn
+          ViewerProtocolPolicy: https-only
+          AllowedMethods: [GET, HEAD, OPTIONS, PUT, POST, PATCH, DELETE]
+          CachedMethods: [GET, HEAD]
+          Compress: false
+          CachePolicyId: 4135ea2d-6df8-44a3-9df3-4b5a84be39ad        # Managed-CachingDisabled
+          OriginRequestPolicyId: b689b0a8-53d0-40ab-baf2-68738e2966ac # Managed-AllViewerExceptHostHeader
+
+  DnsRecord:
+    Type: AWS::Route53::RecordSet
+    Properties:
+      HostedZoneId: !Ref HostedZoneId
+      Name: !Ref DomainName
+      Type: A
+      AliasTarget:
+        DNSName: !GetAtt Distribution.DomainName
+        HostedZoneId: Z2FDTNDATAQYW2 # CloudFront
+
+  DnsRecordV6:
+    Type: AWS::Route53::RecordSet
+    Properties:
+      HostedZoneId: !Ref HostedZoneId
+      Name: !Ref DomainName
+      Type: AAAA
+      AliasTarget:
+        DNSName: !GetAtt Distribution.DomainName
+        HostedZoneId: Z2FDTNDATAQYW2
+
+Outputs:
+  Endpoint:
+    Value: !Sub https://${DomainName}/v1
+  FunctionUrl:
+    Value: !GetAtt AiFunctionUrl.FunctionUrl
+  DistributionId:
+    Value: !Ref Distribution

@@ -154,6 +154,7 @@ reserves the task's worst case and refunds the difference after, so the cap is n
 | Bad or missing signature | | `401 SIGNATURE` |
 | Licence invalid, for another app, or revoked | | `403 LICENCE` |
 | Token expired or for another install | | `401 TOKEN` (get a new session) |
+| Model failed or timed out | | `502 MODEL` (apps fall back to local) |
 
 ## Privacy
 
@@ -164,7 +165,25 @@ off. Calls use US cross-region inference profiles only.
 ## Apps: what to build
 
 Each app adds a cloud backend next to its llama.cpp one, chosen per feature by the AI setting
-(local / cloud / off), and falls back to local on `402`, `429`, `503`, network errors and timeouts,
+(local / cloud / off), and falls back to local on `402`, `429`, `502`, `503`, network errors and timeouts,
 keeping what the user typed. UI per the mockups: a setup step and a Settings > AI tab, a consent
 dialog the first time cloud is chosen, a local/cloud chip in chat, and the credit meter from
 `/v1/usage`.
+
+## Code and deploy
+
+- `src/core.mjs`: all the logic (signing, licences, entitlement, credits, limits), no AWS imports.
+  `src/handler.mjs` wires in DynamoDB, Bedrock (Converse / ConverseStream), SSM and Secrets Manager.
+  `npm test` runs `test/ai.test.mjs` with in-memory stand-ins.
+- `template.yaml` (stack `highturtle-ai`, us-east-2) and `cert.yaml` (stack `highturtle-ai-cert`, us-east-1, because
+  CloudFront only takes certificates from there). CloudFront adds a secret `x-ht-origin` header, so the raw Function
+  URL refuses requests that skip it.
+- `.github/workflows/ai-deploy.yml` deploys on pushes to `main` that touch `ai/`, and on demand.
+  The Turtle AI prices come from repository variables (`GOLDEN_PLAID_PRICE_ID`, `GOLDEN_PLAID_ANNUAL`,
+  `TURTLE_AI_EXTRA_PRICE_IDS` for the old $100/year price, `TURTLE_AI_CEEVEE_PRICE_IDS`).
+- Before the first deploy, model access for Claude Haiku 5.5, Claude Sonnet 5.5 and Nova Lite must be enabled in the
+  Bedrock console (us-east-2), including Anthropic's one-time use-case form.
+- Model ids and prices are defaults in `core.mjs` (`MODELS`). Override with Lambda environment variables
+  `MODEL_<HAIKU|SONNET|NOVA>_ID` and `MODEL_<...>_PRICE="in,out"` (USD per million tokens) once the Bedrock pricing page
+  is confirmed.
+- Pause: set SSM `/highturtle/ai/mode` to `off` (everything) or `paid-only` (no trials). Takes effect within a minute.
