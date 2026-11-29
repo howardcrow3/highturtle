@@ -84,12 +84,16 @@ jobs:
           echo "Inference profiles: haiku=${HAIKU:-default} sonnet=${SONNET:-default} nova=${NOVA:-default}"
           for v in HAIKU SONNET NOVA; do [ -n "${!v}" ] || echo "::warning title=Bedrock profile::no US inference profile found for $v; using the default id in ai/src/core.mjs"; done
 
+          # sam refuses empty values ("Key="), so optional parameters are passed only when set (template defaults apply).
+          params=("HostedZoneId=$ZONE_ID" "DomainName=$DOMAIN" "CertificateArn=$CERT_ARN"
+            "GoldenLicensePublicKey=$GOLDEN_PUB" "CeeveeLicensePublicKey=$CEEVEE_PUB" "GoldenAiPriceIds=$GOLDEN_PRICES")
+          [ -n "$CEEVEE_PRICES" ] && params+=("CeeveeAiPriceIds=$CEEVEE_PRICES")
+          [ -n "$HAIKU" ] && params+=("ModelHaikuId=$HAIKU")
+          [ -n "$SONNET" ] && params+=("ModelSonnetId=$SONNET")
+          [ -n "$NOVA" ] && params+=("ModelNovaId=$NOVA")
           sam deploy --template-file ai/template.yaml --stack-name highturtle-ai \
             --resolve-s3 --capabilities CAPABILITY_IAM --no-confirm-changeset --no-fail-on-empty-changeset \
-            --parameter-overrides "HostedZoneId=$ZONE_ID" "DomainName=$DOMAIN" "CertificateArn=$CERT_ARN" \
-              "GoldenLicensePublicKey=$GOLDEN_PUB" "CeeveeLicensePublicKey=$CEEVEE_PUB" \
-              "GoldenAiPriceIds=$GOLDEN_PRICES" "CeeveeAiPriceIds=$CEEVEE_PRICES" \
-              "ModelHaikuId=$HAIKU" "ModelSonnetId=$SONNET" "ModelNovaId=$NOVA"
+            --parameter-overrides "${params[@]}"
           aws cloudformation describe-stacks --stack-name highturtle-ai --query "Stacks[0].Outputs" --output table
           [ -n "$CEEVEE_PRICES" ] || echo "::warning title=CeeVee AI prices::TURTLE_AI_CEEVEE_PRICE_IDS is not set, so only Golden's add-on gives Turtle AI for now"
       - name: Smoke test (calls no model)
