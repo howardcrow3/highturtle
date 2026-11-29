@@ -128,7 +128,7 @@ def buy_plate(a, hid, compact=False):
 
 
 def plans_block(a, compact=False):
-    """Golden's add-on (automatic bank updates, coming soon), sold on top of the one-time price and never instead of it.
+    """An app's subscription add-on (Turtle AI), sold on top of the one-time price and never instead of it.
     New buyers check out Golden and the add-on together; owners can buy the add-on alone. A plan without a price_id yet
     is left out, so nothing shows until Paddle has the price."""
     plans = [p for p in a.get("plans", []) if p.get("price_id")]
@@ -423,6 +423,12 @@ ceevee_buy = ceevee_simple("Buy CeeVee", f"""    <p>{e(ceevee["price"])} once. O
     /* Opened from the app (?from=app): start the checkout straight away. */
     if (/[?&]from=app/.test(location.search)) window.addEventListener('load', function () {{ var b = document.querySelector('[data-paddle-price]'); if (b && window.Paddle) b.click(); }});
     </script>""")
+ceevee_turtle_ai = ceevee_simple("Turtle AI for CeeVee", f"""    <p>Turtle AI is optional cloud AI for CeeVee. It writes stronger resumes and cover letters, in seconds, in place of the built-in model on your computer. You get 1,000 credits a month: tailoring a resume or writing a cover letter takes about 40, scoring a job about 1. When credits run out, CeeVee switches back to the built-in model until the month resets.</p>
+    <p>It is an add-on to CeeVee, not included in the {e(ceevee["price"])} purchase, and renews until you cancel. Check out with the same email you bought CeeVee with, so the add-on reaches your license.</p>
+    <div class="plans-row">{"".join(f'<a class="btn btn-buy btn-plan" href="/ceevee/turtle-ai/" data-paddle-price="{e(p["price_id"])}" data-success="{e(p["success_url"])}">{e(p["price"])} {e(p["per"])}</a>' for p in ceevee["plans"])}</div>
+    <p class="fine">Already have Golden&rsquo;s Turtle AI add-on? It covers CeeVee too, on the same account. New to Turtle AI? Choose Turtle AI cloud in CeeVee&rsquo;s Settings, AI, and you get 50 free credits to try it first.</p>
+    <h2 style="margin-top:2.5rem">What is sent</h2>
+    <p>Only what a request needs, usually your resume and the job listing, goes to ai.turtlebox.studio and Amazon Bedrock in the US. Nothing is kept after the reply, and nothing is used to train AI models. You can hide your phone number and home address from anything sent. See the <a href="/ceevee/privacy/">CeeVee privacy notice</a>.</p>""")
 ceevee_license = ceevee_simple("Your CeeVee license", """    <p>Sign in with Google using the email address you bought with. Your account page shows your license key and your orders.</p>
     <p>To move CeeVee to another computer, open Settings, then License, and choose &ldquo;Remove from this computer&rdquo;. Then activate on the new one with the same key. One license works on 2 computers.</p>
     <a class="btn" href="/account/">Go to your account</a>""")
@@ -533,7 +539,7 @@ ceevee_privacy = """  <div class="wrap page-head">
       <h2>What stays on your computer</h2>
       <ul>
         <li>Your resume, profile, job list, applications, documents and notes, in CeeVee&rsquo;s data folder.</li>
-        <li>The AI model and everything you ask it. It runs locally; nothing you write to it leaves your computer.</li>
+        <li>The built-in AI model and everything you ask it. When CeeVee uses its built-in model, nothing you write to it leaves your computer.</li>
         <li>Your LinkedIn connections file, if you import one.</li>
         <li>A small log file and crash reports, to help fix problems. They hold no resume, job or email text. They leave your computer only if you send them to support yourself.</li>
       </ul>
@@ -544,6 +550,7 @@ ceevee_privacy = """  <div class="wrap page-head">
         <li><strong>Downloading the AI model</strong> goes to Hugging Face, a model host. A normal file download; they see your IP address, as any website would.</li>
         <li><strong>Searching for jobs</strong> goes to the job boards and company career pages you choose, with the same requests your browser would make to read public job lists.</li>
         <li><strong>Applying for a job</strong> goes to the employer&rsquo;s application site, through Chrome or Edge on your computer. It sends what you submit, the same as if you typed it yourself.</li>
+        <li><strong>Turtle AI cloud, only if you turn it on</strong> in Settings, AI: for each request, the text that feature needs (for example your resume and the job listing) goes to ai.turtlebox.studio and on to Amazon Bedrock in the US for an answer. Nothing is kept after the reply: no prompts, replies or files are stored or logged, and they are not used to train AI models. We keep only a count of credits used. You can choose to hide your phone number and home address from anything sent.</li>
         <li><strong>Buying</strong> is handled by Paddle.com, our online reseller and Merchant of Record. Your payment details go to Paddle, not to CeeVee.</li>
       </ul>
       <p>CeeVee has no analytics or advertising trackers.</p>
@@ -552,7 +559,7 @@ ceevee_privacy = """  <div class="wrap page-head">
       <ul>
         <li>Mail is read by CeeVee on your computer and stored only on your computer. It is not sent to turtlebox.studio, High Turtle LLC or any other server, and no person at High Turtle LLC can see it.</li>
         <li>CeeVee does not use your mail for advertising, does not sell it, and does not use it to train AI models.</li>
-        <li>CeeVee&rsquo;s own local AI model reads your mail on your computer to sort replies. Nothing is shared with another AI service.</li>
+        <li>CeeVee&rsquo;s built-in AI model reads your mail on your computer to sort replies. If you turn on Turtle AI cloud for email labels, the subject and text of an employer&rsquo;s reply are sent for that one request and not kept; otherwise nothing is shared with another AI service.</li>
         <li>You can sign out at any time in Settings, and revoke access at myaccount.google.com/permissions. Deleting CeeVee&rsquo;s data folder removes the stored mail.</li>
       </ul>
       <p>CeeVee&rsquo;s use and transfer to any other app of information received from Google APIs will adhere to the <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, including the Limited Use requirements.</p>
@@ -592,6 +599,7 @@ w("apps/index.html", page("Apps | Turtlebox", "Backer, CeeVee and Golden: deskto
 w("ceevee/index.html", page("CeeVee job search app | Turtlebox", by_slug["ceevee"]["tagline"] + " " + by_slug["ceevee"]["description"], app_page("ceevee"), "/ceevee/", nav_current="ceevee"))
 w("golden/index.html", page("Golden retirement planning app | Turtlebox", by_slug["golden"]["tagline"] + " " + by_slug["golden"]["description"], app_page("golden"), "/golden/", nav_current="golden"))
 w("ceevee/buy/index.html", page("Buy CeeVee | Turtlebox", "Buy CeeVee: $19.99 once for 2 computers.", ceevee_buy, "/ceevee/buy/", robots=False, nav_current="ceevee"))
+w("ceevee/turtle-ai/index.html", page("Turtle AI for CeeVee | Turtlebox", "Turtle AI for CeeVee: optional cloud AI for stronger resumes and cover letters, $4.97 a month or $49.97 a year on top of the CeeVee purchase.", ceevee_turtle_ai, "/ceevee/turtle-ai/", nav_current="ceevee"))
 w("ceevee/license/index.html", page("Your CeeVee license | Turtlebox", "Find your CeeVee license key and move it to another computer.", ceevee_license, "/ceevee/license/", robots=False, nav_current="ceevee"))
 w("ceevee/help/index.html", page("CeeVee help | Turtlebox", "Install CeeVee, get started, manage your license and fix common problems.", ceevee_help, "/ceevee/help/", nav_current="ceevee"))
 w("ceevee/privacy/index.html", page("CeeVee privacy notice | Turtlebox", "What CeeVee keeps on your computer, what it sends, and how its optional Google sign-in uses your Gmail.", ceevee_privacy, "/ceevee/privacy/", nav_current="ceevee"))
@@ -601,7 +609,7 @@ w("download-sent.html", page("Check your inbox | Turtlebox", "Download link sent
 w("download-problem.html", page("Download problem | Turtlebox", "Download problem.", prob, "/download-problem.html", robots=False))
 w("404.html", page("Page not found | Turtlebox", "Page not found.", nf, "/404.html", robots=False))
 w("robots.txt", "User-agent: *\nAllow: /\n\nSitemap: https://turtlebox.studio/sitemap.xml\n")
-urls = ["/", "/apps/", "/backer/", "/backer/releases.html", "/backer/notes.html", "/ceevee/", "/ceevee/help/", "/ceevee/privacy/", "/ceevee/terms/", "/golden/",
+urls = ["/", "/apps/", "/backer/", "/backer/releases.html", "/backer/notes.html", "/ceevee/", "/ceevee/turtle-ai/", "/ceevee/help/", "/ceevee/privacy/", "/ceevee/terms/", "/golden/",
         "/terms.html", "/refund.html", "/privacy.html", "/contact.html"]
 w("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
   + "".join(f"  <url><loc>https://turtlebox.studio{u}</loc></url>\n" for u in urls) + "</urlset>\n")
