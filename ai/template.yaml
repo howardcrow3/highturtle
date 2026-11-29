@@ -29,6 +29,16 @@ Parameters:
     Type: String
     Default: ''
     Description: Comma-separated Paddle prices for Turtle AI for CeeVee. Empty until those prices exist.
+  ModelHaikuId:
+    Type: String
+    Default: ''
+    Description: Bedrock inference profile for Claude Haiku. Empty uses the default in src/core.mjs. The workflow fills it.
+  ModelSonnetId:
+    Type: String
+    Default: ''
+  ModelNovaId:
+    Type: String
+    Default: ''
   ModeParameterName:
     Type: String
     Default: /highturtle/ai/mode
@@ -111,6 +121,9 @@ Resources:
           CEEVEE_LICENSE_PUBKEY: !Ref CeeveeLicensePublicKey
           GOLDEN_AI_PRICE_IDS: !Ref GoldenAiPriceIds
           CEEVEE_AI_PRICE_IDS: !Ref CeeveeAiPriceIds
+          MODEL_HAIKU_ID: !Ref ModelHaikuId
+          MODEL_SONNET_ID: !Ref ModelSonnetId
+          MODEL_NOVA_ID: !Ref ModelNovaId
       Policies:
         - Statement:
             - Effect: Allow

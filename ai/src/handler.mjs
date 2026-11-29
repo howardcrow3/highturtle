@@ -17,16 +17,19 @@ const epoch = () => Math.floor(Date.now() / 1000);
 const list = (v) => new Set((v || '').split(',').map((s) => s.trim()).filter(Boolean));
 
 // ---- config that changes without a deploy, cached briefly ----
-let modeCache = { at: 0, value: 'off' };
+// A failed read keeps the last good value; with none yet it fails closed ("off") and retries within seconds.
+let modeCache = { at: 0, value: null, ttl: 0 };
 async function mode() {
-  if (Date.now() - modeCache.at < 60_000) return modeCache.value;
-  let value = 'off'; // missing or unreadable parameter: fail closed
+  if (Date.now() - modeCache.at < modeCache.ttl) return modeCache.value;
   try {
     const out = await ssm.send(new GetParameterCommand({ Name: env.MODE_PARAM }));
-    if (['on', 'paid-only', 'off'].includes(out.Parameter?.Value)) value = out.Parameter.Value;
-  } catch (e) { console.error('mode parameter', e.name); }
-  modeCache = { at: Date.now(), value };
-  return value;
+    const v = out.Parameter?.Value;
+    modeCache = { at: Date.now(), value: ['on', 'paid-only', 'off'].includes(v) ? v : 'off', ttl: 60_000 };
+  } catch (e) {
+    console.error(JSON.stringify({ mode_error: e.name }));
+    modeCache = { at: Date.now(), value: modeCache.value || 'off', ttl: 5_000 };
+  }
+  return modeCache.value;
 }
 
 let keyCache;

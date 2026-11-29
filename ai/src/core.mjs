@@ -79,8 +79,9 @@ const b64url = (buf) => Buffer.from(buf).toString('base64url');
 const sha = (s) => createHash('sha256').update(s).digest('hex');
 export const accountHash = (customerId) => sha(`turtle-ai:${customerId}`).slice(0, 16);
 
-// Rough upper bound on tokens for English and JSON text: about 3 bytes a token.
-export const estimateTokens = (text) => Math.ceil(Buffer.byteLength(text || '') / 3);
+// Cautious token estimate (English runs about 4 bytes a token, numbers and JSON nearer 2). Used for the
+// reservation and the size limit; the charge itself uses Bedrock's real token counts.
+export const estimateTokens = (text) => Math.ceil(Buffer.byteLength(text || '') / 2);
 
 // ---------- per-install signing (same scheme as the feedback service) ----------
 
@@ -184,7 +185,7 @@ const meter = (bucket, used) => ({ used, limit: bucket.limit, resetsAt: bucket.r
 // ---------- request validation ----------
 
 function checkTask(app, name) {
-  const task = TASKS[name];
+  const task = typeof name === 'string' && Object.hasOwn(TASKS, name) ? TASKS[name] : null;
   if (!task) fail(400, 'TASK', 'unknown task');
   if (!name.startsWith(`${app}.`)) fail(400, 'TASK', 'task belongs to another app');
   return task;
@@ -290,16 +291,19 @@ export function makeApp(deps) {
     if (mode === 'paid-only' && plan === 'trial') fail(503, 'PAUSED', 'Turtle AI trials are paused for now');
   }
 
+  // In-flight count per install, in 5-minute windows (longer than the Lambda timeout). A count left behind by a
+  // crashed or timed-out call disappears when the window rolls over, so an install can never be locked out.
   async function rateLimit(install) {
     const minute = Math.floor(now() / 60_000);
     if ((await deps.limits.hit(`rate#${install}#${minute}`, 120)) > LIMITS.perInstallPerMinute) fail(429, 'RATE', 'too many requests; try again in a minute');
-    const running = await deps.limits.add(`busy#${install}`, 1, 300);
+    const key = `busy#${install}#${Math.floor(now() / 300_000)}`;
+    const running = await deps.limits.add(key, 1, 900);
     if (running > LIMITS.perInstallConcurrent) {
-      await deps.limits.add(`busy#${install}`, -1, 300);
+      await deps.limits.add(key, -1, 900);
       fail(429, 'RATE', 'too many requests at once');
     }
+    return () => deps.limits.add(key, -1, 900).catch(() => {});
   }
-  const done = (install) => deps.limits.add(`busy#${install}`, -1, 300).catch(() => {});
 
   // Plan and bucket for a live session. The plan is re-read on every session, not every call.
   async function reserve(sess, req) {
@@ -310,11 +314,13 @@ export function makeApp(deps) {
     if (used === null) fail(402, 'CREDITS', sess.plan === 'trial' ? 'the free trial is used up' : 'this month\'s cloud credits are used up');
     return { model, worst, bucket };
   }
+  // Charges what Bedrock actually reports, even when that is above the reservation (token estimates are rough).
   async function settle(r, inputTokens, outputTokens) {
     const credits = creditsFor(r.model, inputTokens || 0, outputTokens || 0);
-    const used = await deps.usage.adjust(r.bucket.key, Math.min(0, credits - r.worst));
-    return { usage: { inputTokens, outputTokens, credits: Math.min(credits, r.worst) }, credits: meter(r.bucket, used) };
+    const used = await deps.usage.adjust(r.bucket.key, credits - r.worst);
+    return { usage: { inputTokens, outputTokens, credits }, credits: meter(r.bucket, used) };
   }
+  const refund = (r) => deps.usage.adjust(r.bucket.key, -r.worst).catch(() => {});
 
   const bedrockRequest = (req, model) => ({ modelId: model.id, system: req.system, messages: req.messages, maxTokens: req.task.maxTokens });
 
@@ -370,11 +376,11 @@ export function makeApp(deps) {
 
       const req = route === 'POST /v1/task' ? validateTask(who.app, input) : validateChat(who.app, input);
       ctx.task = input.task;
-      await rateLimit(who.install);
+      const done = await rateLimit(who.install);
       let r;
       try {
         r = await reserve(sess, req);
-      } catch (e) { await done(who.install); throw e; }
+      } catch (e) { await done(); throw e; }
       ctx.model = req.modelKey;
 
       if (route === 'POST /v1/task') {
@@ -384,19 +390,31 @@ export function makeApp(deps) {
           ctx = { ...ctx, ...s.usage };
           return json(200, { text: out.text, model: req.modelKey, ...s });
         } catch (e) {
-          await deps.usage.adjust(r.bucket.key, -r.worst).catch(() => {});
+          await refund(r);
           if (e instanceof HttpError) throw e;
           ctx.bedrockError = e?.name;
           fail(502, 'MODEL', 'the AI model did not answer; try again or use this computer');
-        } finally { await done(who.install); }
+        } finally { await done(); }
       }
 
-      // Streaming chat: ndjson lines. Errors after the first byte go out as a final error line.
+      // Streaming chat. The first Bedrock event is read before answering, so a model that fails up front
+      // (throttled, no access) gets a plain 502 the app can fall back on; later failures end with an error line.
+      let iter; let first;
+      try {
+        iter = deps.bedrock.stream(bedrockRequest(req, r.model))[Symbol.asyncIterator]();
+        first = await iter.next();
+      } catch (e) {
+        await refund(r);
+        await done();
+        ctx.bedrockError = e?.name;
+        fail(502, 'MODEL', 'the AI model did not answer; try again or use this computer');
+      }
       const stream = (async function* chat() {
-        let inputTokens = 0; let outputTokens = 0; let settled = false;
+        let inputTokens = 0; let outputTokens = 0; let settled = false; let sent = '';
         try {
-          for await (const part of deps.bedrock.stream(bedrockRequest(req, r.model))) {
-            if (part.text) yield `${JSON.stringify({ type: 'delta', text: part.text })}\n`;
+          for (let step = first; !step.done; step = await iter.next()) {
+            const part = step.value;
+            if (part.text) { sent += part.text; yield `${JSON.stringify({ type: 'delta', text: part.text })}\n`; }
             if (part.inputTokens !== undefined) { inputTokens = part.inputTokens; outputTokens = part.outputTokens; }
           }
           const s = await settle(r, inputTokens, outputTokens);
@@ -404,14 +422,18 @@ export function makeApp(deps) {
           yield `${JSON.stringify({ type: 'done', model: req.modelKey, ...s })}\n`;
           log({ ...ctx, status: 200, inputTokens, outputTokens, credits: s.usage.credits, ms: now() - started });
         } catch (e) {
-          if (!settled) {
-            // Charge what was used if Bedrock reported it; otherwise refund the whole reservation.
-            if (inputTokens) await settle(r, inputTokens, outputTokens).catch(() => {});
-            else await deps.usage.adjust(r.bucket.key, -r.worst).catch(() => {});
-          }
           log({ ...ctx, status: 502, bedrockError: e?.name, ms: now() - started });
           yield `${JSON.stringify({ type: 'error', error_code: 'MODEL', error: 'the AI model stopped answering; try again or use this computer' })}\n`;
-        } finally { await done(who.install); }
+        } finally {
+          // Also runs when the app disconnects mid-reply. Charge what was used, never the whole reservation.
+          if (!settled) {
+            iter.return?.().catch?.(() => {});
+            if (inputTokens) await settle(r, inputTokens, outputTokens).catch(() => {});
+            else if (sent) await settle(r, req.inTokens, estimateTokens(sent)).catch(() => {});
+            else await refund(r);
+          }
+          await done();
+        }
       })();
       return { statusCode: 200, headers: { 'content-type': 'application/x-ndjson', 'cache-control': 'no-store' }, stream };
     } catch (e) {

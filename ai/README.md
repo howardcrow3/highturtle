@@ -30,7 +30,8 @@ The account is the **Paddle customer id**. The service finds it from the app's l
 - **CeeVee:** the activation token names the licence key; the key's row in `highturtle-ceevee-licenses`
   gives the transaction, and the transaction gives the customer.
 
-Entitlement is read from the billing mirror on every session: a subscription in
+Golden licences are checked by signature only (a refunded buyer keeps the trial at most; paid access always needs a
+live subscription). Entitlement is read from the billing mirror on every session: a subscription in
 `highturtle-billing-subscriptions` for that customer, granting access by the rule in
 `billing/src/access.mjs` (active, trialing, past_due), with an item whose price is a Turtle AI price.
 Credits are shared across the customer's apps.
@@ -142,17 +143,18 @@ A task's app prefix must match `x-ht-app`.
 ## Credits and limits
 
 One credit = $0.001 of Bedrock cost, rounded up per request (minimum 1). Before a call the server
-reserves the task's worst case and refunds the difference after, so the cap is never overrun.
+reserves the task's estimated worst case (refused with `402 CREDITS` if it would pass the cap) and then charges what
+Bedrock actually reports, so a month can end a few credits over the cap but never by more than one request.
 
 | Limit | Value | Error |
 | --- | --- | --- |
 | Monthly credits | 1,000 (paid), 50 once (trial) | `402 CREDITS` (apps fall back to local) |
 | No plan and trial used | | `402 NO_PLAN` |
-| Request body | 200 KB; prompt or messages up to about 32k tokens | `413 TOO_LARGE` |
+| Request body | 200 KB; prompt or messages up to about 64 KB of text (32k estimated tokens) | `413 TOO_LARGE` |
 | Per install | 10 requests a minute, 3 at once | `429 RATE` |
 | Service mode `off` / `paid-only` | SSM `/highturtle/ai/mode` | `503 PAUSED` |
 | Bad or missing signature | | `401 SIGNATURE` |
-| Licence invalid, for another app, or revoked | | `403 LICENCE` |
+| Licence invalid or for another app; CeeVee licence revoked | | `403 LICENCE` |
 | Token expired or for another install | | `401 TOKEN` (get a new session) |
 | Model failed or timed out | | `502 MODEL` (apps fall back to local) |
 

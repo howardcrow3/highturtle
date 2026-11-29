@@ -169,7 +169,7 @@ test('task: reserves the worst case, charges actual use, returns credits', async
   assert.match(deps.calls[0].system, /JSON Schema/);
   assert.equal(deps.calls[0].modelId, MODELS.nova.id);
   assert.equal(deps.calls[0].maxTokens, 1500);
-  assert.equal(deps.limitRows.get(`busy#${installHex}`), 0, 'concurrency slot released');
+  assert.equal(deps.limitRows.get(`busy#${installHex}#${Math.floor(NOW / 300_000)}`), 0, 'concurrency slot released');
 });
 
 test('quality best picks Sonnet where the task allows it', async () => {
@@ -202,7 +202,53 @@ test('chat error mid-stream refunds and ends with an error line', async () => {
   const { body: s } = await startSession(handle);
   const lines = await collect(await handle(req('POST', '/v1/chat', { task: 'golden.chat', messages: [{ role: 'user', content: 'hi' }] }, { token: s.token })));
   assert.equal(lines.at(-1).type, 'error');
+  const used = deps.usageRows.get('ctm_gold1#2026-11');
+  assert.ok(used >= 1 && used < creditsFor(MODELS.haiku, 10, 1200) + 1, 'charged for what was sent, not the reservation');
+  assert.equal(deps.limitRows.get(`busy#${installHex}#${Math.floor(NOW / 300_000)}`), 0);
+});
+
+test('chat: model failing before any text is a plain 502 with a full refund', async () => {
+  const deps = memDeps({ bedrock: { stream() { return { [Symbol.asyncIterator]: () => ({ next: async () => { throw Object.assign(new Error('x'), { name: 'AccessDeniedException' }); } }) }; } } });
+  const handle = makeApp(deps);
+  const { body: s } = await startSession(handle);
+  const res = await handle(req('POST', '/v1/chat', { task: 'golden.chat', messages: [{ role: 'user', content: 'hi' }] }, { token: s.token }));
+  assert.equal(res.statusCode, 502);
+  assert.equal(parse(res).error_code, 'MODEL');
   assert.equal(deps.usageRows.get('ctm_gold1#2026-11'), 0);
+});
+
+test('chat: app disconnecting mid-reply is charged for what was sent, not the worst case', async () => {
+  const deps = memDeps({ bedrock: { async* stream() { yield { text: 'Hello there' }; yield { text: ' more' }; yield { inputTokens: 10, outputTokens: 5 }; } } });
+  const handle = makeApp(deps);
+  const { body: s } = await startSession(handle, {});
+  const res = await handle(req('POST', '/v1/chat', { task: 'golden.chat', messages: [{ role: 'user', content: 'hi' }], quality: 'best' }, { token: s.token }));
+  const it = res.stream[Symbol.asyncIterator]();
+  await it.next();
+  await it.return();
+  assert.equal(deps.usageRows.get('ctm_gold1#2026-11'), 1);
+  assert.equal(deps.limitRows.get(`busy#${installHex}#${Math.floor(NOW / 300_000)}`), 0);
+});
+
+test('a usage count left by crashed calls clears in the next window', async () => {
+  let t = NOW;
+  const deps = memDeps({ now: () => t });
+  deps.limitRows.set(`busy#${installHex}#${Math.floor(NOW / 300_000)}`, 3);
+  const handle = makeApp(deps);
+  const { body: s } = await startSession(handle);
+  let res = await handle(req('POST', '/v1/task', { task: 'golden.categorize', prompt: 'p' }, { token: s.token }));
+  assert.equal(res.statusCode, 429);
+  t = NOW + 300_000;
+  res = await handle(req('POST', '/v1/task', { task: 'golden.categorize', prompt: 'p2' }, { token: s.token, ts: Math.floor(t / 1000) }));
+  assert.equal(res.statusCode, 200);
+});
+
+test('real usage above the reservation is still charged', async () => {
+  const deps = memDeps({ bedrock: { async converse() { return { text: '{}', inputTokens: 900_000, outputTokens: 100 }; } } });
+  const handle = makeApp(deps);
+  const { body: s } = await startSession(handle);
+  const b = parse(await handle(req('POST', '/v1/task', { task: 'golden.categorize', prompt: 'x' }, { token: s.token })));
+  assert.equal(b.usage.credits, creditsFor(MODELS.nova, 900_000, 100));
+  assert.equal(b.credits.used, b.usage.credits);
 });
 
 test('task with a failing model refunds and returns 502', async () => {
@@ -229,6 +275,8 @@ test('tasks: unknown, other app, and malformed chat are 400', async () => {
   const { body: s } = await startSession(handle);
   const t = (body) => handle(req('POST', body.messages ? '/v1/chat' : '/v1/task', body, { token: s.token })).then(parse);
   assert.equal((await t({ task: 'golden.nope', prompt: 'x' })).error_code, 'TASK');
+  assert.equal((await t({ task: ['golden.explain'], prompt: 'x' })).error_code, 'TASK');
+  assert.equal((await t({ task: 'constructor', prompt: 'x' })).error_code, 'TASK');
   assert.equal((await t({ task: 'ceevee.tailor_resume', prompt: 'x' })).error_code, 'TASK');
   assert.equal((await t({ task: 'golden.chat', messages: [{ role: 'assistant', content: 'x' }] })).error_code, 'BAD_REQUEST');
   assert.equal((await t({ task: 'golden.chat', messages: [{ role: 'user', content: 'a' }, { role: 'user', content: 'b' }] })).error_code, 'BAD_REQUEST');
