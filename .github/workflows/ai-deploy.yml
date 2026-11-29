@@ -1,0 +1,124 @@
+name: Turtle AI service deploy
+
+# Deploys ai/ (stack highturtle-ai, us-east-2, plus its certificate stack highturtle-ai-cert in us-east-1, which
+# CloudFront requires): https://ai.turtlebox.studio/v1, the streaming Lambda that calls Amazon Bedrock, and its two
+# DynamoDB tables. Safe to re-run. Never deletes data: the usage table has deletion protection and is retained.
+# Pause the service at any time by setting SSM /highturtle/ai/mode (us-east-2) to "off" or "paid-only".
+#
+# Repository variables (all optional except the Golden add-on prices, which already exist):
+#   GOLDEN_PLAID_PRICE_ID, GOLDEN_PLAID_ANNUAL   Golden add-on = Turtle AI, monthly and yearly
+#   TURTLE_AI_EXTRA_PRICE_IDS                    more prices that count as Turtle AI, e.g. the old $100/year one
+#   TURTLE_AI_CEEVEE_PRICE_IDS                   Turtle AI for CeeVee prices, once created in Paddle
+#   GOLDEN_LICENSE_PUBKEY, CEEVEE_LICENSE_PUBKEY licence public keys (defaults: the keys the apps ship with)
+
+on:
+  push:
+    branches: [main]
+    paths: ["ai/**", ".github/workflows/ai-deploy.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ai-deploy
+  cancel-in-progress: false
+
+env:
+  AWS_REGION: us-east-2
+  ZONE: turtlebox.studio
+  DOMAIN: ai.turtlebox.studio
+  MODE_PARAM: /highturtle/ai/mode
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Unit tests
+        working-directory: ai
+        run: npm test
+      - uses: aws-actions/setup-sam@v2
+        with:
+          use-installer: true
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ env.AWS_REGION }}
+      - name: Deploy
+        env:
+          GOLDEN_PRICES: ${{ vars.GOLDEN_PLAID_PRICE_ID }},${{ vars.GOLDEN_PLAID_ANNUAL }},${{ vars.TURTLE_AI_EXTRA_PRICE_IDS }}
+          CEEVEE_PRICES: ${{ vars.TURTLE_AI_CEEVEE_PRICE_IDS }}
+          GOLDEN_PUB: ${{ vars.GOLDEN_LICENSE_PUBKEY || 'ofH9FJZB5YRcB5rMcdfzcT3BQzaopuqblrj0bFquEg0' }}
+          CEEVEE_PUB: ${{ vars.CEEVEE_LICENSE_PUBKEY || '425825fea3f127966fe6038b40d17779aac03560a6c9501fb95ba0d55435472a' }}
+        run: |
+          set -euo pipefail
+          clean() { echo "$1" | tr ',' '\n' | sed 's/ //g' | grep -v '^$' | paste -sd, - || true; }
+          GOLDEN_PRICES=$(clean "$GOLDEN_PRICES"); CEEVEE_PRICES=$(clean "$CEEVEE_PRICES")
+          [ -n "$GOLDEN_PRICES" ] || { echo "::error::GOLDEN_PLAID_PRICE_ID / GOLDEN_PLAID_ANNUAL are not set"; exit 1; }
+          ZONE_ID=$(aws route53 list-hosted-zones-by-name --dns-name "$ZONE." --query "HostedZones[?Name=='$ZONE.'].Id | [0]" --output text | sed 's#/hostedzone/##')
+
+          aws cloudformation deploy --region us-east-1 --template-file ai/cert.yaml --stack-name highturtle-ai-cert \
+            --no-fail-on-empty-changeset --parameter-overrides "HostedZoneId=$ZONE_ID" "DomainName=$DOMAIN"
+          CERT_ARN=$(aws cloudformation describe-stacks --region us-east-1 --stack-name highturtle-ai-cert \
+            --query "Stacks[0].Outputs[?OutputKey=='CertificateArn'].OutputValue" --output text)
+
+          # Created once as "on"; never overwritten here, so a pause set by hand survives deploys.
+          if cur=$(aws ssm get-parameter --name "$MODE_PARAM" --query Parameter.Value --output text 2>/tmp/ssm.err); then
+            echo "$MODE_PARAM kept as $cur"
+          elif grep -q ParameterNotFound /tmp/ssm.err; then
+            aws ssm put-parameter --name "$MODE_PARAM" --type String --value on && echo "Created $MODE_PARAM=on"
+          else
+            cat /tmp/ssm.err; exit 1
+          fi
+
+          # Find the exact US inference profile ids (they may carry a version suffix).
+          profile() { aws bedrock list-inference-profiles --type-equals SYSTEM_DEFINED \
+            --query "inferenceProfileSummaries[?starts_with(inferenceProfileId, '$1')].inferenceProfileId | sort(@) | [-1]" --output text 2>/dev/null | sed 's/^None$//'; }
+          HAIKU=$(profile us.anthropic.claude-haiku-5-5); SONNET=$(profile us.anthropic.claude-sonnet-5-5); NOVA=$(profile us.amazon.nova-lite)
+          echo "Inference profiles: haiku=${HAIKU:-default} sonnet=${SONNET:-default} nova=${NOVA:-default}"
+          for v in HAIKU SONNET NOVA; do [ -n "${!v}" ] || echo "::warning title=Bedrock profile::no US inference profile found for $v; using the default id in ai/src/core.mjs"; done
+
+          sam deploy --template-file ai/template.yaml --stack-name highturtle-ai \
+            --resolve-s3 --capabilities CAPABILITY_IAM --no-confirm-changeset --no-fail-on-empty-changeset \
+            --parameter-overrides "HostedZoneId=$ZONE_ID" "DomainName=$DOMAIN" "CertificateArn=$CERT_ARN" \
+              "GoldenLicensePublicKey=$GOLDEN_PUB" "CeeveeLicensePublicKey=$CEEVEE_PUB" \
+              "GoldenAiPriceIds=$GOLDEN_PRICES" "CeeveeAiPriceIds=$CEEVEE_PRICES" \
+              "ModelHaikuId=$HAIKU" "ModelSonnetId=$SONNET" "ModelNovaId=$NOVA"
+          aws cloudformation describe-stacks --stack-name highturtle-ai --query "Stacks[0].Outputs" --output table
+          [ -n "$CEEVEE_PRICES" ] || echo "::warning title=CeeVee AI prices::TURTLE_AI_CEEVEE_PRICE_IDS is not set, so only Golden's add-on gives Turtle AI for now"
+      - name: Smoke test (calls no model)
+        run: |
+          set -u
+          url="https://$DOMAIN/v1"
+          for i in $(seq 1 20); do
+            h=$(curl -s -o /dev/null -w '%{http_code}' "$url/health" || true); [ "$h" = "200" ] && break; sleep 30
+          done
+          fnurl=$(aws cloudformation describe-stacks --stack-name highturtle-ai --query "Stacks[0].Outputs[?OutputKey=='FunctionUrl'].OutputValue" --output text)
+          direct=$(curl -s -o /dev/null -w '%{http_code}' "${fnurl}v1/health")
+          badsig=$(curl -s -o /dev/null -w '%{http_code}' -X POST -H 'x-ht-app: golden' -H "x-ht-install: $(printf '0%.0s' $(seq 64))" -H "x-ht-timestamp: $(date +%s)" -H "x-ht-signature: $(printf '0%.0s' $(seq 128))" -d '{"licence":"x"}' "$url/session")
+          echo "::notice title=ai smoke::health=$h (200) direct-function-url=$direct (403) bad-signature=$badsig (401)"
+          [ "$h" = 200 ] && [ "$direct" = 403 ] && [ "$badsig" = 401 ]
+      - name: Check Bedrock model access (a few tokens per model)
+        run: |
+          set -u
+          fn_env=$(aws lambda get-function-configuration --function-name highturtle-ai --query Environment.Variables --output json)
+          missing=""
+          for k in HAIKU SONNET NOVA; do
+            id=$(echo "$fn_env" | jq -r ".MODEL_${k}_ID // empty")
+            case $k in HAIKU) id=${id:-us.anthropic.claude-haiku-5-5};; SONNET) id=${id:-us.anthropic.claude-sonnet-5-5};; NOVA) id=${id:-us.amazon.nova-lite-v1:0};; esac
+            if aws bedrock-runtime converse --model-id "$id" --messages '[{"role":"user","content":[{"text":"Say ok"}]}]' \
+                 --inference-config '{"maxTokens":5}' --query 'usage' --output text >/tmp/br.out 2>/tmp/br.err; then
+              echo "$k ($id): ok"
+            else
+              echo "$k ($id): $(head -c 300 /tmp/br.err)"; missing="$missing $k"
+            fi
+          done
+          if [ -n "$missing" ]; then
+            echo "::warning title=Bedrock model access::Not usable yet:$missing. In the Bedrock console (us-east-2), open Model access and enable them (Anthropic models also need the one-time use-case form). Until then cloud AI answers 502 and the apps fall back to local."
+          fi

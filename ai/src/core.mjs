@@ -1,0 +1,450 @@
+// Turtle AI: signing, licences, entitlement, credits, rate limits and the Bedrock call shape.
+// No AWS imports here, so the logic can be tested with in-memory stand-ins (see test/ai.test.mjs).
+// handler.mjs wires in DynamoDB, Bedrock, SSM and Secrets Manager. API contract: ../README.md.
+
+import { createHash, createHmac, createPublicKey, timingSafeEqual, verify } from 'node:crypto';
+
+export const APPS = ['golden', 'ceevee'];
+
+// Bedrock ids (US cross-region inference profiles) and list prices in USD per 1M tokens.
+// Both can be overridden from the environment (MODEL_<KEY>_ID / MODEL_<KEY>_PRICE="in,out") once
+// the Bedrock pricing page is confirmed for launch.
+export const MODELS = {
+  haiku: { id: 'us.anthropic.claude-haiku-5-5', inPerM: 0.10, outPerM: 0.50 },
+  sonnet: { id: 'us.anthropic.claude-sonnet-5-5', inPerM: 2.00, outPerM: 10.00 },
+  nova: { id: 'us.amazon.nova-lite-v1:0', inPerM: 0.06, outPerM: 0.24 },
+};
+
+// Task name -> model for "standard" and "best" quality, and the output cap.
+const t = (standard, best, maxTokens) => ({ standard, best, maxTokens });
+export const TASKS = {
+  'golden.chat': t('haiku', 'sonnet', 1200),
+  'golden.whatif': t('haiku', 'sonnet', 1200),
+  'golden.ask_route': t('haiku', 'sonnet', 1200),
+  'golden.explain': t('haiku', 'sonnet', 1200),
+  'golden.suggest_assumptions': t('haiku', 'sonnet', 1200),
+  'golden.categorize': t('nova', 'nova', 1500),
+  'golden.name_statement': t('nova', 'nova', 1500),
+  'ceevee.tailor_resume': t('sonnet', 'sonnet', 2500),
+  'ceevee.write_cover_letter': t('sonnet', 'sonnet', 2500),
+  'ceevee.import_resume': t('haiku', 'haiku', 2000),
+  'ceevee.extract_posting': t('haiku', 'haiku', 2000),
+  'ceevee.score_match': t('haiku', 'sonnet', 1200),
+  'ceevee.label_email': t('haiku', 'sonnet', 1200),
+  'ceevee.draft_reply': t('haiku', 'sonnet', 1200),
+  'ceevee.interview_questions': t('haiku', 'sonnet', 1200),
+  'ceevee.interview_feedback': t('haiku', 'sonnet', 1200),
+  'ceevee.chat': t('haiku', 'sonnet', 1200),
+};
+
+export const LIMITS = {
+  bodyBytes: 200 * 1024,
+  inputTokens: 32_000, // estimated from bytes, see estimateTokens
+  messages: 100,
+  clockSkewSec: 300,
+  perInstallPerMinute: 10,
+  perInstallConcurrent: 3,
+  paidCredits: 1000,
+  trialCredits: 50,
+  sessionSec: 3600,
+};
+
+export const CREDIT_USD = 0.001;
+
+export const TASK_SYSTEM = 'You are a component inside a desktop app. Answer with a single JSON value that matches the JSON Schema '
+  + 'given below, and nothing else: no prose, no code fences. If the input does not allow a good answer, still return JSON '
+  + 'that matches the schema, using the schema\'s way of saying "unknown" or "none" where it has one.';
+
+// ---------- small helpers ----------
+
+export class HttpError extends Error {
+  constructor(status, code, message) { super(message); this.status = status; this.code = code; }
+}
+const fail = (status, code, message) => { throw new HttpError(status, code, message); };
+
+export const json = (statusCode, body) => ({
+  statusCode,
+  headers: { 'content-type': 'application/json', 'cache-control': 'no-store' },
+  body: JSON.stringify(body),
+});
+const errorBody = (e) => json(e.status, { error_code: e.code, error: e.message });
+
+const header = (event, name) => {
+  const h = event.headers || {};
+  const lower = name.toLowerCase();
+  return h[lower] ?? Object.entries(h).find(([k]) => k.toLowerCase() === lower)?.[1];
+};
+
+const b64url = (buf) => Buffer.from(buf).toString('base64url');
+const sha = (s) => createHash('sha256').update(s).digest('hex');
+export const accountHash = (customerId) => sha(`turtle-ai:${customerId}`).slice(0, 16);
+
+// Cautious token estimate (English runs about 4 bytes a token, numbers and JSON nearer 2). Used for the
+// reservation and the size limit; the charge itself uses Bedrock's real token counts.
+export const estimateTokens = (text) => Math.ceil(Buffer.byteLength(text || '') / 2);
+
+// ---------- per-install signing (same scheme as the feedback service) ----------
+
+const SPKI_ED25519_PREFIX = Buffer.from('302a300506032b6570032100', 'hex');
+const ed25519Key = (raw32) => createPublicKey({ key: Buffer.concat([SPKI_ED25519_PREFIX, raw32]), format: 'der', type: 'spki' });
+
+export function verifyInstall(app, install, timestamp, rawBody, sigHex) {
+  if (typeof install !== 'string' || !/^[0-9a-f]{64}$/i.test(install)) return false;
+  if (typeof sigHex !== 'string' || !/^[0-9a-f]{128}$/i.test(sigHex)) return false;
+  try {
+    return verify(null, Buffer.from(`${app}.${install.toLowerCase()}.${timestamp}.${rawBody}`),
+      ed25519Key(Buffer.from(install, 'hex')), Buffer.from(sigHex, 'hex'));
+  } catch { return false; }
+}
+
+// ---------- app licences ----------
+
+// Both apps use base64url(json).base64url(Ed25519 signature over the json bytes).
+function openSigned(token, publicKeyRaw) {
+  if (typeof token !== 'string' || token.length > 4096 || !publicKeyRaw) return null;
+  const [body, sig, extra] = token.trim().split('.');
+  if (!body || !sig || extra !== undefined) return null;
+  try {
+    const bytes = Buffer.from(body, 'base64url');
+    const ok = verify(null, bytes, ed25519Key(publicKeyRaw), Buffer.from(sig, 'base64url'));
+    return ok ? JSON.parse(bytes.toString('utf8')) : null;
+  } catch { return null; }
+}
+
+// Golden: the licence's buyer field is the Paddle customer id.
+export function readGoldenLicence(token, publicKeyB64url) {
+  const key = publicKeyB64url ? Buffer.from(publicKeyB64url.trim(), 'base64url') : null;
+  if (!key || key.length !== 32) return null;
+  const p = openSigned(token, key);
+  if (!p || p.product !== 'golden' || typeof p.buyer !== 'string' || !/^ctm_[a-z0-9]+$/i.test(p.buyer)) return null;
+  return { customerId: p.buyer };
+}
+
+// CeeVee: an activation token names the licence key; the billing mirror maps it to a customer.
+export function readCeeveeLicence(token, publicKeyHex) {
+  if (!publicKeyHex || !/^[0-9a-f]{64}$/i.test(publicKeyHex.trim())) return null;
+  const c = openSigned(token, Buffer.from(publicKeyHex.trim(), 'hex'));
+  if (!c || c.kind !== 'license' || typeof c.key !== 'string' || !c.key) return null;
+  return { licenseKey: c.key };
+}
+
+// ---------- entitlement ----------
+
+const GRANTS = new Set(['active', 'trialing', 'past_due']); // billing/src/access.mjs, past_due policy "grant"
+
+// subscriptions: rows from highturtle-billing-subscriptions. Returns 'turtle-ai', 'turtle-ai-ceevee' or null.
+export function planFor(app, subscriptions, prices) {
+  let best = null;
+  for (const s of subscriptions || []) {
+    if (!GRANTS.has(s.status)) continue;
+    const owned = new Set([s.price_id, ...(s.items || []).map((i) => i.price_id ?? i.price?.id)].filter(Boolean));
+    if ([...owned].some((p) => prices.golden.has(p))) return 'turtle-ai';
+    if (app === 'ceevee' && [...owned].some((p) => prices.ceevee.has(p))) best = 'turtle-ai-ceevee';
+  }
+  return best;
+}
+
+// ---------- session tokens (HMAC, bound to app and install) ----------
+
+export function signSession(key, claims) {
+  const body = b64url(JSON.stringify(claims));
+  return `${body}.${b64url(createHmac('sha256', key).update(body).digest())}`;
+}
+
+export function readSession(key, token, nowSec) {
+  if (typeof token !== 'string') return null;
+  const [body, mac] = token.split('.');
+  if (!body || !mac) return null;
+  const want = createHmac('sha256', key).update(body).digest();
+  const got = Buffer.from(mac, 'base64url');
+  if (got.length !== want.length || !timingSafeEqual(got, want)) return null;
+  try {
+    const c = JSON.parse(Buffer.from(body, 'base64url').toString('utf8'));
+    return c.exp > nowSec ? c : null;
+  } catch { return null; }
+}
+
+// ---------- credits ----------
+
+export const monthOf = (ms) => new Date(ms).toISOString().slice(0, 7);
+export const nextMonthStart = (ms) => {
+  const d = new Date(ms);
+  return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1)).toISOString().replace('.000Z', 'Z');
+};
+
+export const creditsFor = (model, inputTokens, outputTokens) =>
+  Math.max(1, Math.ceil(((inputTokens * model.inPerM + outputTokens * model.outPerM) / 1e6) / CREDIT_USD - 1e-9));
+
+// The usage row a plan draws on: one per month for paid plans, one for life for the trial.
+export function bucketFor(plan, customerId, ms) {
+  if (plan === 'trial') return { key: `${customerId}#trial`, limit: LIMITS.trialCredits, resetsAt: null };
+  return { key: `${customerId}#${monthOf(ms)}`, limit: LIMITS.paidCredits, resetsAt: nextMonthStart(ms) };
+}
+const meter = (bucket, used) => ({ used, limit: bucket.limit, resetsAt: bucket.resetsAt });
+
+// ---------- request validation ----------
+
+function checkTask(app, name) {
+  const task = typeof name === 'string' && Object.hasOwn(TASKS, name) ? TASKS[name] : null;
+  if (!task) fail(400, 'TASK', 'unknown task');
+  if (!name.startsWith(`${app}.`)) fail(400, 'TASK', 'task belongs to another app');
+  return task;
+}
+const quality = (q) => (q === 'best' ? 'best' : 'standard');
+
+export function validateTask(app, input) {
+  if (!input || typeof input !== 'object') fail(400, 'BAD_REQUEST', 'body must be a JSON object');
+  const task = checkTask(app, input.task);
+  if (typeof input.prompt !== 'string' || !input.prompt.trim()) fail(400, 'BAD_REQUEST', 'prompt is required');
+  if (input.schema !== undefined && (typeof input.schema !== 'object' || input.schema === null)) fail(400, 'BAD_REQUEST', 'schema must be a JSON Schema object');
+  const schemaText = input.schema ? JSON.stringify(input.schema) : '';
+  const system = schemaText ? `${TASK_SYSTEM}\n\nJSON Schema:\n${schemaText}` : TASK_SYSTEM;
+  const inTokens = estimateTokens(input.prompt) + estimateTokens(system);
+  if (inTokens > LIMITS.inputTokens) fail(413, 'TOO_LARGE', 'prompt is too long');
+  return { task, modelKey: task[quality(input.quality)], system, messages: [{ role: 'user', content: input.prompt }], inTokens };
+}
+
+export function validateChat(app, input) {
+  if (!input || typeof input !== 'object') fail(400, 'BAD_REQUEST', 'body must be a JSON object');
+  const task = checkTask(app, input.task);
+  const { messages } = input;
+  if (!Array.isArray(messages) || messages.length === 0 || messages.length > LIMITS.messages) fail(400, 'BAD_REQUEST', `messages must be a list of 1 to ${LIMITS.messages}`);
+  for (const [i, m] of messages.entries()) {
+    if (!m || !['user', 'assistant'].includes(m.role) || typeof m.content !== 'string' || !m.content.trim()) fail(400, 'BAD_REQUEST', 'each message needs a role (user or assistant) and text');
+    if (i > 0 && messages[i - 1].role === m.role) fail(400, 'BAD_REQUEST', 'messages must alternate between user and assistant');
+  }
+  if (messages[0].role !== 'user' || messages.at(-1).role !== 'user') fail(400, 'BAD_REQUEST', 'messages must start and end with the user');
+  if (input.system !== undefined && typeof input.system !== 'string') fail(400, 'BAD_REQUEST', 'system must be text');
+  const system = input.system?.trim() || undefined;
+  const inTokens = messages.reduce((n, m) => n + estimateTokens(m.content), estimateTokens(system));
+  if (inTokens > LIMITS.inputTokens) fail(413, 'TOO_LARGE', 'conversation is too long');
+  return { task, modelKey: task[quality(input.quality)], system, messages, inTokens };
+}
+
+// ---------- the app ----------
+
+// deps:
+//   now() -> ms
+//   mode() -> 'on' | 'paid-only' | 'off'
+//   keys() -> { session: Buffer|string, origin?: string }      (origin: the header CloudFront adds)
+//   licenceKeys: { golden: base64url, ceevee: hex }
+//   prices: { golden: Set, ceevee: Set }
+//   billing: { subscriptions(customerId) -> rows, ceeveeLicence(key) -> row|null, transaction(id) -> row|null }
+//   limits: { hit(key, ttlSec) -> n, claim(key, ttlSec) -> bool, add(key, delta, ttlSec) -> n }
+//   usage: { reserve(key, amount, limit) -> used|null, adjust(key, delta) -> used, get(key) -> used }
+//   bedrock: { converse(req) -> { text, inputTokens, outputTokens },
+//              stream(req) -> async iterable of { text } | { inputTokens, outputTokens } }
+//   models: MODELS-shaped map
+//   log(obj)
+export function makeApp(deps) {
+  const now = deps.now || (() => Date.now());
+  const models = deps.models || MODELS;
+  const log = deps.log || ((o) => console.log(JSON.stringify(o)));
+
+  async function authenticate(event, raw) {
+    const app = header(event, 'x-ht-app');
+    const install = header(event, 'x-ht-install');
+    const ts = header(event, 'x-ht-timestamp');
+    const sig = header(event, 'x-ht-signature');
+    if (!APPS.includes(app) || !install || !sig || !/^\d+$/.test(ts || '')) fail(401, 'SIGNATURE', 'unknown app or missing signature');
+    if (Math.abs(now() / 1000 - Number(ts)) > LIMITS.clockSkewSec) fail(401, 'SIGNATURE', 'timestamp is too far from server time; check the computer clock');
+    if (!verifyInstall(app, install, ts, raw, sig)) fail(401, 'SIGNATURE', 'bad signature');
+    if (!(await deps.limits.claim(`sig#${sig.toLowerCase()}`, 2 * LIMITS.clockSkewSec))) fail(401, 'SIGNATURE', 'this request was already used');
+    return { app, install: install.toLowerCase() };
+  }
+
+  async function session(event, who) {
+    const auth = header(event, 'authorization') || '';
+    const token = auth.startsWith('Bearer ') ? auth.slice(7).trim() : '';
+    const c = readSession((await deps.keys()).session, token, Math.floor(now() / 1000));
+    if (!c || c.app !== who.app || c.install !== who.install) fail(401, 'TOKEN', 'session expired or for another install; start a new session');
+    return c;
+  }
+
+  async function customerFor(app, licence) {
+    if (app === 'golden') {
+      const g = readGoldenLicence(licence, deps.licenceKeys.golden);
+      if (!g) fail(403, 'LICENCE', 'licence is not valid for Golden');
+      return g.customerId;
+    }
+    const c = readCeeveeLicence(licence, deps.licenceKeys.ceevee);
+    if (!c) fail(403, 'LICENCE', 'licence is not valid for CeeVee');
+    const row = await deps.billing.ceeveeLicence(c.licenseKey);
+    if (!row || row.status !== 'active' || !row.transaction_id) fail(403, 'LICENCE', 'licence is not active');
+    const txn = await deps.billing.transaction(row.transaction_id);
+    if (!txn?.customer_id) fail(403, 'LICENCE', 'licence has no customer on record');
+    return txn.customer_id;
+  }
+
+  // Paid plan if the billing mirror shows one; otherwise the trial while it has credits left.
+  async function resolvePlan(app, customerId) {
+    const paid = planFor(app, await deps.billing.subscriptions(customerId), deps.prices);
+    if (paid) return paid;
+    const trial = bucketFor('trial', customerId, now());
+    const used = await deps.usage.get(trial.key);
+    if (used >= trial.limit) fail(402, 'NO_PLAN', 'the free trial is used up; Turtle AI needs a subscription');
+    return 'trial';
+  }
+
+  function checkMode(mode, plan) {
+    if (mode === 'off') fail(503, 'PAUSED', 'Turtle AI is paused; using this computer instead');
+    if (mode === 'paid-only' && plan === 'trial') fail(503, 'PAUSED', 'Turtle AI trials are paused for now');
+  }
+
+  // In-flight count per install, in 5-minute windows (longer than the Lambda timeout). A count left behind by a
+  // crashed or timed-out call disappears when the window rolls over, so an install can never be locked out.
+  async function rateLimit(install) {
+    const minute = Math.floor(now() / 60_000);
+    if ((await deps.limits.hit(`rate#${install}#${minute}`, 120)) > LIMITS.perInstallPerMinute) fail(429, 'RATE', 'too many requests; try again in a minute');
+    const key = `busy#${install}#${Math.floor(now() / 300_000)}`;
+    const running = await deps.limits.add(key, 1, 900);
+    if (running > LIMITS.perInstallConcurrent) {
+      await deps.limits.add(key, -1, 900);
+      fail(429, 'RATE', 'too many requests at once');
+    }
+    return () => deps.limits.add(key, -1, 900).catch(() => {});
+  }
+
+  // Plan and bucket for a live session. The plan is re-read on every session, not every call.
+  async function reserve(sess, req) {
+    const model = models[req.modelKey];
+    const worst = creditsFor(model, req.inTokens, req.task.maxTokens);
+    const bucket = bucketFor(sess.plan, sess.cust, now());
+    const used = await deps.usage.reserve(bucket.key, worst, bucket.limit);
+    if (used === null) fail(402, 'CREDITS', sess.plan === 'trial' ? 'the free trial is used up' : 'this month\'s cloud credits are used up');
+    return { model, worst, bucket };
+  }
+  // Charges what Bedrock actually reports, even when that is above the reservation (token estimates are rough).
+  async function settle(r, inputTokens, outputTokens) {
+    const credits = creditsFor(r.model, inputTokens || 0, outputTokens || 0);
+    const used = await deps.usage.adjust(r.bucket.key, credits - r.worst);
+    return { usage: { inputTokens, outputTokens, credits }, credits: meter(r.bucket, used) };
+  }
+  const refund = (r) => deps.usage.adjust(r.bucket.key, -r.worst).catch(() => {});
+
+  const bedrockRequest = (req, model) => ({ modelId: model.id, system: req.system, messages: req.messages, maxTokens: req.task.maxTokens });
+
+  return async function handle(event) {
+    const started = now();
+    const method = event.requestContext?.http?.method || 'GET';
+    const path = (event.rawPath || '/').replace(/\/+$/, '');
+    let ctx = { path };
+    try {
+      const mode = await deps.mode();
+      const keys = await deps.keys();
+      // The Function URL is only for CloudFront, which adds this header.
+      if (keys.origin && header(event, 'x-ht-origin') !== keys.origin) fail(403, 'FORBIDDEN', 'use https://ai.turtlebox.studio');
+
+      if (method === 'GET' && path === '/v1/health') return json(200, { ok: true, mode });
+
+      let raw = event.body || '';
+      if (event.isBase64Encoded) raw = Buffer.from(raw, 'base64').toString('utf8');
+      if (Buffer.byteLength(raw) > LIMITS.bodyBytes) fail(413, 'TOO_LARGE', 'request is too large');
+      const route = `${method} ${path}`;
+      if (!['POST /v1/session', 'POST /v1/task', 'POST /v1/chat', 'GET /v1/usage'].includes(route)) fail(404, 'NOT_FOUND', 'not found');
+
+      const who = await authenticate(event, raw);
+      ctx.app = who.app;
+      let input = {};
+      if (method === 'POST') {
+        try { input = JSON.parse(raw); } catch { fail(400, 'BAD_REQUEST', 'body is not valid JSON'); }
+      }
+
+      if (route === 'POST /v1/session') {
+        if (mode === 'off') fail(503, 'PAUSED', 'Turtle AI is paused; using this computer instead');
+        const cust = await customerFor(who.app, input?.licence);
+        ctx.account = accountHash(cust);
+        const plan = await resolvePlan(who.app, cust);
+        checkMode(mode, plan);
+        const exp = Math.floor(now() / 1000) + LIMITS.sessionSec;
+        const token = signSession(keys.session, { app: who.app, install: who.install, cust, plan, exp });
+        const bucket = bucketFor(plan, cust, now());
+        return json(200, {
+          token, expiresAt: new Date(exp * 1000).toISOString().replace('.000Z', 'Z'), plan,
+          credits: meter(bucket, await deps.usage.get(bucket.key)),
+        });
+      }
+
+      const sess = await session(event, who);
+      ctx.account = accountHash(sess.cust);
+      checkMode(mode, sess.plan);
+
+      if (route === 'GET /v1/usage') {
+        const bucket = bucketFor(sess.plan, sess.cust, now());
+        return json(200, { plan: sess.plan, credits: meter(bucket, await deps.usage.get(bucket.key)) });
+      }
+
+      const req = route === 'POST /v1/task' ? validateTask(who.app, input) : validateChat(who.app, input);
+      ctx.task = input.task;
+      const done = await rateLimit(who.install);
+      let r;
+      try {
+        r = await reserve(sess, req);
+      } catch (e) { await done(); throw e; }
+      ctx.model = req.modelKey;
+
+      if (route === 'POST /v1/task') {
+        try {
+          const out = await deps.bedrock.converse(bedrockRequest(req, r.model));
+          const s = await settle(r, out.inputTokens, out.outputTokens);
+          ctx = { ...ctx, ...s.usage };
+          return json(200, { text: out.text, model: req.modelKey, ...s });
+        } catch (e) {
+          await refund(r);
+          if (e instanceof HttpError) throw e;
+          ctx.bedrockError = e?.name;
+          fail(502, 'MODEL', 'the AI model did not answer; try again or use this computer');
+        } finally { await done(); }
+      }
+
+      // Streaming chat. The first Bedrock event is read before answering, so a model that fails up front
+      // (throttled, no access) gets a plain 502 the app can fall back on; later failures end with an error line.
+      let iter; let first;
+      try {
+        iter = deps.bedrock.stream(bedrockRequest(req, r.model))[Symbol.asyncIterator]();
+        first = await iter.next();
+      } catch (e) {
+        await refund(r);
+        await done();
+        ctx.bedrockError = e?.name;
+        fail(502, 'MODEL', 'the AI model did not answer; try again or use this computer');
+      }
+      const stream = (async function* chat() {
+        let inputTokens = 0; let outputTokens = 0; let settled = false; let sent = '';
+        try {
+          for (let step = first; !step.done; step = await iter.next()) {
+            const part = step.value;
+            if (part.text) { sent += part.text; yield `${JSON.stringify({ type: 'delta', text: part.text })}\n`; }
+            if (part.inputTokens !== undefined) { inputTokens = part.inputTokens; outputTokens = part.outputTokens; }
+          }
+          const s = await settle(r, inputTokens, outputTokens);
+          settled = true;
+          yield `${JSON.stringify({ type: 'done', model: req.modelKey, ...s })}\n`;
+          log({ ...ctx, status: 200, inputTokens, outputTokens, credits: s.usage.credits, ms: now() - started });
+        } catch (e) {
+          log({ ...ctx, status: 502, bedrockError: e?.name, ms: now() - started });
+          yield `${JSON.stringify({ type: 'error', error_code: 'MODEL', error: 'the AI model stopped answering; try again or use this computer' })}\n`;
+        } finally {
+          // Also runs when the app disconnects mid-reply. Charge what was used, never the whole reservation.
+          if (!settled) {
+            iter.return?.().catch?.(() => {});
+            if (inputTokens) await settle(r, inputTokens, outputTokens).catch(() => {});
+            else if (sent) await settle(r, req.inTokens, estimateTokens(sent)).catch(() => {});
+            else await refund(r);
+          }
+          await done();
+        }
+      })();
+      return { statusCode: 200, headers: { 'content-type': 'application/x-ndjson', 'cache-control': 'no-store' }, stream };
+    } catch (e) {
+      if (!(e instanceof HttpError)) {
+        log({ ...ctx, status: 500, error: e?.name || 'Error', ms: now() - started });
+        return json(500, { error_code: 'SERVER', error: 'server error' });
+      }
+      log({ ...ctx, status: e.status, error_code: e.code, ms: now() - started });
+      return errorBody(e);
+    } finally {
+      if (ctx.inputTokens !== undefined) log({ ...ctx, status: 200, ms: now() - started });
+    }
+  };
+}

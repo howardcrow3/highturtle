@@ -1,0 +1,14 @@
+{
+  "name": "highturtle-ai",
+  "version": "1.0.0",
+  "description": "Turtle AI: optional cloud AI (Amazon Bedrock) for Golden and CeeVee",
+  "private": true,
+  "type": "module",
+  "main": "src/handler.mjs",
+  "scripts": {
+    "test": "node --test test/ai.test.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
