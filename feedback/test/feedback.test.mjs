@@ -249,3 +249,8 @@ test('shared-key (HMAC) requests are retired: no install header means 401', asyn
   assert.equal(res.statusCode, 401);
   assert.equal(items.length, 0);
 });
+
+test('small-order install keys are refused (an all-zero key and signature would otherwise pass)', () => {
+  const z64 = '0'.repeat(64); const z128 = '0'.repeat(128);
+  assert.equal(verifyInstall('golden', z64, '1764379000', '{"licence":"x"}', z128), false);
+});

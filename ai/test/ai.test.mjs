@@ -331,3 +331,19 @@ test('pure helpers', () => {
   assert.equal(readGoldenLicence('nope', 'x'), null);
   assert.equal(readCeeveeLicence(goldenLicence(), raw32(ceeveeKeys.publicKey).toString('hex')), null);
 });
+
+test('small-order install keys are refused (they verify forged signatures)', async () => {
+  const { verifyInstall, isWeakInstallKey } = await import('../src/core.mjs');
+  const z64 = '0'.repeat(64); const z128 = '0'.repeat(128);
+  // This all-zero key and signature pass a plain Ed25519 check for some messages.
+  assert.equal(verifyInstall('golden', z64, '1764379000', '{"licence":"x"}', z128), false);
+  for (const k of [
+    '0000000000000000000000000000000000000000000000000000000000000000', '0000000000000000000000000000000000000000000000000000000000000080',
+    '0100000000000000000000000000000000000000000000000000000000000000', '0100000000000000000000000000000000000000000000000000000000000080',
+    'ecffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7f', 'ecffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff',
+    'c7176a703d4dd84fba3c0b760d10670f2a2053fa2c39ccc64ec7fd7792ac037a', 'c7176a703d4dd84fba3c0b760d10670f2a2053fa2c39ccc64ec7fd7792ac03fa',
+    '26e8958fc2b227b045c3f489f2ef98f0d5dfac05d3c63339b13802886d53fc05', '26e8958fc2b227b045c3f489f2ef98f0d5dfac05d3c63339b13802886d53fc85',
+    'eeffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7f',
+  ]) assert.equal(isWeakInstallKey(k), true, k);
+  assert.equal(isWeakInstallKey(installHex), false);
+});
