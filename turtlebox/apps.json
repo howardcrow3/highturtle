@@ -27,7 +27,26 @@
     "url": "/ceevee/",
     "on_sale": true,
     "price_id": "pri_01m7h6mzqfxxp3y3b2vdr9zhfj",
-    "success_url": "https://turtlebox.studio/checkout/?done=ceevee"
+    "success_url": "https://turtlebox.studio/checkout/?done=ceevee",
+    "plans_title": "Add-on: Turtle AI for CeeVee",
+    "plans_line": "Optional Turtle AI add-on",
+    "plans_note": "An optional add-on to the CeeVee purchase, not included in the $19.99 price. It adds Turtle AI, faster cloud AI for stronger resumes and cover letters, with 1,000 credits a month. CeeVee keeps working with its built-in model without it. Golden’s Turtle AI add-on already covers CeeVee, so you only need one.",
+    "plans": [
+      {
+        "label": "Monthly",
+        "price": "$4.97",
+        "per": "a month",
+        "price_id": "pri_01m8j4c3byb4pfzczqvbz8c6ay",
+        "success_url": "https://turtlebox.studio/checkout/?done=ceevee"
+      },
+      {
+        "label": "Yearly",
+        "price": "$49.97",
+        "per": "a year",
+        "price_id": "pri_01m8j4db5nr63ne855jrkadjc5",
+        "success_url": "https://turtlebox.studio/checkout/?done=ceevee"
+      }
+    ]
   },
   {
     "slug": "golden",
@@ -43,23 +62,23 @@
     "on_sale": true,
     "price_id": "pri_01m7h6qqb0y4f9r6mftw05y772",
     "success_url": "https://turtlebox.studio/checkout/?done=golden",
-    "plans_title": "Add-on: automatic bank updates (coming soon)",
-    "plans_line": "Optional add-on for automatic bank updates (coming soon)",
-    "plans_note": "An optional add-on to the Golden purchase, not included in the $39.99 price. It adds automatic bank and card updates through Plaid, which aren't available yet. Until they are, you import statements the same way as without the add-on.",
+    "plans_title": "Add-on: Turtle AI",
+    "plans_line": "Optional Turtle AI add-on",
+    "plans_note": "An optional add-on to the Golden purchase, not included in the $39.99 price. It adds Turtle AI, faster cloud AI that you can choose in place of the built-in model, with 1,000 credits a month shared by Golden and CeeVee. It also includes automatic bank and card updates through Plaid when they arrive; until then you import statements as usual.",
     "plans": [
       {
         "label": "Monthly",
         "price": "$9.97",
         "per": "a month",
-        "price_id": "",
+        "price_id": "pri_01m7h71ez1v1pen447723fmeje",
         "success_url": "https://turtlebox.studio/checkout/?done=golden",
         "price_id_var": "GOLDEN_PLAID_PRICE_ID"
       },
       {
         "label": "Yearly",
-        "price": "$100",
+        "price": "$99.97",
         "per": "a year",
-        "price_id": "",
+        "price_id": "pri_01m80z3yfw7nada5c72mp1an4j",
         "success_url": "https://turtlebox.studio/checkout/?done=golden",
         "price_id_var": "GOLDEN_PLAID_ANNUAL"
       }

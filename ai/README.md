@@ -20,8 +20,8 @@ Plan and pricing: the "Turtle AI" plan document. Infrastructure: `template.yaml`
 
 | Plan | Paddle prices | Gives |
 | --- | --- | --- |
-| Turtle AI | Golden auto-update add-on, $9.97/month and $99.97/year (`GOLDEN_PLAID_PRICE_ID`, `GOLDEN_PLAID_ANNUAL`; the old $100/year price also counts) | Plaid bank updates in Golden + 1,000 cloud credits a month for Golden and CeeVee |
-| Turtle AI for CeeVee | $4.97/month and $49.97/year (`TURTLE_AI_CEEVEE_PRICE_IDS`) | 1,000 cloud credits a month, CeeVee only |
+| Turtle AI | Golden add-on, $9.97/month `pri_01m7h71ez1v1pen447723fmeje` and $99.97/year `pri_01m80z3yfw7nada5c72mp1an4j` (`GOLDEN_PLAID_PRICE_ID`, `GOLDEN_PLAID_ANNUAL`) | Plaid bank updates in Golden + 1,000 cloud credits a month for Golden and CeeVee |
+| Turtle AI for CeeVee | $4.97/month `pri_01m8j4c3byb4pfzczqvbz8c6ay` and $49.97/year `pri_01m8j4db5nr63ne855jrkadjc5`, on the CeeVee product (`TURTLE_AI_CEEVEE_PRICE_IDS`) | 1,000 cloud credits a month, CeeVee only |
 | Trial | none | 50 credits, once per Paddle customer |
 
 The account is the **Paddle customer id**. The service finds it from the app's licence:

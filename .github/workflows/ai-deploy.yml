@@ -8,7 +8,7 @@ name: Turtle AI service deploy
 # Repository variables (all optional except the Golden add-on prices, which already exist):
 #   GOLDEN_PLAID_PRICE_ID, GOLDEN_PLAID_ANNUAL   Golden add-on = Turtle AI, monthly and yearly
 #   TURTLE_AI_EXTRA_PRICE_IDS                    more prices that count as Turtle AI, e.g. the old $100/year one
-#   TURTLE_AI_CEEVEE_PRICE_IDS                   Turtle AI for CeeVee prices, once created in Paddle
+#   TURTLE_AI_CEEVEE_PRICE_IDS                   Turtle AI for CeeVee prices (default: $4.97/month and $49.97/year)
 #   GOLDEN_LICENSE_PUBKEY, CEEVEE_LICENSE_PUBKEY licence public keys (defaults: the keys the apps ship with)
 
 on:
@@ -52,8 +52,8 @@ jobs:
           aws-region: ${{ env.AWS_REGION }}
       - name: Deploy
         env:
-          GOLDEN_PRICES: ${{ vars.GOLDEN_PLAID_PRICE_ID }},${{ vars.GOLDEN_PLAID_ANNUAL }},${{ vars.TURTLE_AI_EXTRA_PRICE_IDS }}
-          CEEVEE_PRICES: ${{ vars.TURTLE_AI_CEEVEE_PRICE_IDS }}
+          GOLDEN_PRICES: ${{ vars.GOLDEN_PLAID_PRICE_ID || 'pri_01m7h71ez1v1pen447723fmeje' }},${{ vars.GOLDEN_PLAID_ANNUAL || 'pri_01m80z3yfw7nada5c72mp1an4j' }},${{ vars.TURTLE_AI_EXTRA_PRICE_IDS }}
+          CEEVEE_PRICES: ${{ vars.TURTLE_AI_CEEVEE_PRICE_IDS || 'pri_01m8j4c3byb4pfzczqvbz8c6ay,pri_01m8j4db5nr63ne855jrkadjc5' }}
           GOLDEN_PUB: ${{ vars.GOLDEN_LICENSE_PUBKEY || 'ofH9FJZB5YRcB5rMcdfzcT3BQzaopuqblrj0bFquEg0' }}
           CEEVEE_PUB: ${{ vars.CEEVEE_LICENSE_PUBKEY || '425825fea3f127966fe6038b40d17779aac03560a6c9501fb95ba0d55435472a' }}
         run: |
