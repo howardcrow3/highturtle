@@ -41,9 +41,22 @@ const header = (event, name) => {
 // Per-install signing: the app makes its own Ed25519 key; x-ht-install is the 32-byte public key in hex.
 // Signed text: `<app>.<install>.<timestamp>.<raw body>`.
 const SPKI_ED25519_PREFIX = Buffer.from('302a300506032b6570032100', 'hex');
+// Ed25519 public keys of small order verify forged signatures (all zeros, for one), so they are refused. A key is
+// small order exactly when its y coordinate is one of these five values; y >= p is a non-canonical encoding.
+const ED_P = 2n ** 255n - 19n;
+const yOf = (hex) => BigInt(`0x${Buffer.from(hex, 'hex').reverse().toString('hex')}`) & ((1n << 255n) - 1n);
+const SMALL_ORDER_Y = new Set([0n, 1n, ED_P - 1n,
+  yOf('c7176a703d4dd84fba3c0b760d10670f2a2053fa2c39ccc64ec7fd7792ac037a'),
+  yOf('26e8958fc2b227b045c3f489f2ef98f0d5dfac05d3c63339b13802886d53fc05')]);
+export function isWeakInstallKey(hex) {
+  const y = yOf(hex);
+  return y >= ED_P || SMALL_ORDER_Y.has(y);
+}
+
 export function verifyInstall(app, install, timestamp, rawBody, sigHex) {
   if (typeof install !== 'string' || !/^[0-9a-f]{64}$/i.test(install)) return false;
   if (typeof sigHex !== 'string' || !/^[0-9a-f]{128}$/i.test(sigHex)) return false;
+  if (isWeakInstallKey(install)) return false;
   try {
     const key = createPublicKey({ key: Buffer.concat([SPKI_ED25519_PREFIX, Buffer.from(install, 'hex')]), format: 'der', type: 'spki' });
     return verify(null, Buffer.from(`${app}.${install.toLowerCase()}.${timestamp}.${rawBody}`), key, Buffer.from(sigHex, 'hex'));
