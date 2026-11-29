@@ -1,0 +1,24 @@
+name: Paddle prices (list, read-only)
+
+# Prints every active Paddle product and price ID as notices, so new prices can be wired into the site and
+# services. Reads only; never creates, edits or deletes anything in Paddle. Run by hand.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  list:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: List prices
+        env:
+          PADDLE_API_KEY: ${{ secrets.PADDLE_API_KEY }}
+        run: node billing/scripts/list-prices.mjs
