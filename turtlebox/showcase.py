@@ -11,7 +11,8 @@ def e(s):
 
 
 SIZES = {  # width, height of each file, so the browser can reserve space before the image loads
-    "backer-jobs": (1200, 760), "backer-run": (1200, 760),
+    "backer-jobs": (1200, 760), "backer-run": (1200, 760), "backer-job": (1200, 760), "backer-nas": (1200, 760),
+    "backer-assistants": (1200, 760),
 }
 for _k in ["ceevee-jobs", "ceevee-documents", "ceevee-inbox", "ceevee-applications",
            "golden-overview", "golden-plan", "golden-whatif", "golden-retirewhen", "golden-ss", "golden-sankey", "golden-roth",
@@ -20,10 +21,16 @@ for _k in ["ceevee-jobs", "ceevee-documents", "ceevee-inbox", "ceevee-applicatio
 
 SCREENS = {
     "backer": [
-        ("backer-jobs", "Backer's Jobs screen listing four backup jobs with their status, schedule and next run.",
+        ("backer-jobs", "Backer's Jobs screen listing five backup jobs with their status, schedule and next run, and a notice that three deleted files are waiting for review.",
          "Every backup job on one screen: what it copies, when it runs next, and whether it needs you."),
-        ("backer-run", "A Backer run summary with counts of copied, unchanged, skipped and excluded files and two items that need attention.",
+        ("backer-run", "A Backer run summary with counts of copied, unchanged, skipped, excluded and unreadable files, the items that need attention and per-folder numbers.",
          "After each run, a plain summary of what was copied and anything Backer couldn't copy, with the reason."),
+        ("backer-job", "A Backer job page with its folders, exclude patterns, a weekly integrity check that found every file intact, and the run history.",
+         "Each job shows what it leaves out, how its last integrity check went and how every run went."),
+        ("backer-nas", "The NAS step of Backer's new-job wizard, connecting to a NAS over SMB with SFTP and NFS as the other choices.",
+         "Connect straight to your NAS over SMB, SFTP or NFS, or use a share you've already mounted."),
+        ("backer-assistants", "Backer's AI assistants settings with one approved assistant, one waiting for approval, the setup snippet and the About details.",
+         "Optional AI assistant access: nothing connects until you allow it. About has the details support needs."),
     ],
     "ceevee": [
         ("ceevee-jobs", "CeeVee's Jobs screen listing six matching jobs with a match score and people you know at each company.",
@@ -135,21 +142,23 @@ def feature_groups(groups, indent="      "):
 
 BACKER_FEATURES = [
     ("Backing up", [
-        ("To a NAS you own", "Copies to a shared folder on a Synology or any other NAS over SMB or NFS. No cloud and no account."),
-        ("On a schedule or on demand", "Daily, weekly or every few hours. If your computer was asleep, Backer catches up when it wakes."),
+        ("To a NAS you own", "Connects straight to a Synology or any other NAS over SMB, SFTP or NFS, or uses a share you've already mounted. No cloud and no account."),
+        ("On your schedule", "Every few minutes or hours, daily, on the weekdays you pick, or monthly. If your computer was asleep, Backer catches up when it wakes."),
+        ("Or as you work", "Backer can watch your folders and back up a couple of minutes after changes stop, with a full check once a day in case anything was missed."),
         ("Big libraries", "Handles 100,000+ files and copies only what is new or changed, so later runs are quick."),
-        ("Only what you want", "Leave out files over a size limit, and skip system junk such as thumbnails and temporary files."),
+        ("Only what you want", "Leave out files with patterns such as *.tmp or node_modules/, and skip files over a size limit. System junk such as .DS_Store and Thumbs.db is left out for you."),
     ]),
     ("Keeping copies safe", [
         ("Checked as it copies", "Each file is written to a temporary name, checked against your original, and only then given its real name."),
-        ("Never deletes without asking", "When you delete something on your computer, Backer lists it under Deleted files and waits for you to decide."),
-        ("The right place every time", "Backer marks the backup folder on the NAS, so it won't write into the wrong share if a drive changes."),
-        ("Verify", "Compares what is on the NAS with your originals, so you know every photo and video arrived intact."),
+        ("Never deletes without asking", "When you delete something on your computer, it stays on the NAS and appears under Deleted files. Nothing is removed until you pick it and confirm."),
+        ("The right place every time", "Backer marks the backup folder on the NAS, so it won't write into the wrong place if a share isn't connected."),
+        ("Regular integrity checks", "Weekly, monthly or whenever you ask, Backer reads every copy back from the NAS and compares it with the checksum saved at backup time. It only reads, so nothing on the NAS changes."),
     ]),
     ("Day to day", [
-        ("Clear run summaries", "See what was copied, what was skipped and why, for each folder. Export the log as a CSV file."),
-        ("Browse and restore", "Find a file in your backup and copy it back. Restore keeps working even after the trial ends."),
-        ("Stays out of the way", "Lives in the menu bar on a Mac and in the system tray on Windows."),
-        ("Optional AI assistant integration", "A local MCP server lets an AI assistant you approve check on Backer. It is off by default."),
+        ("Tells you when something's wrong", "If the NAS can't be reached, Backer tries again and then lets you know. It can also alert you when a job has gone a set number of days without a good backup."),
+        ("Clear run summaries", "See what was copied, what was skipped and why, for each folder. Search the file log or export it as a CSV file."),
+        ("Browse and restore", "Find files in your backup and copy them back to where they came from or to another folder. Backer asks before replacing anything, and restore keeps working after the trial ends."),
+        ("A calm, clear app", "A fresh Turtlebox design with light and dark themes, status you can read at a glance, and an About page in Settings with the details support needs."),
+        ("Stays out of the way", "Lives in the menu bar on a Mac and in the system tray on Windows. Closing the window keeps backups running."),
     ]),
 ]
