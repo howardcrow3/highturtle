@@ -3,7 +3,7 @@ and backer/build.py (Backer). Not published (the deploy skips *.py).
 
 Screenshots live in turtlebox/assets/screens/. They show sample data with made-up names, never a real person's data."""
 
-import html
+import hashlib, html, os
 
 
 def e(s):
@@ -93,6 +93,20 @@ CAROUSEL_JS = """<script>
 </script>"""
 
 
+SCREENS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets", "screens")
+
+
+def shot_url(key):
+    """URL of a screenshot with a short hash of its contents, so a replaced image is fetched again instead of served
+    from a browser or CDN cache (assets are cached for an hour)."""
+    path = os.path.join(SCREENS_DIR, key + ".webp")
+    try:
+        v = hashlib.sha256(open(path, "rb").read()).hexdigest()[:8]
+    except OSError:
+        return f"/assets/screens/{key}.webp"
+    return f"/assets/screens/{key}.webp?v={v}"
+
+
 def gallery(slug, name, heading_id="screens-h"):
     """A screenshot carousel: one screen at a time with its caption, big arrows on each side, dots and a count. Without JavaScript it
     is a row you can scroll sideways. Each image links to the full-size file."""
@@ -103,8 +117,8 @@ def gallery(slug, name, heading_id="screens-h"):
         lazy = "" if i == 0 else ' loading="lazy"'
         slides.append(
             f'<li class="car-slide"><figure class="shot">'
-            f'<a class="shot-link" href="/assets/screens/{key}.webp">'
-            f'<img src="/assets/screens/{key}.webp" width="{w}" height="{h}" alt="{e(alt)}"{lazy} decoding="async"></a>'
+            f'<a class="shot-link" href="{shot_url(key)}">'
+            f'<img src="{shot_url(key)}" width="{w}" height="{h}" alt="{e(alt)}"{lazy} decoding="async"></a>'
             f'<figcaption>{e(cap)}</figcaption></figure></li>')
     dots = "".join(f'<button type="button" class="car-dot" data-car-dot aria-label="Screen {i + 1}: {e(c)}"></button>'
                    for i, (_, _, c) in enumerate(shots))
