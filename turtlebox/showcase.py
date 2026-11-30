@@ -15,7 +15,7 @@ SIZES = {  # width, height of each file, so the browser can reserve space before
     "backer-assistants": (1200, 760),
 }
 for _k in ["ceevee-chat", "ceevee-jobs", "ceevee-tailor", "ceevee-jobtypes", "ceevee-documents", "ceevee-inbox", "ceevee-applications", "ceevee-network", "ceevee-dark",
-           "golden-overview", "golden-plan", "golden-whatif", "golden-retirewhen", "golden-ss", "golden-sankey", "golden-roth",
+           "golden-overview", "golden-business", "golden-plan", "golden-whatif", "golden-retirewhen", "golden-ss", "golden-sankey", "golden-roth",
            "golden-transactions"]:
     SIZES[_k] = (1600, 1000)
 
@@ -53,22 +53,24 @@ SCREENS = {
          "A light and a dark theme, and the same screens in both."),
     ],
     "golden": [
-        ("golden-overview", "Golden's Overview with a getting-started checklist, this month's income, spending and savings, and net worth by account.",
-         "Your household at a glance: what came in this month, what you kept, and what you're worth."),
-        ("golden-plan", "Golden's retirement plan: an 86% chance the money lasts to 95, a fan chart of outcomes and a histogram of final balances.",
+        ("golden-overview", "Golden's Overview with this month's income, spending and savings, notes on what stood out last month, a month-close summary and net worth.",
+         "Your household at a glance: what came in this month, what you kept, what stood out, and what you're worth."),
+        ("golden-business", "Golden's business taxes: the next quarterly estimated payment with the safe harbor and payments already made, and a Schedule C summary by line.",
+         "Run a small business from the same accounts? See its Schedule C and the next quarterly tax payment, with what you've already paid."),
+        ("golden-plan", "Golden's retirement plan: an 89% chance the money lasts to 95, a fan chart of outcomes and a histogram of final balances.",
          "The chance your money lasts, with the range of good and rough outcomes."),
-        ("golden-whatif", "Golden's What if screen showing the plan dropping from 86% to 79% if one partner retires at 60.",
+        ("golden-whatif", "Golden's What if screen showing the plan moving from 89% to 84% if one partner retires at 58.",
          "Ask “what if” in plain words and see the plan before and after the change."),
         ("golden-retirewhen", "Golden's safe spending and earliest retirement age results, with the chance of success at each age.",
          "How much you could spend each year, and the earliest age you could retire."),
-        ("golden-ss", "Golden's Social Security table comparing claiming at 62, 64, 67 and 70, with break-even ages.",
+        ("golden-ss", "Golden's Social Security table comparing claiming at every age from 62 to 70, with what's left for heirs and the chance the plan works.",
          "Compare Social Security claiming ages, and see when waiting pays off."),
-        ("golden-sankey", "Golden's flow chart of where a year's money goes, with heads-ups and milestones below it.",
+        ("golden-sankey", "Golden's flow chart of where a year's money goes, with milestones and the extra a Solo 401(k) or SEP IRA could save.",
          "Where the money goes in each year of the plan, and the milestones along the way."),
-        ("golden-roth", "Golden's Roth conversion table comparing no conversions with three conversion strategies.",
+        ("golden-roth", "Golden's Roth conversion table comparing no conversions with filling the 12%, 22% and 24% brackets and staying under the Medicare surcharge.",
          "Compare Roth conversion strategies by tax paid, what's left for heirs and the chance the plan works."),
-        ("golden-transactions", "Golden's Transactions list with dates, payees, accounts, amounts and categories.",
-         "Every transaction from your statements, sorted into categories you can fix in one click."),
+        ("golden-transactions", "Golden's Transactions list with categories, notes, splits and a Personal or Business side for each line.",
+         "Every transaction from your statements, sorted into categories and sides you can fix in one click."),
     ],
 }
 

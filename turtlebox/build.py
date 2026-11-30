@@ -180,7 +180,7 @@ HOW_TO_BUY = """  <section class="section" aria-labelledby="buying-h">
     <div class="wrap">
       <h2 id="buying-h">How buying works</h2>
       <ul class="points">
-        <li><h3>Pay once</h3><p>Each app has a one-time price. Golden also has an optional add-on for automatic bank updates (coming soon), $9.97 a month or $100 a year. It is not part of the one-time price, and you pay for it on top of Golden.</p></li>
+        <li><h3>Pay once</h3><p>Each app has a one-time price. Golden also has an optional Turtle AI add-on, $9.97 a month or $99.97 a year. It is not part of the one-time price, and you pay for it on top of Golden.</p></li>
         <li><h3>Key by email</h3><p>Your license key arrives by email a few minutes after checkout. It is also in <a href="/account/">your account</a> when you sign in with Google.</p></li>
         <li><h3>14 days to change your mind</h3><p>Paddle, our Merchant of Record, takes payment and adds any tax. Ask for a refund within 14 days. <a href="/refund.html">Refund policy</a></p></li>
       </ul>
@@ -277,7 +277,8 @@ APP_PAGES = {
         "features": [
             ("Your books", [
                 ("Statements in, books out", "Import CSV, OFX or text PDF statements one at a time, a whole folder at once, or from a folder Golden watches. Each import is checked against the closing balance the statement prints."),
-                ("Categories that learn", "Fix a category once and Golden remembers that merchant. The built-in model suggests categories for lines it hasn't seen, and transfers between your own accounts never count as spending."),
+                ("Counted once, never twice", "Import the same month as CSV and OFX, or a statement that overlaps the last one, and each line still counts once. Transfers between your accounts, card payments, refunds and trades inside an investment account are never counted as spending or income."),
+                ("Categories that learn", "Fix a category once and Golden remembers that merchant. The built-in model suggests categories for lines it hasn't seen."),
                 ("Ask in plain words", "Ask “what did we spend on groceries last quarter?” and get an answer taken only from your own books."),
                 ("Month close", "Check a finished month, read a short summary, and lock it so nothing changes by accident. Reopen it if you need to."),
                 ("Paystubs and withholding", "Paste a paystub to add pay to the plan, and check whether enough tax is being taken out of each paycheck."),
@@ -289,6 +290,13 @@ APP_PAGES = {
                 ("Debts and goals", "Compare paying debts off by highest rate or smallest balance, see what extra money saves, and track savings goals against their dates."),
                 ("Net worth over time", "Everything you own and owe, a month-end history, and a 12-month forecast of where you're headed."),
             ]),
+            ("Personal and business", [
+                ("One set of books, two sides", "Run a small business from the same accounts? Turn on the business side, mark a business account or a single line, and switch Overview, Budgets, Safe to spend, Ask and exports between Personal, Business and All. Personal plus Business always adds up to All."),
+                ("Mixed spending, sorted", "Golden remembers which side each merchant belongs on, asks about lines that look like business, and splits one purchase across both sides by amount or by a share you save. Owner draws count as transfers, not income."),
+                ("Schedule C summary", "Business income and expenses by Schedule C line, with business meals at 50%, ready for you or your tax preparer."),
+                ("Quarterly estimated tax", "The next 1040-ES payment and its due date, using the safe harbor from last year's tax, the withholding on your paystubs and the payments you've already made."),
+                ("Your books feed the plan", "Use your real business profit and personal spending as the starting point for the retirement plan, in one click."),
+            ]),
             ("Your retirement", [
                 ("When you could retire", "The earliest age that meets the success target you choose, for each of you, with milestones such as your FI number, Coast FI, Social Security, Medicare and required withdrawals."),
                 ("The chance it lasts", "Thousands of market paths drawn from historical returns, with a fan chart of good and rough outcomes. Backtest the plan against real past markets."),
@@ -297,7 +305,8 @@ APP_PAGES = {
                 ("A score for your plan", "A checklist of what's missing and warnings where the plan may be less accurate than it looks."),
             ]),
             ("Taxes", [
-                ("Federal and state income tax", "Including the alternative minimum tax, the SALT cap, investment income tax, the senior deductions, and Social Security taxed by the IRS rules."),
+                ("Federal, state and local income tax", "Every state, with its own rules for pensions, military retired pay, Social Security and extra deductions at 65, plus city and county taxes such as every Maryland and Indiana county, New York City and Yonkers."),
+                ("The federal details", "The alternative minimum tax, the SALT cap, investment income tax, the senior deductions, and Social Security taxed by the IRS rules."),
                 ("Roth conversions", "Compare fixed or bracket-filling conversions side by side, including ones sized to stay under the first Medicare surcharge."),
                 ("Medicare and required withdrawals", "Medicare premiums with the two-year income lookback, required minimum distributions, and giving straight from an IRA."),
                 ("Gains and subsidies", "How much gain you can take at 0% tax, and where the health insurance subsidy cliff sits."),
@@ -307,24 +316,26 @@ APP_PAGES = {
                 ("Ask “what if”", "Type “what if we both retire at 62” and see the plan with and without the change. Save scenarios and compare up to three."),
                 ("When to claim Social Security", "Outcomes for each claiming age, and the age where waiting pays off."),
                 ("Home and family", "Rent or buy, paying off the mortgage, downsizing, and children's childcare, college and tax credit."),
-                ("Health care", "Estimates for health care and long-term care costs that you can adjust."),
+                ("Health care", "Estimates for health care and long-term care costs that you can adjust, with long-term care prices for your state."),
                 ("Investments and estate", "A check-up of your mix, fees and concentration, plus estate tax, the inherited IRA ten-year rule, early-withdrawal plans and donor-advised fund bunching."),
             ]),
             ("Your data", [
-                ("Encrypted on your computer", "The database and a document vault for tax forms and statements are encrypted, with the key in your computer's keychain."),
-                ("Private by default", "A Privacy page lists every outside service and what it would send. Nothing leaves your computer unless you turn it on."),
+                ("Encrypted on your computer", "The database is encrypted, with the key in your computer's keychain. Private by default: a Privacy page lists every outside service and what it would send, and nothing leaves your computer unless you turn it on."),
+                ("A document vault that reads", "Keep tax forms, statements and receipts in the encrypted vault, including scans and phone photos. Golden reads them with your computer's own text recognition, so nothing is sent anywhere, and matches each receipt to the charge it paid for, tip included."),
                 ("Hide amounts", "One click hides dollar amounts when you share your screen."),
                 ("Reports and plan files", "Save a printable plan report with CSV and JSON data, or share your plan as a file."),
-                ("AI that stays home", "The built-in AI model runs on your computer. AI assistants you connect get read-only access, so they can look at your plan but never change it."),
+                ("AI that stays home", "The built-in AI model runs on your computer. Turtle AI, a faster cloud model, is an optional add-on used only after you choose it. AI assistants you connect get read-only access, so they can look at your plan but never change it."),
                 ("Two people, one plan", "Every account and income belongs to one of you or to both, including pensions, employer match and HSA."),
             ]),
         ],
         "facts": [
-            ("Price", "$39.99 once for Golden. Automatic bank updates through Plaid (coming soon) are a separate add-on, not included: $9.97 a month or $100 a year on top of the $39.99."),
-            ("Trial", "14 days with every feature."),
-            ("Computers", "A Mac with Apple silicon running macOS 13 or newer, or Windows 11 (64-bit)."),
+            ("Price", "$39.99 once for Golden. One license is for up to 2 of your computers."),
+            ("Add-on", "Turtle AI is optional and not included in the $39.99: $9.97 a month or $99.97 a year on top, renewing until you cancel. It adds faster cloud AI and, when they arrive, automatic bank and card updates through Plaid."),
+            ("Trial", "14 days with every feature, no account and no card."),
+            ("Computers", "A Mac with Apple silicon running macOS 13 or newer, or Windows 10 or 11 (64-bit)."),
             ("Where it works", "United States households. Five states' income tax (AR, MD, MN, NY and VT) is approximate for now."),
-            ("What goes over the internet", "Update and license checks only. Automatic bank updates through Plaid are coming soon. When they arrive they will be optional, part of the paid add-on."),
+            ("What goes over the internet", "Update and license checks only, unless you turn on something that needs more, such as Turtle AI. Your statements and plan never leave your computer on their own."),
+            ("Before you rely on it", "Golden is an educational planning tool, not tax, legal or investment advice. You accept its terms when you first open it."),
         ],
         "help": "",
         # Golden's installers are the rolling "nightly" release on GitHub. Their names carry the build number, so
