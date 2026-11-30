@@ -53,6 +53,8 @@ html[data-os="mac"] .dl-win .btn:hover, html[data-os="win"] .dl-mac .btn:hover {
 .cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-xl); }
 .cols p { margin-top: var(--space-xs); max-width: 34em; }
 .prose { display: grid; gap: var(--space-sm); max-width: 34em; }
+.cols .prose { align-content: start; }
+.cols .prose ul { margin: 0; padding-left: 1.3em; display: grid; gap: var(--space-xs); }
 ol.steps { margin: 0; padding-left: 1.3em; display: grid; gap: var(--space-xs); max-width: 34em; }
 .kbd { font-weight: 500; color: var(--ink); border: 1px solid var(--border-control); border-radius: 4px; padding: 0 0.4em; white-space: nowrap; }
 

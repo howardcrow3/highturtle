@@ -17,7 +17,7 @@ import json, os, re, shutil, sys, urllib.parse
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 OUT = os.path.join(ROOT, "turtlebox")
-V = "bk4"
+V = "bk5"
 sys.path.insert(0, os.path.join(ROOT, "legal"))
 from site_legal import footer_block, todo, PADDLE_FOOTNOTE  # policy links and legal name (Paddle requirements)
 sys.path.insert(0, OUT)
@@ -124,12 +124,12 @@ INDEX = '''
       <img class="app-icon app-icon-lg" src="/assets/icons/backer.svg" width="88" height="88" alt="">
       <h1 class="app-title">Backer</h1>
       <p class="app-headline">Back up your photos and videos.</p>
-      <p class="lede">Backer copies your photo and video folders from a Mac or PC to a Synology or other NAS you own, on a schedule or on demand. <strong>It never deletes anything on the NAS without asking.</strong> No cloud, no subscription.</p>
+      <p class="lede">Backer copies your photo, video and other folders from a Mac or PC to a Synology or other NAS you own, on a schedule, as files change or on demand. It checks every copy and lets you know if something goes wrong. <strong>It never deletes anything on the NAS without asking.</strong> No cloud, no subscription.</p>
       <div class="app-row-meta"><p class="status status-live">On sale</p><p class="app-kind">Photo and video backup &middot; a Turtlebox app</p></div>
 
       <div class="buy">
         <a class="btn btn-buy" href="{{CHECKOUT_URL}}" data-paddle-buy>Buy Backer &middot; {{PRICE}}</a>
-        <p class="buy-note">One-time purchase. One license key covers every 1.x version, on macOS and Windows. <a href="#pricing">What you get</a></p>
+        <p class="buy-note">One-time purchase. One license key covers every 1.x version on two computers, Mac or Windows. <a href="#pricing">What you get</a></p>
       </div>
 
       <h2 class="try-h">Not sure yet? Try it free for 14 days.</h2>
@@ -143,7 +143,7 @@ INDEX = '''
         </div>
         <div class="dl dl-win">
           <h2>Windows <span class="rec">For this computer</span></h2>
-          <p class="req">Windows 64-bit</p>
+          <p class="req">Windows 10 or 11 · 64-bit</p>
           <p class="note">The installer is not code-signed yet, so Windows may warn you. <a href="#install">What to expect</a>.</p>
           <a class="btn" href="{{BASE_URL}}/download/Backer-Windows-x64-setup.exe">Download for Windows</a>
           <p class="file">Backer-Windows-x64-setup.exe</p>
@@ -162,6 +162,30 @@ INDEX = '''
       '''+ feature_groups(BACKER_FEATURES) + '''
     </div></section>
 
+    <section class="section" id="assistants" aria-labelledby="assistants-h"><div class="wrap">
+      <h2 id="assistants-h">Works with AI assistants, if you want it to</h2>
+      <div class="cols">
+        <div class="prose">
+          <p>Backer includes a local <abbr title="Model Context Protocol">MCP</abbr> server, so an AI assistant on your computer, such as Claude Desktop, can check on your backups and run them for you. Ask &ldquo;did last night&rsquo;s photo backup work?&rdquo; or &ldquo;pause the video job until Monday&rdquo;.</p>
+          <p>It is opt-in. Add Backer to your assistant from <span class="kbd">Settings</span>, then <span class="kbd">AI assistants</span>, and nothing gets an answer until you click <span class="kbd">Allow</span> for that program. You can revoke it any time. Everything stays on your computer.</p>
+        </div>
+        <div class="prose">
+          <h3>An approved assistant can</h3>
+          <ul>
+            <li>List your jobs, read run summaries and logs, and test the NAS connection</li>
+            <li>Run, pause and resume jobs, and change their schedules</li>
+            <li>Ask you to set up a new job, where you choose the folders, NAS and times</li>
+          </ul>
+          <h3>It can&rsquo;t</h3>
+          <ul>
+            <li>Delete anything on your NAS</li>
+            <li>Choose or change which folders are backed up, or where they go</li>
+          </ul>
+          <p class="fine">Included in the Mac and Windows downloads on this page.</p>
+        </div>
+      </div>
+    </div></section>
+
     <section class="section" id="pricing" aria-labelledby="pricing-h"><div class="wrap">
       <h2 id="pricing-h">Pricing</h2>
       <div class="price">
@@ -170,13 +194,14 @@ INDEX = '''
           <p class="amount"><strong>{{PRICE}}</strong> once, in US dollars. Any sales tax or VAT is added at checkout.</p>
           <ul>
             <li><strong>One key covers all 1.x versions.</strong> No subscription.</li>
+            <li><strong>Use it on two computers,</strong> any mix of Mac and Windows.</li>
             <li><strong>14-day free trial</strong> with every feature.</li>
             <li>After the trial, backups stop. Your history, Verify and restore keep working.</li>
           </ul>
           <h3 style="margin-top:var(--space-md)">What you get</h3>
           <ul>
             <li>A license key by email, right after you buy</li>
-            <li>Backer for macOS (Apple silicon) and Windows 64-bit</li>
+            <li>Backer for macOS (Apple silicon) and Windows 10 or 11 (64-bit)</li>
             <li>Every 1.x update, delivered in the app</li>
             <li>Email support at {{SUPPORT_EMAIL}}</li>
           </ul>
@@ -443,7 +468,7 @@ def notes_body(rels):
             + "".join(rows) + '<a class="btn" href="/backer/">Back to Backer</a></main>')
 
 PAGES = [  # file, title, description, body, extra script, noindex
-    ("index.html", "Backer photo and video backup", "Backer backs up your photos and videos from a Mac or PC to a NAS on a schedule or on demand. It never deletes anything on the NAS without asking. No cloud, no subscription.", INDEX, VERSION_JS, False),
+    ("index.html", "Backer photo and video backup", "Backer backs up your photos, videos and other folders from a Mac or PC to a NAS over SMB, SFTP or NFS, on a schedule, as files change or on demand. It never deletes anything on the NAS without asking. No cloud, no subscription.", INDEX, VERSION_JS, False),
     ("thanks.html", "Thanks for buying Backer", "", THANKS, "", True),
     ("releases.html", "Backer releases and downloads", "Every Backer release with download links for macOS and Windows.", None, "", False),
     ("notes.html", "Backer release notes", "What changed in each version of Backer.", None, "", False),
