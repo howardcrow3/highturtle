@@ -218,24 +218,42 @@ APP_PAGES = {
     "ceevee": {
         "title": "CeeVee job search app",
         "h1": "Run your job search from your own computer.",
-        "lede": "CeeVee keeps your resume, the jobs you are tracking and your applications in one place on your computer. Its AI model runs on your computer too, so there is no AI account or key to set up.",
+        "lede": "CeeVee keeps your resume, the jobs you are tracking and your applications in one place on your computer. It finds jobs, writes a resume and cover letter for each, tracks replies in your email and helps you reach the people who can help. Its AI model runs on your computer too, so there is no AI account or key to set up.",
         "features": [
-            ("Getting ready", [
-                ("Your profile, once", "Drop in your resume, your LinkedIn profile PDF or your LinkedIn data export. CeeVee builds your profile from it and shows what it found before saving anything."),
-                ("Jobs that fit", "CeeVee searches for new jobs in the categories you pick while it runs in the menu bar or system tray, scores each one against your profile and tells you when something new turns up."),
-                ("People you know", "Import your LinkedIn connections and CeeVee shows who you know at each company on your list."),
+            ("Getting started", [
+                ("Three steps, each with a payoff", "Sign in with Gmail and CeeVee shows the jobs and companies it already found in your mail. Download the AI model to turn on chat. Upload your resume and get feedback on it."),
+                ("Your profile from your resume", "Upload a PDF, Word, text or Markdown resume, or your LinkedIn profile PDF or data export. CeeVee builds your profile and shows what it found before saving anything."),
+                ("Optional Google sign-in", "Signing in with Google lets CeeVee read recruiter and employer replies in Gmail. It is read-only: it cannot send, change or delete anything, and you can use another mailbox instead."),
+            ]),
+            ("Finding jobs", [
+                ("Job types", "Each job type is a saved search with titles, keywords and places. Switch them on and off, add rules such as remote only or a lowest yearly pay, or ask the chat to add one."),
+                ("Explained matches", "CeeVee scores every job as Strong, Possible or Skip and says why in one sentence. A job that breaks a hard rule is always Skip."),
+                ("Searches while you are away", "CeeVee searches the job boards of the companies you follow and tells you from the menu bar or system tray when something new turns up. A first search works right away, because it also looks at about 30 well-known companies."),
+                ("Jobs found in your email", "CeeVee notices job updates and recruiter messages in your mail, starts tracking those jobs for you to keep or dismiss, and follows the company of any job you keep."),
+                ("Quick to scan", "A compact list with a detail panel, filters by job type, and keyboard shortcuts. Dismiss several jobs at once."),
             ]),
             ("Applying", [
-                ("A tailored resume for each job", "CeeVee lists what the job asks for, shows where you match and where you don't, and drafts a resume and cover letter. It never invents experience."),
-                ("Edit in plain words", "Change a document yourself, or ask for a change such as “make the opening shorter”. Every version is kept, with undo and redo."),
-                ("PDF and Word files", "Resumes and cover letters are saved as PDF and Word files in a normal folder on your computer."),
-                ("Applications filled in for you", "CeeVee opens the application page in its own browser window, fills in the fields from your profile and attaches your files. It stops before Submit."),
+                ("A tailored resume for each job", "CeeVee lists what the job asks for, shows where you match and where you don't, and drafts a resume and cover letter. Changes are highlighted, anything it could not find in your profile or the posting is flagged, and it never invents experience."),
+                ("Resume check", "See which skills and tools a posting asks for and whether your resume already shows them. Skills you do not have are shown as questions and never added for you."),
+                ("Edit in plain words", "Change a document yourself, or ask for a change such as “make the opening shorter”. Every version is kept, with undo and redo. Save as PDF or Word."),
+                ("Applications filled in for you", "CeeVee fills in the fields from your profile and attaches your files, either in its own browser window or, with the companion extension for Chrome, Edge, Brave and Firefox, in your own browser. It stops before Submit and lists anything it could not answer."),
+                ("A record of every application", "CeeVee keeps the answers it used, the resume and cover letter it attached and the job post as it was that day."),
             ]),
             ("Following up", [
                 ("Nothing sent without you", "Anything that would go out in your name waits on one list for you to approve or skip."),
-                ("Replies matched to applications", "Connect Gmail, Outlook, Yahoo, iCloud or any mailbox. CeeVee links each reply from an employer to its application and updates the status."),
-                ("Answers drafted for you", "For each reply, CeeVee drafts an answer for you to edit and send."),
-                ("Yours to keep", "Export everything, or delete everything, any time. The AI model runs on your computer, so there is no AI account or key."),
+                ("Replies matched to applications", "Connect Gmail, Outlook, Yahoo, iCloud or any mailbox. CeeVee links each reply from an employer to its application, updates the status and drafts an answer for you to edit and send."),
+                ("Interviews", "Interview invitations show on the application with the time and an Add to calendar button. Practice for a job with five likely questions and coaching on your answers."),
+                ("Switching trackers", "Import a CSV from Simplify, a spreadsheet or any job tracker in one step. Nothing is changed or doubled up."),
+            ]),
+            ("Your network", [
+                ("People you know at each company", "Import LinkedIn connections or contacts from Google, Outlook or your phone. Jobs show who you know there, including people who used to work there, and CeeVee writes a short message to start from."),
+                ("Keep in touch", "Reminders to get back in touch, a weekly goal, a 30 day summary of introductions asked and answered, and a list of people who just changed jobs to congratulate."),
+                ("Meetings", "Plan a meeting, read a short prep note, add it to any calendar and log it when it is done."),
+            ]),
+            ("Your AI, your choice", [
+                ("The AI runs on your computer", "A one-time model download of about 2.5 GB. There is no AI account or key, and your resume never leaves your computer."),
+                ("Optional Turtle AI", "An optional add-on that writes stronger resumes and cover letters in seconds. You choose which features use it, see what is sent before it is, can hide your phone number and home address, and CeeVee falls back to your computer if the cloud is busy or out of credits."),
+                ("Yours to keep", "Export everything, or delete everything, any time."),
             ]),
         ],
         "facts": [
@@ -243,7 +261,7 @@ APP_PAGES = {
             ("Trial", "14 days with every feature. After that, CeeVee turns read-only until you add a license: you can still view and export everything."),
             ("Computers", "Windows 11 (64-bit) or a Mac with Apple silicon running macOS 13 or newer."),
             ("AI model", "A one-time download of about 2.5 GB that runs on your computer. You need about 3 GB of free space."),
-            ("What goes over the internet", "License and update checks, the one-time model download, and the mailbox and job sites you choose to connect."),
+            ("What goes over the internet", "License and update checks, the one-time model download, and the mailbox and job sites you choose to connect. If you turn on Turtle AI, only what a request needs, usually your resume and the job listing."),
         ],
         "help": "/ceevee/help/",
         # No CeeVee release is published yet. Its release workflow puts stable copies at these addresses; set
