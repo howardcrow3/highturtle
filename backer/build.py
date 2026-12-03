@@ -24,6 +24,7 @@ sys.path.insert(0, OUT)
 from nav import nav_links  # same menu as the other Turtlebox pages
 from gtag import add_tag  # Google tag on every Turtlebox page
 from showcase import gallery, feature_groups, BACKER_FEATURES  # screenshots and feature list, shared with the other app pages
+import motion  # scroll scenes at the top of the page, shared with the other app pages
 TB_V = re.search(r'V = "(\w+)"', open(os.path.join(OUT, "build.py")).read()).group(1)  # same cache tag as the Turtlebox pages
 
 mark_svg = open(os.path.join(ROOT, "assets", "mark.svg")).read()
@@ -118,11 +119,17 @@ PADDLE_JS = '''<script src="https://cdn.paddle.com/paddle/v2/paddle.js"></script
 })();
 </script>'''
 
+MOTION = motion.scenes("backer",
+    [("Buy Backer", "{{CHECKOUT_URL}}", " data-paddle-buy"), ("Try free for 14 days", "#download", "")],
+    [("Buy Backer · {{PRICE}}", "{{CHECKOUT_URL}}", " data-paddle-buy"), ("Download for macOS", "#download", ""), ("Download for Windows", "#download", "")],
+    "#download")
+
 INDEX = '''
   <main id="main">
+''' + MOTION + '''
     <section class="bk-hero" id="download"><div class="wrap">
       <img class="app-icon app-icon-lg" src="/assets/icons/backer.svg" width="88" height="88" alt="">
-      <h1 class="app-title">Backer</h1>
+      <h2 class="app-title">Backer</h2>
       <p class="app-headline">Back up your photos and videos.</p>
       <p class="lede">Backer copies your photo, video and other folders from a Mac or PC to a Synology or other NAS you own, on a schedule, as files change or on demand. It checks every copy and lets you know if something goes wrong. <strong>It never deletes anything on the NAS without asking.</strong> No cloud, no subscription.</p>
       <div class="app-row-meta"><p class="status status-live">On sale</p><p class="app-kind">Photo and video backup &middot; a Turtlebox app</p></div>
@@ -155,12 +162,12 @@ INDEX = '''
       </div>
     </div></section>
 
-'''+ gallery("backer", "Backer") + '''
 
     <section class="section" id="features" aria-labelledby="features-h"><div class="wrap">
       <h2 id="features-h">What Backer does</h2>
       '''+ feature_groups(BACKER_FEATURES) + '''
     </div></section>
+'''+ gallery("backer", "Backer") + '''
 
     <section class="section" id="assistants" aria-labelledby="assistants-h"><div class="wrap">
       <h2 id="assistants-h">Works with AI assistants, if you want it to</h2>
@@ -497,6 +504,9 @@ def render(cfg, artifact):
                      f'<link rel="stylesheet" href="/assets/store.css?v={TB_V}">\n'
                      f'<link rel="stylesheet" href="/assets/backer.css?v={V}">')
             fonts = '<link rel="preload" href="/assets/fonts/Inter-Regular.woff2" as="font" type="font/woff2" crossorigin>'
+            if 'class="mo ' in body:
+                style += "\n" + motion.HEAD
+                extra = (extra + "\n" + motion.SCRIPT).strip()
         page = f'''<!doctype html>
 <html lang="en" data-theme="light">
 <head>

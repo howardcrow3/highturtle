@@ -18,6 +18,7 @@ from site_legal import footer_block, PADDLE_FOOTNOTE  # policy links and legal n
 from nav import nav_links
 from gtag import add_tag  # Google tag on every page
 from showcase import gallery, feature_groups
+import motion  # scroll scenes at the top of the home page and the app pages
 mark = open(os.path.join(HERE, "..", "assets", "mark.svg")).read()
 mark_path = re.search(r'<path[^>]*/>', mark).group(0)
 mark_vb = re.search(r'viewBox="([^"]+)"', mark).group(1)
@@ -69,7 +70,7 @@ def page(title, desc, body, path, robots=True, nav_current=""):
   <link rel="preload" href="/assets/fonts/Inter-Regular.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/assets/styles.css?v={V}">
   <link rel="stylesheet" href="/assets/store.css?v={V}">
-</head>
+{(motion.HEAD + chr(10)) if 'class="mo ' in body else ''}</head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><symbol id="mark" viewBox="{mark_vb}">{mark_path}</symbol></svg>
 <a class="skip" href="#main">Skip to content</a>
@@ -95,7 +96,7 @@ def page(title, desc, body, path, robots=True, nav_current=""):
 </footer>
   <script src="/assets/site.js?v={V}" defer></script>
 {PADDLE_BUY if 'data-paddle-price' in body else ''}
-</body>
+{(motion.SCRIPT + chr(10)) if 'class="mo ' in body else ''}</body>
 </html>
 """
 
@@ -187,9 +188,10 @@ HOW_TO_BUY = """  <section class="section" aria-labelledby="buying-h">
     </div>
   </section>"""
 
-home = f"""  <section class="hero store-hero">
+home = motion.scenes("home", [("See the apps", "#c1", ""), ("Buy an app", "#store", "")],
+                     [("See Backer", "/backer/", ""), ("See CeeVee", "/ceevee/", ""), ("See Golden", "/golden/", "")], "#store") + f"""  <section class="hero store-hero" id="store">
     <div class="wrap">
-      <h1>Desktop apps that keep your files on your computer.</h1>
+      <h2 class="display">Desktop apps that keep your files on your computer.</h2>
       <p class="lede">Turtlebox makes three apps for Mac and Windows. Backer backs up your photos and videos, CeeVee runs your job search and Golden plans your retirement. Each one is a single purchase, and your files stay with you.</p>
     </div>
   </section>
@@ -408,11 +410,20 @@ def app_page(slug):
     a, p = by_slug[slug], APP_PAGES[slug]
     facts = "\n".join(f'        <div><dt>{e(k)}</dt><dd>{e(v)}</dd></div>' for k, v in p["facts"])
     help_link = f' &middot; <a href="{p["help"]}">Help</a>' if p["help"] else ""
-    return f"""  <section class="app-hero" id="buy">
+    trial = p.get("trial") or {}
+    paddle = f' data-paddle-price="{e(a["price_id"])}" data-success="{e(a["success_url"])}"' if a.get("on_sale") else ""
+    buy = (f"Buy {a['name']}", a["url"] + "#buy", paddle) if a.get("on_sale") else (f"Get notified when {a['name']} is on sale", "#buy", "")
+    cta = [buy, ("Try free for 14 days", "#try", "") if trial.get("ready") else ("See how it works", "#c1", "")]
+    fin = [(f"{buy[0]} · {a['price']}", buy[1], buy[2]) if a.get("on_sale") else buy]
+    if trial.get("ready"):
+        fin += [("Download for macOS", "#try", ""), ("Download for Windows", "#try", "")]
+    if slug == "ceevee":
+        fin.append(("Add Turtle AI", "/ceevee/turtle-ai/", ""))
+    return motion.scenes(slug, cta, fin, "#buy") + f"""  <section class="app-hero" id="buy">
     <div class="wrap app-hero-grid">
       <div>
         <img class="app-icon app-icon-lg" src="/assets/icons/{e(slug)}.svg" width="88" height="88" alt="">
-        <h1 class="app-title">{e(a["name"])}</h1>
+        <h2 class="app-title">{e(a["name"])}</h2>
         <p class="app-headline">{e(p["h1"])}</p>
         <p class="lede">{e(p["lede"])}</p>
         <div class="app-row-meta">{status_chip(a)}<p class="app-kind">{e(a["kind"])} &middot; a Turtlebox app</p></div>
@@ -420,13 +431,14 @@ def app_page(slug):
       {buy_plate(a, slug + "-hero")}
     </div>
   </section>
-{trial_section(a, p.get("trial"))}{gallery(slug, a["name"])}
+{trial_section(a, p.get("trial"))}
   <section class="section" aria-labelledby="what-h">
     <div class="wrap">
       <h2 id="what-h">What {e(a["name"])} does</h2>
       {feature_groups(p["features"])}
     </div>
   </section>
+{gallery(slug, a["name"])}
   <section class="section" aria-labelledby="facts-h">
     <div class="wrap">
       <h2 id="facts-h">Price and requirements</h2>
