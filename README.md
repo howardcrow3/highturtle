@@ -57,6 +57,15 @@ Signup, confirmation and sending run on AWS in `us-east-2` and cost well under $
 - **Sending:** write an issue as Markdown in `issues/` (see `issues/example-first-issue.md`), then run the `Send an issue` workflow. Use mode `test` first. Sending to the list needs mode `send` and `SEND` typed in the confirm box.
 - **Before the first real send:** wait for SES production access (the `Request SES production access` workflow files the request).
 
+## Turtlebox motion pages
+
+The turtlebox.studio home page and the Backer, CeeVee and Golden pages open with pinned scroll scenes: the name as a giant word, one chapter per group of benefits with a screenshot (or, on CeeVee and Golden, an animated moment), a collage and a finale with the buy buttons. Everything that was on the page before (buying, downloads, the full feature list, screenshots, prices, requirements and legal links) follows below, unchanged.
+
+- `turtlebox/motion.py`: each page's words, chapters and screenshots, and the HTML. Used by `turtlebox/build.py` and `backer/build.py`.
+- `turtlebox/moments.py`: the animated CeeVee and Golden moments (sample data from the screenshots).
+- `turtlebox/assets/motion.css`, `motion.js`: styles (all scoped to `.mo`) and the scroll script. Bump `MV` in `motion.py` after changing them.
+- `turtlebox/assets/motion/`: screenshot crops, cut from the full screens in `turtlebox/assets/screens/`.
+
 ## Turtlebox app downloads
 
 Apps for download live in the private S3 bucket `turtlebox-downloads` as `<app-slug>/<file>`. The newest file under a slug is served.
