@@ -88,7 +88,13 @@ export async function buildSnapshot(deps, catalog = loadCatalog()) {
 
   try {
     if (!deps.siteRows) { status.site = 'not connected: add the GA4 reader key (see funnel/README.md)'; }
-    else { const rows = await deps.siteRows(days); addSite(series, rows); status.site = `ok: ${rows.length} rows`; }
+    else {
+      const rows = await deps.siteRows(days);
+      // Connected: a day with no rows is a real zero, not "not connected".
+      for (const app of Object.keys(series)) for (const d of days) { series[app][d].visits = 0; series[app][d].ad_clicks = 0; }
+      addSite(series, rows);
+      status.site = `ok: ${rows.length} rows`;
+    }
   } catch (e) { status.site = 'error: ' + e.message; }
 
   return out;
