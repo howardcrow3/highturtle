@@ -128,7 +128,8 @@ export async function http(event) {
   const method = event.requestContext?.http?.method || 'GET';
   const path = (event.rawPath || '/').replace(/^\/api\/dashboard/, '') || '/';
   const ctx = { store, env };
-  if (method === 'POST' && !sameOrigin(event)) return json(403, { ok: false, error: 'origin' });
+  // 400, not 403: highturtle.com's CloudFront turns origin 403s into its 404 page.
+  if (method === 'POST' && !sameOrigin(event)) return json(400, { ok: false, error: 'origin' });
 
   if (path === '/login' && method === 'POST') {
     const r = await auth.startLogin(body(event).email, { ...ctx, sendMail });
