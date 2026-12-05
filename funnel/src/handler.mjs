@@ -12,6 +12,7 @@ import { LambdaClient, InvokeCommand } from '@aws-sdk/client-lambda';
 import * as auth from './auth.mjs';
 import { buildSnapshot, paddleClient, loadCatalog } from './collect.mjs';
 import { ga4SiteRows } from './ga4.mjs';
+import { authUrl, exchangeCode } from './google.mjs';
 
 const env = process.env;
 const db = DynamoDBDocumentClient.from(new DynamoDBClient({}));
@@ -64,6 +65,16 @@ async function secret(id) {
   return JSON.parse(s.SecretString);
 }
 const paddleKey = async () => (await secret(env.BILLING_SECRET)).PADDLE_API_KEY;
+const GOOGLE_REDIRECT = () => `${env.SITE}/api/dashboard/google/callback`;
+let googleCache;
+async function googleCfg() {
+  if (googleCache !== undefined) return googleCache;
+  try {
+    const b = await secret(env.BILLING_SECRET);
+    googleCache = b.GOOGLE_CLIENT_ID && b.GOOGLE_CLIENT_SECRET ? { id: b.GOOGLE_CLIENT_ID, secret: b.GOOGLE_CLIENT_SECRET } : null;
+  } catch (e) { console.log(JSON.stringify({ googleCfg: e.message })); return null; }
+  return googleCache;
+}
 
 // GA4 is optional: no secret (or an empty one) means "not connected" on the page.
 async function ga4Reader(slugs) {
@@ -134,6 +145,27 @@ export async function http(event) {
   if (path === '/login' && method === 'POST') {
     const r = await auth.startLogin(body(event).email, { ...ctx, sendMail });
     return json(r.ok ? 202 : 400, r);
+  }
+  // Sign in with Google (same OAuth client as turtlebox.studio accounts; its redirect URI list must include
+  // https://highturtle.com/api/dashboard/google/callback).
+  if (path === '/google/start' && method === 'GET') {
+    const g = await googleCfg();
+    if (!g) return redirect('/dashboard/index.html?google=off');
+    const { state, nonce, cookie } = await auth.startGoogle(ctx);
+    return redirect(authUrl({ clientId: g.id, redirectUri: GOOGLE_REDIRECT(), state, nonce }), { 'set-cookie': cookie });
+  }
+  if (path === '/google/callback' && method === 'GET') {
+    const q = event.queryStringParameters || {};
+    const g = await googleCfg();
+    let s = null;
+    try {
+      s = g && !q.error ? await auth.finishGoogle({
+        state: q.state, code: q.code, cookieState: auth.cookieNamed(auth.STATE_COOKIE, event.headers, event.cookies), ...ctx,
+        exchange: ({ code, nonce }) => exchangeCode({ code, nonce, clientId: g.id, clientSecret: g.secret, redirectUri: GOOGLE_REDIRECT() }),
+      }) : null;
+    } catch (e) { console.log(JSON.stringify({ google: e.message })); }
+    if (s === 'denied') return redirect('/dashboard/index.html?denied=1');
+    return s ? redirect('/dashboard/index.html', { 'set-cookie': auth.setCookie(s) }) : redirect('/dashboard/index.html?link=expired');
   }
   // GET only shows a button: mail scanners that open links must not use up the one-time token.
   if (path === '/verify' && method === 'GET') return verifyPage(event.queryStringParameters?.t || '');

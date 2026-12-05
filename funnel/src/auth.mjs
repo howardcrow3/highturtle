@@ -44,19 +44,44 @@ export async function finishLogin(t, { store, now = Date.now() }) {
   if (!t || t.length > 100) return null;
   const item = await store.del('login#' + sha(t));
   if (!item || item.expiresAt * 1000 < now) return null;
+  return createSession(item.email, { store, now });
+}
+
+export async function createSession(email, { store, now = Date.now() }) {
   const s = token();
-  await store.put({ pk: 'sess#' + sha(s), email: item.email, expiresAt: Math.floor(now / 1000) + SESSION_DAYS * 86400 });
+  await store.put({ pk: 'sess#' + sha(s), email: normEmail(email), expiresAt: Math.floor(now / 1000) + SESSION_DAYS * 86400 });
   return s;
 }
 
-export function cookieValue(headers, cookies) {
+// Google sign-in: state is bound to this browser by a short cookie and stored (hashed) with the nonce.
+export const STATE_COOKIE = 'ht_dash_state';
+export async function startGoogle({ store, now = Date.now() }) {
+  const state = token();
+  const nonce = token();
+  await store.put({ pk: 'oauth#' + sha(state), nonce, expiresAt: Math.floor(now / 1000) + 600 });
+  return { state, nonce, cookie: `${STATE_COOKIE}=${state}; Path=/api/dashboard; Max-Age=600; Secure; HttpOnly; SameSite=Lax` };
+}
+
+// Returns a session token, 'denied' (signed in with Google but no access) or null (bad or expired attempt).
+export async function finishGoogle({ state, cookieState, code, store, env, exchange, now = Date.now() }) {
+  if (!state || !code || state !== cookieState || state.length > 100) return null;
+  const item = await store.del('oauth#' + sha(state));
+  if (!item || item.expiresAt * 1000 < now) return null;
+  const { email } = await exchange({ code, nonce: item.nonce });
+  if (!(await roleOf(email, { store, env }))) return 'denied';
+  return createSession(email, { store, now });
+}
+
+export function cookieNamed(name, headers, cookies) {
   const all = [...(cookies || []), ...String(headers?.cookie || '').split(';')];
   for (const c of all) {
     const [k, ...v] = c.trim().split('=');
-    if (k === COOKIE) return v.join('=');
+    if (k === name) return v.join('=');
   }
   return null;
 }
+
+export const cookieValue = (headers, cookies) => cookieNamed(COOKIE, headers, cookies);
 
 // Returns { email, role } for a live session whose person still has access, else null.
 export async function sessionOf(raw, { store, env, now = Date.now() }) {

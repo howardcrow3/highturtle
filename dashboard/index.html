@@ -10,7 +10,7 @@
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="/assets/fonts/Inter-Regular.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/assets/styles.css?v=hc5">
-  <link rel="stylesheet" href="/dashboard/dashboard.css?v=1">
+  <link rel="stylesheet" href="/dashboard/dashboard.css?v=2">
 </head>
 <body class="dash">
   <header class="dash-head">
@@ -27,7 +27,9 @@
   <main class="dash-wrap" id="main">
     <section id="signin" class="dash-card dash-signin" hidden>
       <h1>Sign in</h1>
-      <p>This dashboard is private. Enter your email and, if it has access, we'll send you a sign-in link.</p>
+      <p>This dashboard is private. Sign in with the Google account whose email has access.</p>
+      <p><a class="dash-btn dash-google" href="/api/dashboard/google/start">Sign in with Google</a></p>
+      <p class="dash-note dash-or">Or get a one-time sign-in link by email:</p>
       <form id="signin-form">
         <label for="email">Email</label>
         <div class="dash-row">
@@ -118,6 +120,6 @@
 
     <div class="dash-tip" id="tip" role="tooltip" hidden></div>
   </main>
-  <script src="/dashboard/dashboard.js?v=1" defer></script>
+  <script src="/dashboard/dashboard.js?v=2" defer></script>
 </body>
 </html>

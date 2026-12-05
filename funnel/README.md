@@ -37,7 +37,9 @@ customer id, transaction id or email). Feedback is read with a projection that n
 
 ## Access
 
-Sign-in is an emailed one-time link (15 minutes), then an HttpOnly cookie for 30 days.
+Sign-in is **Sign in with Google** (the same OAuth client as turtlebox.studio accounts, read from Secrets Manager
+`highturtle/billing`; its Authorized redirect URIs must include `https://highturtle.com/api/dashboard/google/callback`)
+or an emailed one-time link (15 minutes). Either way the email must have access; then an HttpOnly cookie lasts 30 days.
 
 - **Owners** come from the `DASHBOARD_ADMINS` repository secret (comma-separated emails), so no address is in this
   public repo. Owners are always admins. Change the secret, then run the "Funnel dashboard deploy" workflow.

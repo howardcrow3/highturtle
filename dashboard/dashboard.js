@@ -18,9 +18,10 @@
 
   // ---------- sign in ----------
   async function start() {
-    if (new URLSearchParams(location.search).get('link') === 'expired') {
-      $('signin-msg').textContent = 'That link has expired or was already used. Ask for a new one.';
-    }
+    const q = new URLSearchParams(location.search);
+    if (q.get('link') === 'expired') $('signin-msg').textContent = 'That sign-in expired or was already used. Please try again.';
+    if (q.get('denied')) $('signin-msg').textContent = "That Google account doesn't have access. Sign in with the account an admin added, or ask an admin to add it.";
+    if (q.get('google') === 'off') $('signin-msg').textContent = 'Google sign-in is not set up yet. Use the email link below.';
     const r = await api('/me');
     me = r.body;
     if (!me.signedIn) { $('signin').hidden = false; return; }
