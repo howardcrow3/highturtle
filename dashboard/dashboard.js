@@ -27,7 +27,9 @@
     if (!me.signedIn) { $('signin').hidden = false; return; }
     $('who').textContent = me.email; $('who').hidden = false; $('logout').hidden = false;
     if (me.role === 'owner' || me.role === 'admin') $('access-btn').hidden = false;
+    $('tabs').hidden = false;
     await load();
+    showTab();
   }
 
   $('signin-form').addEventListener('submit', async (e) => {
@@ -107,42 +109,148 @@
     return t;
   }
 
-  // Feedback entries are fetched on demand for the chosen app and range (they are not in the snapshot).
-  let fbItems = []; let fbKey = '';
-  async function loadFeedback() {
-    const key = $('f-app').value + '|' + $('f-range').value;
-    if (key !== fbKey) {
-      fbKey = key;
-      $('feedback-list').innerHTML = '<p class="dash-empty">Loading…</p>';
-      const r = await api(`/feedback?app=${encodeURIComponent($('f-app').value)}&days=${$('f-range').value}`);
-      if (key !== fbKey) return;
-      fbItems = r.body.items || [];
+  // ---------- tabs ----------
+  function showTab() {
+    const tab = location.hash === '#feedback' ? 'feedback' : 'funnel';
+    $('view-funnel').hidden = tab !== 'funnel';
+    $('view-feedback').hidden = tab !== 'feedback';
+    for (const a of document.querySelectorAll('#tabs a')) {
+      if (a.dataset.tab === tab) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     }
+    document.title = (tab === 'feedback' ? 'Feedback' : 'Funnel') + ' dashboard · High Turtle';
+    if (tab === 'feedback') loadFeedback();
+  }
+  window.addEventListener('hashchange', showTab);
+
+  // ---------- feedback ----------
+  // All feedback is fetched once (it is not in the snapshot), then filtered and sorted here.
+  let fbItems = null; let fbTruncated = false; let fbLoading = false;
+  const fbSort = { key: 'date', dir: -1 };
+  const SITE_NAMES = { 'turtlebox-site': 'turtlebox.studio', 'highturtle-site': 'highturtle.com' };
+  const appName = (a) => snap?.apps?.find((x) => x.slug === a)?.name || SITE_NAMES[a] || a;
+  const fbType = (f) => f.category || (f.message || f.subject ? 'other' : 'rating');
+  const fbRating = (f) => { const r = Number(f.rating); return r >= 1 && r <= 5 ? Math.round(r) : 0; };
+  const fbText = (f) => [f.subject, f.message].filter(Boolean).join(' — ');
+  const dayOf = (iso) => { const d = new Date(iso); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+
+  async function loadFeedback(force) {
+    if ((fbItems && !force) || fbLoading) return;
+    fbLoading = true;
+    $('fb-table').innerHTML = '<p class="dash-empty">Loading…</p>';
+    const r = await api('/feedback?app=all&days=all');
+    fbLoading = false;
+    if (r.status === 401) { location.reload(); return; }
+    if (r.status !== 200) { $('fb-table').innerHTML = '<p class="dash-empty">Could not load feedback. Try Reload.</p>'; return; }
+    fbItems = r.body.items || []; fbTruncated = !!r.body.truncated;
+    const sel = $('fb-app'); const keep = sel.value || 'all';
+    const slugs = [...new Set([...(snap?.apps || []).map((x) => x.slug), ...fbItems.map((f) => f.app)])];
+    sel.innerHTML = '<option value="all">All apps and sites</option>' + slugs.map((a) => `<option value="${esc(a)}">${esc(appName(a))}</option>`).join('');
+    sel.value = slugs.includes(keep) ? keep : 'all';
     renderFeedback();
   }
-  $('f-fbtype').addEventListener('change', renderFeedback);
 
-  function renderFeedback() {
-    const t = $('f-fbtype').value;
-    const list = fbItems.filter((f) => t === 'all' || (t === 'rating' ? !f.message && !f.subject : f.category === t));
-    const appName = (a) => snap?.apps?.find((x) => x.slug === a)?.name || ({ 'turtlebox-site': 'turtlebox.studio', 'highturtle-site': 'highturtle.com' }[a] || a);
-    $('fb-count').textContent = `${list.length} in this range`;
-    if (!list.length) { $('feedback-list').innerHTML = '<p class="dash-empty">No feedback in this range.</p>'; return; }
-    $('feedback-list').innerHTML = '<div class="fb-list">' + list.map((f) => {
-      const r = Math.max(0, Math.min(5, Number(f.rating) || 0));
-      const stars = r ? `<span class="fb-stars" aria-label="${r} out of 5">${'★'.repeat(r)}${'☆'.repeat(5 - r)}</span>` : '';
-      const when = new Date(f.createdAt).toLocaleString();
-      const ver = [f.appVersion, f.platform].filter(Boolean).map(esc).join(' · ');
-      return `<div class="fb-item"><div class="fb-meta"><b>${esc(appName(f.app))}</b>${f.category ? `<span class="fb-tag ${f.category === 'issue' ? 'issue' : ''}">${esc(f.category)}</span>` : ''}${stars}<span>${esc(when)}</span>${ver ? `<span>${ver}</span>` : ''}</div>`
-        + (f.subject ? `<div class="fb-subject">${esc(f.subject)}</div>` : '')
-        + (f.message ? `<div class="fb-msg">${esc(f.message)}</div>` : '')
-        + (f.email ? `<div class="fb-mail">Reply to <a href="mailto:${encodeURIComponent(f.email).replace(/%40/g, '@')}">${esc(f.email)}</a></div>` : '<div class="fb-mail dash-note">No reply address</div>')
-        + '</div>';
-    }).join('') + '</div>';
+  function fbFiltered() {
+    const app = $('fb-app').value; const type = $('fb-type').value; const rating = $('fb-rating').value;
+    const range = $('fb-range').value; const q = $('fb-q').value.trim().toLowerCase(); const needEmail = $('fb-email').checked;
+    let from = ''; let to = '';
+    if (range === 'custom') { from = $('fb-from').value; to = $('fb-to').value; }
+    else if (range !== 'all') from = dayOf(new Date(Date.now() - (Number(range) - 1) * 86400000).toISOString());
+    return fbItems.filter((f) => {
+      if (app !== 'all' && f.app !== app) return false;
+      if (type !== 'all' && fbType(f) !== type) return false;
+      const r = fbRating(f);
+      if (rating === 'none' ? r : rating === 'low' ? !(r >= 1 && r <= 2) : rating === 'high' ? r < 4 : rating !== 'all' && r !== Number(rating)) return false;
+      const d = dayOf(f.createdAt);
+      if (from && d < from) return false;
+      if (to && d > to) return false;
+      if (needEmail && !f.email) return false;
+      if (q && !`${f.subject || ''} ${f.message || ''} ${f.email || ''} ${f.appVersion || ''}`.toLowerCase().includes(q)) return false;
+      return true;
+    });
   }
 
+  const FB_COLS = [
+    { key: 'date', label: 'Date', val: (f) => f.createdAt },
+    { key: 'app', label: 'App', val: (f) => appName(f.app).toLowerCase() },
+    { key: 'type', label: 'Type', val: fbType },
+    { key: 'rating', label: 'Rating', val: fbRating },
+    { key: 'text', label: 'Feedback', val: (f) => fbText(f).toLowerCase() },
+    { key: 'email', label: 'Reply email', val: (f) => (f.email || '').toLowerCase() },
+    { key: 'version', label: 'Version', val: (f) => `${f.appVersion || ''} ${f.platform || ''}`.trim() },
+  ];
+
+  function renderFeedback() {
+    if (!fbItems) return;
+    const list = fbFiltered();
+    const col = FB_COLS.find((c) => c.key === fbSort.key);
+    list.sort((x, y) => {
+      const a = col.val(x); const b = col.val(y);
+      const c = (a === b ? 0 : a < b ? -1 : 1) * fbSort.dir;
+      return c || (x.createdAt < y.createdAt ? 1 : -1);
+    });
+    const rated = list.filter(fbRating);
+    const avg = rated.length ? (rated.reduce((n, f) => n + fbRating(f), 0) / rated.length).toFixed(1) : null;
+    const issues = list.filter((f) => fbType(f) === 'issue').length;
+    $('fb-count').textContent = `${num(list.length)} of ${num(fbItems.length)}${fbTruncated ? ' (oldest not loaded)' : ''}`;
+    const dist = [5, 4, 3, 2, 1].map((n) => {
+      const c = rated.filter((f) => fbRating(f) === n).length;
+      const w = rated.length ? Math.round((100 * c) / rated.length) : 0;
+      return `<button type="button" class="fbx-dist" data-rating="${n}" title="Show ${n}-star feedback"><span>${n}★</span><span class="fbx-bar"><i style="width:${w}%"></i></span><span class="n">${num(c)}</span></button>`;
+    }).join('');
+    $('fb-summary').innerHTML = `<div class="fbx-stats"><div><div class="k">Shown</div><div class="v">${num(list.length)}</div></div><div><div class="k">Average rating</div><div class="v">${avg ? avg + ' / 5' : '–'}</div><div class="s">${num(rated.length)} rated</div></div><div><div class="k">Issue reports</div><div class="v">${num(issues)}</div></div></div><div class="fbx-dists">${dist}</div>`;
+    if (!list.length) { $('fb-table').innerHTML = `<p class="dash-empty">${fbItems.length ? 'No feedback matches these filters.' : 'No feedback yet.'}</p>`; return; }
+    const head = FB_COLS.map((c) => {
+      const on = fbSort.key === c.key;
+      const aria = on ? ` aria-sort="${fbSort.dir > 0 ? 'ascending' : 'descending'}"` : '';
+      return `<th scope="col"${aria} class="fbx-${c.key}"><button type="button" data-sort="${c.key}">${esc(c.label)}<span class="fbx-arrow" aria-hidden="true">${on ? (fbSort.dir > 0 ? '▲' : '▼') : ''}</span></button></th>`;
+    }).join('');
+    const rows = list.map((f) => {
+      const r = fbRating(f);
+      const t = fbType(f);
+      const d = new Date(f.createdAt);
+      const mail = f.email ? `<a href="mailto:${encodeURIComponent(f.email).replace(/%40/g, '@')}?subject=${encodeURIComponent('Re: your ' + appName(f.app) + ' feedback')}">${esc(f.email)}</a>` : '<span class="dash-note">–</span>';
+      const text = (f.subject ? `<div class="fb-subject">${esc(f.subject)}</div>` : '') + (f.message ? `<div class="fb-msg">${esc(f.message)}</div>` : '') || '<span class="dash-note">Rating only</span>';
+      return `<tr><td class="fbx-date"><span title="${esc(d.toLocaleString())}">${esc(d.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }))}</span><div class="dash-note">${esc(d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }))}</div></td>`
+        + `<td>${esc(appName(f.app))}</td>`
+        + `<td><span class="fb-tag ${t === 'issue' ? 'issue' : ''}">${esc(t)}</span></td>`
+        + `<td class="fbx-rating">${r ? `<span class="fb-stars" aria-label="${r} out of 5">${'★'.repeat(r)}<span class="fbx-dim">${'★'.repeat(5 - r)}</span></span>` : '<span class="dash-note">–</span>'}</td>`
+        + `<td class="fbx-text">${text}</td>`
+        + `<td class="fbx-email">${mail}</td>`
+        + `<td class="dash-note">${[f.appVersion, f.platform].filter(Boolean).map(esc).join('<br>') || '–'}</td></tr>`;
+    }).join('');
+    $('fb-table').innerHTML = `<table class="dash-table fbx-table"><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table>`;
+  }
+
+  $('fb-table').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-sort]'); if (!b) return;
+    const k = b.dataset.sort;
+    if (fbSort.key === k) fbSort.dir = -fbSort.dir; else { fbSort.key = k; fbSort.dir = k === 'date' || k === 'rating' ? -1 : 1; }
+    renderFeedback();
+  });
+  $('fb-summary').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-rating]'); if (!b) return;
+    $('fb-rating').value = $('fb-rating').value === b.dataset.rating ? 'all' : b.dataset.rating; renderFeedback();
+  });
+  for (const id of ['fb-app', 'fb-type', 'fb-rating', 'fb-email', 'fb-from', 'fb-to']) $(id).addEventListener('change', renderFeedback);
+  $('fb-q').addEventListener('input', renderFeedback);
+  $('fb-range').addEventListener('change', () => { $('fb-custom').hidden = $('fb-range').value !== 'custom'; renderFeedback(); });
+  $('fb-reset').addEventListener('click', () => {
+    $('fb-app').value = 'all'; $('fb-type').value = 'all'; $('fb-rating').value = 'all'; $('fb-range').value = 'all';
+    $('fb-from').value = ''; $('fb-to').value = ''; $('fb-q').value = ''; $('fb-email').checked = false; $('fb-custom').hidden = true;
+    renderFeedback();
+  });
+  $('fb-reload').addEventListener('click', () => loadFeedback(true));
+  $('fb-csv').addEventListener('click', () => {
+    if (!fbItems) return;
+    const cell = (v) => { let t = String(v ?? ''); if (/^[=+\-@\t\r]/.test(t)) t = "'" + t; return /[",\n\r]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; };
+    const cols = ['createdAt', 'app', 'type', 'rating', 'subject', 'message', 'email', 'appVersion', 'platform', 'source', 'id'];
+    const lines = [cols.join(',')].concat(fbFiltered().map((f) => cols.map((c) => cell(c === 'type' ? fbType(f) : c === 'app' ? appName(f.app) : c === 'rating' ? fbRating(f) || '' : f[c])).join(',')));
+    const url = URL.createObjectURL(new Blob([lines.join('\r\n')], { type: 'text/csv' }));
+    const a = document.createElement('a'); a.href = url; a.download = `feedback-${dayOf(new Date().toISOString())}.csv`; a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
+
   function render() {
-    loadFeedback();
     renderTiles(); renderFunnel(); renderTrend(); renderByApp(); renderSources(); renderFeatures(); renderCohorts(); renderSubs(); renderStatus();
   }
 
