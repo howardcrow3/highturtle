@@ -125,10 +125,10 @@ def conv_split(rows, get_id):
     out = {}
     for r in rows:
         d = out.setdefault(get_id(r), {"trials": 0.0, "purchases": 0.0})
-        n = r.segments.conversion_action_name
-        if n == names["trial"]:
+        n = r.segments.conversion_action_name.lower()
+        if names["trial"] in n:
             d["trials"] += r.metrics.all_conversions
-        elif n == names["purchase"]:
+        elif names["purchase"] in n:
             d["purchases"] += r.metrics.all_conversions
     return out
 
@@ -229,8 +229,19 @@ def read_account(client, cid, st, today):
 
 
 def conversion_actions(client, cid):
+    """{"trial": status, "purchase": status} for the enabled-or-not conversion actions whose names match the plan."""
     rows = query(client, cid, "SELECT conversion_action.name, conversion_action.status FROM conversion_action")
-    return {r.conversion_action.name: r.conversion_action.status.name for r in rows}
+    out = {}
+    for r in rows:
+        n = r.conversion_action.name.lower()
+        for k, token in PLAN["conversion_actions"].items():
+            if not k.startswith("_") and token in n and out.get(k) != "ENABLED":
+                out[k] = r.conversion_action.status.name
+    return out
+
+
+def tracking_ready(acts):
+    return all(acts.get(k) == "ENABLED" for k in ("trial", "purchase"))
 
 
 # ---------- building operations ----------
@@ -436,13 +447,12 @@ def email(subject, body):
 def cmd_check(client, cfg):
     cid = cfg["customer_id"]
     acts = conversion_actions(client, cid)
-    names = PLAN["conversion_actions"]
-    for k, n in names.items():
-        log(f"conversion action {k}: " + ("ok" if acts.get(n) == "ENABLED" else "missing"))
+    for k in ("trial", "purchase"):
+        log(f"conversion action {k}: " + ("ok" if acts.get(k) == "ENABLED" else "missing"))
     log("daily cap: " + ("ok" if cfg["daily_cap"] else "missing"))
     log("total cap: " + ("ok" if cfg["total_cap"] else "missing"))
     log("live: " + ("on" if cfg["live"] else "off"))
-    return all(acts.get(n) == "ENABLED" for n in names.values())
+    return tracking_ready(acts)
 
 
 def cmd_sync(client, cfg):
@@ -518,9 +528,9 @@ def cmd_daily(client, cfg):
     st = load_state()
     notes = []
     acts = conversion_actions(client, cid)
-    tracking_ok = all(acts.get(n) == "ENABLED" for n in PLAN["conversion_actions"].values())
+    tracking_ok = tracking_ready(acts)
     if not tracking_ok:
-        notes.append("Conversion tracking is not set up in Google Ads yet (Backer purchase / Backer trial download), so nothing will be launched.")
+        notes.append("Conversion tracking is not set up in Google Ads yet (GA4 purchase and trial_download imported as conversions), so nothing will be launched.")
 
     camps, groups, kws, ads, terms = read_account(client, cid, st, today)
     if not camps:

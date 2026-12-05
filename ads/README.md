@@ -40,4 +40,6 @@ sale is over $15.
 Won't: touch billing, payments, account budgets, users or account links; touch campaigns not named `Backer | ...`; target a
 country not in `ADS_COUNTRIES`; raise the total of budgets above `ADS_DAILY_CAP`; print numbers in the public log.
 
-Conversion actions it expects in Google Ads: `Backer purchase` (primary) and `Backer trial download` (secondary).
+Conversion actions it expects in Google Ads: GA4 key events imported from the Turtlebox property, one whose name contains `purchase`
+(primary) and one containing `trial_download` (secondary). The pages push both events; `gtm-import.json` adds the GA4 event tags
+and a Conversion Linker to container GTM-TZCX2QL8 (Admin > Import container > Merge).

@@ -218,14 +218,15 @@ def privacy(site):
 <li><strong>Emails you send us.</strong> Your message and address, to answer you. Legal basis: our legitimate interest in replying. Kept for up to 2 years after the conversation ends.</li>
 <li><strong>The Backer app.</strong> Backer checks our server for updates. Like any web request, this sends your IP address and the app's version. Backer sends no telemetry, and your files and backups never leave your computer and NAS.</li>
 <li><strong>Your account.</strong> If you sign in on turtlebox.studio with Google, Google tells us your email address, name and profile picture. We use them to show your orders and license keys and let you manage billing. Legal basis: to perform our contract with you. They are kept only in a sign-in cookie on your device, which expires after 7 days or when you sign out.</li>
-<li><strong>Website visits.</strong> Our sites use no analytics or tracking scripts, and set no cookies unless you sign in to your account. Our hosting provider handles your IP address to deliver pages and may keep short-lived logs for security.</li>
+<li id="website"><strong>Website visits.</strong> highturtle.com and backer.live use no analytics or tracking scripts. Our hosting provider handles your IP address to deliver pages and may keep short-lived logs for security.</li>
+<li><strong>Analytics and ad measurement on turtlebox.studio.</strong> turtlebox.studio uses Google Analytics to count visits, app downloads and purchases, and Google Ads to see which of our ads lead to them. Google receives your IP address, browser and device type, the pages you view, where you came from, the ad you clicked if you came from one, and for a purchase the order number, app and amount (not your name, email or payment details). These tools set cookies. In the EEA, the UK and Switzerland they set no cookies and identify no one until you choose Accept in the cookie banner; everywhere else they are on unless you choose Reject under "Cookie choices" at the bottom of any turtlebox.studio page. We do not use remarketing or ad personalization. Legal basis: your consent where the law requires it, otherwise our legitimate interest in knowing whether our website and ads work. Google Analytics keeps this data for up to 14 months.</li>
 </ul>
 
 <h2>Who we share it with</h2>
 <p>We do not sell or rent your personal data. We share it only with:</p>
 <ul>
 <li><strong>Paddle.com</strong>, our online reseller and Merchant of Record, which processes orders, payments, taxes and refunds. Paddle uses your data as described in <a href="{PADDLE_PRIVACY}">its privacy notice</a>.</li>
-<li><strong>Google</strong>, only if you choose to sign in with Google, which confirms who you are under <a href="https://policies.google.com/privacy">its privacy policy</a>.</li>
+<li><strong>Google</strong>, if you choose to sign in with Google, which confirms who you are, and for Google Analytics and Google Ads on turtlebox.studio as described above, under <a href="https://policies.google.com/privacy">its privacy policy</a> and <a href="https://policies.google.com/technologies/partner-sites">how Google uses information from sites that use its services</a>.</li>
 <li><strong>Service providers</strong> that run things for us: Amazon Web Services (hosting, email sending and storage, including issue reports and feedback, in the United States) and MXroute (our email inbox).</li>
 <li><strong>Professional advisers</strong>, such as accountants and lawyers, when needed.</li>
 <li><strong>Authorities</strong>, when the law requires it.</li>
@@ -235,13 +236,13 @@ def privacy(site):
 <p>Our service providers store data in the United States. Where data from the UK or the European Economic Area is transferred, we rely on an adequacy decision or the standard contractual clauses (or the UK addendum) that these providers offer.</p>
 
 <h2>Your rights</h2>
-<p>Depending on where you live, you can ask us to give you a copy of your data, correct it, delete it, restrict or object to how we use it, or move it to another service. Where we rely on consent, you can withdraw it at any time, for example with the unsubscribe link in every email. Write to us to use any of these rights and we will answer within one month. You can also complain to your local data protection authority. California and other US state residents have similar rights, and we do not sell or share personal data for advertising.</p>
+<p>Depending on where you live, you can ask us to give you a copy of your data, correct it, delete it, restrict or object to how we use it, or move it to another service. Where we rely on consent, you can withdraw it at any time, for example with the unsubscribe link in every email. Write to us to use any of these rights and we will answer within one month. You can also complain to your local data protection authority. California and other US state residents have similar rights, and we do not sell your personal data. We use Google Ads only to measure our own ads, not for remarketing or to build advertising profiles.</p>
 
 <h2>Security</h2>
 <p>We protect your data with encryption in transit, access controls and providers with strong security practices, and we keep only what we need.</p>
 
 <h2>Cookies</h2>
-<p>Our own pages set no cookies unless you sign in to your Turtlebox account. Signing in sets one strictly necessary cookie that keeps you signed in for up to 7 days; signing out removes it. Paddle's checkout may use cookies it needs to process your payment safely; those are covered by Paddle's privacy notice.</p>
+<p>highturtle.com and backer.live set no cookies. On turtlebox.studio, Google Analytics and Google Ads set cookies (such as _ga and _gcl_aw) to count visits and measure our ads, as described above; in the EEA, the UK and Switzerland only after you accept. Your choice is kept in your browser's storage so we don't ask again. Signing in to your Turtlebox account sets one strictly necessary cookie that keeps you signed in for up to 7 days; signing out removes it. Paddle's checkout may use cookies it needs to process your payment safely; those are covered by Paddle's privacy notice.</p>
 
 <h2>Children</h2>
 <p>Our products are not meant for children under 16, and we do not knowingly collect their data.</p>

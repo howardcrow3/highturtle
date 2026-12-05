@@ -23,7 +23,12 @@ SRC_JS = """<script>
   }
   document.addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('a[href^="https://turtlebox.studio/api/dl?"]');
-    if (a && a.href.indexOf('&src=') < 0) a.href += '&src=' + src();
+    if (!a) return;
+    if (a.href.indexOf('&src=') < 0) a.href += '&src=' + src();
+    /* trial_download for the GTM container (GA4 key event, imported into Google Ads). */
+    var q = function (k) { return (a.href.match(new RegExp('[?&]' + k + '=([^&]*)')) || [])[1] || ''; };
+    window.dataLayer = window.dataLayer || [];
+    window.dataLayer.push({ event: 'trial_download', app: q('app'), os: q('os') });
   }, true);
 })();
 </script>"""

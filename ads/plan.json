@@ -360,7 +360,8 @@
     }
   },
   "conversion_actions": {
-    "trial": "Backer trial download",
-    "purchase": "Backer purchase"
+    "trial": "trial_download",
+    "purchase": "purchase",
+    "_match": "An Ads conversion action counts if its name contains this text (case ignored), e.g. the GA4 import 'Turtlebox (web) purchase'."
   }
 }

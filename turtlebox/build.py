@@ -518,8 +518,9 @@ ceevee_help = f"""  <div class="wrap page-head">
 # Paddle sends buyers here with ?_ptxn=txn_...; Paddle.js opens the checkout for that transaction by itself.
 # Sites outside turtlebox.studio that are not approved in Paddle (backer.live) send buyers here with ?buy=<slug>
 # instead, and this page opens the checkout for that app's price, returning to the app's own site afterwards.
-CHECKOUT_BUY = {"backer": {"price": next(a["price_id"] for a in apps if a["slug"] == "backer"),
+CHECKOUT_BUY = {"backer": {"price": next(a["price_id"] for a in apps if a["slug"] == "backer"), "app": "backer",
                            "success": "https://backer.live/thanks.html", "back": "https://backer.live/"}}
+PRICE_APP = {a["price_id"]: a["slug"] for a in apps if a.get("price_id")}  # price id -> app, for the purchase event
 checkout_body = """  <div class="simple wrap">
     <div id="co-wait">
       <h1>Opening checkout.</h1>
@@ -541,7 +542,7 @@ checkout_body = """  <div class="simple wrap">
 <script>
 (function () {
   var has = /[?&]_ptxn=txn_/.test(location.search);
-  var BUY = %s;
+  var BUY = %s, APPS = %s;
   var m = /[?&]buy=([a-z]+)/.exec(location.search), buy = m && Object.prototype.hasOwnProperty.call(BUY, m[1]) ? BUY[m[1]] : null;
   function show(id) { ['co-wait', 'co-none', 'co-done'].forEach(function (x) { document.getElementById(x).hidden = x !== id; }); }
   if (/[?&]done=/.test(location.search)) { show('co-done'); return; }
@@ -551,13 +552,28 @@ checkout_body = """  <div class="simple wrap">
     token: '%s',
     checkout: { settings: { displayMode: 'overlay', theme: 'light' } },
     eventCallback: function (ev) {
-      if (ev && ev.name === 'checkout.completed') { if (buy) buy.done = true; show('co-done'); }
+      if (ev && ev.name === 'checkout.completed') {
+        if (buy) buy.done = true;
+        show('co-done');
+        /* GA4 purchase for the GTM container (and from there Google Ads). This page, not Paddle, goes on to the
+           thanks page, after the event is sent or 2 seconds, whichever comes first. */
+        var d = ev.data || {}, t = d.totals || {}, it = (d.items || [])[0] || {};
+        var app = (buy && buy.app) || (APPS[it.price_id] || '');
+        var go = function () { if (buy && !buy.gone) { buy.gone = true; location.href = buy.success; } };
+        window.dataLayer = window.dataLayer || [];
+        dataLayer.push({ ecommerce: null });
+        dataLayer.push({ event: 'purchase', app: app, ecommerce: {
+          transaction_id: d.transaction_id || '', value: Number(t.total) || 0, currency: d.currency_code || 'USD',
+          items: (d.items || []).map(function (x) { return { item_id: x.price_id, item_name: (x.product && x.product.name) || app, price: Number(x.totals && x.totals.total) || 0, quantity: x.quantity || 1 }; })
+        }, eventCallback: go, eventTimeout: 2000 });
+        if (buy) setTimeout(go, 2500);
+      }
       if (ev && ev.name === 'checkout.closed' && buy && !buy.done) location.href = buy.back;
     }
   });
-  if (buy) Paddle.Checkout.open({ items: [{ priceId: buy.price, quantity: 1 }], settings: { successUrl: buy.success } });
+  if (buy) Paddle.Checkout.open({ items: [{ priceId: buy.price, quantity: 1 }] });
 })();
-</script>""" % (json.dumps(CHECKOUT_BUY), PADDLE_TOKEN)
+</script>""" % (json.dumps(CHECKOUT_BUY), json.dumps(PRICE_APP), PADDLE_TOKEN)
 
 nf = """  <div class="simple wrap">
     <h1>That page isn't here.</h1>
