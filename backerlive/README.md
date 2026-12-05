@@ -12,7 +12,7 @@ the shared Turtlebox checkout page, which opens the Paddle checkout for Backer a
 - `static/` is copied as is (touch icon, social preview image `assets/og.png`).
 - Page text is shared with turtlebox.studio/backer/ (`backer/build.py`, `turtlebox/motion.py`, `turtlebox/showcase.py`) and
   policy text with the other sites (`legal/build.py`, site key `backer`), so edits there show up here on the next deploy.
-- `/api/report` is routed by the backer.live CloudFront distribution to the same `backer-report` function turtlebox.studio uses.
+- Report an issue posts to the AWS feedback service (`feedback/`, `https://feedback.turtlebox.studio/v1/feedback`) as app `backer`, category `issue`; backer.live is on its website origin allowlist.
 
 Hosting: `infra/setup-backer-live.sh` (certificate, S3 bucket `backer.live` in us-east-2, CloudFront, apex and www records in
 the existing Route 53 zone). `.github/workflows/deploy-backer-live.yml` runs it, builds and uploads on every relevant push to main.

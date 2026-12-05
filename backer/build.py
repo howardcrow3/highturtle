@@ -279,7 +279,8 @@ REPORT = '''
     <p class="lede">Tell us what went wrong with Backer. The more detail you give, the easier it is to fix.</p>
     <p class="notice" id="problem" role="alert" hidden>That did not go through. Check the form and try again, or write to <a href="mailto:{{SUPPORT_EMAIL}}">{{SUPPORT_EMAIL}}</a>.</p>
 
-    <form class="form" id="report-form" action="/api/report" method="POST" novalidate>
+    <noscript><p class="notice">This form needs JavaScript. You can also write to <a href="mailto:{{SUPPORT_EMAIL}}">{{SUPPORT_EMAIL}}</a>.</p></noscript>
+    <form class="form" id="report-form" action="https://feedback.turtlebox.studio/v1/feedback" method="POST" novalidate>
       <div class="field">
         <label for="summary">Summary</label>
         <input id="summary" name="summary" type="text" maxlength="120" required autocomplete="off" aria-describedby="summary-err">
@@ -293,7 +294,7 @@ REPORT = '''
       </div>
       <div class="field">
         <label for="steps">Steps to reproduce <span class="opt">(optional)</span></label>
-        <textarea id="steps" name="steps" maxlength="2000" aria-describedby="steps-err"></textarea>
+        <textarea id="steps" name="steps" maxlength="1800" aria-describedby="steps-err"></textarea>
         <p class="err" id="steps-err" role="alert"></p>
       </div>
       <div class="row2">
@@ -324,14 +325,14 @@ REPORT = '''
         <p class="err" id="email-err" role="alert"></p>
       </div>
       <p class="hp" aria-hidden="true"><label>Leave this empty <input type="text" name="website" tabindex="-1" autocomplete="off"></label></p>
-      <p class="notice">Please do not include passwords or license keys. Reports go to our private issue tracker.</p>
+      <p class="notice">Please do not include passwords or license keys. Reports are stored privately by Turtlebox and read only by the people who make Backer.</p>
       <div><button class="btn" type="submit" id="send">Send report</button></div>
       <p class="form-msg" id="status" role="status"></p>
     </form>
 
     <div class="done" id="done" hidden>
       <h2>Thanks, we have your report.</h2>
-      <p>It went to our issue tracker. <span id="ref-wrap" hidden>Your reference is <span class="ref" id="ref"></span>.</span></p>
+      <p>The people who make Backer will read it. <span id="ref-wrap" hidden>Your reference is <span class="ref" id="ref"></span>.</span></p>
       <p><a href="/backer/">Back to Backer</a></p>
     </div>
   </main>
@@ -358,30 +359,33 @@ REPORT = '''
   function fail(msg) { status.className = 'form-msg bad'; status.textContent = msg; }
 
   form.addEventListener('submit', function (e) {
-    if (!window.fetch) return;            // without scripting, the form posts normally
-    e.preventDefault();
+    e.preventDefault();                   // reports go to the Turtlebox feedback service (AWS) as JSON
+    if (!window.fetch) { fail('Your browser cannot send this form. Write to {{SUPPORT_EMAIL}} instead.'); return; }
     clearAll();
     var d = {}; fields.forEach(function (n) { d[n] = form.elements[n].value.trim(); });
-    d.website = form.elements.website.value;
     var first = null;
     if (!d.summary) { setErr('summary', 'Add a short summary.'); first = first || 'summary'; }
     if (!d.details) { setErr('details', 'Describe what happened.'); first = first || 'details'; }
     if (d.email && !/^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/.test(d.email)) { setErr('email', 'That email address does not look right.'); first = first || 'email'; }
     if (first) { document.getElementById(first).focus(); return; }
+    var msg = 'What happened:\\n' + d.details;
+    if (d.steps) msg += '\\n\\nSteps to reproduce:\\n' + d.steps;
+    if (d.nas) msg += '\\n\\nNAS: ' + d.nas;
+    var body = { app: 'backer', category: 'issue', subject: d.summary, message: msg, platform: d.platform, hp: form.elements.website.value };
+    if (d.version) body.appVersion = d.version;
+    if (d.email) body.email = d.email;
     send.disabled = true; status.textContent = 'Sending…';
-    fetch(form.action, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }, body: JSON.stringify(d) })
+    fetch(form.action, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { s: r.status, j: j }; }); })
       .then(function (x) {
         send.disabled = false;
-        if (x.s === 200 && x.j.ok) {
+        if (x.s === 201) {
           form.hidden = true; document.getElementById('done').hidden = false;
-          if (x.j.ref) { document.getElementById('ref').textContent = '#' + x.j.ref; document.getElementById('ref-wrap').hidden = false; }
-          document.getElementById('done').querySelector('h2').focus && 0;
+          if (x.j.id) { document.getElementById('ref').textContent = String(x.j.id).slice(0, 8).toUpperCase(); document.getElementById('ref-wrap').hidden = false; }
           window.scrollTo(0, 0);
-        } else if (x.s === 400 && x.j.fields) {
-          status.textContent = '';
-          Object.keys(x.j.fields).forEach(function (k) { setErr(k, x.j.fields[k]); });
-          var k0 = Object.keys(x.j.fields)[0]; if (document.getElementById(k0)) document.getElementById(k0).focus();
+        } else if (x.s === 400 && x.j.error) {
+          if (/email/.test(x.j.error)) { setErr('email', 'That email address does not look right.'); document.getElementById('email').focus(); }
+          else fail('That did not go through: ' + x.j.error + '. Check the form, or write to {{SUPPORT_EMAIL}}.');
         } else if (x.s === 429) {
           fail('Too many reports from your network right now. Try again in an hour, or write to {{SUPPORT_EMAIL}}.');
         } else {
@@ -396,7 +400,7 @@ REPORT = '''
 SENT = '''
   <main id="main" class="bk-simple wrap">
     <h1>Thanks, we have your report.</h1>
-    <p class="lede">It went to our issue tracker.</p>
+    <p class="lede">The people who make Backer will read it.</p>
     <a class="btn" href="/backer/">Back to Backer</a>
   </main>'''
 

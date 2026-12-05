@@ -50,6 +50,18 @@ test('a request from an allowed website origin is accepted without a signature',
   assert.equal(items[0].source, 'web');
 });
 
+test('backer.live can file an issue report with a subject', async () => {
+  const { app, items } = setup();
+  const res = await app(post({ app: 'backer', category: 'issue', subject: 'Backup stops at 40%', message: 'What happened: it stops.', platform: 'macOS', appVersion: '0.9.6' },
+    { origin: 'https://backer.live' }));
+  assert.equal(res.statusCode, 201);
+  assert.equal(items[0].subject, 'Backup stops at 40%');
+  assert.equal(items[0].category, 'issue');
+  assert.equal(items[0].source, 'web');
+  assert.equal((await app(post({ app: 'backer', message: 'x', subject: 'y'.repeat(121) }, { origin: 'https://backer.live' }))).statusCode, 400);
+  assert.equal((await app(post({ app: 'backer', message: 'x', subject: 5 }, { origin: 'https://backer.live' }))).statusCode, 400);
+});
+
 test('unsigned requests from other origins, or with no origin, are refused', async () => {
   const { app, items } = setup();
   assert.equal((await app(post({ app: 'backer', rating: 5 }, { origin: 'https://evil.example' }))).statusCode, 403);
