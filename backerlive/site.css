@@ -1,0 +1,40 @@
+/* backer.live: the few things the Turtlebox UI web layer needs to look right in DARK mode, plus the header.
+   Loaded last. Role tokens wherever a token exists; the raw values below are shadows and the app icon's own ink. */
+
+/* Header: the Backer icon and name, and a Buy button that always shows */
+.brand-icon { width: 30px; height: 30px; display: block; flex: none; }
+
+.bar nav .nav-buy { gap: .35em; background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.bar nav .nav-buy:hover { background: var(--ink); border-color: var(--ink); color: var(--on-ink); }
+@media (max-width: 720px) { .bar nav a.nav-wide:not(.btn) { display: none; } }
+@media (max-width: 420px) { .bar nav .nav-price { display: none; } .brand-name { display: none; } }
+
+/* Buy buttons carry the gold on the dark ground; hover goes to ink, like the light site's reverse */
+.btn-buy { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.btn-buy:hover { background: var(--ink); border-color: var(--ink); color: var(--on-ink); }
+.mo .hero .cta .btn:not(.btn-quiet), .mo .fin-buy .row .btn:not(.btn-quiet) { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.mo .hero .cta .btn:not(.btn-quiet):hover, .mo .fin-buy .row .btn:not(.btn-quiet):hover { background: var(--ink); border-color: var(--ink); color: var(--on-ink); }
+
+/* Motion scenes: shadows that read on a dark ground, a hairline so light screenshots don't float loose */
+.mo { --shadow-card: 0 30px 60px -20px rgba(0,0,0,.7), 0 12px 24px -12px rgba(0,0,0,.55), 0 0 0 1px rgba(243,238,228,.08); }
+.mo .collage .t2 { box-shadow: 0 50px 100px -30px rgba(0,0,0,.8), 0 18px 36px -18px rgba(0,0,0,.6), 0 0 0 1px rgba(243,238,228,.1); }
+.mo .hero-icon { filter: drop-shadow(0 .03em .08em rgba(0,0,0,.55)); }
+/* The Backer icon is a light tile, so its arrows keep the icon's charcoal instead of following the page ink */
+.mo .bk-icon.ic-backer .arrows { color: #1c1c1c; }
+.mo .badge { background: color-mix(in srgb, var(--surface) 88%, transparent); box-shadow: 0 8px 24px -10px rgba(0,0,0,.7), 0 0 0 1px rgba(243,238,228,.1); }
+.mo .collage .line { box-shadow: 0 0 0 1px var(--line); }
+.mo .chapter .word { color: color-mix(in srgb, var(--ink) 92%, transparent); }
+
+/* Screens, plates and the gallery */
+.shot img, .car-slide img { box-shadow: 0 0 0 1px rgba(243,238,228,.08); }
+.app-icon { box-shadow: 0 10px 30px -12px rgba(0,0,0,.6); border-radius: 22%; }
+
+/* Support page */
+.support section { margin-top: var(--space-xl); max-width: var(--measure-prose); }
+.support h2 { font-size: 1.5rem; letter-spacing: -0.02em; }
+.support h3 { margin-top: var(--space-md); font-size: 1.0625rem; }
+.support-jump { margin-top: var(--space-lg); display: flex; flex-wrap: wrap; gap: 8px; }
+.support-jump a { display: inline-flex; align-items: center; min-height: var(--button-h-sm); padding: 0 14px; border-radius: var(--r-pill);
+  border: 1px solid var(--line); color: var(--body); text-decoration: none; font: 500 0.8125rem/1 var(--sans); }
+.support-jump a:hover { background: var(--hover); color: var(--ink); }
+.support .steps { margin-top: var(--space-sm); }

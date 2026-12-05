@@ -597,4 +597,5 @@ def main():
         shutil.copy(os.path.join(HERE, "releases.json"), os.path.join(OUT, "backer", "releases.json"))
     print("Backer pages built into turtlebox/backer/")
 
-main()
+if __name__ == "__main__":  # backerlive/build.py imports the page parts without building
+    main()

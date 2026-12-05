@@ -7,3 +7,6 @@ turtlebox/backer/releases.json
 .impeccable/hook.cache.json
 
 __pycache__/
+
+# backer.live build output (the deploy builds it)
+backerlive/site/

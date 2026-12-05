@@ -103,6 +103,11 @@ MOR = ("Our order process is conducted by our online reseller Paddle.com. Paddle
 
 
 def products(site):
+    if site == "backer":
+        return f"""<h2>3. What you buy</h2>
+<p>Backer is a desktop app for Mac and Windows that backs up photos, videos and other folders to a NAS or shared folder you own. It is made by Turtlebox. The <a href="/">Backer page</a> says what it does, what it costs and what is included. We do not sell consulting or other services.</p>
+<p><strong>Backer licenses.</strong> Backer is free to try for 14 days. A purchase gives you a license key, sent by email and shown on your order confirmation, that unlocks Backer on two computers and covers all 1.x versions. The license is personal, non-exclusive and non-transferable. You may not share your key publicly, resell it, or try to get around the license check.</p>
+<p><strong>Your data and backups.</strong> Backer copies files you choose to storage you own. It never deletes files on your NAS without asking, but no backup tool can rule out every failure, so keep more than one copy of anything you cannot replace and use Verify to check your backups."""
     if site == "highturtle":
         return f"""<h2>3. Our companies and their products</h2>
 <p>High Turtle LLC is a holding company. It owns and operates AI companies that trade under their own names, such as <a href="https://turtlebox.studio">Turtlebox</a>. Nothing is sold on highturtle.com. Each company sells its products on its own website, and the terms, refund policy and prices on that website apply to those products. High Turtle does not sell consulting or other services.</p>
@@ -131,7 +136,7 @@ def terms(site):
 <p class="updated">Last updated {CFG["effective_date"]}</p>
 
 <h2>1. Who we are</h2>
-<p>{s["domain"]} and the {s["brand"]} products are provided by {v("legal_name")} ("we", "us"), trading as {s["brand"]}, of {v("address")}. When you buy or use a {s["brand"]} product, your contract is with {v("legal_name")}.</p>
+<p>{s["domain"]} and the {s["brand"]} products are provided by {v("legal_name")} ("we", "us"), trading as {s.get("trading", s["brand"])}, of {v("address")}. When you buy or use a {s["brand"]} product, your contract is with {v("legal_name")}.</p>
 <p>You can reach us at {email(site)}.</p>
 
 <h2>2. Accepting these terms</h2>
@@ -177,7 +182,7 @@ def terms(site):
 
 def refund(site):
     s = SITES[site]
-    key = " If you bought Backer, its license key stops working after the refund." if site == "turtlebox" else ""
+    key = " If you bought Backer, its license key stops working after the refund." if site in ("turtlebox", "backer") else ""
     return f"""<h1>Refund policy</h1>
 <p class="updated">Last updated {CFG["effective_date"]}</p>
 
@@ -199,7 +204,7 @@ def privacy(site):
     return f"""<h1>Privacy notice</h1>
 <p class="updated">Last updated {CFG["effective_date"]}</p>
 
-<p>This notice covers highturtle.com, turtlebox.studio, and the High Turtle and Turtlebox products, including the Backer app. We collect as little as we can.</p>
+<p>This notice covers highturtle.com, turtlebox.studio, backer.live, and the High Turtle and Turtlebox products, including the Backer app. We collect as little as we can.</p>
 
 <h2>Who is responsible</h2>
 <p>{v("legal_name")}, trading as High Turtle and Turtlebox, of {v("address")}, is the controller of your personal data. Privacy questions and requests: <a href="mailto:{CFG["highturtle_email"]}">{CFG["highturtle_email"]}</a> or <a href="mailto:{CFG["turtlebox_email"]}">{CFG["turtlebox_email"]}</a>.</p>
@@ -247,7 +252,9 @@ def privacy(site):
 
 def contact(site):
     s = SITES[site]
-    extra = ('<p>Problem with Backer? You can also <a href="/backer/report.html">report an issue</a>.</p>'
+    extra = ('<p>Problem with Backer? You can also <a href="/report.html">report an issue</a>, or read <a href="/support.html">Backer support</a>.</p>'
+             if site == "backer" else
+             '<p>Problem with Backer? You can also <a href="/backer/report.html">report an issue</a>.</p>'
              if site == "turtlebox" else
              f'<p>Questions about a Turtlebox app or order: email {email("turtlebox")}.</p>')
     return f"""<h1>Contact</h1>
@@ -260,7 +267,7 @@ def contact(site):
 <p>Our orders are processed by Paddle.com, our online reseller and Merchant of Record. To find an order, get a receipt or ask for a refund, visit <a href="https://paddle.net">paddle.net</a>, or write to us and we will help. See our <a href="/refund.html">refund policy</a>.</p>
 
 <h2>Business details</h2>
-<p>{s["brand"]} is a trading name of {v("legal_name")}.<br>{v("address")}</p>"""
+<p>{f'{s["brand"]} is made by {s["trading"]}, a trading name of' if s.get("trading") else f'{s["brand"]} is a trading name of'} {v("legal_name")}.<br>{v("address")}</p>"""
 
 
 PAGES = [

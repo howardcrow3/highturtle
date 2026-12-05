@@ -1,0 +1,67 @@
+name: Deploy backer.live
+
+# Builds Backer's own site (backerlive/build.py) and publishes it to backer.live. Runs on every change to main that
+# touches the site or the text it shares with turtlebox.studio, and can be run by hand.
+# Before uploading it runs infra/setup-backer-live.sh, which creates the certificate, bucket, CloudFront distribution
+# and DNS records the first time and changes nothing after that. Uses the AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY
+# secrets, like the other setup workflows.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "backerlive/**"
+      - "backer/**"
+      - "legal/**"
+      - "turtlebox/motion.py"
+      - "turtlebox/showcase.py"
+      - "turtlebox/assets/**"
+      - "turtlebox/design-system/ui/**"
+      - "turtlebox/design-system/compat.css"
+      - "infra/setup-backer-live.sh"
+      - ".github/workflows/deploy-backer-live.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-backer-live
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: us-east-1
+      - name: Hosting (creates what is missing, otherwise changes nothing)
+        run: bash infra/setup-backer-live.sh
+      - name: Fetch the published Backer releases (downloads, releases and release notes)
+        run: python3 backer/fetch_releases.py
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - name: Build the site
+        run: python3 backerlive/build.py
+      - name: Upload assets
+        run: |
+          aws s3 sync backerlive/site/assets "s3://backer.live/assets" --region us-east-2 --delete \
+            --cache-control "public, max-age=3600, must-revalidate"
+      - name: Upload pages and root files (always revalidated)
+        run: |
+          aws s3 sync backerlive/site "s3://backer.live" --region us-east-2 --delete --exclude "assets/*" --cache-control "no-cache"
+      - name: Clear the CloudFront cache
+        run: aws cloudfront create-invalidation --distribution-id "$DIST_ID" --paths "/*" >/dev/null
+      - name: Smoke test
+        run: |
+          sleep 20
+          for u in https://backer.live/ https://www.backer.live/ https://backer.live/support.html https://backer.live/terms.html \
+                   https://backer.live/refund.html https://backer.live/privacy.html https://backer.live/contact.html \
+                   https://backer.live/assets/styles.css https://backer.live/nope; do
+            echo "$(curl -s -o /dev/null -w '%{http_code}' "$u") $u"
+          done
