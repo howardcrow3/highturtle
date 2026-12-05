@@ -5,6 +5,7 @@ One endpoint that Backer, CeeVee, Golden and our websites post user feedback to:
 ```
 POST https://feedback.turtlebox.studio/v1/feedback
 GET  https://feedback.turtlebox.studio/v1/health
+POST https://feedback.turtlebox.studio/v1/usage     # anonymous in-app usage, see USAGE.md
 ```
 
 Infrastructure as code in `template.yaml` (AWS SAM / CloudFormation, stack `highturtle-feedback`, us-east-2),
