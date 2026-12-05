@@ -68,3 +68,21 @@ test('cookie parsing', () => {
   assert.equal(auth.cookieValue({ cookie: 'a=1; ht_dash=q' }), 'q');
   assert.equal(auth.cookieValue({}), null);
 });
+
+test('Google sign-in: state must match the browser cookie, is single use, and only people with access get a session', async () => {
+  const store = memStore();
+  const ok = async () => ({ email: 'Owner@Example.com' });
+  let g = await auth.startGoogle({ store });
+  assert.ok(![...store.m.keys()].some((k) => k.includes(g.state)));
+  assert.equal(await auth.finishGoogle({ state: g.state, cookieState: 'other', code: 'c', store, env, exchange: ok }), null);
+  let nonceSeen;
+  const s = await auth.finishGoogle({ state: g.state, cookieState: g.state, code: 'c', store, env, exchange: async ({ nonce }) => { nonceSeen = nonce; return ok(); } });
+  assert.ok(s && s !== 'denied');
+  assert.ok(nonceSeen);
+  assert.deepEqual(await auth.sessionOf(s, { store, env }), { email: 'owner@example.com', role: 'owner' });
+  assert.equal(await auth.finishGoogle({ state: g.state, cookieState: g.state, code: 'c', store, env, exchange: ok }), null);
+  g = await auth.startGoogle({ store });
+  assert.equal(await auth.finishGoogle({ state: g.state, cookieState: g.state, code: 'c', store, env, exchange: async () => ({ email: 'someone@example.com' }) }), 'denied');
+  g = await auth.startGoogle({ store, now: Date.now() - 11 * 60_000 });
+  assert.equal(await auth.finishGoogle({ state: g.state, cookieState: g.state, code: 'c', store, env, exchange: ok }), null);
+});
