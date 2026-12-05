@@ -96,3 +96,9 @@ test('a failing source is reported and the others still show', async () => {
   assert.match(snap.status.usage, /boom/);
   assert.match(snap.status.feedback, /^ok/);
 });
+
+test('a connected GA4 with no rows shows zero visits, not "not connected"', async () => {
+  const snap = await buildSnapshot({ now, paddle: null, usageItems: async () => [], feedbackRows: async () => [], downloadItems: async () => [], siteRows: async () => [] }, catalog);
+  assert.equal(snap.series.backer['2026-12-05'].visits, 0);
+  assert.match(snap.status.site, /^ok: 0 rows/);
+});
