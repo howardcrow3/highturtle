@@ -107,7 +107,42 @@
     return t;
   }
 
+  // Feedback entries are fetched on demand for the chosen app and range (they are not in the snapshot).
+  let fbItems = []; let fbKey = '';
+  async function loadFeedback() {
+    const key = $('f-app').value + '|' + $('f-range').value;
+    if (key !== fbKey) {
+      fbKey = key;
+      $('feedback-list').innerHTML = '<p class="dash-empty">Loading…</p>';
+      const r = await api(`/feedback?app=${encodeURIComponent($('f-app').value)}&days=${$('f-range').value}`);
+      if (key !== fbKey) return;
+      fbItems = r.body.items || [];
+    }
+    renderFeedback();
+  }
+  $('f-fbtype').addEventListener('change', renderFeedback);
+
+  function renderFeedback() {
+    const t = $('f-fbtype').value;
+    const list = fbItems.filter((f) => t === 'all' || (t === 'rating' ? !f.message && !f.subject : f.category === t));
+    const appName = (a) => snap?.apps?.find((x) => x.slug === a)?.name || ({ 'turtlebox-site': 'turtlebox.studio', 'highturtle-site': 'highturtle.com' }[a] || a);
+    $('fb-count').textContent = `${list.length} in this range`;
+    if (!list.length) { $('feedback-list').innerHTML = '<p class="dash-empty">No feedback in this range.</p>'; return; }
+    $('feedback-list').innerHTML = '<div class="fb-list">' + list.map((f) => {
+      const r = Math.max(0, Math.min(5, Number(f.rating) || 0));
+      const stars = r ? `<span class="fb-stars" aria-label="${r} out of 5">${'★'.repeat(r)}${'☆'.repeat(5 - r)}</span>` : '';
+      const when = new Date(f.createdAt).toLocaleString();
+      const ver = [f.appVersion, f.platform].filter(Boolean).map(esc).join(' · ');
+      return `<div class="fb-item"><div class="fb-meta"><b>${esc(appName(f.app))}</b>${f.category ? `<span class="fb-tag ${f.category === 'issue' ? 'issue' : ''}">${esc(f.category)}</span>` : ''}${stars}<span>${esc(when)}</span>${ver ? `<span>${ver}</span>` : ''}</div>`
+        + (f.subject ? `<div class="fb-subject">${esc(f.subject)}</div>` : '')
+        + (f.message ? `<div class="fb-msg">${esc(f.message)}</div>` : '')
+        + (f.email ? `<div class="fb-mail">Reply to <a href="mailto:${encodeURIComponent(f.email).replace(/%40/g, '@')}">${esc(f.email)}</a></div>` : '<div class="fb-mail dash-note">No reply address</div>')
+        + '</div>';
+    }).join('') + '</div>';
+  }
+
   function render() {
+    loadFeedback();
     renderTiles(); renderFunnel(); renderTrend(); renderByApp(); renderSources(); renderFeatures(); renderCohorts(); renderSubs(); renderStatus();
   }
 
