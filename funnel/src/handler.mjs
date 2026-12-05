@@ -60,6 +60,24 @@ async function feedbackRows(app, since) {
   return out;
 }
 
+// Full feedback entries for signed-in people only (served on request, never stored in the snapshot or logged).
+const FEEDBACK_SITE_APPS = ['highturtle-site', 'turtlebox-site'];
+const FEEDBACK_FIELDS = ['id', 'app', 'createdAt', 'rating', 'category', 'subject', 'message', 'email', 'appVersion', 'platform', 'source', 'status'];
+async function feedbackEntries(app, since) {
+  const out = []; let start;
+  do {
+    const r = await db.send(new QueryCommand({
+      TableName: env.FEEDBACK_TABLE, IndexName: 'app-createdAt', ScanIndexForward: false,
+      KeyConditionExpression: 'app = :a AND createdAt >= :s', ExpressionAttributeValues: { ':a': app, ':s': since },
+      ProjectionExpression: FEEDBACK_FIELDS.map((f) => '#' + f).join(', '),
+      ExpressionAttributeNames: Object.fromEntries(FEEDBACK_FIELDS.map((f) => ['#' + f, f])),
+      ExclusiveStartKey: start,
+    }));
+    out.push(...r.Items); start = r.LastEvaluatedKey;
+  } while (start && out.length < 1000);
+  return out;
+}
+
 async function secret(id) {
   const s = await new SecretsManagerClient({}).send(new GetSecretValueCommand({ SecretId: id }));
   return JSON.parse(s.SecretString);
@@ -190,6 +208,17 @@ export async function http(event) {
   if (path === '/refresh' && method === 'POST') {
     await new LambdaClient({}).send(new InvokeCommand({ FunctionName: env.AWS_LAMBDA_FUNCTION_NAME, InvocationType: 'Event', Payload: JSON.stringify({ job: 'collect' }) }));
     return json(202, { ok: true });
+  }
+  if (path === '/feedback' && method === 'GET') {
+    const q = event.queryStringParameters || {};
+    const days = Math.min(365, Math.max(1, Number(q.days) || 30));
+    const since = new Date(Date.now() - days * 86400000).toISOString();
+    const slugs = [...loadCatalog().apps.map((a) => a.slug), ...FEEDBACK_SITE_APPS];
+    const apps = q.app && q.app !== 'all' ? slugs.filter((a) => a === q.app || a === `${q.app}-site`) : slugs;
+    const items = [];
+    for (const a of apps) items.push(...(await feedbackEntries(a, since)));
+    items.sort((x, y) => (x.createdAt < y.createdAt ? 1 : -1));
+    return json(200, { items: items.slice(0, 1000), truncated: items.length > 1000 });
   }
   const admin = who.role === 'owner' || who.role === 'admin';
   if (path === '/people' && method === 'GET') return admin ? json(200, { people: await auth.listPeople(ctx) }) : json(403, { ok: false });
