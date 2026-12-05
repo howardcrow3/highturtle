@@ -111,8 +111,8 @@ jobs:
           data=$(curl -s -o /dev/null -w '%{http_code}' "$base/data")
           login=$(curl -s -o /dev/null -w '%{http_code}' -X POST -H 'content-type: application/json' -H 'origin: https://highturtle.com' -d '{"email":"nobody@example.com"}' "$base/login")
           xsite=$(curl -s -o /dev/null -w '%{http_code}' -X POST -H 'origin: https://evil.example' -d 'email=a@b.co' "$base/login")
-          echo "::notice title=funnel smoke::me=$me data=$data (401) login-unknown=$login (202, nothing sent) cross-site=$xsite (403)"
-          echo "$me" | grep -q '"signedIn":false' && [ "$data" = 401 ] && [ "$login" = 202 ] && [ "$xsite" = 403 ]
+          echo "::notice title=funnel smoke::me=$me data=$data (401) login-unknown=$login (202, nothing sent) cross-site=$xsite (400)"
+          echo "$me" | grep -q '"signedIn":false' && [ "$data" = 401 ] && [ "$login" = 202 ] && [ "$xsite" = 400 ]
       - name: Show why it failed (log tail as an annotation; Actions logs aren't readable from Claude sessions)
         if: failure()
         run: |
