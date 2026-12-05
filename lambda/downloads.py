@@ -15,7 +15,7 @@ import os
 import re
 import secrets
 import time
-from urllib.parse import parse_qs, quote
+from urllib.parse import parse_qs, quote, urlparse
 
 import boto3
 from botocore.exceptions import ClientError
@@ -41,6 +41,31 @@ SLUG_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,60}$")
 LINK_TTL = 7 * 24 * 3600
 THROTTLE_SECONDS = 600
 URL_SECONDS = 300
+FUNNEL_TABLE = os.environ.get("FUNNEL_TABLE", "highturtle-funnel")
+SOURCES = ("ad", "community", "direct", "other")
+
+
+def count_download(slug, field, source=None, os_name=None):
+    """Adds one to the anonymous per-app, per-UTC-day download counters the funnel dashboard reads
+    (pk "dl#<app>#<YYYY-MM-DD>"). No email, token or IP is stored. Never breaks a download if it fails."""
+    try:
+        names = {"#f": field}
+        expr = "ADD #f :one"
+        if source in SOURCES:
+            names["#s"] = "src:" + source
+            expr += ", #s :one"
+        if os_name in ("mac", "win", "linux"):
+            names["#o"] = "os:" + os_name
+            expr += ", #o :one"
+        ddb.update_item(
+            TableName=FUNNEL_TABLE,
+            Key={"pk": {"S": f"dl#{slug}#{time.strftime('%Y-%m-%d', time.gmtime())}"}},
+            UpdateExpression=expr,
+            ExpressionAttributeNames=names,
+            ExpressionAttributeValues={":one": {"N": "1"}},
+        )
+    except Exception as e:  # noqa: BLE001 - counting is best effort
+        print(json.dumps({"count_download": str(e)[:200]}))
 
 
 def sign(email):
@@ -162,6 +187,7 @@ def request_download(event):
         "pk": {"S": "d#" + token}, "email": {"S": email}, "app": {"S": slug}, "ttl": {"N": str(now + LINK_TTL)},
     })
     send_link(email, title_for(obj, slug), f"{SITE}/api/get?t={token}")
+    count_download(slug, "requested", (data.get("source") or "").strip().lower())
     return ok()
 
 
@@ -182,6 +208,7 @@ def get_download(event):
     except ClientError as e:
         if e.response["Error"]["Code"] != "AlreadyExistsException":
             raise
+    count_download(slug, "delivered")
     filename = obj["Key"].split("/")[-1]
     url = s3.generate_presigned_url(
         "get_object",
@@ -189,6 +216,21 @@ def get_download(event):
         ExpiresIn=URL_SECONDS,
     )
     return redirect(url)
+
+
+def counted_redirect(event):
+    """GET /api/dl?app=<slug>&os=mac|win&to=<installer URL>[&src=ad|community|direct|other]: count, then redirect.
+    Only our own download hosts are allowed as targets, so this can't be used as an open redirect."""
+    q = event.get("queryStringParameters") or {}
+    slug = (q.get("app") or "").strip().lower()
+    to = (q.get("to") or "").strip()
+    u = urlparse(to)
+    ours = u.scheme == "https" and not u.username and not u.port and (
+        u.hostname == "dl.turtlebox.studio" or (u.hostname == "github.com" and u.path.startswith("/howardcrow3/")))
+    if not ours or not SLUG_RE.match(slug) or len(to) > 600:
+        return redirect(SITE + "/")
+    count_download(slug, "clicked", (q.get("src") or "").strip().lower(), (q.get("os") or "").strip().lower())
+    return {"statusCode": 302, "headers": {"Location": to, "Cache-Control": "no-store", "Referrer-Policy": "no-referrer"}, "body": ""}
 
 
 def lambda_handler(event, context):
@@ -202,6 +244,8 @@ def lambda_handler(event, context):
             return request_download(event)
         if path == "/get" and method == "GET":
             return get_download(event)
+        if path == "/dl" and method in ("GET", "HEAD"):
+            return counted_redirect(event)
     except Exception as e:
         print("error", type(e).__name__, str(e)[:300])
         return respond(500, "Something went wrong. Please try again.", ctype="text/plain")

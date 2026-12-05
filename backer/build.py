@@ -23,6 +23,7 @@ from site_legal import footer_block, todo, PADDLE_FOOTNOTE  # policy links and l
 sys.path.insert(0, OUT)
 from nav import nav_links  # same menu as the other Turtlebox pages
 from gtag import add_tag  # Google tag on every Turtlebox page
+from dlcount import dl_url, SRC_JS  # counted download links for the funnel dashboard
 from showcase import gallery, feature_groups, BACKER_FEATURES  # screenshots and feature list, shared with the other app pages
 import motion  # scroll scenes at the top of the page, shared with the other app pages
 TB_V = re.search(r'V = "(\w+)"', open(os.path.join(OUT, "build.py")).read()).group(1)  # same cache tag as the Turtlebox pages
@@ -547,8 +548,9 @@ def fill(s, cfg):
                 if ext == ".dmg": latest.setdefault("mac", a["url"])
                 if ext in (".exe", ".msi"): latest.setdefault("win", a["url"])
         def dl(m):
-            url = latest.get("mac" if "macOS" in m.group(1) else "win")
-            return m.group(0).replace(m.group(1), _html.escape(url)) if url else soon
+            os_name = "mac" if "macOS" in m.group(1) else "win"
+            url = latest.get(os_name)
+            return m.group(0).replace(m.group(1), _html.escape(dl_url("backer", os_name, url))) if url else soon
         s = re.sub(r'<a class="btn" href="(\{\{BASE_URL\}\}/download/[^"]*)">.*?</a>', dl, s)
         s = re.sub(r'<p class="file">Backer-[^<]*</p>', "", s)
     paddle = bool(cfg.get("paddle_client_token", "").strip() and cfg.get("paddle_price_id", "").strip())
@@ -562,6 +564,8 @@ def fill(s, cfg):
     if paddle:
         s = s.replace("</body>", PADDLE_JS.replace("{{TOKEN}}", cfg["paddle_client_token"].strip())
                       .replace("{{PRICE_ID}}", cfg["paddle_price_id"].strip()) + "\n</body>", 1) if "data-paddle-buy" in s else s
+    if "turtlebox.studio/api/dl?" in s:
+        s = s.replace("</body>", SRC_JS + "\n</body>", 1)
     price = (cfg.get("price") or "").strip()
     s = s.replace("{{PRICE}}", price.replace("&", "&amp;").replace("<", "&lt;") if price else todo("Backer price, e.g. $29"))
     if not cfg["support_email"].strip():

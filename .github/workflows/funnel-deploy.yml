@@ -1,0 +1,86 @@
+name: Funnel dashboard deploy
+
+# Deploys funnel/template.yaml (stack highturtle-funnel, us-east-2): the private dashboard behind
+# https://highturtle.com/dashboard/ and its API at /api/dashboard/*. Safe to re-run; never deletes data.
+# Owners (people who can always sign in and manage access) come from the DASHBOARD_ADMINS secret, comma-separated,
+# so no email address is in this public repo. Owners add more people from the dashboard's Access panel.
+# Logs print only ok/error per source, never counts or money: this repo and its logs are public.
+
+on:
+  push:
+    branches: [main]
+    paths: ["funnel/**", "turtlebox/apps.json", ".github/workflows/funnel-deploy.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: funnel-deploy
+  cancel-in-progress: false
+
+env:
+  AWS_REGION: us-east-2
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Unit tests
+        working-directory: funnel
+        run: npm test
+      - name: Bundle the app catalog (price ids -> apps)
+        run: cp turtlebox/apps.json funnel/src/apps.json
+      - name: Check the owners secret
+        env:
+          OWNERS: ${{ secrets.DASHBOARD_ADMINS }}
+        run: |
+          if [ -z "$OWNERS" ]; then
+            echo "::warning title=No dashboard owners::Add the DASHBOARD_ADMINS repository secret (comma-separated emails) and re-run this workflow. Until then nobody can sign in."
+          fi
+      - uses: aws-actions/setup-sam@v2
+        with:
+          use-installer: true
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ env.AWS_REGION }}
+      - name: Deploy stack
+        env:
+          OWNERS: ${{ secrets.DASHBOARD_ADMINS }}
+        run: |
+          set -euo pipefail
+          sam deploy --template-file funnel/template.yaml --stack-name highturtle-funnel \
+            --resolve-s3 --capabilities CAPABILITY_IAM --no-confirm-changeset --no-fail-on-empty-changeset \
+            --parameter-overrides "OwnerEmails=$OWNERS"
+      - name: Function URL may be called publicly (the function does its own sign-in check)
+        run: |
+          aws lambda add-permission --function-name highturtle-funnel --statement-id url-invoke-fn --action lambda:InvokeFunction \
+            --principal '*' --invoked-via-function-url >/dev/null 2>&1 || true
+      - name: Route /api/dashboard/* on highturtle.com
+        run: bash funnel/setup-cloudfront.sh
+      - name: Build the first snapshot (prints ok/error per source only)
+        run: |
+          set -euo pipefail
+          aws lambda invoke --function-name highturtle-funnel --cli-binary-format raw-in-base64-out \
+            --payload '{"job":"collect"}' /tmp/out.json >/dev/null
+          jq -r 'if type=="object" and has("errorMessage") then "collect failed: \(.errorMessage)" else (to_entries[] | "\(.key): \(if (.value|startswith("ok")) then "ok" else .value end)") end' /tmp/out.json \
+            | while read -r line; do echo "::notice title=funnel source::$line"; done
+      - name: Smoke test (signed out)
+        run: |
+          set -u
+          base=https://highturtle.com/api/dashboard
+          for i in 1 2 3 4 5 6 7 8; do
+            me=$(curl -s "$base/me" || true); echo "$me" | grep -q '"signedIn":false' && break; sleep 15
+          done
+          data=$(curl -s -o /dev/null -w '%{http_code}' "$base/data")
+          login=$(curl -s -o /dev/null -w '%{http_code}' -X POST -H 'content-type: application/json' -H 'origin: https://highturtle.com' -d '{"email":"nobody@example.com"}' "$base/login")
+          xsite=$(curl -s -o /dev/null -w '%{http_code}' -X POST -H 'origin: https://evil.example' -d 'email=a@b.co' "$base/login")
+          echo "::notice title=funnel smoke::me=$me data=$data (401) login-unknown=$login (202, nothing sent) cross-site=$xsite (403)"
+          echo "$me" | grep -q '"signedIn":false' && [ "$data" = 401 ] && [ "$login" = 202 ] && [ "$xsite" = 403 ]

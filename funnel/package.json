@@ -1,0 +1,14 @@
+{
+  "name": "highturtle-funnel",
+  "version": "1.0.0",
+  "description": "Private end-to-end funnel dashboard for High Turtle apps: daily aggregate totals, no per-person data",
+  "private": true,
+  "type": "module",
+  "main": "src/handler.mjs",
+  "scripts": {
+    "test": "node --test test/aggregate.test.mjs test/auth.test.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
