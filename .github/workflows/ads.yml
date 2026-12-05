@@ -1,0 +1,66 @@
+name: Google Ads (Backer)
+
+# Runs the Backer Google Ads experiments in ads/plan.json with the rules in ads/rules.py. See ads/README.md.
+# Daily: create any missing campaigns (paused), read results, decide, act if ADS_LIVE is "on", email the report.
+# Guardrails live in repository VARIABLES that only Howard sets: ADS_DAILY_CAP, ADS_TOTAL_CAP, ADS_COUNTRIES, ADS_LIVE.
+# With no caps it spends nothing; with ADS_LIVE unset it only reports. This repo and its logs are public, so the job
+# prints ok/error lines only; numbers go by email to the dashboard owners (DASHBOARD_ADMINS secret).
+
+on:
+  schedule:
+    - cron: "15 15 * * *"   # 7:15 AM Pacific (8:15 during daylight time)
+  workflow_dispatch:
+    inputs:
+      command:
+        description: "daily, sync or check"
+        default: daily
+  push:
+    branches: [main]
+    paths: ["ads/**", ".github/workflows/ads.yml"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: google-ads
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      AWS_REGION: us-east-2
+      GOOGLE_ADS_CLIENT_ID: ${{ secrets.GOOGLE_ADS_CLIENT_ID }}
+      GOOGLE_ADS_CLIENT_SECRET: ${{ secrets.GOOGLE_ADS_CLIENT_SECRET }}
+      GOOGLE_ADS_REFRESH_TOKEN: ${{ secrets.GOOGLE_ADS_REFRESH_TOKEN }}
+      GOOGLE_ADS_CUSTOMER_ID: ${{ secrets.GOOGLE_ADS_CUSTOMER_ID }}
+      GOOGLE_ADS_LOGIN_CUSTOMER_ID: ${{ secrets.GOOGLE_ADS_LOGIN_CUSTOMER_ID }}
+      GOOGLE_ADS_DEVELOPER_TOKEN: ${{ secrets.GOOGLE_ADS_DEVELOPER_TOKEN }}
+      ADS_REPORT_TO: ${{ secrets.DASHBOARD_ADMINS }}
+      ADS_LIVE: ${{ vars.ADS_LIVE }}
+      ADS_DAILY_CAP: ${{ vars.ADS_DAILY_CAP }}
+      ADS_TOTAL_CAP: ${{ vars.ADS_TOTAL_CAP }}
+      ADS_COUNTRIES: ${{ vars.ADS_COUNTRIES || 'US' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: pip install -q "google-ads==35.1.0" boto3
+      - name: Unit tests (offline)
+        run: python -W ignore -m unittest discover -s ads
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: us-east-2
+      - name: Check
+        run: python ads/run.py check
+      - name: Create missing campaigns (paused)
+        if: github.event_name != 'push' && (github.event.inputs.command == '' || github.event.inputs.command == null || github.event.inputs.command == 'daily' || github.event.inputs.command == 'sync')
+        run: python ads/run.py sync
+      - name: Daily decisions and report
+        if: github.event_name == 'schedule' || github.event.inputs.command == 'daily'
+        run: python ads/run.py daily

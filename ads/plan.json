@@ -1,0 +1,366 @@
+{
+  "_about": "Google Ads plan for Backer, read by ads/run.py. Public repo: no account ids, money totals or results here. Spend caps are NOT here: they come from repository variables ADS_DAILY_CAP / ADS_TOTAL_CAP that only Howard sets, and the job spends nothing without them.",
+  "managed_prefix": "Backer | ",
+  "app": "backer",
+  "start_date": null,
+  "max_days": 21,
+  "geo": [
+    "US"
+  ],
+  "language": "en",
+  "landing": {
+    "default": "https://turtlebox.studio/backer/",
+    "final_url_suffix": "utm_source=google&utm_medium=cpc&utm_campaign={campaignid}&utm_content={creative}&utm_term={keyword}"
+  },
+  "bidding": {
+    "strategy": "maximize_clicks",
+    "max_cpc": 1.5
+  },
+  "exclude_mobile": true,
+  "targets": {
+    "cost_per_purchase_scale": 4.0,
+    "cost_per_purchase_stop": 15.0,
+    "trial_value": 1,
+    "purchase_value": 5
+  },
+  "stop_rules": {
+    "keyword_spend_without_trial": 5.0,
+    "keyword_clicks_without_trial": 25,
+    "ad_group_spend_without_trial": 15.0,
+    "account_spend_without_purchase": 100.0
+  },
+  "budget_rules": {
+    "min_campaign_daily": 1.0,
+    "max_step": 0.5,
+    "every_days": 3,
+    "min_spend_before_shift": 10.0
+  },
+  "ab_rules": {
+    "min_impressions_each": 300,
+    "min_days": 7,
+    "confidence": 0.9
+  },
+  "negatives": [
+    "free",
+    "crack",
+    "torrent",
+    "keygen",
+    "jobs",
+    "job",
+    "salary",
+    "career",
+    "iphone",
+    "ipad",
+    "android",
+    "phone",
+    "mobile",
+    "linux",
+    "ubuntu",
+    "unraid",
+    "truenas",
+    "enterprise",
+    "server",
+    "veeam",
+    "acronis",
+    "hyper backup",
+    "active backup",
+    "synology drive",
+    "synology photos app",
+    "quickconnect",
+    "google photos",
+    "icloud",
+    "amazon photos",
+    "onedrive",
+    "dropbox",
+    "backblaze",
+    "price of synology",
+    "buy synology",
+    "synology review",
+    "ds923",
+    "ds224",
+    "hard drive"
+  ],
+  "campaigns": [
+    {
+      "key": "core",
+      "name": "Backer | Search | Photo backup to NAS",
+      "start_daily": 7.0,
+      "ad_groups": [
+        {
+          "key": "synology",
+          "name": "Synology photo backup",
+          "keywords": [
+            [
+              "synology photo backup",
+              "PHRASE"
+            ],
+            [
+              "backup photos to synology",
+              "PHRASE"
+            ],
+            [
+              "backup mac to synology",
+              "PHRASE"
+            ],
+            [
+              "backup pc to synology",
+              "PHRASE"
+            ],
+            [
+              "synology backup software for mac",
+              "PHRASE"
+            ],
+            [
+              "synology backup software windows",
+              "PHRASE"
+            ],
+            [
+              "backup videos to synology",
+              "PHRASE"
+            ]
+          ],
+          "experiment": "E1"
+        },
+        {
+          "key": "nas",
+          "name": "NAS photo backup",
+          "keywords": [
+            [
+              "backup photos to nas",
+              "PHRASE"
+            ],
+            [
+              "photo backup to nas",
+              "PHRASE"
+            ],
+            [
+              "nas backup software mac",
+              "PHRASE"
+            ],
+            [
+              "nas backup software windows",
+              "PHRASE"
+            ],
+            [
+              "backup mac to nas",
+              "PHRASE"
+            ],
+            [
+              "backup pc to nas",
+              "PHRASE"
+            ],
+            [
+              "backup video files to nas",
+              "PHRASE"
+            ],
+            [
+              "automatic backup to nas",
+              "PHRASE"
+            ]
+          ],
+          "experiment": "E1"
+        },
+        {
+          "key": "nocloud",
+          "name": "No cloud, no subscription",
+          "keywords": [
+            [
+              "photo backup without cloud",
+              "PHRASE"
+            ],
+            [
+              "backup photos without subscription",
+              "PHRASE"
+            ],
+            [
+              "local photo backup software",
+              "PHRASE"
+            ],
+            [
+              "backup software one time purchase",
+              "PHRASE"
+            ],
+            [
+              "backup software no subscription",
+              "PHRASE"
+            ]
+          ],
+          "experiment": "E2"
+        }
+      ]
+    },
+    {
+      "key": "alternatives",
+      "name": "Backer | Search | Alternatives",
+      "start_daily": 2.0,
+      "start_week": 2,
+      "ad_groups": [
+        {
+          "key": "alt",
+          "name": "Sync tool alternatives",
+          "keywords": [
+            [
+              "synology drive client alternative",
+              "PHRASE"
+            ],
+            [
+              "goodsync alternative",
+              "PHRASE"
+            ],
+            [
+              "chronosync alternative",
+              "PHRASE"
+            ],
+            [
+              "freefilesync alternative",
+              "PHRASE"
+            ],
+            [
+              "hyper backup alternative for mac",
+              "PHRASE"
+            ]
+          ],
+          "experiment": "E2"
+        }
+      ]
+    },
+    {
+      "key": "brand",
+      "name": "Backer | Search | Brand",
+      "start_daily": 1.0,
+      "fixed_budget": true,
+      "ad_groups": [
+        {
+          "key": "brand",
+          "name": "Backer brand",
+          "keywords": [
+            [
+              "backer backup",
+              "PHRASE"
+            ],
+            [
+              "backer nas",
+              "PHRASE"
+            ],
+            [
+              "turtlebox backer",
+              "PHRASE"
+            ],
+            [
+              "backer.live",
+              "EXACT"
+            ]
+          ],
+          "experiment": "E1"
+        }
+      ]
+    }
+  ],
+  "experiments": {
+    "E1": {
+      "question": "Which angle earns more trial downloads per impression: safety (never deletes, checks every copy) or ownership (no cloud, no subscription, pay once)?",
+      "variants": [
+        "safety",
+        "ownership",
+        "price",
+        "set-and-forget"
+      ]
+    },
+    "E2": {
+      "question": "For no-cloud and alternative searchers, does naming the price beat leading with privacy?",
+      "variants": [
+        "ownership",
+        "price",
+        "safety"
+      ]
+    }
+  },
+  "copy": {
+    "safety": {
+      "headlines": [
+        "Backer: Photo Backup to NAS",
+        "Never Deletes Without Asking",
+        "Every Copy Is Checked",
+        "Back Up Photos to Your NAS",
+        "Works With Synology and More",
+        "Mac and Windows",
+        "Alerts If Something Goes Wrong",
+        "Try It Free for 14 Days",
+        "Your NAS, Your Files",
+        "Catches Up After Sleep",
+        "SMB, SFTP or NFS"
+      ],
+      "descriptions": [
+        "Backer copies your photos and videos to a NAS you own and checks every copy.",
+        "It never deletes anything on your NAS without asking. Try it free for 14 days.",
+        "Back up on a schedule, as files change or on demand. Mac and Windows.",
+        "Get an alert if a backup fails. No cloud, no account, no subscription."
+      ]
+    },
+    "ownership": {
+      "headlines": [
+        "Backer: Photo Backup to NAS",
+        "No Cloud. No Subscription.",
+        "Pay Once, Back Up Forever",
+        "Your Photos Stay at Home",
+        "Back Up Photos to Your NAS",
+        "Works With Synology and More",
+        "Mac and Windows",
+        "Try It Free for 14 Days",
+        "No Account Needed",
+        "Private Photo Backup",
+        "Never Deletes Without Asking"
+      ],
+      "descriptions": [
+        "Back up photos and videos from a Mac or PC to a NAS you own. No cloud needed.",
+        "No monthly fee and no account. Pay once. Try Backer free for 14 days.",
+        "Your files go straight to your own NAS over SMB, SFTP or NFS.",
+        "Runs on a schedule or as files change, and checks every copy it makes."
+      ]
+    },
+    "price": {
+      "headlines": [
+        "Backer: Photo Backup to NAS",
+        "NAS Photo Backup for $4.99",
+        "$4.99 Once. No Subscription.",
+        "Back Up Photos to Your NAS",
+        "Works With Synology and More",
+        "Mac and Windows",
+        "Try It Free for 14 Days",
+        "Never Deletes Without Asking",
+        "No Cloud Needed",
+        "Every Copy Is Checked"
+      ],
+      "descriptions": [
+        "Backer backs up photos and videos to your NAS for $4.99, once. No subscription.",
+        "Try it free for 14 days on Mac or Windows. It never deletes without asking.",
+        "Schedules, change watching and checked copies, straight to a NAS you own.",
+        "No cloud and no account. Your files stay on hardware you own."
+      ]
+    },
+    "set-and-forget": {
+      "headlines": [
+        "Backer: Photo Backup to NAS",
+        "Set It Up Once. Done.",
+        "Backs Up While You Work",
+        "Catches Up After Sleep",
+        "Back Up Photos to Your NAS",
+        "Works With Synology and More",
+        "Mac and Windows",
+        "Try It Free for 14 Days",
+        "Alerts If Something Fails",
+        "Never Deletes Without Asking"
+      ],
+      "descriptions": [
+        "Pick your folders and your NAS once. Backer keeps them backed up from then on.",
+        "Back up on a schedule or as files change. Alerts if a backup fails.",
+        "Every copy is checked, and nothing on the NAS is deleted without asking.",
+        "No cloud and no subscription. Try it free for 14 days on Mac or Windows."
+      ]
+    }
+  },
+  "conversion_actions": {
+    "trial": "Backer trial download",
+    "purchase": "Backer purchase"
+  }
+}
