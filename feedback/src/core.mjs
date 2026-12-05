@@ -2,6 +2,7 @@
 // can be tested with in-memory stand-ins (see test/feedback.test.mjs). handler.mjs wires in DynamoDB.
 
 import { createHash, createPublicKey, verify, randomUUID } from 'node:crypto';
+import { validateUsage, usageCounters, USAGE_LIMITS } from './usage.mjs';
 
 export const APPS = ['backer', 'ceevee', 'golden', 'highturtle-site', 'turtlebox-site'];
 export const CATEGORIES = ['feature', 'issue', 'praise', 'other'];
@@ -118,6 +119,7 @@ export function validate(input) {
 }
 
 // deps: { store: { put(item), hit(key, ttlSec) -> count, claim(key, ttlSec) -> bool },
+//                  addCounters(pk, { name: amount }) (usage only) },
 //         now: () => ms, newId: () => string, origins: string[] }
 export function makeApp(deps) {
   const now = deps.now || (() => Date.now());
@@ -152,6 +154,7 @@ export function makeApp(deps) {
     }
 
     if (method === 'GET' && path.endsWith('/health')) return json(200, { ok: true });
+    if (method === 'POST' && path.endsWith('/v1/usage')) return usage(event);
     if (method !== 'POST' || !path.endsWith('/v1/feedback')) return json(404, { error: 'not found' });
 
     let raw = event.body || '';
@@ -215,5 +218,28 @@ export function makeApp(deps) {
     const item = { id: newId(), createdAt, ...v.item, ...(installId ? { installId } : {}), source, status: 'new' };
     await deps.store.put(item);
     return json(201, { id: item.id, createdAt });
+  }
+
+  // Anonymous usage summary from a desktop app (see usage.mjs). No signature and no install id on purpose: either
+  // would identify the computer. Abuse is bounded by the strict schema, the per-IP limit and the API's rate limit.
+  async function usage(event) {
+    let raw = event.body || '';
+    if (event.isBase64Encoded) raw = Buffer.from(raw, 'base64').toString('utf8');
+    if (Buffer.byteLength(raw) > USAGE_LIMITS.bodyBytes) return json(413, { error: 'request is too large' });
+    let input;
+    try { input = JSON.parse(raw); } catch { return json(400, { error: 'body is not valid JSON' }); }
+    const v = validateUsage(input, now());
+    if (!v.ok) return json(400, { error: v.error });
+
+    const ip = event.requestContext?.http?.sourceIp || 'unknown';
+    const hour = Math.floor(now() / 3_600_000);
+    const ipHash = createHash('sha256').update(`usage:${ip}`).digest('hex').slice(0, 32);
+    if ((await deps.store.hit(`uip#${ipHash}#${hour}`, 2 * 3600)) > (deps.usagePerIpPerHour ?? USAGE_LIMITS.perIpPerHour)) {
+      return json(429, { error: 'too many summaries, try again later' });
+    }
+
+    const day = new Date(now()).toISOString().slice(0, 10);
+    await deps.store.addCounters(`${v.summary.app}#${day}`, usageCounters(v.summary));
+    return json(202, { ok: true });
   }
 }

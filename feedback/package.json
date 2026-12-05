@@ -6,7 +6,7 @@
   "type": "module",
   "main": "src/handler.mjs",
   "scripts": {
-    "test": "node --test test/feedback.test.mjs"
+    "test": "node --test test/feedback.test.mjs test/usage.test.mjs"
   },
   "engines": {
     "node": ">=22"

@@ -51,6 +51,22 @@ Resources:
         - { AttributeName: pk, KeyType: HASH }
       TimeToLiveSpecification: { AttributeName: expiresAt, Enabled: true }
 
+  # Anonymous in-app usage: one item per app per UTC day (pk "backer#2026-12-05"), holding only counters.
+  # No summary, install id or IP is ever stored here. See USAGE.md.
+  UsageTable:
+    Type: AWS::DynamoDB::Table
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      TableName: highturtle-usage
+      BillingMode: PAY_PER_REQUEST
+      DeletionProtectionEnabled: true
+      PointInTimeRecoverySpecification: { PointInTimeRecoveryEnabled: true }
+      AttributeDefinitions:
+        - { AttributeName: pk, AttributeType: S }
+      KeySchema:
+        - { AttributeName: pk, KeyType: HASH }
+
   FunctionLogs:
     Type: AWS::Logs::LogGroup
     Properties:
@@ -72,6 +88,7 @@ Resources:
         Variables:
           FEEDBACK_TABLE: !Ref FeedbackTable
           LIMITS_TABLE: !Ref LimitsTable
+          USAGE_TABLE: !Ref UsageTable
           BLOCKED_INSTALLS: ''
           ALLOWED_ORIGINS: !Join [',', !Ref AllowedOrigins]
       Policies:
@@ -82,10 +99,16 @@ Resources:
             - Effect: Allow
               Action: [dynamodb:PutItem, dynamodb:UpdateItem]
               Resource: !GetAtt LimitsTable.Arn
+            - Effect: Allow
+              Action: dynamodb:UpdateItem
+              Resource: !GetAtt UsageTable.Arn
       Events:
         Submit:
           Type: HttpApi
           Properties: { ApiId: !Ref Api, Method: POST, Path: /v1/feedback }
+        Usage:
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Method: POST, Path: /v1/usage }
         Health:
           Type: HttpApi
           Properties: { ApiId: !Ref Api, Method: GET, Path: /v1/health }
@@ -124,3 +147,7 @@ Outputs:
     Value: !Sub https://${Api}.execute-api.${AWS::Region}.amazonaws.com/v1/feedback
   Table:
     Value: !Ref FeedbackTable
+  UsageEndpoint:
+    Value: !Sub https://${DomainName}/v1/usage
+  UsageTable:
+    Value: !Ref UsageTable

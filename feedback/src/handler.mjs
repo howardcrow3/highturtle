@@ -9,6 +9,7 @@ const marshall = (obj) => Object.fromEntries(Object.entries(obj).filter(([, v]) 
   .map(([k, v]) => [k, typeof v === 'number' ? { N: String(v) } : { S: String(v) }]));
 const TABLE = process.env.FEEDBACK_TABLE;
 const LIMITS_TABLE = process.env.LIMITS_TABLE;
+const USAGE_TABLE = process.env.USAGE_TABLE;
 
 const store = {
   async put(item) {
@@ -27,6 +28,27 @@ const store = {
       ReturnValues: 'UPDATED_NEW',
     }));
     return Number(out.Attributes.n.N);
+  },
+  // Adds to one app-day's usage counters. UpdateExpression is capped at 4 KB, so large summaries go in chunks.
+  async addCounters(pk, counters) {
+    const entries = Object.entries(counters);
+    for (let i = 0; i < entries.length; i += 100) {
+      const chunk = entries.slice(i, i + 100);
+      const names = {};
+      const values = {};
+      const parts = chunk.map(([k, n], j) => {
+        names[`#a${j}`] = k;
+        values[`:v${j}`] = { N: String(n) };
+        return `#a${j} :v${j}`;
+      });
+      await ddb.send(new UpdateItemCommand({
+        TableName: USAGE_TABLE,
+        Key: { pk: { S: pk } },
+        UpdateExpression: `ADD ${parts.join(', ')}`,
+        ExpressionAttributeNames: names,
+        ExpressionAttributeValues: values,
+      }));
+    }
   },
   async claim(key, ttlSec) {
     try {
