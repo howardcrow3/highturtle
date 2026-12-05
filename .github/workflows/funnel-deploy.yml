@@ -59,6 +59,25 @@ jobs:
           sam deploy --template-file funnel/template.yaml --stack-name highturtle-funnel \
             --resolve-s3 --capabilities CAPABILITY_IAM --no-confirm-changeset --no-fail-on-empty-changeset \
             --parameter-overrides "OwnerEmails=$OWNERS"
+      - name: GA4 reader key (optional) -> Secrets Manager highturtle/ga4
+        env:
+          GA4_PROPERTY_ID: ${{ secrets.GA4_PROPERTY_ID }}
+          GA4_SERVICE_ACCOUNT_JSON: ${{ secrets.GA4_SERVICE_ACCOUNT_JSON }}
+        run: |
+          set -euo pipefail
+          if [ -n "${GA4_PROPERTY_ID:-}" ] && [ -n "${GA4_SERVICE_ACCOUNT_JSON:-}" ]; then
+            VALUE=$(jq -nc --arg p "$GA4_PROPERTY_ID" --argjson sa "$GA4_SERVICE_ACCOUNT_JSON" '{property_id:$p, service_account:$sa}')
+            echo "GA4 connected"
+          else
+            VALUE='{}'
+            echo "::notice title=GA4::Not connected. Add GA4_PROPERTY_ID and GA4_SERVICE_ACCOUNT_JSON secrets (see funnel/README.md)."
+          fi
+          if aws secretsmanager describe-secret --secret-id highturtle/ga4 >/dev/null 2>&1; then
+            # Keep a stored key when the GitHub secrets are not set.
+            if [ "$VALUE" != '{}' ]; then aws secretsmanager put-secret-value --secret-id highturtle/ga4 --secret-string "$VALUE" >/dev/null; fi
+          else
+            aws secretsmanager create-secret --name highturtle/ga4 --secret-string "$VALUE" >/dev/null
+          fi
       - name: Function URL may be called publicly (the function does its own sign-in check)
         run: |
           aws lambda add-permission --function-name highturtle-funnel --statement-id url-invoke-fn --action lambda:InvokeFunction \

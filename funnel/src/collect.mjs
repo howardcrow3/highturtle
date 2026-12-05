@@ -87,7 +87,7 @@ export async function buildSnapshot(deps, catalog = loadCatalog()) {
   } catch (e) { status.downloads = 'error: ' + e.message; }
 
   try {
-    if (!deps.siteRows) { status.site = 'not connected: Google Analytics 4 is not set up yet'; }
+    if (!deps.siteRows) { status.site = 'not connected: add the GA4 reader key (see funnel/README.md)'; }
     else { const rows = await deps.siteRows(days); addSite(series, rows); status.site = `ok: ${rows.length} rows`; }
   } catch (e) { status.site = 'error: ' + e.message; }
 

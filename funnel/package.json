@@ -6,7 +6,7 @@
   "type": "module",
   "main": "src/handler.mjs",
   "scripts": {
-    "test": "node --test test/aggregate.test.mjs test/auth.test.mjs"
+    "test": "node --test test/aggregate.test.mjs test/auth.test.mjs test/ga4.test.mjs"
   },
   "engines": {
     "node": ">=22"

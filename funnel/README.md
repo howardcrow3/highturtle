@@ -24,8 +24,16 @@ customer id, transaction id or email). Feedback is read with a projection that n
 - Checkouts: Paddle.js creates a transaction when a checkout opens; it gets a customer when the buyer enters an
   email and is completed when paid. If the checkout passes `custom_data.source` (ad, community, direct, other), the
   By source table groups checkouts by it.
-- Website visits: not connected until the GA4 property exists. `addSite()` in `aggregate.mjs` is the slot for the
-  GA4 Data API rows (`{ app, date, sessions, adClicks }`).
+- Website visits and ad clicks: the existing GA4 property (measurement id G-CGE32J3G3E, in GTM-TZCX2QL8 on
+  turtlebox.studio) through the GA4 Data API (`ga4.mjs`). Sessions are mapped to an app by landing page
+  (`/backer/`, `/golden/`, ...) or host (backer.live is Backer); paid channel groups count as ad clicks.
+  To connect it (one time):
+  1. Google Cloud console: in any project, enable the "Google Analytics Data API", create a service account and a
+     JSON key for it.
+  2. GA4 Admin > Property access management: add the service account's email as **Viewer**.
+  3. GA4 Admin > Property details: copy the numeric **Property ID**.
+  4. Add repository secrets `GA4_PROPERTY_ID` and `GA4_SERVICE_ACCOUNT_JSON` (the whole key file), then run
+     "Funnel dashboard deploy". The key goes to Secrets Manager `highturtle/ga4`; it is never printed.
 
 ## Access
 

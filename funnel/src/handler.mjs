@@ -10,7 +10,8 @@ import { SecretsManagerClient, GetSecretValueCommand } from '@aws-sdk/client-sec
 import { SESv2Client, SendEmailCommand } from '@aws-sdk/client-sesv2';
 import { LambdaClient, InvokeCommand } from '@aws-sdk/client-lambda';
 import * as auth from './auth.mjs';
-import { buildSnapshot, paddleClient } from './collect.mjs';
+import { buildSnapshot, paddleClient, loadCatalog } from './collect.mjs';
+import { ga4SiteRows } from './ga4.mjs';
 
 const env = process.env;
 const db = DynamoDBDocumentClient.from(new DynamoDBClient({}));
@@ -58,9 +59,22 @@ async function feedbackRows(app, since) {
   return out;
 }
 
-async function paddleKey() {
-  const s = await new SecretsManagerClient({}).send(new GetSecretValueCommand({ SecretId: env.BILLING_SECRET }));
-  return JSON.parse(s.SecretString).PADDLE_API_KEY;
+async function secret(id) {
+  const s = await new SecretsManagerClient({}).send(new GetSecretValueCommand({ SecretId: id }));
+  return JSON.parse(s.SecretString);
+}
+const paddleKey = async () => (await secret(env.BILLING_SECRET)).PADDLE_API_KEY;
+
+// GA4 is optional: no secret (or an empty one) means "not connected" on the page.
+async function ga4Reader(slugs) {
+  try {
+    const cfg = await secret(env.GA4_SECRET);
+    if (!cfg?.property_id || !cfg?.service_account?.private_key) return null;
+    return (days) => ga4SiteRows(cfg, days, slugs);
+  } catch (e) {
+    if (e.name === 'ResourceNotFoundException') return null;
+    return async () => { throw e; };
+  }
 }
 
 export async function collect() {
@@ -71,7 +85,7 @@ export async function collect() {
     usageItems: (keys) => batchGet(env.USAGE_TABLE, keys),
     feedbackRows,
     downloadItems: (keys) => batchGet(T, keys),
-    siteRows: null,
+    siteRows: await ga4Reader(loadCatalog().apps.map((a) => a.slug)),
   });
   const data = gzipSync(JSON.stringify(snap));
   await store.put({ pk: 'snapshot#latest', data, generatedAt: snap.generatedAt });
