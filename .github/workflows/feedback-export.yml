@@ -1,0 +1,30 @@
+name: Feedback export
+
+# Read-only. Exports the last 7 days of feedback (apps and website issue reports) for the daily triage.
+# The export is encrypted before it is printed (see feedback/export/export.sh): this repo and its logs are public,
+# and feedback can hold email addresses. Runs every morning before the 9 AM Pacific triage, on demand,
+# and on any push that changes the export itself.
+
+on:
+  schedule:
+    - cron: "17 15 * * *" # 7:17 AM PST / 8:17 AM PDT
+  workflow_dispatch:
+  push:
+    paths: ["feedback/export/**", ".github/workflows/feedback-export.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: us-east-2
+      - name: Export (encrypted)
+        run: feedback/export/export.sh
