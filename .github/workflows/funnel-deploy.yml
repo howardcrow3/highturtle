@@ -99,7 +99,7 @@ jobs:
           exec > >(tee /tmp/step.log) 2>&1
           aws lambda invoke --function-name highturtle-funnel --cli-binary-format raw-in-base64-out \
             --payload '{"job":"collect"}' /tmp/out.json >/dev/null
-          jq -r 'if type=="object" and has("errorMessage") then "collect failed: \(.errorMessage)" else (to_entries[] | "\(.key): \(if (.value|startswith("ok")) then "ok" else .value end)") end' /tmp/out.json \
+          jq -r 'if type=="object" and has("errorMessage") then "collect failed: \(.errorMessage)" else (to_entries[] | "\(.key): \(if (.value|test("^ok: 0 ")) then "ok, but no data yet" elif (.value|startswith("ok")) then "ok, has data" else .value end)") end' /tmp/out.json \
             | while read -r line; do echo "::notice title=funnel source::$line"; done
       - name: Smoke test (signed out)
         run: |
