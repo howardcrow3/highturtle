@@ -247,7 +247,7 @@ SUPPORT_BODY = f'''
 
     <section id="help" class="prose">
       <h2>Still stuck?</h2>
-      <p><a href="/report.html">Report an issue</a> with Backer. It goes straight to our issue tracker, and you can add your email if you want a reply. Or write to <a href="mailto:{SUPPORT}">{SUPPORT}</a>.</p>
+      <p><a href="/report.html">Report an issue</a> with Backer. It comes straight to the people who make Backer, and you can add your email if you want a reply. Or write to <a href="mailto:{SUPPORT}">{SUPPORT}</a>.</p>
       <p>When you write, include your Backer version (Settings, then About), whether you use a Mac or Windows, and your NAS make and model.</p>
     </section>
   </main>'''
@@ -258,14 +258,6 @@ NOT_FOUND = '''
     <p class="lede">The link may be old or mistyped.</p>
     <a class="btn" href="/">Go to Backer</a>
   </main>'''
-
-# The report function answers a form posted without JavaScript with a redirect to /backer/... (its turtlebox.studio
-# paths); these two pages send that visitor on to this site's pages.
-BOUNCE = '''<!doctype html><html lang="en" data-theme="dark"><head><meta charset="utf-8"><meta name="robots" content="noindex">
-<title>Backer</title><meta http-equiv="refresh" content="0; url={to}"><link rel="canonical" href="{dom}{to}">
-<script>location.replace('{to}' + location.search);</script></head><body><p><a href="{to}">Continue</a></p></body></html>
-'''
-
 
 def legal(fname):
     fn = {"terms.html": lp.terms, "refund.html": lp.refund, "privacy.html": lp.privacy, "contact.html": lp.contact}[fname]
@@ -308,10 +300,6 @@ def main():
         html_ = page(path, title, desc, body, cur, noindex, motion_page=is_index)
         html_ = fill(html_)
         open(os.path.join(OUT, fname), "w").write(html_)
-    os.makedirs(os.path.join(OUT, "backer"))
-    for f, to in (("report-sent.html", "/report-sent.html"), ("report.html", "/report.html")):
-        open(os.path.join(OUT, "backer", f), "w").write(BOUNCE.format(to=to, dom=DOMAIN))
-
     A = os.path.join(OUT, "assets")
     os.makedirs(A)
     open(os.path.join(A, "styles.css"), "w").write(dark_css())

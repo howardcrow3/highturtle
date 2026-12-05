@@ -14,7 +14,7 @@ Parameters:
     Description: Route 53 zone that holds DomainName (the workflow looks it up).
   AllowedOrigins:
     Type: CommaDelimitedList
-    Default: https://highturtle.com,https://www.highturtle.com,https://highturtle.ai,https://www.highturtle.ai,https://turtlebox.studio,https://www.turtlebox.studio
+    Default: https://highturtle.com,https://www.highturtle.com,https://highturtle.ai,https://www.highturtle.ai,https://turtlebox.studio,https://www.turtlebox.studio,https://backer.live,https://www.backer.live
 
 Resources:
   FeedbackTable:

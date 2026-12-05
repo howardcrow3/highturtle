@@ -10,11 +10,13 @@ export const DEFAULT_ORIGINS = [
   'https://highturtle.com', 'https://www.highturtle.com',
   'https://highturtle.ai', 'https://www.highturtle.ai',
   'https://turtlebox.studio', 'https://www.turtlebox.studio',
+  'https://backer.live', 'https://www.backer.live',
 ];
 
 export const LIMITS = {
   bodyBytes: 16 * 1024,
   message: 5000,
+  subject: 120, // a one-line title, such as the summary of a website issue report
   short: 64, // appVersion, platform, locale
   email: 254,
   clockSkewSec: 300,
@@ -77,7 +79,7 @@ const cleanShort = (v) => (typeof v === 'string' ? v.trim().slice(0, LIMITS.shor
 // Returns { ok: true, item } or { ok: false, error }.
 export function validate(input) {
   if (!input || typeof input !== 'object' || Array.isArray(input)) return { ok: false, error: 'body must be a JSON object' };
-  const { app, rating, message, category, email, anonymous, appVersion, platform, locale } = input;
+  const { app, rating, message, subject, category, email, anonymous, appVersion, platform, locale } = input;
   if (!APPS.includes(app)) return { ok: false, error: `app must be one of ${APPS.join(', ')}` };
   if (rating !== undefined && rating !== null && !(Number.isInteger(rating) && rating >= 1 && rating <= 5)) {
     return { ok: false, error: 'rating must be a whole number from 1 to 5' };
@@ -89,6 +91,9 @@ export function validate(input) {
   if (category !== undefined && category !== null && !CATEGORIES.includes(category)) {
     return { ok: false, error: `category must be one of ${CATEGORIES.join(', ')}` };
   }
+  if (subject !== undefined && subject !== null && typeof subject !== 'string') return { ok: false, error: 'subject must be text' };
+  const title = (subject || '').trim();
+  if (title.length > LIMITS.subject) return { ok: false, error: `subject is longer than ${LIMITS.subject} characters` };
   if (anonymous !== undefined && anonymous !== null && typeof anonymous !== 'boolean') return { ok: false, error: 'anonymous must be true or false' };
   // Anonymous wins: whatever arrives in email is dropped unchecked and never stored. Older app builds don't send the
   // flag, so a missing one means "not anonymous" and an email they send is kept as before.
@@ -100,6 +105,7 @@ export function validate(input) {
   const item = {
     app,
     ...(Number.isInteger(rating) ? { rating } : {}),
+    ...(title ? { subject: title } : {}),
     ...(text ? { message: text } : {}),
     category: category || (text ? 'other' : undefined),
     ...(contact ? { email: contact } : {}),
