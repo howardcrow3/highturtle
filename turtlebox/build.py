@@ -584,7 +584,7 @@ def w(rel, content):
 
 ceevee_privacy = """  <div class="wrap page-head">
     <h1>CeeVee privacy notice</h1>
-    <p>Last updated 21 November 2026. CeeVee is sold by High Turtle LLC under the Turtlebox name.</p>
+    <p>Last updated 5 December 2026. CeeVee is sold by High Turtle LLC under the Turtlebox name.</p>
   </div>
   <section class="section" aria-label="Privacy">
     <div class="wrap prose-help">
@@ -606,7 +606,10 @@ ceevee_privacy = """  <div class="wrap page-head">
         <li><strong>Turtle AI cloud, only if you turn it on</strong> in Settings, AI: for each request, the text that feature needs (for example your resume and the job listing) goes to ai.turtlebox.studio and on to Amazon Bedrock in the US for an answer. Nothing is kept after the reply: no prompts, replies or files are stored or logged, and they are not used to train AI models. We keep only a count of credits used. You can choose to hide your phone number and home address from anything sent.</li>
         <li><strong>Buying</strong> is handled by Paddle.com, our online reseller and Merchant of Record. Your payment details go to Paddle, not to CeeVee.</li>
       </ul>
-      <p>CeeVee has no analytics or advertising trackers.</p>
+      <ul>
+        <li id="usage"><strong>Anonymous usage statistics</strong> go to feedback.turtlebox.studio once a day: which CeeVee features were used, the app version, your operating system and processor type, your license type and trial day, the week CeeVee was first opened, and error codes. Never your resume, jobs, documents, mail, chats, anything you type, your name, email, license key, IP address or anything that identifies you or your computer. We keep only daily totals. They are part of the <a href="/ceevee/terms/">terms</a> you accept before first use and cannot be turned off; nothing is sent before you accept.</li>
+      </ul>
+      <p>CeeVee has no advertising trackers.</p>
       <h2>Optional: Sign in with Google</h2>
       <p>If you choose to sign in with Google, CeeVee asks for read-only access to your Gmail (the gmail.readonly permission), plus your email address and basic profile. CeeVee uses it for one purpose: to notice replies from employers and recruiters so it can keep your job applications up to date.</p>
       <ul>
@@ -626,7 +629,7 @@ ceevee_privacy = """  <div class="wrap page-head">
   </section>"""
 ceevee_terms = """  <div class="wrap page-head">
     <h1>CeeVee terms of use</h1>
-    <p>Last updated 21 November 2026. CeeVee is sold by High Turtle LLC under the Turtlebox name.</p>
+    <p>Last updated 5 December 2026. CeeVee is sold by High Turtle LLC under the Turtlebox name.</p>
   </div>
   <section class="section" aria-label="Terms">
     <div class="wrap prose-help">
@@ -638,6 +641,7 @@ ceevee_terms = """  <div class="wrap page-head">
         <li><strong>Not advice.</strong> CeeVee does not give career, legal or financial advice and does not promise you a job or an interview.</li>
         <li><strong>Fair use.</strong> Do not copy, resell or share your license key, or reverse engineer CeeVee to remove the license check.</li>
         <li><strong>Third-party services.</strong> Job boards, employers, Google and others have their own terms. CeeVee does not control them.</li>
+        <li><strong>Anonymous usage statistics.</strong> CeeVee sends anonymous usage statistics once a day, as described in the <a href="/ceevee/privacy/#usage">privacy notice</a>. They never include your data or anything that identifies you, and we use them to run, support and improve CeeVee. They are part of how CeeVee works and cannot be turned off. CeeVee asks you to accept these terms before first use.</li>
         <li><strong>Updates.</strong> CeeVee updates itself with signed files from turtlebox.studio. Updates are not tied to license status.</li>
         <li><strong>No warranty; limit of liability.</strong> CeeVee is provided as is. To the extent the law allows, our liability is limited to the price you paid.</li>
         <li><strong>Refunds.</strong> See the <a href="/refund.html">refund policy</a>.</li>

@@ -110,7 +110,7 @@ def header(current=""):
 def footer():
     return f'''<footer class="site-footer">
   <div class="wrap">
-    <p class="bk-privacy"><strong>Privacy.</strong> Backer sends nothing anywhere except update checks to our server and the purchase page. There is no telemetry. This website has no tracking scripts and sets no cookies.</p>
+    <p class="bk-privacy"><strong>Privacy.</strong> Backer sends no files or personal data anywhere. It checks our server for updates, opens the purchase page, and once a day sends <a href="https://turtlebox.studio/privacy.html#usage">anonymous usage statistics</a> (which features are used, nothing that identifies you). This website has no tracking scripts and sets no cookies.</p>
     {PADDLE_FOOTNOTE}
     <div class="foot" style="margin-top:var(--space-sm)">
       <p><a href="/#download">Download</a> &middot; <a href="/releases.html">Releases</a> &middot; <a href="/notes.html">Release notes</a> &middot; <a href="/support.html">Support</a> &middot; <a href="/report.html">Report an issue</a> &middot; <a href="{ACCOUNT}">Your orders and keys</a> &middot; <a href="https://turtlebox.studio">Turtlebox</a></p>
