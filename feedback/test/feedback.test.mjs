@@ -62,6 +62,22 @@ test('backer.live can file an issue report with a subject', async () => {
   assert.equal((await app(post({ app: 'backer', message: 'x', subject: 5 }, { origin: 'https://backer.live' }))).statusCode, 400);
 });
 
+test('CORS: allowed websites get a preflight answer and a readable response; others do not', async () => {
+  const { app } = setup();
+  const pre = (origin) => app({ rawPath: '/v1/feedback', requestContext: { http: { method: 'OPTIONS' } }, headers: { origin } });
+  const ok = await pre('https://backer.live');
+  assert.equal(ok.statusCode, 204);
+  assert.equal(ok.headers['access-control-allow-origin'], 'https://backer.live');
+  assert.match(ok.headers['access-control-allow-headers'], /content-type/);
+  const bad = await pre('https://evil.example');
+  assert.equal(bad.statusCode, 403);
+  assert.equal(bad.headers['access-control-allow-origin'], undefined);
+  const res = await app(post({ app: 'backer', message: 'x' }, { origin: 'https://backer.live' }));
+  assert.equal(res.headers['access-control-allow-origin'], 'https://backer.live');
+  const refused = await app(post({ app: 'backer', message: 'x' }, { origin: 'https://evil.example' }));
+  assert.equal(refused.headers['access-control-allow-origin'], undefined);
+});
+
 test('unsigned requests from other origins, or with no origin, are refused', async () => {
   const { app, items } = setup();
   assert.equal((await app(post({ app: 'backer', rating: 5 }, { origin: 'https://evil.example' }))).statusCode, 403);

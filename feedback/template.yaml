@@ -89,6 +89,9 @@ Resources:
         Health:
           Type: HttpApi
           Properties: { ApiId: !Ref Api, Method: GET, Path: /v1/health }
+        Preflight:  # browser CORS preflight from our websites; the function answers it (see core.mjs)
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Method: OPTIONS, Path: /v1/feedback }
 
   Certificate:
     Type: AWS::CertificateManager::Certificate
@@ -105,13 +108,8 @@ Resources:
       DefaultRouteSettings:
         ThrottlingRateLimit: 5
         ThrottlingBurstLimit: 20
-      CorsConfiguration:
-        AllowOrigins: !Split
-          - ','
-          - !Join [',', [!Join [',', !Ref AllowedOrigins], 'tauri://localhost,http://tauri.localhost,https://tauri.localhost']]
-        AllowMethods: [POST, GET, OPTIONS]
-        AllowHeaders: [content-type, x-ht-app, x-ht-install, x-ht-timestamp, x-ht-signature]
-        MaxAge: 86400
+      # CORS is answered by the function for the AllowedOrigins websites (core.mjs). The desktop apps call the API
+      # from Rust, not from their webview, so they need no CORS.
       Domain:
         DomainName: !Ref DomainName
         CertificateArn: !Ref Certificate
