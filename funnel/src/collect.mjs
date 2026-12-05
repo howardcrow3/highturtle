@@ -1,0 +1,95 @@
+// Builds the dashboard snapshot from each source. Every source is optional: if one fails, the others still show,
+// and the snapshot's `status` says what went wrong. Read-only everywhere except the snapshot item itself.
+import { readFileSync } from 'node:fs';
+import {
+  lastDays, priceIndex, makeSeries, addTransactions, addRefunds, countSubscriptions,
+  addUsage, addFeedback, addDownloads, addSite,
+} from './aggregate.mjs';
+
+export const DAYS = 90;
+
+export function loadCatalog(dir = new URL('.', import.meta.url)) {
+  const read = (f, fallback) => { try { return JSON.parse(readFileSync(new URL(f, dir), 'utf8')); } catch { return fallback; } };
+  const apps = read('apps.json', []).map((a) => ({ slug: a.slug, name: a.name, price_id: a.price_id, plans: a.plans }));
+  const extra = read('prices-extra.json', {});
+  return { apps, extra };
+}
+
+async function paddleAll(fetchJson, path, max = 5000) {
+  const out = [];
+  let url = path;
+  while (url && out.length < max) {
+    const json = await fetchJson(url);
+    out.push(...(json.data || []));
+    url = json.meta?.pagination?.has_more ? json.meta.pagination.next : null;
+  }
+  return out;
+}
+
+export function paddleClient(key, base = 'https://api.paddle.com', fetchImpl = fetch) {
+  return async (pathOrUrl) => {
+    const url = pathOrUrl.startsWith('http') ? pathOrUrl : base + pathOrUrl;
+    const res = await fetchImpl(url, { headers: { authorization: `Bearer ${key}` } });
+    const json = await res.json();
+    if (!res.ok) throw new Error(`Paddle ${new URL(url).pathname} -> ${res.status} ${json?.error?.code || ''}`);
+    return json;
+  };
+}
+
+// deps: { paddle (fetchJson) | null, usageItems(keys), feedbackRows(app, sinceIso), downloadItems(keys), siteRows(days) | null, now }
+export async function buildSnapshot(deps, catalog = loadCatalog()) {
+  const now = deps.now || new Date();
+  const days = lastDays(DAYS, now);
+  const since = days[0] + 'T00:00:00Z';
+  const appSlugs = [...catalog.apps.map((a) => a.slug), 'other'];
+  const series = makeSeries(appSlugs, days);
+  const sources = {};
+  const status = {};
+  const out = { generatedAt: now.toISOString(), days, apps: [...catalog.apps.map((a) => ({ slug: a.slug, name: a.name })), { slug: 'other', name: 'Other / unmatched' }], series, sources, status };
+  const idx = priceIndex(catalog.apps, catalog.extra);
+
+  try {
+    if (!deps.paddle) throw new Error('no Paddle key');
+    const txns = await paddleAll(deps.paddle, `/transactions?created_at[GTE]=${since}&per_page=200&order_by=created_at[ASC]`);
+    const appOf = addTransactions(series, sources, txns, idx);
+    const refunds = await paddleAll(deps.paddle, '/adjustments?action=refund&per_page=50');
+    const missing = [...new Set(refunds.filter((r) => r.created_at >= since && !appOf.has(r.transaction_id)).map((r) => r.transaction_id))].slice(0, 50);
+    for (const id of missing) {
+      try { const t = (await deps.paddle(`/transactions/${id}`)).data; appOf.set(id, addTransactions(makeSeries([], []), {}, [t], idx).get(id)); } catch { /* counted as other */ }
+    }
+    addRefunds(series, refunds, (id) => appOf.get(id));
+    out.subscriptions = countSubscriptions(await paddleAll(deps.paddle, '/subscriptions?status=active,trialing,past_due&per_page=200'), idx);
+    status.paddle = `ok: ${txns.length} transactions, ${refunds.length} refunds`;
+  } catch (e) { status.paddle = 'error: ' + e.message; }
+
+  try {
+    const keys = catalog.apps.flatMap((a) => days.map((d) => `${a.slug}#${d}`));
+    const items = await deps.usageItems(keys);
+    Object.assign(out, addUsage(series, items));
+    status.usage = `ok: ${items.length} app-days`;
+  } catch (e) { status.usage = 'error: ' + e.message; }
+
+  try {
+    let n = 0;
+    for (const a of catalog.apps) {
+      const rows = await deps.feedbackRows(a.slug, since);
+      n += rows.length;
+      addFeedback(series, rows);
+    }
+    status.feedback = `ok: ${n} entries`;
+  } catch (e) { status.feedback = 'error: ' + e.message; }
+
+  try {
+    const keys = catalog.apps.flatMap((a) => days.map((d) => `dl#${a.slug}#${d}`));
+    const items = await deps.downloadItems(keys);
+    addDownloads(series, sources, items);
+    status.downloads = `ok: ${items.length} app-days `;
+  } catch (e) { status.downloads = 'error: ' + e.message; }
+
+  try {
+    if (!deps.siteRows) { status.site = 'not connected: add the GA4 reader key (see funnel/README.md)'; }
+    else { const rows = await deps.siteRows(days); addSite(series, rows); status.site = `ok: ${rows.length} rows`; }
+  } catch (e) { status.site = 'error: ' + e.message; }
+
+  return out;
+}

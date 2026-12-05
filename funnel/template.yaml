@@ -1,0 +1,110 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: >
+  High Turtle private funnel dashboard (https://highturtle.com/dashboard/). One arm64 Lambda builds a snapshot of
+  per-app daily TOTALS from Paddle, the anonymous usage counters, feedback and download counters every 3 hours,
+  and serves it at /api/dashboard/* (through CloudFront) to people signed in by emailed link.
+  No person-level data is stored in the snapshot. Deployed by .github/workflows/funnel-deploy.yml.
+
+Parameters:
+  OwnerEmails:
+    Type: String
+    NoEcho: true
+    Default: ''
+    Description: Comma-separated owner emails (from the DASHBOARD_ADMINS GitHub secret). Owners are always admins.
+
+Resources:
+  # Holds the snapshot, download counters (pk "dl#<app>#<YYYY-MM-DD>"), dashboard people ("user#<email>"),
+  # hashed sign-in links and sessions (expire by TTL).
+  FunnelTable:
+    Type: AWS::DynamoDB::Table
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      TableName: highturtle-funnel
+      BillingMode: PAY_PER_REQUEST
+      DeletionProtectionEnabled: true
+      PointInTimeRecoverySpecification: { PointInTimeRecoveryEnabled: true }
+      AttributeDefinitions:
+        - { AttributeName: pk, AttributeType: S }
+      KeySchema:
+        - { AttributeName: pk, KeyType: HASH }
+      TimeToLiveSpecification: { AttributeName: expiresAt, Enabled: true }
+
+  FunctionLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: /aws/lambda/highturtle-funnel
+      RetentionInDays: 30
+
+  FunnelFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: highturtle-funnel
+      CodeUri: src/
+      Handler: handler.handler
+      Runtime: nodejs22.x
+      Architectures: [arm64]
+      MemorySize: 512
+      Timeout: 120
+      LoggingConfig: { LogGroup: !Ref FunctionLogs }
+      FunctionUrlConfig:
+        AuthType: NONE
+      Environment:
+        Variables:
+          FUNNEL_TABLE: !Ref FunnelTable
+          USAGE_TABLE: highturtle-usage
+          FEEDBACK_TABLE: highturtle-feedback
+          BILLING_SECRET: highturtle/billing
+          GA4_SECRET: highturtle/ga4
+          FROM_ADDR: High Turtle <dashboard@turtlebox.studio>
+          SITE: https://highturtle.com
+          SITE_ORIGINS: https://highturtle.com,https://www.highturtle.com
+          OWNER_EMAILS: !Ref OwnerEmails
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action: [dynamodb:GetItem, dynamodb:PutItem, dynamodb:DeleteItem, dynamodb:Scan, dynamodb:BatchGetItem, dynamodb:UpdateItem]
+              Resource: !GetAtt FunnelTable.Arn
+            - Effect: Allow
+              Action: [dynamodb:GetItem, dynamodb:BatchGetItem]
+              Resource: !Sub arn:aws:dynamodb:${AWS::Region}:${AWS::AccountId}:table/highturtle-usage
+            - Effect: Allow
+              Action: dynamodb:Query
+              Resource: !Sub arn:aws:dynamodb:${AWS::Region}:${AWS::AccountId}:table/highturtle-feedback/index/app-createdAt
+            - Effect: Allow
+              Action: secretsmanager:GetSecretValue
+              Resource:
+                - !Sub arn:aws:secretsmanager:${AWS::Region}:${AWS::AccountId}:secret:highturtle/billing-*
+                - !Sub arn:aws:secretsmanager:${AWS::Region}:${AWS::AccountId}:secret:highturtle/ga4-*
+            - Effect: Allow
+              Action: ses:SendEmail
+              Resource: !Sub arn:aws:ses:${AWS::Region}:${AWS::AccountId}:identity/turtlebox.studio
+            - Effect: Allow
+              Action: lambda:InvokeFunction
+              Resource: !Sub arn:aws:lambda:${AWS::Region}:${AWS::AccountId}:function:highturtle-funnel
+      Events:
+        Collect:
+          Type: Schedule
+          Properties:
+            Schedule: rate(3 hours)
+            Input: '{"job":"collect"}'
+
+  # The turtlebox.studio downloads function counts download requests per app and day (no emails) in FunnelTable.
+  DownloadsCounterPolicy:
+    Type: AWS::IAM::Policy
+    Properties:
+      PolicyName: funnel-download-counters
+      Roles: [turtlebox-downloads-lambda]
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Action: dynamodb:UpdateItem
+            Resource: !GetAtt FunnelTable.Arn
+
+Outputs:
+  FunctionUrl:
+    Value: !GetAtt FunnelFunctionUrl.FunctionUrl
+  Table:
+    Value: !Ref FunnelTable

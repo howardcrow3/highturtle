@@ -1,0 +1,178 @@
+// highturtle-funnel Lambda. Two jobs:
+//  1. On a schedule (and on "Refresh"), builds the funnel snapshot from Paddle, the usage, feedback and download
+//     counters (and GA4 once connected) and stores it gzipped as one item.
+//  2. Behind https://highturtle.com/api/dashboard/* (CloudFront -> function URL): sign-in by emailed link, the
+//     snapshot for signed-in people, and the Access list for admins.
+import { gzipSync, gunzipSync } from 'node:zlib';
+import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
+import { DynamoDBDocumentClient, GetCommand, PutCommand, DeleteCommand, ScanCommand, BatchGetCommand, QueryCommand } from '@aws-sdk/lib-dynamodb';
+import { SecretsManagerClient, GetSecretValueCommand } from '@aws-sdk/client-secrets-manager';
+import { SESv2Client, SendEmailCommand } from '@aws-sdk/client-sesv2';
+import { LambdaClient, InvokeCommand } from '@aws-sdk/client-lambda';
+import * as auth from './auth.mjs';
+import { buildSnapshot, paddleClient, loadCatalog } from './collect.mjs';
+import { ga4SiteRows } from './ga4.mjs';
+
+const env = process.env;
+const db = DynamoDBDocumentClient.from(new DynamoDBClient({}));
+const T = env.FUNNEL_TABLE;
+
+export const store = {
+  async get(pk) { return (await db.send(new GetCommand({ TableName: T, Key: { pk } }))).Item || null; },
+  async put(item) { await db.send(new PutCommand({ TableName: T, Item: item })); },
+  async del(pk) { return (await db.send(new DeleteCommand({ TableName: T, Key: { pk }, ReturnValues: 'ALL_OLD' }))).Attributes || null; },
+  async list(prefix) {
+    const out = []; let start;
+    do {
+      const r = await db.send(new ScanCommand({ TableName: T, FilterExpression: 'begins_with(pk, :p)', ExpressionAttributeValues: { ':p': prefix }, ExclusiveStartKey: start, ProjectionExpression: 'pk, #r, email, addedBy, addedAt', ExpressionAttributeNames: { '#r': 'role' } }));
+      out.push(...r.Items); start = r.LastEvaluatedKey;
+    } while (start);
+    return out;
+  },
+};
+
+async function batchGet(table, keys) {
+  const out = [];
+  for (let i = 0; i < keys.length; i += 100) {
+    let req = { [table]: { Keys: keys.slice(i, i + 100).map((pk) => ({ pk })) } };
+    for (let tries = 0; req && Object.keys(req).length && tries < 6; tries++) {
+      const r = await db.send(new BatchGetCommand({ RequestItems: req }));
+      out.push(...(r.Responses?.[table] || []));
+      req = r.UnprocessedKeys;
+      if (req && Object.keys(req).length) await new Promise((ok) => setTimeout(ok, 200 * (tries + 1)));
+    }
+  }
+  return out;
+}
+
+// Only these feedback fields are read: never the message, email or install key.
+async function feedbackRows(app, since) {
+  const out = []; let start;
+  do {
+    const r = await db.send(new QueryCommand({
+      TableName: env.FEEDBACK_TABLE, IndexName: 'app-createdAt',
+      KeyConditionExpression: 'app = :a AND createdAt >= :s', ExpressionAttributeValues: { ':a': app, ':s': since },
+      ProjectionExpression: 'app, createdAt, rating, category', ExclusiveStartKey: start,
+    }));
+    out.push(...r.Items); start = r.LastEvaluatedKey;
+  } while (start);
+  return out;
+}
+
+async function secret(id) {
+  const s = await new SecretsManagerClient({}).send(new GetSecretValueCommand({ SecretId: id }));
+  return JSON.parse(s.SecretString);
+}
+const paddleKey = async () => (await secret(env.BILLING_SECRET)).PADDLE_API_KEY;
+
+// GA4 is optional: no secret (or an empty one) means "not connected" on the page.
+async function ga4Reader(slugs) {
+  try {
+    const cfg = await secret(env.GA4_SECRET);
+    if (!cfg?.property_id || !cfg?.service_account?.private_key) return null;
+    return (days) => ga4SiteRows(cfg, days, slugs);
+  } catch (e) {
+    if (e.name === 'ResourceNotFoundException') return null;
+    return async () => { throw e; };
+  }
+}
+
+export async function collect() {
+  let paddle = null;
+  try { const k = await paddleKey(); if (k) paddle = paddleClient(k); } catch (e) { console.log(JSON.stringify({ paddleKey: e.message })); }
+  const snap = await buildSnapshot({
+    paddle,
+    usageItems: (keys) => batchGet(env.USAGE_TABLE, keys),
+    feedbackRows,
+    downloadItems: (keys) => batchGet(T, keys),
+    siteRows: await ga4Reader(loadCatalog().apps.map((a) => a.slug)),
+  });
+  const data = gzipSync(JSON.stringify(snap));
+  await store.put({ pk: 'snapshot#latest', data, generatedAt: snap.generatedAt });
+  console.log(JSON.stringify({ collected: snap.generatedAt, bytes: data.length, status: snap.status }));
+  return snap.status;
+}
+
+async function sendMail(to, link) {
+  const text = `Sign in to the High Turtle dashboard:\n\n${link}\n\nThe link works once, for ${auth.LINK_MINUTES} minutes. If you didn't ask for it, ignore this email.`;
+  const html = `<div style="font-family:system-ui,-apple-system,'Segoe UI',sans-serif;font-size:16px;line-height:1.6;color:#2e3033;max-width:32rem"><p>Sign in to the High Turtle dashboard.</p><p><a href="${link}" style="display:inline-block;background:#17181a;color:#f6f6f5;text-decoration:none;font-weight:600;padding:12px 20px;border-radius:3px">Sign in</a></p><p style="color:#66686b;font-size:14px">The link works once, for ${auth.LINK_MINUTES} minutes. If you didn't ask for it, ignore this email.</p></div>`;
+  await new SESv2Client({}).send(new SendEmailCommand({
+    FromEmailAddress: env.FROM_ADDR, Destination: { ToAddresses: [to] },
+    Content: { Simple: { Subject: { Data: 'Your High Turtle dashboard sign-in link' }, Body: { Text: { Data: text }, Html: { Data: html } } } },
+  }));
+}
+
+const json = (status, body, headers = {}) => ({ statusCode: status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store', ...headers }, body: JSON.stringify(body) });
+const html = (status, body, headers = {}) => ({ statusCode: status, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex', 'content-security-policy': "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'", ...headers }, body });
+const redirect = (to, headers = {}) => ({ statusCode: 303, headers: { location: to, 'cache-control': 'no-store', ...headers }, body: '' });
+
+function body(event) {
+  const raw = event.isBase64Encoded ? Buffer.from(event.body || '', 'base64').toString() : event.body || '';
+  if ((event.headers?.['content-type'] || '').includes('application/json')) { try { return JSON.parse(raw); } catch { return {}; } }
+  return Object.fromEntries(new URLSearchParams(raw));
+}
+
+// Cross-site POSTs are refused (the cookie is SameSite=Lax too).
+const sameOrigin = (event) => {
+  const o = event.headers?.origin;
+  return !o || env.SITE_ORIGINS.split(',').includes(o);
+};
+
+const verifyPage = (t) => html(200, `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sign in</title>
+<body style="font-family:system-ui,sans-serif;max-width:28rem;margin:15vh auto;padding:0 1rem;color:#2e3033">
+<h1 style="font-size:1.4rem">High Turtle dashboard</h1>
+<form method="post" action="/api/dashboard/verify"><input type="hidden" name="t" value="${t.replace(/[^A-Za-z0-9_-]/g, '')}">
+<button style="font:inherit;font-weight:600;background:#17181a;color:#f6f6f5;border:0;border-radius:3px;padding:12px 20px;cursor:pointer">Continue to the dashboard</button></form>`);
+
+export async function http(event) {
+  const method = event.requestContext?.http?.method || 'GET';
+  const path = (event.rawPath || '/').replace(/^\/api\/dashboard/, '') || '/';
+  const ctx = { store, env };
+  if (method === 'POST' && !sameOrigin(event)) return json(403, { ok: false, error: 'origin' });
+
+  if (path === '/login' && method === 'POST') {
+    const r = await auth.startLogin(body(event).email, { ...ctx, sendMail });
+    return json(r.ok ? 202 : 400, r);
+  }
+  // GET only shows a button: mail scanners that open links must not use up the one-time token.
+  if (path === '/verify' && method === 'GET') return verifyPage(event.queryStringParameters?.t || '');
+  if (path === '/verify' && method === 'POST') {
+    const s = await auth.finishLogin(body(event).t, ctx);
+    return s ? redirect('/dashboard/index.html', { 'set-cookie': auth.setCookie(s) }) : redirect('/dashboard/index.html?link=expired');
+  }
+
+  const who = await auth.sessionOf(auth.cookieValue(event.headers, event.cookies), ctx);
+  if (path === '/me') return json(200, who ? { signedIn: true, ...who } : { signedIn: false });
+  if (!who) return json(401, { ok: false, error: 'signed_out' });
+
+  if (path === '/logout' && method === 'POST') {
+    await store.del('sess#' + auth.sha(auth.cookieValue(event.headers, event.cookies)));
+    return json(200, { ok: true }, { 'set-cookie': auth.clearCookie() });
+  }
+  if (path === '/data' && method === 'GET') {
+    const item = await store.get('snapshot#latest');
+    if (!item) return json(200, { empty: true });
+    return { statusCode: 200, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' }, body: gunzipSync(Buffer.from(item.data)).toString() };
+  }
+  if (path === '/refresh' && method === 'POST') {
+    await new LambdaClient({}).send(new InvokeCommand({ FunctionName: env.AWS_LAMBDA_FUNCTION_NAME, InvocationType: 'Event', Payload: JSON.stringify({ job: 'collect' }) }));
+    return json(202, { ok: true });
+  }
+  const admin = who.role === 'owner' || who.role === 'admin';
+  if (path === '/people' && method === 'GET') return admin ? json(200, { people: await auth.listPeople(ctx) }) : json(403, { ok: false });
+  if (path === '/people' && method === 'POST') {
+    if (!admin) return json(403, { ok: false });
+    const b = body(event);
+    const r = await auth.setPerson(b.email, b.role, who.email, ctx);
+    return json(r.ok ? 200 : 400, r);
+  }
+  return json(404, { ok: false, error: 'not_found' });
+}
+
+export async function handler(event) {
+  if (event?.job === 'collect' || event?.source === 'aws.events' || event?.['detail-type'] === 'Scheduled Event') return collect();
+  try { return await http(event); } catch (e) {
+    console.log(JSON.stringify({ error: e.message, stack: e.stack?.split('\n').slice(0, 3) }));
+    return json(500, { ok: false, error: 'server' });
+  }
+}

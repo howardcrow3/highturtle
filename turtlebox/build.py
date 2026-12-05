@@ -19,6 +19,7 @@ from nav import nav_links
 from gtag import add_tag  # Google tag on every page
 from showcase import gallery, feature_groups
 import motion  # scroll scenes at the top of the home page and the app pages
+from dlcount import dl_url, SRC_JS  # counted download links for the funnel dashboard
 mark = open(os.path.join(HERE, "..", "assets", "mark.svg")).read()
 mark_path = re.search(r'<path[^>]*/>', mark).group(0)
 mark_vb = re.search(r'viewBox="([^"]+)"', mark).group(1)
@@ -364,7 +365,7 @@ TRIAL_JS = """<script>
         [['mac', /_aarch64\\.dmg$/], ['win', /-setup\\.exe$/]].forEach(function (k) {
           var a = rel.assets.filter(function (x) { return k[1].test(x.name); })[0];
           var link = box.querySelector('[data-dl=' + k[0] + ']'), file = box.querySelector('[data-file=' + k[0] + ']');
-          if (a && link) { link.href = a.browser_download_url; if (file) file.textContent = a.name + ' \\u00b7 ' + Math.round(a.size / 1048576) + ' MB'; }
+          if (a && link) { link.href = 'https://turtlebox.studio/api/dl?app=' + encodeURIComponent(box.getAttribute('data-app')) + '&os=' + k[0] + '&to=' + encodeURIComponent(a.browser_download_url); if (file) file.textContent = a.name + ' \\u00b7 ' + Math.round(a.size / 1048576) + ' MB'; }
         });
       }).catch(function () {});
   });
@@ -377,7 +378,7 @@ def trial_section(a, t):
     if not t or not t.get("ready"):
         return ""
     name = e(a["name"])
-    gh = f' data-gh-release="{e(t["github"])}"' if t.get("github") else ""
+    gh = (f' data-gh-release="{e(t["github"])}"' if t.get("github") else "") + f' data-app="{e(a["slug"])}"'
     note = f'<p class="fine trial-note">{e(t["note"])}</p>' if t.get("note") else ""
     return f"""  <section class="section trial" id="try" aria-labelledby="try-h">
     <div class="wrap"{gh}>
@@ -387,14 +388,14 @@ def trial_section(a, t):
         <div class="trial-dl trial-dl-mac">
           <h3>Mac <span class="rec">For this computer</span></h3>
           <p class="req">{e(t["macos"])}</p>
-          <a class="btn" data-dl="mac" href="{e(t["mac_url"])}">Download for Mac</a>
+          <a class="btn" data-dl="mac" href="{e(dl_url(a["slug"], "mac", t["mac_url"]))}">Download for Mac</a>
           <p class="file" data-file="mac">{e(t["mac_file"])}</p>
           <p class="fine">If your Mac says it can't check the app, right-click it and choose Open.</p>
         </div>
         <div class="trial-dl trial-dl-win">
           <h3>Windows <span class="rec">For this computer</span></h3>
           <p class="req">{e(t["windows"])}</p>
-          <a class="btn" data-dl="win" href="{e(t["win_url"])}">Download for Windows</a>
+          <a class="btn" data-dl="win" href="{e(dl_url(a["slug"], "win", t["win_url"]))}">Download for Windows</a>
           <p class="file" data-file="win">{e(t["win_file"])}</p>
           <p class="fine">The installer isn't code-signed yet, so Windows may warn you. Choose More info, then Run anyway.</p>
         </div>
@@ -403,6 +404,7 @@ def trial_section(a, t):
     </div>
   </section>
 {TRIAL_JS}
+{SRC_JS}
 """
 
 

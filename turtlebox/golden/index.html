@@ -293,21 +293,21 @@
     </div>
   </section>
   <section class="section trial" id="try" aria-labelledby="try-h">
-    <div class="wrap" data-gh-release="howardcrow3/golden@nightly">
+    <div class="wrap" data-gh-release="howardcrow3/golden@nightly" data-app="golden">
       <h2 id="try-h">Try Golden free for 14 days</h2>
       <p class="trial-lede">Every feature, no account and no card. When the trial ends, buy a license to keep going.</p>
       <div class="trial-dls">
         <div class="trial-dl trial-dl-mac">
           <h3>Mac <span class="rec">For this computer</span></h3>
           <p class="req">macOS 13 or newer, Apple silicon</p>
-          <a class="btn" data-dl="mac" href="https://github.com/howardcrow3/golden/releases/tag/nightly">Download for Mac</a>
+          <a class="btn" data-dl="mac" href="https://turtlebox.studio/api/dl?app=golden&amp;os=mac&amp;to=https%3A%2F%2Fgithub.com%2Fhowardcrow3%2Fgolden%2Freleases%2Ftag%2Fnightly">Download for Mac</a>
           <p class="file" data-file="mac">Golden for Mac (.dmg)</p>
           <p class="fine">If your Mac says it can't check the app, right-click it and choose Open.</p>
         </div>
         <div class="trial-dl trial-dl-win">
           <h3>Windows <span class="rec">For this computer</span></h3>
           <p class="req">Windows 10 or 11, 64-bit</p>
-          <a class="btn" data-dl="win" href="https://github.com/howardcrow3/golden/releases/tag/nightly">Download for Windows</a>
+          <a class="btn" data-dl="win" href="https://turtlebox.studio/api/dl?app=golden&amp;os=win&amp;to=https%3A%2F%2Fgithub.com%2Fhowardcrow3%2Fgolden%2Freleases%2Ftag%2Fnightly">Download for Windows</a>
           <p class="file" data-file="win">Golden for Windows (setup .exe)</p>
           <p class="fine">The installer isn't code-signed yet, so Windows may warn you. Choose More info, then Run anyway.</p>
         </div>
@@ -328,10 +328,25 @@
         [['mac', /_aarch64\.dmg$/], ['win', /-setup\.exe$/]].forEach(function (k) {
           var a = rel.assets.filter(function (x) { return k[1].test(x.name); })[0];
           var link = box.querySelector('[data-dl=' + k[0] + ']'), file = box.querySelector('[data-file=' + k[0] + ']');
-          if (a && link) { link.href = a.browser_download_url; if (file) file.textContent = a.name + ' \u00b7 ' + Math.round(a.size / 1048576) + ' MB'; }
+          if (a && link) { link.href = 'https://turtlebox.studio/api/dl?app=' + encodeURIComponent(box.getAttribute('data-app')) + '&os=' + k[0] + '&to=' + encodeURIComponent(a.browser_download_url); if (file) file.textContent = a.name + ' \u00b7 ' + Math.round(a.size / 1048576) + ' MB'; }
         });
       }).catch(function () {});
   });
+})();
+</script>
+<script>
+(function () {
+  function src() {
+    var q = location.search, r = document.referrer || '', m = (q.match(/[?&]utm_medium=([^&]*)/) || [])[1] || '';
+    if (/[?&](gclid|gbraid|wbraid|msclkid|fbclid)=/.test(q) || /^(cpc|ppc|paid|display|paidsocial)$/i.test(m)) return 'ad';
+    if (/^(social|community|forum|referral)$/i.test(m) || /reddit\.|news\.ycombinator|facebook\.|twitter\.|x\.com|t\.co\/|linkedin\.|youtube\.|discord|mastodon|bsky\./.test(r)) return 'community';
+    if (!r || r.indexOf(location.origin) === 0 || /turtlebox\.studio|backer\.live|highturtle\./.test(r)) return m ? 'other' : 'direct';
+    return 'other';
+  }
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href^="https://turtlebox.studio/api/dl?"]');
+    if (a && a.href.indexOf('&src=') < 0) a.href += '&src=' + src();
+  }, true);
 })();
 </script>
 

@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Funnel dashboard · High Turtle</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#f7f3ea">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/assets/fonts/Inter-Regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/assets/styles.css?v=hc5">
+  <link rel="stylesheet" href="/dashboard/dashboard.css?v=1">
+</head>
+<body class="dash">
+  <header class="dash-head">
+    <div class="dash-wrap dash-bar">
+      <a class="dash-brand" href="/">High Turtle</a>
+      <span class="dash-title">Funnel</span>
+      <span class="dash-spacer"></span>
+      <span class="dash-who" id="who" hidden></span>
+      <button class="dash-btn ghost" id="access-btn" type="button" hidden>Access</button>
+      <button class="dash-btn ghost" id="logout" type="button" hidden>Sign out</button>
+    </div>
+  </header>
+
+  <main class="dash-wrap" id="main">
+    <section id="signin" class="dash-card dash-signin" hidden>
+      <h1>Sign in</h1>
+      <p>This dashboard is private. Enter your email and, if it has access, we'll send you a sign-in link.</p>
+      <form id="signin-form">
+        <label for="email">Email</label>
+        <div class="dash-row">
+          <input id="email" name="email" type="email" autocomplete="email" required>
+          <button class="dash-btn" type="submit">Email me a link</button>
+        </div>
+      </form>
+      <p class="dash-note" id="signin-msg" role="status"></p>
+    </section>
+
+    <section id="app" hidden>
+      <div class="dash-filters" role="group" aria-label="Filters">
+        <label>App <select id="f-app"></select></label>
+        <label>Range
+          <select id="f-range">
+            <option value="7">Last 7 days</option>
+            <option value="30" selected>Last 30 days</option>
+            <option value="90">Last 90 days</option>
+          </select>
+        </label>
+        <span class="dash-spacer"></span>
+        <span class="dash-note" id="updated"></span>
+        <button class="dash-btn ghost" id="refresh" type="button">Refresh data</button>
+      </div>
+
+      <div class="dash-tiles" id="tiles"></div>
+
+      <section class="dash-card">
+        <div class="dash-card-head"><h2>Funnel</h2><span class="dash-note" id="funnel-note"></span></div>
+        <div id="funnel"></div>
+      </section>
+
+      <section class="dash-card">
+        <div class="dash-card-head">
+          <h2>Daily trend</h2>
+          <label class="dash-inline">Measure <select id="f-metric"></select></label>
+          <button class="dash-btn ghost small" id="trend-table-btn" type="button" aria-pressed="false">Table</button>
+        </div>
+        <div id="trend"></div>
+      </section>
+
+      <div class="dash-grid2">
+        <section class="dash-card">
+          <div class="dash-card-head"><h2>By app</h2></div>
+          <div id="by-app"></div>
+        </section>
+        <section class="dash-card">
+          <div class="dash-card-head"><h2>By source</h2><span class="dash-note">ad · community · direct · other</span></div>
+          <div id="by-source"></div>
+        </section>
+      </div>
+
+      <section class="dash-card">
+        <div class="dash-card-head"><h2>Feature use</h2><span class="dash-note" id="features-note"></span></div>
+        <div id="features"></div>
+      </section>
+
+      <div class="dash-grid2">
+        <section class="dash-card">
+          <div class="dash-card-head"><h2>Active installs by install week</h2></div>
+          <div id="cohorts"></div>
+        </section>
+        <section class="dash-card">
+          <div class="dash-card-head"><h2>Active subscriptions</h2></div>
+          <div id="subs"></div>
+        </section>
+      </div>
+
+      <section class="dash-card">
+        <div class="dash-card-head"><h2>Data sources</h2></div>
+        <ul class="dash-status" id="status"></ul>
+        <p class="dash-note">Days are UTC. Every number is a daily total per app. Nothing here links a buyer, a download and an app install to one person.</p>
+      </section>
+    </section>
+
+    <dialog id="access" class="dash-dialog" aria-labelledby="access-title">
+      <h2 id="access-title">Access</h2>
+      <p class="dash-note">Viewers see the dashboard. Admins also manage this list. Owners are set in the DASHBOARD_ADMINS repository secret.</p>
+      <table class="dash-table"><thead><tr><th>Email</th><th>Role</th><th></th></tr></thead><tbody id="people"></tbody></table>
+      <form id="add-person" class="dash-row">
+        <input name="email" type="email" placeholder="name@example.com" required aria-label="Email to add">
+        <select name="role" aria-label="Role"><option value="viewer">Viewer</option><option value="admin">Admin</option></select>
+        <button class="dash-btn" type="submit">Add</button>
+      </form>
+      <p class="dash-note" id="access-msg" role="status"></p>
+      <form method="dialog"><button class="dash-btn ghost">Close</button></form>
+    </dialog>
+
+    <div class="dash-tip" id="tip" role="tooltip" hidden></div>
+  </main>
+  <script src="/dashboard/dashboard.js?v=1" defer></script>
+</body>
+</html>

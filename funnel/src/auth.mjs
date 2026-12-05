@@ -1,0 +1,94 @@
+// Sign-in for the private dashboard: emailed one-time link, then an HttpOnly session cookie.
+// Who may sign in: OWNER_EMAILS (from the DASHBOARD_ADMINS GitHub secret, never in this public repo) are always
+// admins; admins add or remove more people from the dashboard's Access panel (stored as "user#<email>" items).
+// Tokens are random 32-byte values; only their SHA-256 is stored, so a table read can't be replayed as a login.
+import { createHash, randomBytes } from 'node:crypto';
+
+export const LINK_MINUTES = 15;
+export const SESSION_DAYS = 30;
+export const COOKIE = 'ht_dash';
+export const EMAIL_RE = /^[^\s@<>"',;]{1,64}@[a-z0-9.-]{1,190}\.[a-z]{2,24}$/;
+
+export const sha = (s) => createHash('sha256').update(s).digest('hex');
+export const token = () => randomBytes(32).toString('base64url');
+export const normEmail = (e) => String(e || '').trim().toLowerCase();
+export const owners = (env) => (env.OWNER_EMAILS || '').split(',').map(normEmail).filter(Boolean);
+
+// store: { get(pk), put(item), del(pk) -> old item or null, list(prefix) }
+export async function roleOf(email, { store, env }) {
+  const e = normEmail(email);
+  if (!e) return null;
+  if (owners(env).includes(e)) return 'owner';
+  const u = await store.get('user#' + e);
+  return u?.role === 'admin' || u?.role === 'viewer' ? u.role : null;
+}
+
+// Always answers the same way, so the form can't be used to learn who has access.
+export async function startLogin(email, { store, env, sendMail, now = Date.now() }) {
+  const e = normEmail(email);
+  if (!EMAIL_RE.test(e)) return { ok: false, error: 'invalid_email' };
+  const role = await roleOf(e, { store, env });
+  if (!role) return { ok: true };
+  const rate = await store.get('rate#' + sha(e));
+  const recent = (rate?.times || []).filter((t) => now - t < 3600_000);
+  if (recent.length >= 5) return { ok: true };
+  await store.put({ pk: 'rate#' + sha(e), times: [...recent, now], expiresAt: Math.floor(now / 1000) + 3600 });
+  const t = token();
+  await store.put({ pk: 'login#' + sha(t), email: e, expiresAt: Math.floor(now / 1000) + LINK_MINUTES * 60 });
+  await sendMail(e, `${env.SITE}/api/dashboard/verify?t=${t}`);
+  return { ok: true };
+}
+
+// Single use: the link item is deleted as it is read.
+export async function finishLogin(t, { store, now = Date.now() }) {
+  if (!t || t.length > 100) return null;
+  const item = await store.del('login#' + sha(t));
+  if (!item || item.expiresAt * 1000 < now) return null;
+  const s = token();
+  await store.put({ pk: 'sess#' + sha(s), email: item.email, expiresAt: Math.floor(now / 1000) + SESSION_DAYS * 86400 });
+  return s;
+}
+
+export function cookieValue(headers, cookies) {
+  const all = [...(cookies || []), ...String(headers?.cookie || '').split(';')];
+  for (const c of all) {
+    const [k, ...v] = c.trim().split('=');
+    if (k === COOKIE) return v.join('=');
+  }
+  return null;
+}
+
+// Returns { email, role } for a live session whose person still has access, else null.
+export async function sessionOf(raw, { store, env, now = Date.now() }) {
+  if (!raw || raw.length > 100) return null;
+  const s = await store.get('sess#' + sha(raw));
+  if (!s || s.expiresAt * 1000 < now) return null;
+  const role = await roleOf(s.email, { store, env });
+  return role ? { email: s.email, role } : null;
+}
+
+export const setCookie = (v) => `${COOKIE}=${v}; Path=/api/dashboard; Max-Age=${SESSION_DAYS * 86400}; Secure; HttpOnly; SameSite=Lax`;
+export const clearCookie = () => `${COOKIE}=; Path=/api/dashboard; Max-Age=0; Secure; HttpOnly; SameSite=Lax`;
+
+export async function listPeople({ store, env }) {
+  const people = owners(env).map((email) => ({ email, role: 'owner' }));
+  for (const u of await store.list('user#')) {
+    const email = u.pk.slice(5);
+    if (!people.some((p) => p.email === email)) people.push({ email, role: u.role, addedBy: u.addedBy, addedAt: u.addedAt });
+  }
+  return people;
+}
+
+export async function setPerson(email, role, by, { store, env, now = Date.now() }) {
+  const e = normEmail(email);
+  if (!EMAIL_RE.test(e)) return { ok: false, error: 'invalid_email' };
+  if (owners(env).includes(e)) return { ok: false, error: 'owner_fixed' };
+  if (role === 'none') {
+    await store.del('user#' + e);
+    for (const s of await store.list('sess#')) if (s.email === e) await store.del(s.pk);
+    return { ok: true };
+  }
+  if (role !== 'admin' && role !== 'viewer') return { ok: false, error: 'invalid_role' };
+  await store.put({ pk: 'user#' + e, role, addedBy: by, addedAt: new Date(now).toISOString() });
+  return { ok: true };
+}
