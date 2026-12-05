@@ -68,15 +68,21 @@
 <script>
 (function () {
   var has = /[?&]_ptxn=txn_/.test(location.search);
+  var BUY = {"backer": {"price": "pri_01m7esmmmhtvqh0518kmb0xqdq", "success": "https://backer.live/thanks.html", "back": "https://backer.live/"}};
+  var m = /[?&]buy=([a-z]+)/.exec(location.search), buy = m && Object.prototype.hasOwnProperty.call(BUY, m[1]) ? BUY[m[1]] : null;
   function show(id) { ['co-wait', 'co-none', 'co-done'].forEach(function (x) { document.getElementById(x).hidden = x !== id; }); }
   if (/[?&]done=/.test(location.search)) { show('co-done'); return; }
-  if (!has) { show('co-none'); return; }
+  if (!has && !buy) { show('co-none'); return; }
   if (!window.Paddle) return;
   Paddle.Initialize({
     token: 'live_07ce70479acc6466ead095e609c',
     checkout: { settings: { displayMode: 'overlay', theme: 'light' } },
-    eventCallback: function (ev) { if (ev && ev.name === 'checkout.completed') show('co-done'); }
+    eventCallback: function (ev) {
+      if (ev && ev.name === 'checkout.completed') { if (buy) buy.done = true; show('co-done'); }
+      if (ev && ev.name === 'checkout.closed' && buy && !buy.done) location.href = buy.back;
+    }
   });
+  if (buy) Paddle.Checkout.open({ items: [{ priceId: buy.price, quantity: 1 }], settings: { successUrl: buy.success } });
 })();
 </script>
 </main>

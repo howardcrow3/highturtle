@@ -20,6 +20,8 @@ LABELS = {
 SITES = {
     "highturtle": {"brand": "High Turtle", "domain": "highturtle.com", "email_key": "highturtle_email"},
     "turtlebox": {"brand": "Turtlebox", "domain": "turtlebox.studio", "email_key": "turtlebox_email"},
+    # backer.live: Backer's own site (backerlive/build.py). Backer is a Turtlebox app, so it trades as Turtlebox.
+    "backer": {"brand": "Backer", "domain": "backer.live", "email_key": "turtlebox_email", "trading": "Turtlebox"},
 }
 
 
@@ -47,8 +49,10 @@ def policy_links():
 
 
 def legal_line(site):
-    brand = SITES[site]["brand"]
-    return f"&copy; 2026 {v('legal_name')}. {brand} is a trading name of {v('legal_name')}."
+    s = SITES[site]
+    if s.get("trading"):
+        return f"&copy; 2026 {v('legal_name')}. {s['brand']} is made by {s['trading']}, a trading name of {v('legal_name')}."
+    return f"&copy; 2026 {v('legal_name')}. {s['brand']} is a trading name of {v('legal_name')}."
 
 
 PADDLE_FOOTNOTE = ('<p class="fine paddle-note">Checkout and payment are processed by Paddle.com, our Merchant of Record, '

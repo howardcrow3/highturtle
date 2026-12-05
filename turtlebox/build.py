@@ -514,6 +514,10 @@ ceevee_help = f"""  <div class="wrap page-head">
 
 # Shared checkout page: Paddle's default payment link for every app (Paddle > Checkout > Checkout settings).
 # Paddle sends buyers here with ?_ptxn=txn_...; Paddle.js opens the checkout for that transaction by itself.
+# Sites outside turtlebox.studio that are not approved in Paddle (backer.live) send buyers here with ?buy=<slug>
+# instead, and this page opens the checkout for that app's price, returning to the app's own site afterwards.
+CHECKOUT_BUY = {"backer": {"price": next(a["price_id"] for a in apps if a["slug"] == "backer"),
+                           "success": "https://backer.live/thanks.html", "back": "https://backer.live/"}}
 checkout_body = """  <div class="simple wrap">
     <div id="co-wait">
       <h1>Opening checkout.</h1>
@@ -535,17 +539,23 @@ checkout_body = """  <div class="simple wrap">
 <script>
 (function () {
   var has = /[?&]_ptxn=txn_/.test(location.search);
+  var BUY = %s;
+  var m = /[?&]buy=([a-z]+)/.exec(location.search), buy = m && Object.prototype.hasOwnProperty.call(BUY, m[1]) ? BUY[m[1]] : null;
   function show(id) { ['co-wait', 'co-none', 'co-done'].forEach(function (x) { document.getElementById(x).hidden = x !== id; }); }
   if (/[?&]done=/.test(location.search)) { show('co-done'); return; }
-  if (!has) { show('co-none'); return; }
+  if (!has && !buy) { show('co-none'); return; }
   if (!window.Paddle) return;
   Paddle.Initialize({
     token: '%s',
     checkout: { settings: { displayMode: 'overlay', theme: 'light' } },
-    eventCallback: function (ev) { if (ev && ev.name === 'checkout.completed') show('co-done'); }
+    eventCallback: function (ev) {
+      if (ev && ev.name === 'checkout.completed') { if (buy) buy.done = true; show('co-done'); }
+      if (ev && ev.name === 'checkout.closed' && buy && !buy.done) location.href = buy.back;
+    }
   });
+  if (buy) Paddle.Checkout.open({ items: [{ priceId: buy.price, quantity: 1 }], settings: { successUrl: buy.success } });
 })();
-</script>""" % PADDLE_TOKEN
+</script>""" % (json.dumps(CHECKOUT_BUY), PADDLE_TOKEN)
 
 nf = """  <div class="simple wrap">
     <h1>That page isn't here.</h1>

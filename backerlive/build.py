@@ -1,0 +1,348 @@
+#!/usr/bin/env python3
+"""Builds backer.live, Backer's own website, into backerlive/site/ (not committed; the deploy builds it).
+
+  python3 backer/fetch_releases.py      first, for the download links, releases and release notes
+  python3 backerlive/build.py           writes backerlive/site/
+
+Everything about Backer lives on backer.live: the product page with the motion scenes, downloads, releases, release
+notes, support, issue reports, the thank-you page and the policy pages Paddle asks for. Only payment happens on
+turtlebox.studio, whose shared checkout page opens the Paddle checkout for Backer (turtlebox.studio/checkout/?buy=backer)
+and sends the buyer back to backer.live/thanks.html. Orders and keys are in the Turtlebox account (turtlebox.studio/account/).
+
+The page text is shared with turtlebox.studio/backer/ (backer/build.py, turtlebox/motion.py, turtlebox/showcase.py) and
+the policy text with the other sites (legal/build.py), so a wording change made there shows up here on the next build.
+The look is the Turtlebox UI web layer in DARK mode, a trial for this site only: the web layer's light tokens are
+swapped for the app framework's dark tokens (turtlebox-ui css/tokens.css), and site.css adds the few dark fixes.
+"""
+import html, importlib.util, json, os, re, shutil, sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+OUT = os.path.join(HERE, "site")
+TB = os.path.join(ROOT, "turtlebox")
+V = "bl1"  # cache tag for this site's CSS and JS
+
+DOMAIN = "https://backer.live"
+BUY = "https://turtlebox.studio/checkout/?buy=backer"
+ACCOUNT = "https://turtlebox.studio/account/"
+
+
+def load(name, path):
+    spec = importlib.util.spec_from_file_location(name, path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+bp = load("backer_pages", os.path.join(ROOT, "backer", "build.py"))   # Backer page text (shared with turtlebox.studio/backer/)
+lp = load("legal_pages", os.path.join(ROOT, "legal", "build.py"))     # policy text (shared with the other sites)
+import motion                                   # noqa: E402  (turtlebox/, on sys.path via backer/build.py)
+from showcase import SCREENS                    # noqa: E402
+from site_legal import footer_block, PADDLE_FOOTNOTE  # noqa: E402
+
+CFG = json.load(open(os.path.join(ROOT, "backer", "config.json")))
+PRICE = CFG["price"]
+SUPPORT = CFG["support_email"]
+RELEASES = bp.load_releases()
+LATEST = next((r for r in RELEASES if not r.get("prerelease")), None)
+e = lambda s: html.escape(s, quote=True)
+
+# ---------- dark stylesheet: the web layer with the app framework's dark tokens ----------
+DARK_TOKENS = """  --paper:#1e1d1b;
+  --sidebar:#171614;
+  --surface:#262421;
+  --hover:#2d2b27;
+  --selected:#37342e;
+  --line:#34312c;
+  --ink:#f3eee4;
+  --body:#c9c1b2;
+  --muted:#968e80;
+  --control:#8a8278;
+  --accent:#d4a853;
+  --accent-soft:#3d3320;
+  --on-accent:#1c1c1c;
+  --on-ink:#1c1c1c;
+  --danger:#e58e80;
+  --ok:#8fc29b;
+  --scrim:rgba(0,0,0,.6);
+  --shadow-pop:0 8px 28px rgba(0,0,0,.5),0 1px 3px rgba(0,0,0,.4);
+  --s1:#338ced;
+  --s2:#e76624;
+  --s3:#00a888;
+  --grid:#33302b;
+  --axis:#4a463f;"""
+
+
+def dark_css():
+    light = open(os.path.join(TB, "design-system", "ui", "web-light.css")).read()
+    start = light.index("  --paper:")
+    end = light.index("  --space-xs:")
+    css = light[:start] + DARK_TOKENS + "\n" + light[end:]
+    css = css.replace("color-scheme: light;", "color-scheme: dark;", 1)
+    css = css.replace("Turtlebox UI web layer, light mode.", "Turtlebox UI web layer, DARK mode (backer.live trial; tokens from turtlebox-ui css/tokens.css).", 1)
+    assert "--paper:#1e1d1b" in css and "color-scheme: dark" in css
+    return css + open(os.path.join(TB, "design-system", "compat.css")).read()
+
+
+# ---------- shared page parts ----------
+DETECT = bp.DETECT
+ICON = '<img class="brand-icon" src="/assets/icons/backer.svg" width="30" height="30" alt="">'
+
+
+def header(current=""):
+    def a(href, label, key, cls=""):
+        cur = ' aria-current="page"' if key == current else ""
+        return f'<a{cls} href="{href}"{cur}>{label}</a>'
+    return f'''<header class="site-header">
+  <div class="wrap bar">
+    <a class="brand" href="/" aria-label="Backer home">{ICON}<span class="brand-name">Backer</span></a>
+    <nav aria-label="Main">
+      {a("/#features", "Features", "features", ' class="nav-wide"')}
+      {a("/#pricing", "Pricing", "pricing", ' class="nav-wide"')}
+      {a("/#download", "Download", "download")}
+      {a("/support.html", "Support", "support")}
+      <a class="btn btn-small nav-buy" href="{BUY}">Buy<span class="nav-price">&middot; {e(PRICE)}</span></a>
+    </nav>
+  </div>
+</header>'''
+
+
+def footer():
+    return f'''<footer class="site-footer">
+  <div class="wrap">
+    <p class="bk-privacy"><strong>Privacy.</strong> Backer sends nothing anywhere except update checks to our server and the purchase page. There is no telemetry. This website has no tracking scripts and sets no cookies.</p>
+    {PADDLE_FOOTNOTE}
+    <div class="foot" style="margin-top:var(--space-sm)">
+      <p><a href="/#download">Download</a> &middot; <a href="/releases.html">Releases</a> &middot; <a href="/notes.html">Release notes</a> &middot; <a href="/support.html">Support</a> &middot; <a href="/report.html">Report an issue</a> &middot; <a href="{ACCOUNT}">Your orders and keys</a> &middot; <a href="https://turtlebox.studio">Turtlebox</a></p>
+      {footer_block("backer")}
+    </div>
+  </div>
+</footer>'''
+
+
+def page(path, title, desc, body, current="", noindex=False, motion_page=False, extra=""):
+    canonical = DOMAIN + path
+    meta = f'<meta name="description" content="{e(desc)}">\n' if desc else ""
+    if noindex:
+        meta += '<meta name="robots" content="noindex">\n'
+    css = (f'<link rel="stylesheet" href="/assets/styles.css?v={V}">\n'
+           f'<link rel="stylesheet" href="/assets/store.css?v={V}">\n'
+           f'<link rel="stylesheet" href="/assets/backer.css?v={V}">\n')
+    if motion_page:
+        css += f'<link rel="stylesheet" href="/assets/motion.css?v={V}">\n'
+        extra = (extra + f'\n<script src="/assets/motion.js?v={V}" defer></script>').strip()
+    css += f'<link rel="stylesheet" href="/assets/site.css?v={V}">'
+    return f'''<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#1e1d1b">
+<title>{e(title)}</title>
+{meta}<link rel="canonical" href="{canonical}">
+<meta property="og:title" content="{e(title)}">
+<meta property="og:description" content="{e(desc or title)}">
+<meta property="og:type" content="website">
+<meta property="og:url" content="{canonical}">
+<meta property="og:image" content="{DOMAIN}/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/assets/fonts/Inter-Regular.woff2" as="font" type="font/woff2" crossorigin>
+{DETECT}
+{css}
+</head>
+<body>
+{bp.SPRITES}
+<a class="skip" href="#main">Skip to content</a>
+{header(current)}
+{body}
+{footer()}
+{extra}
+</body>
+</html>
+'''
+
+
+def localize(s):
+    """Point the shared Backer text at backer.live's own pages; orders and keys stay in the Turtlebox account."""
+    s = s.replace(' data-paddle-buy', '')
+    for a, b in (('/backer/report.html', '/report.html'), ('/backer/releases.html', '/releases.html'),
+                 ('/backer/notes.html', '/notes.html'), ('href="/backer/"', 'href="/"'),
+                 ('href="/account/"', f'href="{ACCOUNT}"'), ('href="/apps/"', 'href="https://turtlebox.studio/apps/"')):
+        s = s.replace(a, b)
+    return s
+
+
+def fill(s):
+    cfg = dict(CFG, checkout_url=BUY, paddle_client_token="")  # checkout happens on turtlebox.studio, not here
+    s = bp.fill(s, cfg)
+    if LATEST:  # show the current version without a request
+        s = s.replace('<span id="version-wrap" hidden>Version <span id="version"></span></span>',
+                      f'<span id="version-wrap">Version <span id="version">{e(LATEST["tag"].lstrip("v"))}</span></span>')
+    return localize(s)
+
+
+# ---------- pages ----------
+MOTION = motion.scenes("backer",
+    [("Buy Backer", BUY, ""), ("Try free for 14 days", "#download", "")],
+    [(f"Buy Backer · {PRICE}", BUY, ""), ("Download for macOS", "#download", ""), ("Download for Windows", "#download", "")],
+    "#download")
+assert bp.MOTION in bp.INDEX
+INDEX = bp.INDEX.replace(bp.MOTION, MOTION)
+
+SUPPORT_BODY = f'''
+  <main id="main" class="bk-simple wrap support">
+    <h1>Backer support</h1>
+    <p class="lede">Answers to the common questions, and how to reach us when they are not enough. We usually reply within two business days.</p>
+
+    <nav class="support-jump" aria-label="On this page">
+      <a href="#install">Install</a><a href="#license">License key</a><a href="#trial">Trial</a><a href="#nas">Connecting a NAS</a><a href="#orders">Orders and refunds</a><a href="#help">Get help</a>
+    </nav>
+
+    <section id="install" class="prose">
+      <h2>Install</h2>
+      <h3>macOS</h3>
+      <p>Backer needs macOS 13 or newer on Apple silicon. Open the DMG and drag <strong>Backer</strong> to <strong>Applications</strong>. The app is signed and notarized by Apple. It lives in the menu bar.</p>
+      <h3>Windows</h3>
+      <p>Backer needs Windows 10 or 11, 64-bit. Run the installer. It is not code-signed yet, so Windows SmartScreen may say &ldquo;unknown publisher&rdquo;. Click <span class="kbd">More info</span>, then <span class="kbd">Run anyway</span>. Backer lives in the system tray.</p>
+      <p><a href="/#download">Download Backer</a> &middot; <a href="/releases.html">Every release</a> &middot; <a href="/notes.html">What changed</a></p>
+      <p>Backer updates itself: when a new 1.x version is out, the app offers it.</p>
+    </section>
+
+    <section id="license" class="prose">
+      <h2>Your license key</h2>
+      <p>After you buy, your key appears on the confirmation page and arrives by email from Turtlebox, usually within a few minutes. To turn it on:</p>
+      <ol class="steps">
+        <li>In Backer, open <span class="kbd">Settings</span>, then <span class="kbd">License</span>.</li>
+        <li>Paste the key.</li>
+        <li>Click <span class="kbd">Activate</span>.</li>
+      </ol>
+      <p>One key covers every 1.x version on two computers, any mix of Mac and Windows. Keys are tied to the email address you bought with.</p>
+      <p>Lost the email? Sign in to <a href="{ACCOUNT}">your Turtlebox account</a> with Google, using that email address, to see your orders and keys.</p>
+    </section>
+
+    <section id="trial" class="prose">
+      <h2>The free trial</h2>
+      <p>Backer is free for 14 days with every feature. You do not need to sign up or give a card. After the trial, backups stop until you enter a key, but your history, Verify and Browse and restore keep working, so you can always get your files back.</p>
+    </section>
+
+    <section id="nas" class="prose">
+      <h2>Connecting a NAS</h2>
+      <p>Backer connects straight to a Synology or any other NAS over SMB, SFTP or NFS, or uses a shared folder you have already mounted. Use <span class="kbd">Test NAS</span> on a job to check the connection.</p>
+      <ul>
+        <li><strong>The NAS can&rsquo;t be reached.</strong> Check that the NAS is on and on the same network, and that the share name and user are right. Backer tries again and lets you know if a run could not finish.</li>
+        <li><strong>Permission denied.</strong> The NAS user Backer signs in as needs read and write access to the shared folder.</li>
+        <li><strong>Files are skipped.</strong> The run summary lists every file Backer could not copy, with the reason, such as a file over your size limit or one another app had locked.</li>
+        <li><strong>Deleted files.</strong> When you delete something on your computer, Backer keeps it on the NAS and lists it under Deleted files. Nothing is removed from the NAS until you pick it and confirm.</li>
+      </ul>
+    </section>
+
+    <section id="orders" class="prose">
+      <h2>Orders, receipts and refunds</h2>
+      <p>Our orders are processed by Paddle.com, our online reseller and Merchant of Record, which handles payment, sales tax, receipts and refunds. Checkout opens on turtlebox.studio, the Turtlebox store, and brings you back here when you are done.</p>
+      <p>Not happy with Backer? You can have a full refund within 14 days of buying it, for any reason. Find your order at <a href="https://paddle.net">paddle.net</a>, or write to us with your order number. See the <a href="/refund.html">refund policy</a>.</p>
+    </section>
+
+    <section id="help" class="prose">
+      <h2>Still stuck?</h2>
+      <p><a href="/report.html">Report an issue</a> with Backer. It goes straight to our issue tracker, and you can add your email if you want a reply. Or write to <a href="mailto:{SUPPORT}">{SUPPORT}</a>.</p>
+      <p>When you write, include your Backer version (Settings, then About), whether you use a Mac or Windows, and your NAS make and model.</p>
+    </section>
+  </main>'''
+
+NOT_FOUND = '''
+  <main id="main" class="bk-simple wrap">
+    <h1>That page isn&rsquo;t here.</h1>
+    <p class="lede">The link may be old or mistyped.</p>
+    <a class="btn" href="/">Go to Backer</a>
+  </main>'''
+
+# The report function answers a form posted without JavaScript with a redirect to /backer/... (its turtlebox.studio
+# paths); these two pages send that visitor on to this site's pages.
+BOUNCE = '''<!doctype html><html lang="en" data-theme="dark"><head><meta charset="utf-8"><meta name="robots" content="noindex">
+<title>Backer</title><meta http-equiv="refresh" content="0; url={to}"><link rel="canonical" href="{dom}{to}">
+<script>location.replace('{to}' + location.search);</script></head><body><p><a href="{to}">Continue</a></p></body></html>
+'''
+
+
+def legal(fname):
+    fn = {"terms.html": lp.terms, "refund.html": lp.refund, "privacy.html": lp.privacy, "contact.html": lp.contact}[fname]
+    return f'{lp.STYLE}\n<main id="main" class="legal wrap">\n{fn("backer")}\n</main>'
+
+
+PAGES = [  # path, file, title, description, body, current nav, noindex
+    ("/", "index.html", "Backer: photo and video backup to your NAS",
+     "Backer backs up your photos, videos and other folders from a Mac or PC to a NAS you own, on a schedule or as files change. It checks every copy and never deletes anything on the NAS without asking. One-time $4.99, no subscription.",
+     INDEX, "", False),
+    ("/support.html", "support.html", "Backer support", "Install Backer, activate your license key, connect your NAS, and get help.", SUPPORT_BODY, "support", False),
+    ("/releases.html", "releases.html", "Backer releases and downloads", "Every Backer release with download links for macOS and Windows.", bp.releases_body(RELEASES), "download", False),
+    ("/notes.html", "notes.html", "Backer release notes", "What changed in each version of Backer.", bp.notes_body(RELEASES), "", False),
+    ("/report.html", "report.html", "Report an issue with Backer", "Tell us what went wrong with Backer.", bp.REPORT, "support", False),
+    ("/report-sent.html", "report-sent.html", "Report received", "", bp.SENT, "", True),
+    ("/thanks.html", "thanks.html", "Thanks for buying Backer", "", bp.THANKS, "", True),
+    ("/terms.html", "terms.html", "Terms of service | Backer", "The terms for using backer.live and buying Backer.", legal("terms.html"), "", False),
+    ("/refund.html", "refund.html", "Refund policy | Backer", "How to get a refund for a Backer purchase.", legal("refund.html"), "", False),
+    ("/privacy.html", "privacy.html", "Privacy notice | Backer", "What personal data Backer and backer.live collect and how it is used.", legal("privacy.html"), "", False),
+    ("/contact.html", "contact.html", "Contact | Backer", "How to reach the people who make Backer.", legal("contact.html"), "", False),
+    ("/404.html", "404.html", "Page not found | Backer", "", NOT_FOUND, "", True),
+]
+
+MOTION_SHOTS = sorted({n for ch in motion.PAGES["backer"]["chapters"] for n in (ch["a"][0], (ch.get("b") or ("",))[0]) if n}
+                      | {motion.PAGES["backer"]["float"][0], motion.PAGES["backer"]["collage"]["center"][0]}
+                      | set(motion.PAGES["backer"]["collage"]["corners"]))
+
+
+def copy(src, dst):
+    os.makedirs(os.path.dirname(dst), exist_ok=True)
+    shutil.copyfile(src, dst)
+
+
+def main():
+    if os.path.isdir(OUT):
+        shutil.rmtree(OUT)
+    os.makedirs(OUT)
+    for path, fname, title, desc, body, cur, noindex in PAGES:
+        is_index = fname == "index.html"
+        html_ = page(path, title, desc, body, cur, noindex, motion_page=is_index)
+        html_ = fill(html_)
+        open(os.path.join(OUT, fname), "w").write(html_)
+    os.makedirs(os.path.join(OUT, "backer"))
+    for f, to in (("report-sent.html", "/report-sent.html"), ("report.html", "/report.html")):
+        open(os.path.join(OUT, "backer", f), "w").write(BOUNCE.format(to=to, dom=DOMAIN))
+
+    A = os.path.join(OUT, "assets")
+    os.makedirs(A)
+    open(os.path.join(A, "styles.css"), "w").write(dark_css())
+    for f in ("store.css", "motion.css", "motion.js"):
+        copy(os.path.join(TB, "assets", f), os.path.join(A, f))
+    copy(os.path.join(ROOT, "backer", "backer.css"), os.path.join(A, "backer.css"))
+    copy(os.path.join(HERE, "site.css"), os.path.join(A, "site.css"))
+    for f in os.listdir(os.path.join(TB, "assets", "fonts")):
+        copy(os.path.join(TB, "assets", "fonts", f), os.path.join(A, "fonts", f))
+    copy(os.path.join(TB, "assets", "icons", "backer.svg"), os.path.join(A, "icons", "backer.svg"))
+    for n in MOTION_SHOTS:
+        copy(os.path.join(TB, "assets", "motion", n + ".webp"), os.path.join(A, "motion", n + ".webp"))
+    for key, _, _ in SCREENS["backer"]:
+        copy(os.path.join(TB, "assets", "screens", key + ".webp"), os.path.join(A, "screens", key + ".webp"))
+    static = os.path.join(HERE, "static")
+    for dirpath, _, files in os.walk(static):
+        for f in files:
+            rel = os.path.relpath(os.path.join(dirpath, f), static)
+            copy(os.path.join(dirpath, f), os.path.join(OUT, rel))
+    copy(os.path.join(TB, "assets", "icons", "backer.svg"), os.path.join(OUT, "favicon.svg"))
+
+    urls = [p for p, _, _, _, _, _, noindex in PAGES if not noindex]
+    open(os.path.join(OUT, "sitemap.xml"), "w").write(
+        '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        + "".join(f"  <url><loc>{DOMAIN}{u}</loc></url>\n" for u in urls) + "</urlset>\n")
+    open(os.path.join(OUT, "robots.txt"), "w").write(f"User-agent: *\nAllow: /\n\nSitemap: {DOMAIN}/sitemap.xml\n")
+    left = [f for f in os.listdir(OUT) if f.endswith(".html") and "{{" in open(os.path.join(OUT, f)).read()]
+    if left:
+        raise SystemExit(f"unfilled placeholders in {left}")
+    print(f"backer.live built into {os.path.relpath(OUT, ROOT)}/ ({len(PAGES)} pages, {len(MOTION_SHOTS)} motion shots)")
+
+
+if __name__ == "__main__":
+    main()
