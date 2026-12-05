@@ -127,9 +127,29 @@ export function makeApp(deps) {
   const perInstallHour = deps.perInstallPerHour ?? LIMITS.perInstallPerHour;
   const perInstallDay = deps.perInstallPerDay ?? LIMITS.perInstallPerDay;
 
+  // CORS for our websites: the browser may read the answer only when the page's origin is on the allowlist.
+  // (Handled here rather than by the HTTP API, so the allowlist lives in one place.)
+  const corsHeaders = (event) => {
+    const origin = header(event, 'origin');
+    return origin && origins.includes(origin) ? { 'access-control-allow-origin': origin, vary: 'Origin' } : { vary: 'Origin' };
+  };
+
   return async function handle(event) {
+    const res = await route(event);
+    res.headers = { ...res.headers, ...corsHeaders(event) };
+    return res;
+  };
+
+  async function route(event) {
     const method = event.requestContext?.http?.method || event.httpMethod || 'GET';
     const path = event.rawPath || event.path || '/';
+
+    if (method === 'OPTIONS' && path.endsWith('/v1/feedback')) {
+      const allowed = origins.includes(header(event, 'origin'));
+      return { statusCode: allowed ? 204 : 403, headers: allowed ? {
+        'access-control-allow-methods': 'POST, OPTIONS', 'access-control-allow-headers': 'content-type', 'access-control-max-age': '86400',
+      } : {}, body: '' };
+    }
 
     if (method === 'GET' && path.endsWith('/health')) return json(200, { ok: true });
     if (method !== 'POST' || !path.endsWith('/v1/feedback')) return json(404, { error: 'not found' });
@@ -195,5 +215,5 @@ export function makeApp(deps) {
     const item = { id: newId(), createdAt, ...v.item, ...(installId ? { installId } : {}), source, status: 'new' };
     await deps.store.put(item);
     return json(201, { id: item.id, createdAt });
-  };
+  }
 }

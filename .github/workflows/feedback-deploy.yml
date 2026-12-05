@@ -48,10 +48,13 @@ jobs:
       - name: Deploy stack
         run: |
           set -euo pipefail
+          # Passed every time: CloudFormation keeps a parameter's previous value when it is left out.
+          ORIGINS=$(grep -A2 '^  AllowedOrigins:' feedback/template.yaml | sed -n 's/^ *Default: *//p')
+          [ -n "$ORIGINS" ]
           ZONE_ID=$(aws route53 list-hosted-zones-by-name --dns-name "$ZONE." --query "HostedZones[?Name=='$ZONE.'].Id | [0]" --output text | sed 's#/hostedzone/##')
           sam deploy --template-file feedback/template.yaml --stack-name highturtle-feedback \
             --resolve-s3 --capabilities CAPABILITY_IAM --no-confirm-changeset --no-fail-on-empty-changeset \
-            --parameter-overrides "HostedZoneId=$ZONE_ID" "DomainName=$DOMAIN"
+            --parameter-overrides "HostedZoneId=$ZONE_ID" "DomainName=$DOMAIN" "AllowedOrigins=$ORIGINS"
           aws cloudformation describe-stacks --stack-name highturtle-feedback --query "Stacks[0].Outputs" --output table
       - name: Delete the retired shared app keys (idempotent)
         run: |
