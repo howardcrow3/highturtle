@@ -8,4 +8,4 @@ RUN=$(gh api "repos/$REPO/actions/workflows/feedback-export.yml/runs?branch=$BRA
 [ -n "$RUN" ] && [ "$RUN" != "null null" ] || { echo "no successful export run on $BRANCH" >&2; exit 1; }
 echo "export run ${RUN% *} at ${RUN#* }" >&2
 JOB=$(gh api "repos/$REPO/actions/runs/${RUN% *}/jobs" --jq '.jobs[0].id')
-gh api "repos/$REPO/actions/jobs/$JOB/logs" | "$HERE/decrypt.sh" "$PRIV"
+gh api "repos/$REPO/actions/jobs/$JOB/logs" | bash "$HERE/decrypt.sh" "$PRIV"
