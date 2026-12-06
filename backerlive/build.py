@@ -20,7 +20,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 OUT = os.path.join(HERE, "site")
 TB = os.path.join(ROOT, "turtlebox")
-V = "bl1"  # cache tag for this site's CSS and JS
+V = "bl2"  # cache tag for this site's CSS and JS
 
 DOMAIN = "https://backer.live"
 BUY = "https://turtlebox.studio/checkout/?buy=backer"
