@@ -34,7 +34,11 @@ ddb = boto3.client("dynamodb", region_name=REGION)
 
 EMAIL_RE = re.compile(r"^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+$")
 PENDING_TTL = 48 * 3600
-THROTTLE_SECONDS = 600
+THROTTLE_SECONDS = 24 * 3600   # one confirmation per address per day
+IP_WINDOW = 3600               # at most IP_MAX signups per visitor IP per hour
+IP_MAX = 3
+MIN_FILL_SECONDS = 2           # people take longer than this to type an address
+MAX_FORM_AGE = 24 * 3600
 
 
 def sign(email):
@@ -101,14 +105,17 @@ def send_confirmation(email, token):
     text = (
         "Confirm your email to join the High Turtle list.\n\n"
         f"{link}\n\n"
-        "If you did not ask for this, ignore this email and nothing will happen.\n\n"
-        "High Turtle\nhttps://highturtle.com\n"
+        "You are getting this because this address was entered in the signup form on highturtle.com. "
+        "If that was not you, ignore this email: you will not be added and we will not write again.\n\n"
+        "High Turtle LLC, 15790 Redmond Way #1171, Redmond, WA 98052, USA\nhttps://highturtle.com\n"
     )
-    body = f"""<div style="font-family:system-ui,-apple-system,'Segoe UI',sans-serif;font-size:16px;line-height:1.6;color:#2e3033;max-width:32rem">
+    body = f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Confirm your email</title></head><body>
+<div style="font-family:system-ui,-apple-system,'Segoe UI',sans-serif;font-size:16px;line-height:1.6;color:#2e3033;max-width:32rem">
 <p>Confirm your email to join the High Turtle list.</p>
 <p><a href="{link}" style="display:inline-block;background:#17181a;color:#f6f6f5;text-decoration:none;font-weight:600;padding:12px 20px;border-radius:3px">Confirm my email</a></p>
 <p style="color:#66686b;font-size:14px">If the button does not work, paste this into your browser:<br>{link}</p>
-<p style="color:#66686b;font-size:14px">If you did not ask for this, ignore this email and nothing will happen.</p></div>"""
+<p style="color:#66686b;font-size:14px">You are getting this because this address was entered in the signup form on highturtle.com. If that was not you, ignore this email: you will not be added and we will not write again.</p>
+<p style="color:#66686b;font-size:13px">High Turtle LLC, 15790 Redmond Way #1171, Redmond, WA 98052, USA</p></div></body></html>"""
     args = dict(
         FromEmailAddress=FROM_ADDR,
         Destination={"ToAddresses": [email]},
@@ -122,19 +129,75 @@ def send_confirmation(email, token):
     ses.send_email(**args)
 
 
+def client_ip(event):
+    h = {k.lower(): v for k, v in (event.get("headers") or {}).items()}
+    ip = h.get("cloudfront-viewer-address", "").rsplit(":", 1)[0] or h.get("x-forwarded-for", "").split(",")[0]
+    return (ip or event.get("requestContext", {}).get("http", {}).get("sourceIp", "")).strip()
+
+
+def ip_allowed(ip, now):
+    """Allow IP_MAX signups per visitor IP per hourly window (one slot item each, PutItem only)."""
+    if not ip:
+        return True
+    window = now // IP_WINDOW
+    base = hashlib.sha256(f"{ip}#{window}".encode()).hexdigest()
+    for slot in range(IP_MAX):
+        try:
+            ddb.put_item(
+                TableName=TABLE,
+                Item={"pk": {"S": f"i#{base}#{slot}"}, "ttl": {"N": str((window + 2) * IP_WINDOW)}},
+                ConditionExpression="attribute_not_exists(pk)",
+            )
+            return True
+        except ClientError as e:
+            if e.response["Error"]["Code"] != "ConditionalCheckFailedException":
+                raise
+    return False
+
+
+def bot_reason(data, now):
+    """Why this post looks automated, or '' if it looks like a person using the page."""
+    if (data.get("_gotcha") or "").strip():
+        return "honeypot"
+    if data.get("_js") != "1":
+        return "no_js"  # posted straight to the endpoint, not through the page script
+    try:
+        started = int(data.get("_ts") or "0") // 1000
+    except ValueError:
+        return "bad_ts"
+    if now - started < MIN_FILL_SECONDS:
+        return "too_fast"
+    if now - started > MAX_FORM_AGE:
+        return "stale"
+    return ""
+
+
+def log_signup(outcome, email, ip):
+    domain = email.rsplit("@", 1)[-1] if "@" in email else "-"
+    iph = hashlib.sha256(ip.encode()).hexdigest()[:10] if ip else "-"
+    print(f"signup {outcome} domain={domain} ip={iph}")
+
+
 def subscribe(event):
     data = parse_body(event)
     ok = (lambda: respond(200, json.dumps({"ok": True}), ctype="application/json")) if wants_json(event) \
         else (lambda: redirect("/thanks.html"))
-    if (data.get("_gotcha") or "").strip():
-        return ok()  # bot: pretend it worked
+    now = int(time.time())
+    ip = client_ip(event)
+    raw_email = (data.get("email") or "").strip().lower()
+    reason = bot_reason(data, now)
+    if reason:
+        log_signup("blocked:" + reason, raw_email, ip)
+        return ok()  # bot: pretend it worked, send nothing
+    if not ip_allowed(ip, now):
+        log_signup("blocked:ip_rate", raw_email, ip)
+        return ok()
     email = (data.get("email") or "").strip().lower()
     if len(email) > 254 or not EMAIL_RE.match(email):
         if wants_json(event):
             return respond(400, json.dumps({"ok": False, "error": "invalid_email"}), ctype="application/json")
         return page("Check the address", "That address doesn't look right.", "Check it and try again.",
                     '<a class="btn" href="/#signup">Try again</a>')
-    now = int(time.time())
     # one confirmation email per address per ten minutes
     try:
         ddb.put_item(
@@ -146,9 +209,11 @@ def subscribe(event):
         )
     except ClientError as e:
         if e.response["Error"]["Code"] == "ConditionalCheckFailedException":
+            log_signup("skipped:sent_today", email, ip)
             return ok()
         raise
     if contact_state(email) == "subscribed":
+        log_signup("skipped:subscribed", email, ip)
         return ok()  # already on the list; say nothing so addresses cannot be probed
     token = secrets.token_urlsafe(24)
     ddb.put_item(TableName=TABLE, Item={
@@ -169,6 +234,7 @@ def subscribe(event):
                 return respond(200, json.dumps({"ok": True, "queued": True}), ctype="application/json")
             return redirect("/waiting.html")
         raise
+    log_signup("sent", email, ip)
     return ok()
 
 
@@ -188,6 +254,7 @@ def confirm(event):
             raise
         ses.update_contact(ContactListName=LIST_NAME, EmailAddress=email, UnsubscribeAll=False, AttributesData=attrs)
     ddb.delete_item(TableName=TABLE, Key={"pk": {"S": "p#" + token}})
+    print(f"confirmed domain={email.rsplit('@', 1)[-1]}")
     return redirect("/confirmed.html")
 
 
