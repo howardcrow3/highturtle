@@ -10,13 +10,16 @@
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="/assets/fonts/Inter-Regular.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/assets/styles.css?v=hc5">
-  <link rel="stylesheet" href="/dashboard/dashboard.css?v=3">
+  <link rel="stylesheet" href="/dashboard/dashboard.css?v=4">
 </head>
 <body class="dash">
   <header class="dash-head">
     <div class="dash-wrap dash-bar">
       <a class="dash-brand" href="/">High Turtle</a>
-      <span class="dash-title">Funnel</span>
+      <nav class="dash-tabs" id="tabs" aria-label="Views" hidden>
+        <a href="#funnel" data-tab="funnel" aria-current="page">Funnel</a>
+        <a href="#feedback" data-tab="feedback">Feedback</a>
+      </nav>
       <span class="dash-spacer"></span>
       <span class="dash-who" id="who" hidden></span>
       <button class="dash-btn ghost" id="access-btn" type="button" hidden>Access</button>
@@ -41,6 +44,7 @@
     </section>
 
     <section id="app" hidden>
+     <div id="view-funnel">
       <div class="dash-filters" role="group" aria-label="Filters">
         <label>App <select id="f-app"></select></label>
         <label>Range
@@ -60,24 +64,6 @@
       <section class="dash-card">
         <div class="dash-card-head"><h2>Funnel</h2><span class="dash-note" id="funnel-note"></span></div>
         <div id="funnel"></div>
-      </section>
-
-      <section class="dash-card" id="feedback-card">
-        <div class="dash-card-head">
-          <h2>Feedback and issue reports</h2>
-          <label class="dash-inline">Type
-            <select id="f-fbtype">
-              <option value="all">All</option>
-              <option value="issue">Issues</option>
-              <option value="feature">Feature requests</option>
-              <option value="praise">Praise</option>
-              <option value="other">Other</option>
-              <option value="rating">Ratings only</option>
-            </select>
-          </label>
-          <span class="dash-note" id="fb-count"></span>
-        </div>
-        <div id="feedback-list"></div>
       </section>
 
       <section class="dash-card">
@@ -121,6 +107,63 @@
         <ul class="dash-status" id="status"></ul>
         <p class="dash-note">Days are UTC. Every number is a daily total per app. Nothing here links a buyer, a download and an app install to one person.</p>
       </section>
+     </div>
+
+     <div id="view-feedback" hidden>
+      <div class="dash-filters fbx-filters" role="group" aria-label="Feedback filters">
+        <label>App <select id="fb-app"></select></label>
+        <label>Type
+          <select id="fb-type">
+            <option value="all">All</option>
+            <option value="issue">Issues</option>
+            <option value="feature">Feature requests</option>
+            <option value="praise">Praise</option>
+            <option value="other">Other</option>
+            <option value="rating">Rating only, no text</option>
+          </select>
+        </label>
+        <label>Rating
+          <select id="fb-rating">
+            <option value="all">Any</option>
+            <option value="5">5 stars</option>
+            <option value="4">4 stars</option>
+            <option value="3">3 stars</option>
+            <option value="2">2 stars</option>
+            <option value="1">1 star</option>
+            <option value="low">1 to 2 stars</option>
+            <option value="high">4 to 5 stars</option>
+            <option value="none">No rating</option>
+          </select>
+        </label>
+        <label>Date
+          <select id="fb-range">
+            <option value="7">Last 7 days</option>
+            <option value="30">Last 30 days</option>
+            <option value="90">Last 90 days</option>
+            <option value="365">Last 12 months</option>
+            <option value="all" selected>All time</option>
+            <option value="custom">Custom…</option>
+          </select>
+        </label>
+        <span class="fbx-custom" id="fb-custom" hidden>
+          <label>From <input type="date" id="fb-from"></label>
+          <label>To <input type="date" id="fb-to"></label>
+        </span>
+        <label class="fbx-check"><input type="checkbox" id="fb-email"> Has reply email</label>
+        <label class="fbx-search">Search <input type="search" id="fb-q" placeholder="Words in subject, message or email"></label>
+      </div>
+      <section class="dash-card">
+        <div class="dash-card-head">
+          <h2>Feedback and issue reports</h2>
+          <span class="dash-note" id="fb-count"></span>
+          <button class="dash-btn ghost small" id="fb-reset" type="button">Clear filters</button>
+          <button class="dash-btn ghost small" id="fb-csv" type="button">Download CSV</button>
+          <button class="dash-btn ghost small" id="fb-reload" type="button">Reload</button>
+        </div>
+        <div id="fb-summary" class="fbx-summary"></div>
+        <div id="fb-table" class="fbx-wrap"></div>
+      </section>
+     </div>
     </section>
 
     <dialog id="access" class="dash-dialog" aria-labelledby="access-title">
@@ -138,6 +181,6 @@
 
     <div class="dash-tip" id="tip" role="tooltip" hidden></div>
   </main>
-  <script src="/dashboard/dashboard.js?v=3" defer></script>
+  <script src="/dashboard/dashboard.js?v=4" defer></script>
 </body>
 </html>

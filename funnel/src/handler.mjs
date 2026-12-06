@@ -74,7 +74,7 @@ async function feedbackEntries(app, since) {
       ExclusiveStartKey: start,
     }));
     out.push(...r.Items); start = r.LastEvaluatedKey;
-  } while (start && out.length < 1000);
+  } while (start && out.length < 5000);
   return out;
 }
 
@@ -211,14 +211,22 @@ export async function http(event) {
   }
   if (path === '/feedback' && method === 'GET') {
     const q = event.queryStringParameters || {};
-    const days = Math.min(365, Math.max(1, Number(q.days) || 30));
+    // days=all (or anything past 10 years) means everything we have.
+    const days = q.days === 'all' ? 3650 : Math.min(3650, Math.max(1, Number(q.days) || 30));
     const since = new Date(Date.now() - days * 86400000).toISOString();
     const slugs = [...loadCatalog().apps.map((a) => a.slug), ...FEEDBACK_SITE_APPS];
     const apps = q.app && q.app !== 'all' ? slugs.filter((a) => a === q.app || a === `${q.app}-site`) : slugs;
     const items = [];
     for (const a of apps) items.push(...(await feedbackEntries(a, since)));
     items.sort((x, y) => (x.createdAt < y.createdAt ? 1 : -1));
-    return json(200, { items: items.slice(0, 1000), truncated: items.length > 1000 });
+    // Keep the response well under the 6 MB Lambda limit (messages can be 5,000 characters).
+    const out = []; let bytes = 0;
+    for (const it of items) {
+      bytes += JSON.stringify(it).length;
+      if (out.length >= 5000 || bytes > 4_500_000) break;
+      out.push(it);
+    }
+    return json(200, { items: out, truncated: out.length < items.length });
   }
   const admin = who.role === 'owner' || who.role === 'admin';
   if (path === '/people' && method === 'GET') return admin ? json(200, { people: await auth.listPeople(ctx) }) : json(403, { ok: false });
