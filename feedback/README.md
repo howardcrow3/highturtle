@@ -13,7 +13,7 @@ deployed by `.github/workflows/feedback-deploy.yml` on every push to `main` that
 
 ```
 app / website ──HTTPS──> API Gateway HTTP API ──> Lambda highturtle-feedback ──> DynamoDB highturtle-feedback
-                         (5 req/s, burst 20)      (Node 22, arm64)             └─> highturtle-feedback-limits (TTL)
+                         (5 req/s, burst 20)      (Node 26, arm64)             └─> highturtle-feedback-limits (TTL)
 ```
 
 ## Request
@@ -131,4 +131,4 @@ SSM standard parameter are free.
 
 ## Tests
 
-`npm test` (Node 22, no dependencies).
+`npm test` (Node 26, no dependencies).

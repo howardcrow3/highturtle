@@ -1,6 +1,6 @@
 # Turtlebox billing
 
-Server-side fulfillment for Paddle (live account, High Turtle LLC as seller). One Node 22 Lambda,
+Server-side fulfillment for Paddle (live account, High Turtle LLC as seller). One Node 26 Lambda,
 `turtlebox-billing`, behind CloudFront at `https://turtlebox.studio/api/billing/*`.
 
 | Route | What it does |
