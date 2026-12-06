@@ -55,6 +55,8 @@ Resources:
           FUNNEL_TABLE: !Ref FunnelTable
           USAGE_TABLE: highturtle-usage
           FEEDBACK_TABLE: highturtle-feedback
+          SUBSCRIBE_TABLE: highturtle-pending
+          CONTACT_LIST: highturtle-subscribers
           BILLING_SECRET: highturtle/billing
           GA4_SECRET: highturtle/ga4
           FROM_ADDR: High Turtle <dashboard@turtlebox.studio>
@@ -72,6 +74,12 @@ Resources:
             - Effect: Allow
               Action: dynamodb:Query
               Resource: !Sub arn:aws:dynamodb:${AWS::Region}:${AWS::AccountId}:table/highturtle-feedback/index/app-createdAt
+            - Effect: Allow
+              Action: dynamodb:Scan
+              Resource: !Sub arn:aws:dynamodb:${AWS::Region}:${AWS::AccountId}:table/highturtle-pending
+            - Effect: Allow
+              Action: [ses:ListContacts, ses:GetContact]
+              Resource: !Sub arn:aws:ses:${AWS::Region}:${AWS::AccountId}:contact-list/highturtle-subscribers
             - Effect: Allow
               Action: secretsmanager:GetSecretValue
               Resource:

@@ -111,14 +111,16 @@
 
   // ---------- tabs ----------
   function showTab() {
-    const tab = location.hash === '#feedback' ? 'feedback' : 'funnel';
+    const tab = { '#feedback': 'feedback', '#newsletter': 'newsletter' }[location.hash] || 'funnel';
     $('view-funnel').hidden = tab !== 'funnel';
     $('view-feedback').hidden = tab !== 'feedback';
+    $('view-newsletter').hidden = tab !== 'newsletter';
     for (const a of document.querySelectorAll('#tabs a')) {
       if (a.dataset.tab === tab) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     }
-    document.title = (tab === 'feedback' ? 'Feedback' : 'Funnel') + ' dashboard · High Turtle';
+    document.title = { feedback: 'Feedback', newsletter: 'Newsletter', funnel: 'Funnel' }[tab] + ' dashboard · High Turtle';
     if (tab === 'feedback') loadFeedback();
+    if (tab === 'newsletter') loadNewsletter();
   }
   window.addEventListener('hashchange', showTab);
 
@@ -261,6 +263,83 @@
     const lines = [cols.join(',')].concat(fbFiltered().map((f) => cols.map((c) => cell(c === 'type' ? fbType(f) : c === 'app' ? appName(f.app) : c === 'rating' ? fbRating(f) || '' : f[c])).join(',')));
     const url = URL.createObjectURL(new Blob([lines.join('\r\n')], { type: 'text/csv' }));
     const a = document.createElement('a'); a.href = url; a.download = `feedback-${dayOf(new Date().toISOString())}.csv`; a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
+
+  // ---------- newsletter ----------
+  let nlItems = null; let nlLoading = false;
+  const nlSort = { key: 'date', dir: -1 };
+  const NL_STATUS = { subscribed: 'Subscribed', pending: 'Waiting for confirmation', unsubscribed: 'Unsubscribed', expired: 'Never confirmed', waiting: 'Waiting list' };
+  async function loadNewsletter(force) {
+    if ((nlItems && !force) || nlLoading) return;
+    nlLoading = true;
+    $('nl-table').innerHTML = '<p class="dash-empty">Loading…</p>';
+    const r = await api('/newsletter');
+    nlLoading = false;
+    if (r.status === 401) { location.reload(); return; }
+    if (r.status !== 200) { $('nl-table').innerHTML = '<p class="dash-empty">Could not load the list. Try Reload.</p>'; return; }
+    nlItems = r.body.items || [];
+    const sel = $('nl-source'); const keep = sel.value;
+    const srcs = [...new Set(nlItems.map((x) => x.source).filter(Boolean))].sort();
+    sel.innerHTML = '<option value="all">All sources</option>' + srcs.map((x) => `<option value="${esc(x)}">${esc(x)}</option>`).join('');
+    sel.value = srcs.includes(keep) ? keep : 'all';
+    renderNewsletter();
+  }
+  function nlFiltered() {
+    const st = $('nl-status').value; const src = $('nl-source').value; const range = $('nl-range').value; const q = $('nl-q').value.trim().toLowerCase();
+    const from = range === 'all' ? '' : new Date(Date.now() - Number(range) * 86400000).toISOString();
+    return nlItems.filter((x) => (st === 'all' || x.status === st) && (src === 'all' || x.source === src)
+      && (!from || (x.date || '') >= from) && (!q || x.email.includes(q)));
+  }
+  const NL_COLS = [
+    { key: 'email', label: 'Email', val: (x) => x.email },
+    { key: 'status', label: 'Status', val: (x) => x.status },
+    { key: 'source', label: 'Source', val: (x) => x.source || '' },
+    { key: 'date', label: 'Signed up', val: (x) => x.date || '' },
+  ];
+  function renderNewsletter() {
+    if (!nlItems) return;
+    const list = nlFiltered();
+    const col = NL_COLS.find((c) => c.key === nlSort.key);
+    list.sort((x, y) => { const a = col.val(x); const b = col.val(y); return ((a === b ? 0 : a < b ? -1 : 1) * nlSort.dir) || (x.email < y.email ? -1 : 1); });
+    const n = (st) => nlItems.filter((x) => x.status === st).length;
+    $('nl-summary').innerHTML = ['subscribed', 'pending', 'unsubscribed', 'expired'].map((st) =>
+      `<button type="button" class="nl-stat" data-status="${st}"><div class="k">${esc(NL_STATUS[st])}</div><div class="v">${num(n(st))}</div></button>`).join('');
+    $('nl-count').textContent = `${num(list.length)} shown`;
+    if (!list.length) { $('nl-table').innerHTML = `<p class="dash-empty">${nlItems.length ? 'Nobody matches these filters.' : 'No signups yet.'}</p>`; return; }
+    const head = NL_COLS.map((c) => {
+      const on = nlSort.key === c.key;
+      return `<th scope="col"${on ? ` aria-sort="${nlSort.dir > 0 ? 'ascending' : 'descending'}"` : ''}><button type="button" data-sort="${c.key}">${esc(c.label)}<span class="fbx-arrow" aria-hidden="true">${on ? (nlSort.dir > 0 ? '▲' : '▼') : ''}</span></button></th>`;
+    }).join('');
+    const rows = list.map((x) => {
+      const d = x.date ? new Date(x.date) : null;
+      return `<tr><td class="fbx-email">${esc(x.email)}</td><td><span class="fb-tag nl-${esc(x.status)}">${esc(NL_STATUS[x.status] || x.status)}</span></td><td>${esc(x.source || '')}</td>`
+        + `<td class="fbx-date">${d ? `<span title="${esc(d.toLocaleString())}">${esc(d.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }))}</span>` : '–'}</td></tr>`;
+    }).join('');
+    $('nl-table').innerHTML = `<table class="dash-table fbx-table nl-table"><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table>`;
+  }
+  $('nl-table').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-sort]'); if (!b) return;
+    const k = b.dataset.sort;
+    if (nlSort.key === k) nlSort.dir = -nlSort.dir; else { nlSort.key = k; nlSort.dir = k === 'date' ? -1 : 1; }
+    renderNewsletter();
+  });
+  $('nl-summary').addEventListener('click', (e) => { const b = e.target.closest('button[data-status]'); if (b) { $('nl-status').value = b.dataset.status; renderNewsletter(); } });
+  for (const id of ['nl-status', 'nl-source', 'nl-range']) $(id).addEventListener('change', renderNewsletter);
+  $('nl-q').addEventListener('input', renderNewsletter);
+  $('nl-reload').addEventListener('click', () => loadNewsletter(true));
+  $('nl-copy').addEventListener('click', async () => {
+    if (!nlItems) return;
+    const b = $('nl-copy');
+    try { await navigator.clipboard.writeText(nlFiltered().map((x) => x.email).join('\n')); b.textContent = 'Copied'; } catch { b.textContent = 'Copy failed'; }
+    setTimeout(() => { b.textContent = 'Copy addresses'; }, 1500);
+  });
+  $('nl-csv').addEventListener('click', () => {
+    if (!nlItems) return;
+    const cell = (v) => { let t = String(v ?? ''); if (/^[=+\-@\t\r]/.test(t)) t = "'" + t; return /[",\n\r]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; };
+    const lines = ['email,status,source,signed_up'].concat(nlFiltered().map((x) => [x.email, x.status, x.source, x.date].map(cell).join(',')));
+    const url = URL.createObjectURL(new Blob([lines.join('\r\n')], { type: 'text/csv' }));
+    const a = document.createElement('a'); a.href = url; a.download = `newsletter-${dayOf(new Date().toISOString())}.csv`; a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   });
 

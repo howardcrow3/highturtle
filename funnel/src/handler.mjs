@@ -7,11 +7,12 @@ import { gzipSync, gunzipSync } from 'node:zlib';
 import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
 import { DynamoDBDocumentClient, GetCommand, PutCommand, DeleteCommand, ScanCommand, BatchGetCommand, QueryCommand } from '@aws-sdk/lib-dynamodb';
 import { SecretsManagerClient, GetSecretValueCommand } from '@aws-sdk/client-secrets-manager';
-import { SESv2Client, SendEmailCommand } from '@aws-sdk/client-sesv2';
+import { SESv2Client, SendEmailCommand, ListContactsCommand, GetContactCommand } from '@aws-sdk/client-sesv2';
 import { LambdaClient, InvokeCommand } from '@aws-sdk/client-lambda';
 import * as auth from './auth.mjs';
 import { buildSnapshot, paddleClient, loadCatalog } from './collect.mjs';
 import { ga4SiteRows } from './ga4.mjs';
+import { newsletterRows } from './newsletter.mjs';
 import { authUrl, exchangeCode } from './google.mjs';
 
 const env = process.env;
@@ -76,6 +77,33 @@ async function feedbackEntries(app, since) {
     out.push(...r.Items); start = r.LastEvaluatedKey;
   } while (start && out.length < 5000);
   return out;
+}
+
+// Newsletter: SES contact list plus signups still waiting for confirmation. Addresses never go to logs.
+async function newsletter() {
+  const ses = new SESv2Client({});
+  const contacts = []; let next;
+  do {
+    const r = await ses.send(new ListContactsCommand({ ContactListName: env.CONTACT_LIST, PageSize: 1000, NextToken: next }));
+    contacts.push(...(r.Contacts || [])); next = r.NextToken;
+  } while (next && contacts.length < 20000);
+  // Source and confirmation date live in each contact's attributes (one GetContact each, a few at a time).
+  const todo = contacts.slice(0, 2000); let i = 0;
+  await Promise.all(Array.from({ length: 5 }, async () => {
+    while (i < todo.length) {
+      const c = todo[i++];
+      try { c.AttributesData = (await ses.send(new GetContactCommand({ ContactListName: env.CONTACT_LIST, EmailAddress: c.EmailAddress }))).AttributesData; } catch { /* keep the row without attributes */ }
+    }
+  }));
+  const pending = []; let start;
+  do {
+    const r = await db.send(new ScanCommand({
+      TableName: env.SUBSCRIBE_TABLE, ExclusiveStartKey: start,
+      FilterExpression: 'begins_with(pk, :p) OR begins_with(pk, :w)', ExpressionAttributeValues: { ':p': 'p#', ':w': 'w#' },
+    }));
+    pending.push(...(r.Items || [])); start = r.LastEvaluatedKey;
+  } while (start);
+  return newsletterRows(contacts, pending);
 }
 
 async function secret(id) {
@@ -228,6 +256,7 @@ export async function http(event) {
     }
     return json(200, { items: out, truncated: out.length < items.length });
   }
+  if (path === '/newsletter' && method === 'GET') return json(200, { items: await newsletter() });
   const admin = who.role === 'owner' || who.role === 'admin';
   if (path === '/people' && method === 'GET') return admin ? json(200, { people: await auth.listPeople(ctx) }) : json(403, { ok: false });
   if (path === '/people' && method === 'POST') {
