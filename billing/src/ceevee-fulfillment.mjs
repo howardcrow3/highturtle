@@ -6,6 +6,7 @@
 
 import { deriveKey } from './ceevee.mjs';
 import { ceeveeEmail } from './ceevee-email.mjs';
+import { newsUrl } from './newsletter.mjs';
 
 export function makeCeeveeFulfillment({ cfg, store, ceevee, paddle, sendEmail, log }) {
   const priceIds = new Set(cfg.ceeveePriceIds || []);
@@ -45,7 +46,7 @@ export function makeCeeveeFulfillment({ cfg, store, ceevee, paddle, sendEmail, l
         });
         keys.push(key);
       }
-      const mail = ceeveeEmail({ keys, site: cfg.site, seats: cfg.ceeveeSeats, order: txn.invoiceNumber || txn.id });
+      const mail = ceeveeEmail({ keys, site: cfg.site, seats: cfg.ceeveeSeats, order: txn.invoiceNumber || txn.id, newsUrl: newsUrl(cfg.newsletterSecret, email, 'ceevee') });
       await sendEmail({ to: email, subject: mail.subject, text: mail.text, html: mail.html });
       await store.finishFulfillment(txn.id, 'emailed', 'ceevee_fulfillment');
       log({ ceevee: 'emailed', transaction: txn.id, keys: keys.length });

@@ -6,6 +6,7 @@
 import { createHash } from 'node:crypto';
 import { issueKey, publicKeyHex } from './license.mjs';
 import { backerEmail } from './backer-email.mjs';
+import { newsUrl } from './newsletter.mjs';
 
 // Every unit gets its own key, and so its own 2 computers. The key's "issued day" is not used by the app, so it carries a small
 // per-unit offset (from the transaction id and unit number) to make keys differ even for one email on one day.
@@ -52,7 +53,7 @@ export function makeBackerFulfillment({ cfg, store, paddle, sendEmail, log }) {
 
       const keys = [];
       for (let i = 0; i < qty; i++) keys.push(await issueKey(cfg.backerSigningKey, email, unitDay(txn.id, i)));
-      const mail = backerEmail({ keys, email, site: cfg.site, seats: cfg.backerSeats || 2, order: txn.invoiceNumber || txn.id });
+      const mail = backerEmail({ keys, email, site: cfg.site, seats: cfg.backerSeats || 2, order: txn.invoiceNumber || txn.id, newsUrl: newsUrl(cfg.newsletterSecret, email, 'backer') });
       await sendEmail({ to: email, subject: mail.subject, text: mail.text, html: mail.html });
       await store.finishFulfillment(txn.id, 'emailed', 'fulfillment', { license_keys: keys });
       log({ fulfillment: 'emailed', transaction: txn.id, keys: keys.length });

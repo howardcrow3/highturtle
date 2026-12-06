@@ -3,6 +3,8 @@
 // clients refuse backer:// links) that hands the key to the installed app. The key is also shown in a block so it can be
 // copied, and the app accepts it pasted in Settings, License. Palette and voice follow the Turtlebox design system.
 
+import { newsFooter } from './newsletter.mjs';
+
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
 const INK = '#1c1c1c', BODY = '#3a3530', PAPER = '#f5f0e7', CARD = '#fbf8f2', LINE = '#d9d2c5', GOLD = '#d4a853', ASH = '#8a8278';
@@ -13,7 +15,7 @@ export function activationUrl(site, key) {
   return `${String(site || 'https://turtlebox.studio').replace(/\/$/, '')}/backer/activate/#key=${key}`;
 }
 
-export function backerEmail({ keys, email, site, seats = 2, order }) {
+export function backerEmail({ keys, email, site, seats = 2, order, newsUrl = '' }) {
   const base = String(site || 'https://turtlebox.studio').replace(/\/$/, '');
   const plural = keys.length > 1;
   const downloadUrl = `${base}/backer/`;
@@ -26,6 +28,7 @@ export function backerEmail({ keys, email, site, seats = 2, order }) {
   const fallback = `If the button does not open Backer, open Backer, go to Settings, then License, paste ${plural ? 'a' : 'the'} key and click Activate.`;
   const details = `${plural ? 'Each key is' : 'The key is'} tied to ${email}, covers every 1.x update and works on up to ${seats} computers at once.`;
   const moving = `To move it to a new computer, choose Deactivate in Settings, License on the old one, or free a computer at ${accountUrl}.`;
+  const news = newsFooter(newsUrl, esc, ASH);
   const orderLine = `Order ${order} (receipt from Paddle, our Merchant of Record)`;
 
   const text = [
@@ -36,7 +39,7 @@ export function backerEmail({ keys, email, site, seats = 2, order }) {
     ...keys.flatMap((k) => [k, '']),
     details, moving, '',
     `Download Backer: ${downloadUrl}`, '',
-    orderLine, 'Questions: reply to this email.', '', 'Turtlebox',
+    orderLine, 'Questions: reply to this email.', ...news.text, '', 'Turtlebox',
   ].join('\n');
 
   const button = (href, label) => `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 12px 0;"><tr>
@@ -69,7 +72,7 @@ export function backerEmail({ keys, email, site, seats = 2, order }) {
     <p style="margin:12px 0 0 0;font-size:14px;line-height:1.6;color:${BODY};">To move it to a new computer, choose Deactivate in Settings, License on the old one, or <a href="${esc(accountUrl)}" style="color:${BODY};">free a computer on your account page</a>.</p>
   </td></tr>
   <tr><td style="padding:20px 4px 0 4px;font-family:${SANS};font-size:12px;line-height:1.6;color:${ASH};">
-    ${esc(orderLine)}<br>Questions: reply to this email.<br><br>Turtlebox builds small AI apps. <a href="${base}/" style="color:${ASH};">turtlebox.studio</a>
+    ${esc(orderLine)}<br>Questions: reply to this email.${news.html}<br><br>Turtlebox builds small AI apps. <a href="${base}/" style="color:${ASH};">turtlebox.studio</a>
   </td></tr>
 </table></td></tr></table></body></html>`;
 

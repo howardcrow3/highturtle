@@ -5,6 +5,7 @@
 
 import { issueGoldenToken, goldenFields } from './golden.mjs';
 import { goldenEmail } from './golden-email.mjs';
+import { newsUrl } from './newsletter.mjs';
 
 export function makeGoldenFulfillment({ cfg, store, paddle, sendEmail, log }) {
   const ids = { priceId: cfg.goldenPriceId, plaidPriceId: cfg.goldenPlaidPriceId, plaidYearlyPriceId: cfg.goldenPlaidYearlyPriceId };
@@ -46,7 +47,7 @@ export function makeGoldenFulfillment({ cfg, store, paddle, sendEmail, log }) {
       const token = await issueGoldenToken(cfg.goldenSigningKey, {
         issued: fields.issued, plaidUntil: fields.plaidUntil, buyer: txn.customerId, core,
       });
-      const mail = goldenEmail({ token, site: cfg.site, core: fields.core, ownsApp: core, plaidUntil: fields.plaidUntil, order: txn.invoiceNumber || txn.id });
+      const mail = goldenEmail({ token, site: cfg.site, core: fields.core, ownsApp: core, plaidUntil: fields.plaidUntil, order: txn.invoiceNumber || txn.id, newsUrl: newsUrl(cfg.newsletterSecret, email, 'golden') });
       await sendEmail({ to: email, subject: mail.subject, text: mail.text, html: mail.html });
       await store.finishFulfillment(txn.id, 'emailed', 'golden_fulfillment');
       log({ golden: 'emailed', transaction: txn.id });
