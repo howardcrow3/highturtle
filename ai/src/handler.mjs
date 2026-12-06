@@ -1,4 +1,4 @@
-// Lambda entry point: a streaming Function URL (Node 22; the AWS SDK v3 ships with the runtime, so nothing is
+// Lambda entry point: a streaming Function URL (Node 26; the AWS SDK v3 ships with the runtime, so nothing is
 // bundled). core.mjs holds the logic; this file wires in DynamoDB, Bedrock, SSM and Secrets Manager.
 /* global awslambda */
 import { BedrockRuntimeClient, ConverseCommand, ConverseStreamCommand } from '@aws-sdk/client-bedrock-runtime';

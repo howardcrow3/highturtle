@@ -99,7 +99,7 @@ Resources:
       FunctionName: highturtle-ai
       CodeUri: src/
       Handler: handler.handler
-      Runtime: nodejs22.x
+      Runtime: nodejs26.x
       Architectures: [arm64]
       MemorySize: 512
       Timeout: 300

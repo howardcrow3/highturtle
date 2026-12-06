@@ -1,4 +1,4 @@
-// Lambda entry point (Node 22; the AWS SDK v3 ships with the runtime, so nothing is bundled).
+// Lambda entry point (Node 26; the AWS SDK v3 ships with the runtime, so nothing is bundled).
 import { DynamoDBClient, PutItemCommand, UpdateItemCommand } from '@aws-sdk/client-dynamodb';
 import { makeApp, DEFAULT_ORIGINS } from './core.mjs';
 

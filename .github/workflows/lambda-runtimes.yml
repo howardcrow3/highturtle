@@ -1,0 +1,68 @@
+name: Lambda runtimes (audit / upgrade)
+
+# Lists every Lambda function in every region with its runtime, and flags Node.js runtimes older than
+# the target. On a branch push it only audits. On main (push or a manual run with upgrade=true) it also
+# moves functions that are NOT managed by a CloudFormation/SAM stack to the target runtime in place
+# (runtime setting only: code, environment and permissions are untouched). Stack-managed functions are
+# upgraded by their own deploy workflows (template Runtime), so they are only reported here.
+# Logs are public: only function names, regions and runtimes are printed.
+
+on:
+  push:
+    paths: [".github/workflows/lambda-runtimes.yml"]
+  workflow_dispatch:
+    inputs:
+      upgrade:
+        description: Move non-stack Node.js functions to the target runtime
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+env:
+  TARGET: nodejs26.x
+
+jobs:
+  runtimes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: us-east-2
+      - name: Audit and (on main) upgrade
+        env:
+          UPGRADE: ${{ github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.upgrade) }}
+        run: |
+          set -uo pipefail
+          tgt=${TARGET#nodejs}; tgt=${tgt%.x}
+          old=0; moved=0; failed=0
+          for r in $(aws ec2 describe-regions --query 'Regions[].RegionName' --output text); do
+            aws lambda list-functions --region "$r" --query 'Functions[].[FunctionName,Runtime,FunctionArn]' --output text 2>/dev/null > /tmp/fns.txt || continue
+            while read -r name rt arn; do
+              [ -n "$name" ] || continue
+              stack=$(aws lambda list-tags --region "$r" --resource "$arn" --query 'Tags."aws:cloudformation:stack-name"' --output text 2>/dev/null)
+              [ "$stack" = "None" ] && stack=""
+              mark=""
+              if [[ "$rt" == nodejs* ]]; then
+                v=${rt#nodejs}; v=${v%.x}
+                if [ "$v" -lt "$tgt" ] 2>/dev/null; then
+                  mark="OLD"; old=$((old+1))
+                  if [ -z "$stack" ] && [ "$UPGRADE" = "true" ]; then
+                    if aws lambda update-function-configuration --region "$r" --function-name "$name" --runtime "$TARGET" >/dev/null \
+                       && aws lambda wait function-updated --region "$r" --function-name "$name"; then
+                      mark="UPGRADED -> $TARGET"; moved=$((moved+1))
+                    else
+                      mark="UPGRADE FAILED"; failed=$((failed+1))
+                    fi
+                  fi
+                fi
+              fi
+              printf '%-14s %-40s %-14s %-24s %s\n' "$r" "$name" "$rt" "${stack:-(no stack)}" "$mark"
+            done < /tmp/fns.txt
+          done | tee /tmp/report.txt
+          echo "::notice title=lambda runtimes::$(grep -c . /tmp/report.txt) functions; $(grep -c 'OLD\|UPGRADE' /tmp/report.txt) below $TARGET at start; $(grep -c 'UPGRADED' /tmp/report.txt) upgraded; $(grep -c 'FAILED' /tmp/report.txt) failed"
+          ! grep -q 'UPGRADE FAILED' /tmp/report.txt

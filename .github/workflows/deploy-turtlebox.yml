@@ -58,13 +58,19 @@ jobs:
           aws lambda update-function-code --function-name turtlebox-downloads --zip-file fileb://downloads.zip >/dev/null
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 26
       - name: Update the billing function (if it exists; created by the Billing setup workflow)
         run: |
           if aws lambda get-function --function-name turtlebox-billing >/dev/null 2>&1; then
             (cd billing && npm ci --no-audit --no-fund && npm test && npm run build)
             (cd billing/dist && zip -q ../../billing.zip index.mjs)
             aws lambda update-function-code --function-name turtlebox-billing --zip-file fileb://billing.zip >/dev/null
+            aws lambda wait function-updated --function-name turtlebox-billing
+            # Keep the runtime current (Node 22 reaches end of support in 2027).
+            if [ "$(aws lambda get-function-configuration --function-name turtlebox-billing --query Runtime --output text)" != "nodejs26.x" ]; then
+              aws lambda update-function-configuration --function-name turtlebox-billing --runtime nodejs26.x >/dev/null
+              aws lambda wait function-updated --function-name turtlebox-billing
+            fi
           fi
 
       - name: Clear the CloudFront cache

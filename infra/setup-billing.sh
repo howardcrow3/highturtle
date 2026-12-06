@@ -5,7 +5,7 @@
 #   - DynamoDB tables highturtle-billing-customers / -subscriptions / -transactions, with deletion
 #     protection and point-in-time recovery on (they mirror live billing state)
 #   - Secrets Manager secret highturtle/billing holding PADDLE_API_KEY, PADDLE_WEBHOOK_SECRET, SESSION_SECRET
-#   - Lambda role, the turtlebox-billing function (Node 22) + function URL
+#   - Lambda role, the turtlebox-billing function (Node 26) + function URL
 #   - CloudFront routes /api/billing/*, /api/ceevee/* and /api/backer/* on turtlebox.studio, placed BEFORE /api/*
 #   - Backer activation table highturtle-backer-activations (2 computers per key; see billing/src/backer-activation.mjs)
 #   - CeeVee tables highturtle-ceevee-licenses / -trials; CEEVEE_SIGNING_KEY and GOLDEN_SIGNING_KEY in the secret; CEEVEE_PRICE_IDS, GOLDEN_PRICE_ID, GOLDEN_PLAID_PRICE_ID on the function
@@ -139,10 +139,10 @@ ENVJSON=$(jq -nc --arg s "$SECRET_ARN" --arg c $CONFIG_SET --arg a $T_CUST --arg
 if aws lambda get-function --function-name $FN >/dev/null 2>&1; then
   aws lambda update-function-code --function-name $FN --zip-file fileb:///tmp/billing.zip >/dev/null
   aws lambda wait function-updated --function-name $FN
-  aws lambda update-function-configuration --function-name $FN --environment "$ENVJSON" --timeout 15 >/dev/null
+  aws lambda update-function-configuration --function-name $FN --runtime nodejs26.x --environment "$ENVJSON" --timeout 15 >/dev/null
 else
   for i in 1 2 3 4 5 6; do
-    aws lambda create-function --function-name $FN --runtime nodejs22.x --handler index.handler --role "$ROLE_ARN" \
+    aws lambda create-function --function-name $FN --runtime nodejs26.x --handler index.handler --role "$ROLE_ARN" \
       --zip-file fileb:///tmp/billing.zip --timeout 15 --memory-size 256 --environment "$ENVJSON" >/dev/null 2>/tmp/err.txt && break
     cat /tmp/err.txt; sleep 10
   done
