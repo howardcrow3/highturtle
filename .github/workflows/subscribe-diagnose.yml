@@ -4,6 +4,9 @@ name: Newsletter signup diagnosis (read-only)
 # Email addresses are masked in the output because this repository is public.
 
 on:
+  push:
+    branches: [claude/project-thread-nm3rj9]
+    paths: [.github/workflows/subscribe-diagnose.yml]
   workflow_dispatch:
     inputs:
       resend:
@@ -67,6 +70,21 @@ jobs:
           note "send stats" "$(aws ses get-send-statistics --output json 2>&1 | jq -c '[.SendDataPoints|sort_by(.Timestamp)|.[-8:][]]' 2>&1)"
           echo "::notice title=now::$(date -u +%FT%TZ)"
           echo "----- plain report -----"
+          h10() { while read -r a; do printf '%s %s\n' "$(echo "$a" | mask)" "$(printf '%s' "$a" | tr A-Z a-z | sha256sum | cut -c1-10)"; done; }
+          echo "Verified email identities (masked + hash prefix):"
+          aws sesv2 list-email-identities --query "EmailIdentities[?IdentityType=='EMAIL_ADDRESS'].IdentityName" --output text | tr '\t' '\n' | h10
+          echo "Recipients of SES events with hash prefix (last 2 days):"
+          aws logs filter-log-events --log-group-name /aws/events/ses-highturtle --start-time $(( ($(date +%s) - 2*86400) * 1000 )) --output json \
+            | jq -r '.events[].message|fromjson|.detail|.mail.destination[]' | sort -u | h10
+          echo "Pending signups with h-initial gmail (time, hash prefix):"
+          aws dynamodb scan --table-name "$(aws lambda get-function-configuration --function-name highturtle-subscribe --query Environment.Variables.TABLE --output text)" --output json \
+            | jq -r '.Items[]|select(.pk.S|startswith("p#"))|(((.ttl.N|tonumber)-172800)|todate)+" "+.email.S' | grep -E ' h[^@]*@gmail' | while read -r t a; do echo "$t $(printf '%s' "$a" | sha256sum | cut -c1-10)"; done
+          echo "Signups per day by domain (pending, by created date):"
+          aws dynamodb scan --table-name "$(aws lambda get-function-configuration --function-name highturtle-subscribe --query Environment.Variables.TABLE --output text)" --output json \
+            | jq -r '.Items[]|select(.pk.S|startswith("p#"))|((((.ttl.N|tonumber)-172800)|todate)[0:10])+" "+(.email.S|split("@")[1])' | sort | uniq -c | sort -k2 | tail -n 30
+          echo "Local parts look (length, digits, dots) of pending gmail signups:"
+          aws dynamodb scan --table-name "$(aws lambda get-function-configuration --function-name highturtle-subscribe --query Environment.Variables.TABLE --output text)" --output json \
+            | jq -r '.Items[]|select(.pk.S|startswith("p#"))|.email.S|split("@")|select(.[1]=="gmail.com")|.[0]|"len=\(length) digits=\([scan("[0-9]")]|length) dots=\([scan("[.]")]|length)"' | sort | uniq -c | sort -rn | head -20
           echo "SES events (last 2 days):"
           aws logs filter-log-events --log-group-name /aws/events/ses-highturtle --start-time $(( ($(date +%s) - 2*86400) * 1000 )) --output json \
             | jq -r '.events[].message|fromjson|.detail|[.eventType, .mail.timestamp, (.mail.destination|join(",")), (.delivery.smtpResponse // .bounce.bounceType // .bounce.bouncedRecipients[0].diagnosticCode // .deliveryDelay.delayType // .reject.reason // ""), (.delivery.reportingMTA // "")]|join(" | ")' | mask | tail -n 40
