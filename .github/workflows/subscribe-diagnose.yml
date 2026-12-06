@@ -5,9 +5,11 @@ name: Newsletter signup diagnosis (read-only)
 
 on:
   workflow_dispatch:
-  push:
-    branches: [claude/project-thread-nm3rj9]
-    paths: [.github/workflows/subscribe-diagnose.yml]
+    inputs:
+      resend:
+        description: "Resend the newest pending confirmation to each SES-verified (owner) address"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -18,7 +20,7 @@ jobs:
     timeout-minutes: 10
     env:
       AWS_DEFAULT_REGION: us-east-2
-      RESEND: '0'
+      RESEND: ${{ inputs.resend && '1' || '0' }}
     steps:
       - uses: aws-actions/configure-aws-credentials@v4
         with:
@@ -26,7 +28,7 @@ jobs:
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           aws-region: us-east-2
       - uses: actions/checkout@v4
-      - name: Turn on SES event logging
+      - name: Make sure SES event logging is on
         run: bash infra/setup-email-events.sh
       - name: Resend pending confirmations to the owner's verified address
         if: ${{ env.RESEND == '1' }}
