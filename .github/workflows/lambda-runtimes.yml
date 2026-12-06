@@ -2,7 +2,7 @@ name: Lambda runtimes (audit / upgrade)
 
 # Lists every Lambda function in every region with its runtime, and flags Node.js runtimes older than
 # the target. On a branch push it only audits. On main (push or a manual run with upgrade=true) it also
-# moves functions that are NOT managed by a CloudFormation/SAM stack to the target runtime in place
+# moves nodejs22.x functions that are NOT managed by a CloudFormation/SAM stack to the target runtime in place
 # (runtime setting only: code, environment and permissions are untouched). Stack-managed functions are
 # upgraded by their own deploy workflows (template Runtime), so they are only reported here.
 # Logs are public: only function names, regions and runtimes are printed.
@@ -22,6 +22,9 @@ permissions:
 
 env:
   TARGET: nodejs26.x
+  # Only these runtimes are moved automatically. Older ones (e.g. nodejs16.x) are reported but left
+  # alone: their code may rely on SDK v2 or other things newer runtimes dropped, so they need a code check.
+  FROM: nodejs22.x
 
 jobs:
   runtimes:
@@ -39,7 +42,6 @@ jobs:
         run: |
           set -uo pipefail
           tgt=${TARGET#nodejs}; tgt=${tgt%.x}
-          old=0; moved=0; failed=0
           for r in $(aws ec2 describe-regions --query 'Regions[].RegionName' --output text); do
             aws lambda list-functions --region "$r" --query 'Functions[].[FunctionName,Runtime,FunctionArn]' --output text 2>/dev/null > /tmp/fns.txt || continue
             while read -r name rt arn; do
@@ -50,13 +52,13 @@ jobs:
               if [[ "$rt" == nodejs* ]]; then
                 v=${rt#nodejs}; v=${v%.x}
                 if [ "$v" -lt "$tgt" ] 2>/dev/null; then
-                  mark="OLD"; old=$((old+1))
-                  if [ -z "$stack" ] && [ "$UPGRADE" = "true" ]; then
+                  mark="OLD"
+                  if [ -z "$stack" ] && [ "$UPGRADE" = "true" ] && [ "$rt" = "$FROM" ]; then
                     if aws lambda update-function-configuration --region "$r" --function-name "$name" --runtime "$TARGET" >/dev/null \
                        && aws lambda wait function-updated --region "$r" --function-name "$name"; then
-                      mark="UPGRADED -> $TARGET"; moved=$((moved+1))
+                      mark="UPGRADED -> $TARGET"
                     else
-                      mark="UPGRADE FAILED"; failed=$((failed+1))
+                      mark="UPGRADE FAILED"
                     fi
                   fi
                 fi
