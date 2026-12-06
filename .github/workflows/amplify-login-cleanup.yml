@@ -1,0 +1,60 @@
+name: Remove old Amplify login functions (one-off)
+
+# Howard approved removing the 4 Node 16 amplify-login-*-12cc270c functions (2026-12-06).
+# Deletes exactly those functions, their CloudWatch log groups, and their execution roles only when a role
+# is used by nothing else and is named for amplify-login. Prints what references them first. Public log:
+# account ids are masked.
+
+on:
+  push:
+    branches: ["claude/amplify-login-cleanup-*"]
+    paths: [".github/workflows/amplify-login-cleanup.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      AWS_DEFAULT_REGION: us-east-2
+      FNS: amplify-login-create-auth-challenge-12cc270c amplify-login-custom-message-12cc270c amplify-login-verify-auth-challenge-12cc270c amplify-login-define-auth-challenge-12cc270c
+    steps:
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: us-east-2
+      - name: What uses them
+        run: |
+          set -u
+          mask() { sed -E 's/[0-9]{12}/<acct>/g'; }
+          for f in $FNS; do
+            echo "== $f"
+            aws lambda get-function-configuration --function-name "$f" --query '{Runtime:Runtime,Role:Role,LastModified:LastModified}' --output json 2>&1 | mask
+            aws lambda get-policy --function-name "$f" --query Policy --output text 2>/dev/null | jq -r '.Statement[]|"invoker: \(.Principal.Service // .Principal) source: \(.Condition.ArnLike."AWS:SourceArn" // "-")"' | mask || echo "no resource policy"
+          done
+          echo "== Cognito user pools with Lambda triggers"
+          for p in $(aws cognito-idp list-user-pools --max-results 60 --query 'UserPools[].Id' --output text 2>/dev/null); do
+            aws cognito-idp describe-user-pool --user-pool-id "$p" --query 'UserPool.{Name:Name,Triggers:LambdaConfig}' --output json | mask
+          done
+      - name: Delete functions, log groups, and roles only they used
+        run: |
+          set -u
+          mask() { sed -E 's/[0-9]{12}/<acct>/g'; }
+          roles=""
+          for f in $FNS; do
+            r=$(aws lambda get-function-configuration --function-name "$f" --query Role --output text 2>/dev/null) && roles="$roles ${r##*/}"
+            if aws lambda delete-function --function-name "$f" 2>/tmp/e; then echo "deleted function $f"; else grep -q ResourceNotFound /tmp/e && echo "function $f already gone" || { cat /tmp/e | mask; echo "::error::could not delete $f"; }; fi
+            aws logs delete-log-group --log-group-name "/aws/lambda/$f" 2>/dev/null && echo "deleted log group /aws/lambda/$f" || echo "no log group for $f"
+          done
+          used=$(for reg in $(aws ec2 describe-regions --query 'Regions[].RegionName' --output text); do aws lambda list-functions --region $reg --query 'Functions[].Role' --output text 2>/dev/null; done | tr '\t' '\n' | sed 's#.*/##')
+          for role in $(echo $roles | tr ' ' '\n' | sort -u); do
+            case "$role" in *amplify*|*Amplify*|*12cc270c*) ;; *) echo "keep role $role (not named for amplify login)"; continue;; esac
+            if echo "$used" | grep -qx "$role"; then echo "keep role $role (still used by another function)"; continue; fi
+            for a in $(aws iam list-attached-role-policies --role-name "$role" --query 'AttachedPolicies[].PolicyArn' --output text); do aws iam detach-role-policy --role-name "$role" --policy-arn "$a"; done
+            for p in $(aws iam list-role-policies --role-name "$role" --query 'PolicyNames[]' --output text); do aws iam delete-role-policy --role-name "$role" --policy-name "$p"; done
+            aws iam delete-role --role-name "$role" 2>&1 | mask && echo "deleted role $role" || echo "::warning::could not delete role $role"
+          done
+          echo "::notice title=amplify login cleanup::$(for f in $FNS; do aws lambda get-function --function-name $f >/dev/null 2>&1 && echo "$f STILL EXISTS"; done | tr '\n' ' ')done"
