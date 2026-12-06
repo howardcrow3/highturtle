@@ -1,0 +1,128 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: >
+  CeeVee download and update hosting: a private S3 bucket behind CloudFront at dl.turtlebox.studio, a certificate,
+  the DNS record, and the role CeeVee's release job assumes (GitHub OIDC, no AWS keys). Deploy in us-east-1 so the
+  CloudFront certificate can live in the same stack. Nothing here deletes anything on re-run.
+
+Parameters:
+  DomainName: { Type: String, Default: dl.turtlebox.studio }
+  HostedZoneId: { Type: String, Default: Z10129731J68Q270CHC29 }
+  GitHubRepo: { Type: String, Default: howardcrow3/CeeVee }
+  CreateGitHubOidcProvider: { Type: String, Default: 'true', AllowedValues: ['true', 'false'] }
+  ExistingOidcProviderArn: { Type: String, Default: '' }
+
+Conditions:
+  MakeProvider: !Equals [!Ref CreateGitHubOidcProvider, 'true']
+
+Resources:
+  Bucket:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      PublicAccessBlockConfiguration: { BlockPublicAcls: true, BlockPublicPolicy: true, IgnorePublicAcls: true, RestrictPublicBuckets: true }
+      BucketEncryption:
+        ServerSideEncryptionConfiguration: [{ ServerSideEncryptionByDefault: { SSEAlgorithm: AES256 } }]
+
+  BucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref Bucket
+      PolicyDocument:
+        Statement:
+          - Effect: Allow
+            Principal: { Service: cloudfront.amazonaws.com }
+            Action: s3:GetObject
+            Resource: !Sub '${Bucket.Arn}/*'
+            Condition: { StringEquals: { 'AWS:SourceArn': !Sub 'arn:aws:cloudfront::${AWS::AccountId}:distribution/${Distribution}' } }
+
+  Certificate:
+    Type: AWS::CertificateManager::Certificate
+    Properties:
+      DomainName: !Ref DomainName
+      ValidationMethod: DNS
+      DomainValidationOptions:
+        - { DomainName: !Ref DomainName, HostedZoneId: !Ref HostedZoneId }
+
+  OriginAccess:
+    Type: AWS::CloudFront::OriginAccessControl
+    Properties:
+      OriginAccessControlConfig:
+        Name: !Sub '${AWS::StackName}-oac'
+        OriginAccessControlOriginType: s3
+        SigningBehavior: always
+        SigningProtocol: sigv4
+
+  Distribution:
+    Type: AWS::CloudFront::Distribution
+    Properties:
+      DistributionConfig:
+        Enabled: true
+        Aliases: [!Ref DomainName]
+        HttpVersion: http2and3
+        PriceClass: PriceClass_100
+        ViewerCertificate: { AcmCertificateArn: !Ref Certificate, SslSupportMethod: sni-only, MinimumProtocolVersion: TLSv1.2_2021 }
+        Origins:
+          - Id: s3
+            DomainName: !GetAtt Bucket.RegionalDomainName
+            S3OriginConfig: { OriginAccessIdentity: '' }
+            OriginAccessControlId: !GetAtt OriginAccess.Id
+        DefaultCacheBehavior:
+          TargetOriginId: s3
+          ViewerProtocolPolicy: redirect-to-https
+          AllowedMethods: [GET, HEAD]
+          Compress: true
+          # Managed CachingOptimized; per-object Cache-Control still applies within its min/max TTL.
+          CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6
+
+  Record:
+    Type: AWS::Route53::RecordSet
+    Properties:
+      HostedZoneId: !Ref HostedZoneId
+      Name: !Ref DomainName
+      Type: A
+      AliasTarget: { HostedZoneId: Z2FDTNDATAQYW2, DNSName: !GetAtt Distribution.DomainName }
+
+  RecordIPv6:
+    Type: AWS::Route53::RecordSet
+    Properties:
+      HostedZoneId: !Ref HostedZoneId
+      Name: !Ref DomainName
+      Type: AAAA
+      AliasTarget: { HostedZoneId: Z2FDTNDATAQYW2, DNSName: !GetAtt Distribution.DomainName }
+
+  OidcProvider:
+    Type: AWS::IAM::OIDCProvider
+    Condition: MakeProvider
+    Properties:
+      Url: https://token.actions.githubusercontent.com
+      ClientIdList: [sts.amazonaws.com]
+
+  ReleaseRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: !Sub '${AWS::StackName}-release'
+      AssumeRolePolicyDocument:
+        Statement:
+          - Effect: Allow
+            Principal: { Federated: !If [MakeProvider, !Ref OidcProvider, !Ref ExistingOidcProviderArn] }
+            Action: sts:AssumeRoleWithWebIdentity
+            Condition:
+              StringEquals: { 'token.actions.githubusercontent.com:aud': sts.amazonaws.com }
+              StringLike:
+                'token.actions.githubusercontent.com:sub':
+                  - !Sub 'repo:${GitHubRepo}:environment:release'
+                  - !Sub 'repo:${GitHubRepo}:environment:release-beta'
+      Policies:
+        - PolicyName: publish
+          PolicyDocument:
+            Statement:
+              - { Effect: Allow, Action: [s3:ListBucket], Resource: !GetAtt Bucket.Arn }
+              - { Effect: Allow, Action: [s3:PutObject, s3:GetObject], Resource: !Sub '${Bucket.Arn}/ceevee/*' }
+              - { Effect: Allow, Action: [cloudfront:CreateInvalidation], Resource: !Sub 'arn:aws:cloudfront::${AWS::AccountId}:distribution/${Distribution}' }
+
+Outputs:
+  BucketName: { Value: !Ref Bucket }
+  BaseUrl: { Value: !Sub 'https://${DomainName}' }
+  RoleArn: { Value: !GetAtt ReleaseRole.Arn }
+  DistributionId: { Value: !Ref Distribution }
