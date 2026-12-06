@@ -1,0 +1,103 @@
+name: Golden update hosting setup (AWS, run by hand)
+
+# Creates (or updates) what serves Golden's in-app updates, and the key that signs them:
+#   - stack golden-updates (us-east-1), template services/updates/template.yaml in howardcrow3/golden: a private
+#     versioned S3 bucket behind CloudFront at https://updates.turtlebox.studio, its certificate and DNS records,
+#     and the role golden-updates-publish that Golden's release builds assume through GitHub OIDC (no AWS keys there);
+#   - Secrets Manager secret golden/updater (us-east-1): the updater signing key pair, made once with the Tauri CLI.
+#     It is never replaced: installed copies trust only its public key, so a new key would cut them off from updates.
+# Safe to re-run; never deletes anything. Secrets used: AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY.
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: golden branch, tag or commit to take the template from
+        required: false
+        default: main
+
+permissions:
+  contents: read
+
+jobs:
+  setup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      STACK: golden-updates
+      ZONE: turtlebox.studio
+      KEY_SECRET: golden/updater
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: howardcrow3/golden
+          ref: ${{ inputs.ref }}
+          sparse-checkout: services/updates
+          path: golden
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: us-east-1
+      - name: Deploy the stack
+        run: |
+          set -euo pipefail
+          ZONE_ID=$(aws route53 list-hosted-zones-by-name --dns-name "$ZONE." --query "HostedZones[?Name=='$ZONE.'].Id | [0]" --output text | sed 's#/hostedzone/##')
+          [ -n "$ZONE_ID" ] && [ "$ZONE_ID" != "None" ] || { echo "::error::No Route 53 zone for $ZONE"; exit 1; }
+          # An account can have only one GitHub OIDC provider; make it only when it is missing.
+          OIDC=$(aws iam list-open-id-connect-providers --query "OpenIDConnectProviderList[?contains(Arn,'token.actions.githubusercontent.com')].Arn | [0]" --output text)
+          if [ -z "$OIDC" ] || [ "$OIDC" = "None" ]; then
+            OIDC=$(aws iam create-open-id-connect-provider --url https://token.actions.githubusercontent.com --client-id-list sts.amazonaws.com --query OpenIDConnectProviderArn --output text)
+          fi
+          aws cloudformation deploy --stack-name "$STACK" --template-file golden/services/updates/template.yaml \
+            --capabilities CAPABILITY_NAMED_IAM --no-fail-on-empty-changeset \
+            --parameter-overrides "HostedZoneId=$ZONE_ID" "OidcProviderArn=$OIDC"
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Make the updater signing key (only if there is none yet)
+        run: |
+          set -euo pipefail
+          if aws secretsmanager describe-secret --secret-id "$KEY_SECRET" >/dev/null 2>&1; then
+            echo "The updater key already exists; keeping it."
+            exit 0
+          fi
+          dir=$(mktemp -d); trap 'rm -rf "$dir"' EXIT
+          pw=$(openssl rand -base64 32 | tr -d '\n')
+          echo "::add-mask::$pw"
+          npx --yes @tauri-apps/cli@2 signer generate --ci -p "$pw" -w "$dir/golden-updater.key" >/dev/null
+          node -e '
+            const fs = require("fs");
+            const [k, pw] = [process.argv[1], process.argv[2]];
+            process.stdout.write(JSON.stringify({
+              privateKey: fs.readFileSync(k, "utf8").trim(),
+              password: pw,
+              publicKey: fs.readFileSync(k + ".pub", "utf8").trim()
+            }));
+          ' "$dir/golden-updater.key" "$pw" > "$dir/secret.json"
+          aws secretsmanager create-secret --name "$KEY_SECRET" \
+            --description "Golden in-app updater signing key (Tauri). Never replace: installed copies trust only this public key." \
+            --secret-string "file://$dir/secret.json" >/dev/null
+          echo "Created $KEY_SECRET."
+      - name: Summary and smoke test
+        run: |
+          set -euo pipefail
+          get() { aws cloudformation describe-stacks --stack-name "$STACK" --query "Stacks[0].Outputs[?OutputKey=='$1'].OutputValue" --output text; }
+          bucket=$(get BucketName); base=$(get BaseUrl); role=$(get RoleArn)
+          pub=$(aws secretsmanager get-secret-value --secret-id "$KEY_SECRET" --query SecretString --output text | jq -r .publicKey)
+          code=$(curl -s -o /dev/null -w '%{http_code}' "$base/stable/latest.json" || true)
+          echo "stable feed -> HTTP $code (403/404 is normal until the first release uploads it)"
+          direct=$(curl -s -o /dev/null -w '%{http_code}' "https://$bucket.s3.us-east-1.amazonaws.com/golden/stable/latest.json" || true)
+          echo "bucket direct -> HTTP $direct (must not be 200)"
+          {
+            echo "## Golden update hosting is ready"
+            echo
+            echo "| | |"
+            echo "|---|---|"
+            echo "| Update address | \`$base\` |"
+            echo "| Publish role (put in golden app.yml UPDATE_ROLE_ARN) | \`$role\` |"
+            echo "| Stable feed answered | HTTP $code |"
+            echo "| Updater public key | \`$pub\` |"
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "::notice title=UPDATE_ROLE_ARN::$role"
+          echo "::notice title=Update address::$base (feed HTTP $code)"
+          [ "$direct" != "200" ]
