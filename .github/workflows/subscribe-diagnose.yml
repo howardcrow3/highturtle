@@ -46,3 +46,20 @@ jobs:
           note contacts "$(aws sesv2 list-contacts --contact-list-name highturtle-subscribers --output json 2>&1 | jq -c '[.Contacts[]|{e:.EmailAddress,u:.UnsubscribeAll,t:.LastUpdatedTimestamp}]' 2>&1)"
           note "send stats" "$(aws ses get-send-statistics --output json 2>&1 | jq -c '[.SendDataPoints|sort_by(.Timestamp)|.[-8:][]]' 2>&1)"
           echo "::notice title=now::$(date -u +%FT%TZ)"
+          echo "----- plain report -----"
+          echo "VDM: $(aws sesv2 get-account --query VdmAttributes --output json | tr -d '\n ')"
+          echo "Event destinations:"; aws sesv2 get-configuration-set-event-destinations --configuration-set-name highturtle --output json 2>&1 | mask
+          echo "Lambda error/print lines (3 days):"
+          aws logs filter-log-events --log-group-name /aws/lambda/highturtle-subscribe --start-time $start --output json \
+            | jq -r '.events[]|select(.message|test("^(START|END|REPORT|INIT_START)")|not)|((.timestamp/1000|todate)+" "+.message)' | mask | tail -n 40
+          echo "Invocations per hour (last 12h):"
+          aws logs filter-log-events --log-group-name /aws/lambda/highturtle-subscribe --start-time $(( ($(date +%s) - 12*3600) * 1000 )) --filter-pattern REPORT --output json \
+            | jq -r '.events[]|(.timestamp/1000|strftime("%Y-%m-%dT%H"))' | sort | uniq -c
+          echo "Pending signups (created time, masked):"
+          aws dynamodb scan --table-name "$tbl" --output json | jq -r '.Items[]|select(.pk.S|startswith("p#"))|(((.ttl.N|tonumber)-172800)|todate)+" "+.email.S' | sort | mask | tail -n 40
+          echo "Pending count: $(aws dynamodb scan --table-name "$tbl" --select COUNT --query Count)"
+          echo "Contacts:"; aws sesv2 list-contacts --contact-list-name highturtle-subscribers --output json | jq -r '.Contacts[]|.EmailAddress+" "+(.UnsubscribeAll|tostring)' | mask
+          echo "Send stats (last 8 x 15min):"; aws ses get-send-statistics --output json | jq -c '.SendDataPoints|sort_by(.Timestamp)|.[-8:][]'
+          echo "Simulator test send through the config set:"
+          aws sesv2 send-email --from-email-address "High Turtle <hello@highturtle.com>" --destination ToAddresses=success@simulator.amazonses.com \
+            --configuration-set-name highturtle --content '{"Simple":{"Subject":{"Data":"diag"},"Body":{"Text":{"Data":"diag"}}}}' --output json 2>&1 | mask
