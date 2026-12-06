@@ -122,3 +122,11 @@
 .fbx-text .fb-subject { margin-top: 0; }
 .fbx-text .fb-msg { max-height: 12em; overflow-y: auto; }
 .fbx-email { overflow-wrap: anywhere; max-width: 14rem; font-size: 13px; }
+/* Newsletter tab */
+.nl-stats { margin-bottom: 14px; flex-wrap: wrap; }
+.nl-stat { font: inherit; text-align: left; background: none; border: 1px solid transparent; border-radius: 4px; padding: 4px 8px; margin: -4px -8px; cursor: pointer; color: inherit; }
+.nl-stat:hover { background: var(--hover); }
+.nl-table { min-width: 640px; }
+.fb-tag.nl-subscribed { border-color: var(--s1); color: var(--s1); }
+.fb-tag.nl-unsubscribed, .fb-tag.nl-expired { color: var(--muted); }
+.nl-table .fbx-email { max-width: none; font-size: 14px; }
