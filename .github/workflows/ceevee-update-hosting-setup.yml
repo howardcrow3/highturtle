@@ -1,0 +1,62 @@
+name: CeeVee update hosting setup (AWS, run by hand)
+
+# Creates (or updates) what serves CeeVee installers and update feeds at dl.turtlebox.studio: a private S3 bucket
+# behind CloudFront, the certificate, the DNS record and the role CeeVee's release job assumes (GitHub OIDC).
+# Safe to re-run; the bucket is retained if the stack is ever deleted. Template: infra/ceevee-updates/template.yaml.
+#
+# Secrets used: AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY (the same setup keys the other workflows here use).
+# The values to put in CeeVee's Settings (variables AWS_ROLE_ARN, AWS_REGION, DOWNLOAD_BUCKET) are printed in the summary.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  setup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      REGION: us-east-1
+      STACK: ceevee-updates
+    steps:
+      - uses: actions/checkout@v4
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: us-east-1
+      - name: Deploy the stack
+        run: |
+          set -euo pipefail
+          # An account can have only one GitHub OIDC provider; reuse it when it already exists.
+          ARN=$(aws iam list-open-id-connect-providers --query "OpenIDConnectProviderList[?contains(Arn,'token.actions.githubusercontent.com')].Arn | [0]" --output text)
+          PARAMS=()
+          if [ -n "$ARN" ] && [ "$ARN" != "None" ]; then
+            echo "Reusing existing OIDC provider $ARN"
+            PARAMS+=(CreateGitHubOidcProvider=false "ExistingOidcProviderArn=$ARN")
+          fi
+          aws cloudformation deploy --stack-name "$STACK" --template-file infra/ceevee-updates/template.yaml \
+            --capabilities CAPABILITY_NAMED_IAM --no-fail-on-empty-changeset ${PARAMS:+--parameter-overrides "${PARAMS[@]}"}
+      - name: Summary and smoke test
+        run: |
+          set -euo pipefail
+          get() { aws cloudformation describe-stacks --stack-name "$STACK" --query "Stacks[0].Outputs[?OutputKey=='$1'].OutputValue" --output text; }
+          bucket=$(get BucketName); role=$(get RoleArn)
+          code=$(curl -s -o /dev/null -w '%{http_code}' "https://dl.turtlebox.studio/ceevee/updates/v1/stable.json" || true)
+          echo "stable.json -> HTTP $code (403/404 is normal until the first release uploads it)"
+          direct=$(curl -s -o /dev/null -w '%{http_code}' "https://$bucket.s3.$REGION.amazonaws.com/ceevee/updates/v1/stable.json" || true)
+          echo "bucket direct -> HTTP $direct (must not be 200)"
+          {
+            echo "## CeeVee update hosting is ready"
+            echo
+            echo "Add these as variables on howardcrow3/CeeVee (Settings, Secrets and variables, Actions, Variables):"
+            echo
+            echo "| Variable | Value |"
+            echo "|---|---|"
+            echo "| \`AWS_ROLE_ARN\` | \`$role\` |"
+            echo "| \`AWS_REGION\` | \`$REGION\` |"
+            echo "| \`DOWNLOAD_BUCKET\` | \`$bucket\` |"
+          } >> "$GITHUB_STEP_SUMMARY"
+          [ "$direct" != "200" ]
