@@ -65,12 +65,8 @@ jobs:
             (cd billing && npm ci --no-audit --no-fund && npm test && npm run build)
             (cd billing/dist && zip -q ../../billing.zip index.mjs)
             aws lambda update-function-code --function-name turtlebox-billing --zip-file fileb://billing.zip >/dev/null
-            aws lambda wait function-updated --function-name turtlebox-billing
-            # Keep the runtime current (Node 22 reaches end of support in 2027).
-            if [ "$(aws lambda get-function-configuration --function-name turtlebox-billing --query Runtime --output text)" != "nodejs26.x" ]; then
-              aws lambda update-function-configuration --function-name turtlebox-billing --runtime nodejs26.x >/dev/null
-              aws lambda wait function-updated --function-name turtlebox-billing
-            fi
+            # The runtime (nodejs26.x) is set by infra/setup-billing.sh and lambda-runtimes.yml: this
+            # deploy role may only update code (no lambda:GetFunctionConfiguration).
           fi
 
       - name: Clear the CloudFront cache
