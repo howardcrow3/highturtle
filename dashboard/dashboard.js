@@ -146,17 +146,30 @@
     const slugs = [...new Set([...(snap?.apps || []).map((x) => x.slug), ...fbItems.map((f) => f.app)])];
     sel.innerHTML = '<option value="all">All apps and sites</option>' + slugs.map((a) => `<option value="${esc(a)}">${esc(appName(a))}</option>`).join('');
     sel.value = slugs.includes(keep) ? keep : 'all';
+    fillVersions();
     renderFeedback();
   }
 
+  // Versions offered are the ones seen for the chosen app, newest first.
+  const verKey = (v) => String(v).split(/[.\-+]/).map((p) => (/^\d+$/.test(p) ? p.padStart(6, '0') : p)).join('.');
+  function fillVersions() {
+    const app = $('fb-app').value; const sel = $('fb-version'); const keep = sel.value || 'all';
+    const vs = [...new Set(fbItems.filter((f) => app === 'all' || f.app === app).map((f) => f.appVersion).filter(Boolean))]
+      .sort((a, b) => (verKey(a) < verKey(b) ? 1 : -1));
+    const label = (v) => (app === 'all' ? `${v} (${[...new Set(fbItems.filter((f) => f.appVersion === v).map((f) => appName(f.app)))].join(', ')})` : v);
+    sel.innerHTML = '<option value="all">All versions</option>' + vs.map((v) => `<option value="${esc(v)}">${esc(label(v))}</option>`).join('') + '<option value="none">No version</option>';
+    sel.value = vs.includes(keep) || keep === 'none' ? keep : 'all';
+  }
+
   function fbFiltered() {
-    const app = $('fb-app').value; const type = $('fb-type').value; const rating = $('fb-rating').value;
+    const app = $('fb-app').value; const version = $('fb-version').value; const type = $('fb-type').value; const rating = $('fb-rating').value;
     const range = $('fb-range').value; const q = $('fb-q').value.trim().toLowerCase(); const needEmail = $('fb-email').checked;
     let from = ''; let to = '';
     if (range === 'custom') { from = $('fb-from').value; to = $('fb-to').value; }
     else if (range !== 'all') from = dayOf(new Date(Date.now() - (Number(range) - 1) * 86400000).toISOString());
     return fbItems.filter((f) => {
       if (app !== 'all' && f.app !== app) return false;
+      if (version !== 'all' && (version === 'none' ? f.appVersion : f.appVersion !== version)) return false;
       if (type !== 'all' && fbType(f) !== type) return false;
       const r = fbRating(f);
       if (rating === 'none' ? r : rating === 'low' ? !(r >= 1 && r <= 2) : rating === 'high' ? r < 4 : rating !== 'all' && r !== Number(rating)) return false;
@@ -231,11 +244,12 @@
     const b = e.target.closest('button[data-rating]'); if (!b) return;
     $('fb-rating').value = $('fb-rating').value === b.dataset.rating ? 'all' : b.dataset.rating; renderFeedback();
   });
-  for (const id of ['fb-app', 'fb-type', 'fb-rating', 'fb-email', 'fb-from', 'fb-to']) $(id).addEventListener('change', renderFeedback);
+  $('fb-app').addEventListener('change', fillVersions);
+  for (const id of ['fb-app', 'fb-version', 'fb-type', 'fb-rating', 'fb-email', 'fb-from', 'fb-to']) $(id).addEventListener('change', renderFeedback);
   $('fb-q').addEventListener('input', renderFeedback);
   $('fb-range').addEventListener('change', () => { $('fb-custom').hidden = $('fb-range').value !== 'custom'; renderFeedback(); });
   $('fb-reset').addEventListener('click', () => {
-    $('fb-app').value = 'all'; $('fb-type').value = 'all'; $('fb-rating').value = 'all'; $('fb-range').value = 'all';
+    $('fb-app').value = 'all'; fillVersions(); $('fb-version').value = 'all'; $('fb-type').value = 'all'; $('fb-rating').value = 'all'; $('fb-range').value = 'all';
     $('fb-from').value = ''; $('fb-to').value = ''; $('fb-q').value = ''; $('fb-email').checked = false; $('fb-custom').hidden = true;
     renderFeedback();
   });
