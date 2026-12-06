@@ -5,6 +5,18 @@
   var form = document.getElementById('signup-form');
   var status = document.getElementById('form-status');
 
+  if (form) {
+    // Lets the server tell people using the page from scripts posting straight to the endpoint.
+    var started = Date.now();
+    var add = function (name, value) {
+      var i = document.createElement('input');
+      i.type = 'hidden'; i.name = name; i.value = value;
+      form.appendChild(i);
+    };
+    add('_js', '1');
+    add('_ts', String(started));
+  }
+
   if (form && status && window.fetch) {
     form.addEventListener('submit', function (e) {
       e.preventDefault();

@@ -4,9 +4,6 @@ name: Newsletter signup diagnosis (read-only)
 # Email addresses are masked in the output because this repository is public.
 
 on:
-  push:
-    branches: [claude/project-thread-nm3rj9]
-    paths: [.github/workflows/subscribe-diagnose.yml]
   workflow_dispatch:
     inputs:
       resend:
@@ -85,6 +82,9 @@ jobs:
           echo "Local parts look (length, digits, dots) of pending gmail signups:"
           aws dynamodb scan --table-name "$(aws lambda get-function-configuration --function-name highturtle-subscribe --query Environment.Variables.TABLE --output text)" --output json \
             | jq -r '.Items[]|select(.pk.S|startswith("p#"))|.email.S|split("@")|select(.[1]=="gmail.com")|.[0]|"len=\(length) digits=\([scan("[0-9]")]|length) dots=\([scan("[.]")]|length)"' | sort | uniq -c | sort -rn | head -20
+          echo "Signup decisions (last 2 days):"
+          aws logs filter-log-events --log-group-name /aws/lambda/highturtle-subscribe --start-time $(( ($(date +%s) - 2*86400) * 1000 )) --filter-pattern '?signup ?confirmed' --output json \
+            | jq -r '.events[].message' | awk '{print $1, $2}' | sort | uniq -c
           echo "SES events (last 2 days):"
           aws logs filter-log-events --log-group-name /aws/events/ses-highturtle --start-time $(( ($(date +%s) - 2*86400) * 1000 )) --output json \
             | jq -r '.events[].message|fromjson|.detail|[.eventType, .mail.timestamp, (.mail.destination|join(",")), (.delivery.smtpResponse // .bounce.bounceType // .bounce.bouncedRecipients[0].diagnosticCode // .deliveryDelay.delayType // .reject.reason // ""), (.delivery.reportingMTA // "")]|join(" | ")' | mask | tail -n 40
