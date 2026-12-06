@@ -18,6 +18,7 @@ jobs:
     timeout-minutes: 10
     env:
       AWS_DEFAULT_REGION: us-east-2
+      RESEND: '0'
     steps:
       - uses: aws-actions/configure-aws-credentials@v4
         with:
@@ -28,6 +29,7 @@ jobs:
       - name: Turn on SES event logging
         run: bash infra/setup-email-events.sh
       - name: Resend pending confirmations to the owner's verified address
+        if: ${{ env.RESEND == '1' }}
         shell: bash
         run: |
           # Only addresses verified in SES (the owner's own) are touched; nothing is printed.
@@ -63,6 +65,9 @@ jobs:
           note "send stats" "$(aws ses get-send-statistics --output json 2>&1 | jq -c '[.SendDataPoints|sort_by(.Timestamp)|.[-8:][]]' 2>&1)"
           echo "::notice title=now::$(date -u +%FT%TZ)"
           echo "----- plain report -----"
+          echo "SES events (last 2 days):"
+          aws logs filter-log-events --log-group-name /aws/events/ses-highturtle --start-time $(( ($(date +%s) - 2*86400) * 1000 )) --output json \
+            | jq -r '.events[].message|fromjson|.detail|[.eventType, .mail.timestamp, (.mail.destination|join(",")), (.delivery.smtpResponse // .bounce.bounceType // .bounce.bouncedRecipients[0].diagnosticCode // .deliveryDelay.delayType // .reject.reason // ""), (.delivery.reportingMTA // "")]|join(" | ")' | mask | tail -n 40
           echo "VDM: $(aws sesv2 get-account --query VdmAttributes --output json | tr -d '\n ')"
           echo "Event destinations:"; aws sesv2 get-configuration-set-event-destinations --configuration-set-name highturtle --output json 2>&1 | mask
           echo "Lambda error/print lines (3 days):"
