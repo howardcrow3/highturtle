@@ -13,9 +13,10 @@ Styles are in assets/motion.css and the scroll script in assets/motion.js. Scree
 the full app screenshots in assets/screens/ (sample data with made-up names).
 """
 import html
+from brandmarks import CLAUDE, OPENAI
 from moments import MOMENTS
 
-MV = "mo1"  # cache tag for motion.css and motion.js
+MV = "mo2"  # cache tag for motion.css and motion.js
 HEAD = f'<link rel="stylesheet" href="/assets/motion.css?v={MV}">'
 SCRIPT = f'<script src="/assets/motion.js?v={MV}" defer></script>'
 
@@ -116,6 +117,17 @@ def chapter(i, ch, app):
   </section>'''
 
 
+def works_with(P):
+    """The bottom-right note on the first screen: the Claude and OpenAI marks and a line on working with agents."""
+    if not P.get("works_with"):
+        return ""
+    return f'''
+      <aside class="works-with" aria-label="Works with AI agents">
+        <div class="ww-marks">{CLAUDE}{OPENAI}</div>
+        <p>{e(P["works_with"])}</p>
+      </aside>'''
+
+
 def scenes(slug, cta, finale_buttons, badge_href):
     """cta and finale_buttons are lists of (label, href, extra attributes); the first one is the main action."""
     P = PAGES[slug]
@@ -151,7 +163,7 @@ def scenes(slug, cta, finale_buttons, badge_href):
         <p class="mo-price">{P["hero_price"]}</p>
         <p>{e(P["intro"])}</p>
         <div class="cta">{cta_html}</div>
-      </div>
+      </div>{works_with(P)}
     </div>
   </section>
 {chapters}
@@ -187,6 +199,7 @@ PAGES = {
         "name": "Backer", "word": "backer",
         "float": ("run-stats", "A run summary: 412 copied, 147,781 unchanged."),
         "hero_price": "<sup>$</sup>4.99",
+        "works_with": "Backer works with Claude, OpenAI and any of your agents.",
         "intro": "Backer copies your photos, videos and other folders from a Mac or PC to a NAS you own, even libraries of 100,000+ files. After the first run it copies only what's new. It checks every copy and never deletes anything on the NAS without asking. No cloud, no subscription.",
         "chapters": [
             {"eyebrow": "What it copies", "word": "only new",

@@ -15,6 +15,7 @@ on:
       - "legal/**"
       - "turtlebox/motion.py"
       - "turtlebox/showcase.py"
+      - "turtlebox/brandmarks.py"
       - "turtlebox/assets/**"
       - "turtlebox/design-system/ui/**"
       - "turtlebox/design-system/compat.css"
