@@ -3,6 +3,8 @@
 // hands the key to the installed app. The key is also shown in a block so it can be copied, and the app accepts it
 // pasted on its Licence screen. Palette and voice follow the Turtlebox design system (turtlebox/design-system).
 
+import { newsFooter } from './newsletter.mjs';
+
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
 const INK = '#1c1c1c', BODY = '#3a3530', PAPER = '#f5f0e7', CARD = '#fbf8f2', LINE = '#d9d2c5', GOLD = '#d4a853', ASH = '#8a8278';
@@ -13,7 +15,7 @@ export function activationUrl(site, token) {
   return `${String(site || 'https://turtlebox.studio').replace(/\/$/, '')}/golden/activate/#key=${token}`;
 }
 
-export function goldenEmail({ token, site, core, ownsApp = true, plaidUntil, order }) {
+export function goldenEmail({ token, site, core, ownsApp = true, plaidUntil, order, newsUrl = '' }) {
   const renewal = !core && !!plaidUntil;
   const url = activationUrl(site, token);
   const base = String(site || 'https://turtlebox.studio').replace(/\/$/, '');
@@ -27,6 +29,7 @@ export function goldenEmail({ token, site, core, ownsApp = true, plaidUntil, ord
     : renewal && !ownsApp
       ? 'This key turns on bank connections only. Golden itself needs its own licence: buy it from the Licence screen in the app.'
       : '';
+  const news = newsFooter(newsUrl, esc, ASH);
   const orderLine = `Order ${order} (receipt from Paddle, our Merchant of Record)`;
   const keep = 'It works offline and covers every 1.x update. Keep this email: you can use the key again on a new computer.';
 
@@ -38,7 +41,7 @@ export function goldenEmail({ token, site, core, ownsApp = true, plaidUntil, ord
     token, '',
     keep,
     ...(extra ? ['', extra] : []),
-    '', orderLine, 'Questions: reply to this email.', '', 'Turtlebox',
+    '', orderLine, 'Questions: reply to this email.', ...news.text, '', 'Turtlebox',
   ].join('\n');
 
   const html = `<!doctype html>
@@ -66,7 +69,7 @@ export function goldenEmail({ token, site, core, ownsApp = true, plaidUntil, ord
     ${extra ? `<p style="margin:12px 0 0 0;font-size:14px;line-height:1.6;color:${BODY};">${esc(extra)}</p>` : ''}
   </td></tr>
   <tr><td style="padding:20px 4px 0 4px;font-family:${SANS};font-size:12px;line-height:1.6;color:${ASH};">
-    ${esc(orderLine)}<br>Questions: reply to this email.<br><br>Turtlebox builds small AI apps. <a href="${base}/" style="color:${ASH};">turtlebox.studio</a>
+    ${esc(orderLine)}<br>Questions: reply to this email.${news.html}<br><br>Turtlebox builds small AI apps. <a href="${base}/" style="color:${ASH};">turtlebox.studio</a>
   </td></tr>
 </table></td></tr></table></body></html>`;
 

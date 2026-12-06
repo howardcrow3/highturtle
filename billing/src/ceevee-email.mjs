@@ -4,6 +4,8 @@
 // also shown in a block so it can be copied, and the app accepts it pasted on its License screen. One block per key
 // when someone buys more than one. Palette and voice follow the Turtlebox design system (turtlebox/design-system).
 
+import { newsFooter } from './newsletter.mjs';
+
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
 const INK = '#1c1c1c', BODY = '#3a3530', PAPER = '#f5f0e7', CARD = '#fbf8f2', LINE = '#d9d2c5', GOLD = '#d4a853', ASH = '#8a8278';
@@ -16,7 +18,7 @@ export function ceeveeActivationUrl(site, key) {
   return `${baseOf(site)}/ceevee/activate/#key=${key}`;
 }
 
-export function ceeveeEmail({ keys, site, seats = 2, order }) {
+export function ceeveeEmail({ keys, site, seats = 2, order, newsUrl = '' }) {
   const base = baseOf(site);
   const many = keys.length > 1;
   const subject = many ? 'Your CeeVee license keys' : 'Your CeeVee license key';
@@ -27,6 +29,7 @@ export function ceeveeEmail({ keys, site, seats = 2, order }) {
   const fallback = `If the button does not open CeeVee, go to Settings in the app, then License, paste the key and choose Activate.`;
   const keep = `${many ? 'Each key works' : 'Your key works'} on up to ${seats} computers and covers every 1.x update. You can free a seat any time at ${base}/ceevee/license. Keep this email: you can use the key again on a new computer.`;
   const download = `Not installed yet? Download CeeVee: ${base}/ceevee/`;
+  const news = newsFooter(newsUrl, esc, ASH);
   const orderLine = `Order ${order} (receipt from Paddle, our Merchant of Record)`;
 
   const text = [
@@ -38,7 +41,7 @@ export function ceeveeEmail({ keys, site, seats = 2, order }) {
     ]),
     fallback, '',
     keep, '', download,
-    '', orderLine, 'Questions: reply to this email.', '', 'Turtlebox',
+    '', orderLine, 'Questions: reply to this email.', ...news.text, '', 'Turtlebox',
   ].join('\n');
 
   const keyBlock = (k, i) => `
@@ -69,7 +72,7 @@ export function ceeveeEmail({ keys, site, seats = 2, order }) {
     <p style="margin:12px 0 0 0;font-size:14px;line-height:1.6;color:${BODY};">Not installed yet? <a href="${base}/ceevee/" style="color:${INK};">Download CeeVee</a>.</p>
   </td></tr>
   <tr><td style="padding:20px 4px 0 4px;font-family:${SANS};font-size:12px;line-height:1.6;color:${ASH};">
-    ${esc(orderLine)}<br>Questions: reply to this email.<br><br>Turtlebox builds small AI apps. <a href="${base}/" style="color:${ASH};">turtlebox.studio</a>
+    ${esc(orderLine)}<br>Questions: reply to this email.${news.html}<br><br>Turtlebox builds small AI apps. <a href="${base}/" style="color:${ASH};">turtlebox.studio</a>
   </td></tr>
 </table></td></tr></table></body></html>`;
 

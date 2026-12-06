@@ -6,7 +6,7 @@
 
 import { SecretsManagerClient, GetSecretValueCommand } from '@aws-sdk/client-secrets-manager';
 
-const SECRET_KEYS = ['PADDLE_API_KEY', 'PADDLE_WEBHOOK_SECRET', 'SESSION_SECRET', 'BACKER_SIGNING_KEY', 'CEEVEE_SIGNING_KEY', 'GOLDEN_SIGNING_KEY', 'GOOGLE_CLIENT_ID', 'GOOGLE_CLIENT_SECRET'];
+const SECRET_KEYS = ['PADDLE_API_KEY', 'PADDLE_WEBHOOK_SECRET', 'SESSION_SECRET', 'BACKER_SIGNING_KEY', 'CEEVEE_SIGNING_KEY', 'GOLDEN_SIGNING_KEY', 'GOOGLE_CLIENT_ID', 'GOOGLE_CLIENT_SECRET', 'NEWSLETTER_SECRET'];
 
 let cached = null;
 
@@ -63,6 +63,8 @@ export async function loadConfig(env = process.env, { fetchSecret = defaultFetch
     opsEmail: merged.OPS_EMAIL || 'info@turtlebox.studio',
     googleClientId: merged.GOOGLE_CLIENT_ID || '',
     googleClientSecret: merged.GOOGLE_CLIENT_SECRET || '',
+    // The highturtle-subscribe function's SECRET: signs buyers' "Send me product news" links and checkout-consent calls.
+    newsletterSecret: merged.NEWSLETTER_SECRET || '',
   };
   cached = cfg;
   return cfg;

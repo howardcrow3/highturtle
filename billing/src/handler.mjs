@@ -15,6 +15,7 @@ import { DynamoStore } from './store.mjs';
 import { routeEvent } from './events.mjs';
 import { makeBackerFulfillment } from './fulfillment.mjs';
 import { makeGoldenFulfillment } from './golden-fulfillment.mjs';
+import { makeCheckoutConsent } from './newsletter.mjs';
 import { makeCeeveeFulfillment, makeCeeveeRefund } from './ceevee-fulfillment.mjs';
 import { makeCeeveeApi, isCeeveePath } from './ceevee-api.mjs';
 import { normalizeKey } from './ceevee.mjs';
@@ -290,7 +291,9 @@ async function buildApp() {
   const ceeveeFulfil = makeCeeveeFulfillment({ cfg, store, ceevee, paddle, sendEmail, log });
   const golden = makeGoldenFulfillment({ cfg, store, paddle, sendEmail, log });
   // Each hook is idempotent on its own claim, so a retry after one fails is safe.
-  const onPurchase = async (txn) => { await backer(txn); await ceeveeFulfil(txn); await golden(txn); };
+  const checkoutConsent = makeCheckoutConsent({ cfg, paddle, log });
+  // License emails first; the newsletter step never throws.
+  const onPurchase = async (txn) => { await backer(txn); await ceeveeFulfil(txn); await golden(txn); await checkoutConsent(txn); };
   const onRefund = makeCeeveeRefund({ cfg, ceevee, log });
   return makeApp({ cfg, store, paddle, sendEmail, onPurchase, onRefund, ceevee, backer: backerAct });
 }

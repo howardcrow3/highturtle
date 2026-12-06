@@ -5,6 +5,9 @@ One Lambda function behind a function URL, reached through CloudFront at /api/*.
   GET  /api/confirm       confirm the address and add it to the SES contact list
   GET  /api/unsubscribe   show an unsubscribe button (so link scanners do not unsubscribe people)
   POST /api/unsubscribe   unsubscribe (also the RFC 8058 one-click target)
+  GET  /api/join          buyers only: the "Send me product news" link in a license email shows a button
+  POST /api/join          the button (adds the buyer), or the billing function reporting that the buyer ticked
+                          Paddle's unchecked marketing-consent box at checkout (JSON, signed)
 Storage: DynamoDB table for pending signups (expire after 48 hours), SES contact list for subscribers.
 """
 import base64
@@ -43,6 +46,15 @@ MAX_FORM_AGE = 24 * 3600
 
 def sign(email):
     return hmac.new(SECRET, ("unsub:" + email).encode(), hashlib.sha256).hexdigest()[:32]
+
+
+def sign_join(email):
+    """Signature for a buyer's "Send me product news" link. Only our billing function (which holds SECRET as
+    NEWSLETTER_SECRET) can make one, and only sends it to the buyer's own address, so a click proves the mailbox."""
+    return hmac.new(SECRET, ("join:" + email).encode(), hashlib.sha256).hexdigest()[:32]
+
+
+APP_SLUG_RE = re.compile(r"^[a-z0-9-]{1,32}$")
 
 
 def unsubscribe_url(email):
@@ -280,6 +292,67 @@ def unsubscribe(event, method):
     return respond(200, "Unsubscribed", ctype="text/plain")
 
 
+def add_buyer(email, app, via, resubscribe):
+    """Put a buyer who explicitly opted in on the list, tagged source "purchase".
+    Returns 'added', 'already' (already subscribed, original source kept) or 'unsubscribed' (left alone)."""
+    state = contact_state(email)
+    if state == "subscribed":
+        return "already"
+    if state == "unsubscribed" and not resubscribe:
+        return "unsubscribed"
+    attrs = {"source": "purchase", "via": via, "confirmedAt": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
+    if app:
+        attrs["app"] = app
+    data = json.dumps(attrs)
+    if state is None:
+        try:
+            ses.create_contact(ContactListName=LIST_NAME, EmailAddress=email, UnsubscribeAll=False, AttributesData=data)
+            return "added"
+        except ClientError as e:
+            if e.response["Error"]["Code"] != "AlreadyExistsException":
+                raise
+    ses.update_contact(ContactListName=LIST_NAME, EmailAddress=email, UnsubscribeAll=False, AttributesData=data)
+    return "added"
+
+
+def join(event, method):
+    """Buyers opting in. Consent is the buyer's own act each time: pressing the button on this page (reached
+    from the link in their license email, so the mailbox is theirs), or ticking Paddle's unchecked
+    marketing-consent box at checkout. A purchase alone never adds anyone."""
+    if method == "POST" and wants_json(event):
+        data = parse_body(event)
+        email = str(data.get("email") or "").strip().lower()
+        app = str(data.get("app") or "").strip().lower()
+        sig = str(data.get("sig") or "")
+        if not email or not hmac.compare_digest(sig, sign_join(email)) or len(email) > 254 or not EMAIL_RE.match(email):
+            return respond(403, json.dumps({"ok": False}), ctype="application/json")
+        app = app if APP_SLUG_RE.match(app) else ""
+        # Paddle keeps a customer's consent, so a later purchase must not undo an unsubscribe.
+        result = add_buyer(email, app, "checkout", resubscribe=False)
+        print(f"join checkout {result} domain={email.rsplit('@', 1)[-1]} app={app or '-'}")
+        return respond(200, json.dumps({"ok": True, "result": result}), ctype="application/json")
+
+    q = event.get("queryStringParameters") or {}
+    email = (q.get("e") or "").strip().lower()
+    sig = q.get("s") or ""
+    app = (q.get("a") or "").strip().lower()
+    app = app if APP_SLUG_RE.match(app) else ""
+    if not email or not hmac.compare_digest(sig, sign_join(email)):
+        return redirect("/link-problem.html")
+    if method == "GET":
+        # A page with a button, not an instant opt-in: mail scanners open links, people press buttons.
+        action = f"/api/join?e={quote(email)}&s={sig}" + (f"&a={app}" if app else "")
+        btn = (f'<form method="POST" action="{html.escape(action)}"><button class="btn" type="submit">Yes, send me product news</button></form>'
+               '<p style="margin-top:1.5rem;font-size:.9rem">A few emails a year about new apps and releases. '
+               'Unsubscribe with one click in any of them. See our <a href="/privacy.html">privacy notice</a>.</p>')
+        return page("Product news", "Get product news from High Turtle?",
+                    f"We will send occasional news about Turtlebox apps and other High Turtle products to {email}. "
+                    "Nothing changes unless you press the button.", btn)
+    result = add_buyer(email, app, "email", resubscribe=True)
+    print(f"join email {result} domain={email.rsplit('@', 1)[-1]} app={app or '-'}")
+    return redirect("/confirmed.html")
+
+
 def lambda_handler(event, context):
     http = event.get("requestContext", {}).get("http", {})
     method = http.get("method", "GET")
@@ -293,6 +366,8 @@ def lambda_handler(event, context):
             return confirm(event)
         if path == "/unsubscribe" and method in ("GET", "POST"):
             return unsubscribe(event, method)
+        if path == "/join" and method in ("GET", "POST"):
+            return join(event, method)
     except Exception as e:  # keep the real error in the logs, show a plain message
         print("error", type(e).__name__, str(e)[:300])
         return respond(500, "Something went wrong. Please try again.", ctype="text/plain")

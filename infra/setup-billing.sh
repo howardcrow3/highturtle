@@ -101,6 +101,14 @@ fi
 GOLDEN_SEED=$(echo "$NEW" | jq -r .GOLDEN_SIGNING_KEY)
 GOLDEN_PUB=$(GOLDEN_SEED="$GOLDEN_SEED" node -e "const c=require('node:crypto');const k=c.createPrivateKey({key:Buffer.concat([Buffer.from('302e020100300506032b657004220420','hex'),Buffer.from(process.env.GOLDEN_SEED,'base64url')]),format:'der',type:'pkcs8'});console.log(c.createPublicKey(k).export({format:'der',type:'spki'}).subarray(-32).toString('base64url'))")
 echo "::notice title=Golden public key::license_public_key.txt for the Golden app = $GOLDEN_PUB"
+# Newsletter opt-in links in license emails are signed with the highturtle-subscribe function's SECRET, so keep a copy
+# here as NEWSLETTER_SECRET (refreshed on every run, so it follows that function). Missing function: links are left out.
+NL=$(aws lambda get-function-configuration --function-name highturtle-subscribe --region us-east-2 --query 'Environment.Variables.SECRET' --output text 2>/dev/null || true)
+if [ -n "$NL" ] && [ "$NL" != "None" ]; then
+  NEW=$(echo "$NEW" | jq -c --arg n "$NL" '. + {NEWSLETTER_SECRET:$n}')
+else
+  echo "::warning title=Newsletter::Could not read highturtle-subscribe's SECRET; license emails will not offer the newsletter link."
+fi
 # Take the ARN from the write itself: a describe right after create can miss the new secret.
 if [ "$EXISTS" = no ]; then
   SECRET_ARN=$(aws secretsmanager create-secret --name $SECRET_ID --secret-string "$NEW" --query ARN --output text)
