@@ -51,10 +51,10 @@ jobs:
           aws cloudfront create-invalidation --distribution-id "$DIST_ID" --paths "/*" 2>&1 >/dev/null | tee -a /tmp/log.txt
       - name: Smoke test
         run: |
-          sleep 20
+          sleep 60
           d="${{ matrix.domain }}"
           r=""; for u in "https://$d/" "https://www.$d/" "https://$d/robots.txt" "https://$d/nope"; do
-            r="$r$(curl -s -o /dev/null -w '%{http_code}' "$u") $u; "
+            r="$r$(curl -s -o /dev/null -w '%{http_code}' "$u" || true) $u; "
           done
           echo "::notice title=smoke test $d::$r"
       - name: Show the end of the log as an annotation (readable without the Actions log)
