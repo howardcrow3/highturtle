@@ -10,7 +10,7 @@
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="/assets/fonts/Inter-Regular.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/assets/styles.css?v=hc5">
-  <link rel="stylesheet" href="/dashboard/dashboard.css?v=4">
+  <link rel="stylesheet" href="/dashboard/dashboard.css?v=5">
 </head>
 <body class="dash">
   <header class="dash-head">
@@ -112,6 +112,7 @@
      <div id="view-feedback" hidden>
       <div class="dash-filters fbx-filters" role="group" aria-label="Feedback filters">
         <label>App <select id="fb-app"></select></label>
+        <label>Version <select id="fb-version"><option value="all">All versions</option></select></label>
         <label>Type
           <select id="fb-type">
             <option value="all">All</option>
@@ -181,6 +182,6 @@
 
     <div class="dash-tip" id="tip" role="tooltip" hidden></div>
   </main>
-  <script src="/dashboard/dashboard.js?v=4" defer></script>
+  <script src="/dashboard/dashboard.js?v=5" defer></script>
 </body>
 </html>
