@@ -1,0 +1,48 @@
+name: Newsletter signup diagnosis (read-only)
+
+# Reports why a newsletter confirmation email may not arrive. Changes nothing.
+# Email addresses are masked in the output because this repository is public.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/project-thread-nm3rj9]
+    paths: [.github/workflows/subscribe-diagnose.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  diagnose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      AWS_DEFAULT_REGION: us-east-2
+    steps:
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: us-east-2
+      - name: Diagnose
+        shell: bash
+        run: |
+          mask() { sed -E 's/([A-Za-z0-9._%+-])[A-Za-z0-9._%+-]*@([A-Za-z0-9])[A-Za-z0-9.-]*\.([a-z]+)/\1***@\2***.\3/g'; }
+          note() { echo "::notice title=$1::$(echo "$2" | mask | tr '\n' ' ' | cut -c1-900)"; }
+          note account "$(aws sesv2 get-account --query '{prod:ProductionAccessEnabled,sending:SendingEnabled,sent24h:SendQuota.SentLast24Hours,enf:EnforcementStatus,supp:SuppressionAttributes}' --output json)"
+          for id in highturtle.com hello@highturtle.com; do
+            note "identity $id" "$(aws sesv2 get-email-identity --email-identity "$id" --query '{verified:VerifiedForSendingStatus,dkim:DkimAttributes.Status,mailfrom:MailFromAttributes.MailFromDomainStatus,cs:ConfigurationSetName}' --output json 2>&1)"
+          done
+          note identities "$(aws sesv2 list-email-identities --query 'EmailIdentities[].[IdentityName,VerificationStatus,SendingEnabled]' --output text 2>&1)"
+          note configset "$(aws sesv2 get-configuration-set --configuration-set-name highturtle --output json 2>&1 | jq -c '{s:.SendingOptions,r:.ReputationOptions,sup:.SuppressionOptions}' 2>&1)"
+          note destinations "$(aws sesv2 get-configuration-set-event-destinations --configuration-set-name highturtle --output json 2>&1 | jq -c '[.EventDestinations[]|{Name,Enabled,MatchingEventTypes}]' 2>&1)"
+          note lambda "$(aws lambda get-function-configuration --function-name highturtle-subscribe --query '{state:State,mod:LastModified,env:Environment.Variables.FROM_ADDR,site:Environment.Variables.SITE,cs:Environment.Variables.CONFIG_SET,list:Environment.Variables.CONTACT_LIST}' --output json 2>&1)"
+          start=$(( ($(date +%s) - 3*86400) * 1000 ))
+          logs=$(aws logs filter-log-events --log-group-name /aws/lambda/highturtle-subscribe --start-time $start --query 'events[].message' --output text 2>&1 | tr '\t' '\n' | grep -v -E '^(START|END)|^$' | tail -n 30)
+          note "lambda logs (3 days)" "$logs"
+          note "suppressed (masked)" "$(aws sesv2 list-suppressed-destinations --output json 2>&1 | jq -c '[.SuppressedDestinationSummaries[]|{e:.EmailAddress,r:.Reason,t:.LastUpdateTime}]' 2>&1)"
+          tbl=$(aws lambda get-function-configuration --function-name highturtle-subscribe --query Environment.Variables.TABLE --output text)
+          note "dynamo items" "$(aws dynamodb scan --table-name "$tbl" --output json 2>&1 | jq -c '[.Items[]|{k:(.pk.S[0:2]),e:(.email.S // ""),ttl:.ttl.N,q:.queuedAt.N}]' 2>&1)"
+          note contacts "$(aws sesv2 list-contacts --contact-list-name highturtle-subscribers --output json 2>&1 | jq -c '[.Contacts[]|{e:.EmailAddress,u:.UnsubscribeAll,t:.LastUpdatedTimestamp}]' 2>&1)"
+          note "send stats" "$(aws ses get-send-statistics --output json 2>&1 | jq -c '[.SendDataPoints|sort_by(.Timestamp)|.[-8:][]]' 2>&1)"
+          echo "::notice title=now::$(date -u +%FT%TZ)"
