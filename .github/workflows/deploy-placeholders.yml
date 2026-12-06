@@ -1,0 +1,64 @@
+name: Deploy placeholder sites
+
+# Publishes placeholders/<domain>/ to murderbot.ai, saltine.ai and havenai.us (one job per domain).
+# Before uploading, each job runs infra/setup-placeholder-site.sh, which creates the certificate, bucket,
+# CloudFront distribution and apex/www DNS records the first time and changes nothing after that.
+# Uses the AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY secrets, like deploy-backer-live.yml.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "placeholders/**"
+      - "infra/setup-placeholder-site.sh"
+      - ".github/workflows/deploy-placeholders.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-placeholders
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        domain: [murderbot.ai, saltine.ai, havenai.us]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: us-east-1
+      - name: Hosting (creates what is missing, otherwise changes nothing)
+        run: |
+          set -o pipefail
+          bash infra/setup-placeholder-site.sh "${{ matrix.domain }}" 2>&1 | tee -a /tmp/log.txt
+      - name: Upload the site (always revalidated)
+        run: |
+          set -o pipefail
+          aws s3 sync "placeholders/${{ matrix.domain }}" "s3://$BUCKET" --region us-east-2 --delete --only-show-errors \
+            --cache-control "no-cache" 2>&1 | tee -a /tmp/log.txt
+      - name: Clear the CloudFront cache
+        run: |
+          set -o pipefail
+          aws cloudfront create-invalidation --distribution-id "$DIST_ID" --paths "/*" 2>&1 >/dev/null | tee -a /tmp/log.txt
+      - name: Smoke test
+        run: |
+          sleep 20
+          d="${{ matrix.domain }}"
+          r=""; for u in "https://$d/" "https://www.$d/" "https://$d/robots.txt" "https://$d/nope"; do
+            r="$r$(curl -s -o /dev/null -w '%{http_code}' "$u") $u; "
+          done
+          echo "::notice title=smoke test $d::$r"
+      - name: Show the end of the log as an annotation (readable without the Actions log)
+        if: failure()
+        run: |
+          touch /tmp/log.txt
+          echo "::error title=deploy log ${{ matrix.domain }}::$(tail -30 /tmp/log.txt | sed -e 's/%/%25/g' | sed -e ':a;N;$!ba;s/\n/%0A/g')"
