@@ -24,6 +24,22 @@ jobs:
           aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           aws-region: us-east-2
+      - uses: actions/checkout@v4
+      - name: Turn on SES event logging
+        run: bash infra/setup-email-events.sh
+      - name: Resend pending confirmations to the owner's verified address
+        shell: bash
+        run: |
+          # Only addresses verified in SES (the owner's own) are touched; nothing is printed.
+          tbl=$(aws lambda get-function-configuration --function-name highturtle-subscribe --query Environment.Variables.TABLE --output text)
+          for id in $(aws sesv2 list-email-identities --query "EmailIdentities[?IdentityType=='EMAIL_ADDRESS' && VerificationStatus=='SUCCESS'].IdentityName" --output text); do
+            tok=$(aws dynamodb scan --table-name "$tbl" --output json | jq -r --arg e "$(echo "$id" | tr A-Z a-z)" '[.Items[]|select((.pk.S|startswith("p#")) and .email.S==$e)]|sort_by(.ttl.N|tonumber)|last|.pk.S // empty' | sed 's/^p#//')
+            [ -n "$tok" ] || { echo "no pending signup for one verified address"; continue; }
+            link="https://highturtle.com/api/confirm?t=$tok"
+            jq -n --arg l "$link" '{Simple:{Subject:{Data:"Confirm your email for High Turtle",Charset:"UTF-8"},Body:{Text:{Data:("Confirm your email to join the High Turtle list.\n\n"+$l+"\n\nIf you did not ask for this, ignore this email and nothing will happen.\n\nHigh Turtle\nhttps://highturtle.com\n"),Charset:"UTF-8"}}}}' > /tmp/c.json
+            mid=$(aws sesv2 send-email --from-email-address "High Turtle <hello@highturtle.com>" --destination "ToAddresses=$id" --configuration-set-name highturtle --content file:///tmp/c.json --query MessageId --output text)
+            echo "resent one pending confirmation, SES message $mid"
+          done
       - name: Diagnose
         shell: bash
         run: |
