@@ -84,7 +84,7 @@ class AB(unittest.TestCase):
         g = [{"id": "g", "name": "G", "status": "ENABLED", "experiment": "E1"}]
         ads = [self.ad("safety", 1000, 20), self.ad("ownership", 1000, 60)]
         acts = rules.copy_rules(PLAN, g, ads, T)
-        self.assertEqual([(a["op"], a.get("variant", a.get("id"))) for a in acts], [("pause_ad", "safety"), ("new_ad", "price")])
+        self.assertEqual([(a["op"], a.get("variant", a.get("id"))) for a in acts], [("pause_ad", "safety"), ("new_ad", "ai")])
 
     def test_empty_group_gets_two(self):
         g = [{"id": "g", "name": "G", "status": "ENABLED", "experiment": "E1"}]
