@@ -152,7 +152,7 @@ INDEX = '''
         <div class="dl dl-win">
           <h2>Windows <span class="rec">For this computer</span></h2>
           <p class="req">Windows 10 or 11 · 64-bit</p>
-          <p class="note">The installer is not code-signed yet, so Windows may warn you. <a href="#install">What to expect</a>.</p>
+          <p class="note">The installer is code-signed. As a new app, Backer may still get a SmartScreen warning at first. <a href="#install">What to expect</a>.</p>
           <a class="btn" href="{{BASE_URL}}/download/Backer-Windows-x64-setup.exe">Download for Windows</a>
           <p class="file">Backer-Windows-x64-setup.exe</p>
         </div>
@@ -227,7 +227,7 @@ INDEX = '''
         </div>
         <div>
           <h3>Windows</h3>
-          <p>Run the installer. It is not yet code-signed, so Windows SmartScreen may say &ldquo;unknown publisher&rdquo;. Click <span class="kbd">More info</span>, then <span class="kbd">Run anyway</span>.</p>
+          <p>Run the installer. It is code-signed, but while Backer is new, Windows SmartScreen may still say &ldquo;Windows protected your PC&rdquo;. Click <span class="kbd">More info</span>, check the publisher is Howard Crow, then click <span class="kbd">Run anyway</span>.</p>
         </div>
       </div>
     </div></section>
@@ -267,7 +267,7 @@ THANKS = '''
       <div class="dl dl-win">
         <h2>Windows</h2>
         <p class="req">Windows 64-bit</p>
-        <p class="note">If SmartScreen says &ldquo;unknown publisher&rdquo;, click <span class="kbd">More info</span>, then <span class="kbd">Run anyway</span>.</p>
+        <p class="note">If SmartScreen says &ldquo;Windows protected your PC&rdquo;, click <span class="kbd">More info</span>, then <span class="kbd">Run anyway</span>.</p>
         <a class="btn" href="{{BASE_URL}}/download/Backer-Windows-x64-setup.exe">Download for Windows</a>
       </div>
     </div>
