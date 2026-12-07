@@ -295,7 +295,7 @@ SUPPORT_BODY = f'''
       <h3>macOS</h3>
       <p>Backer needs macOS 13 or newer on Apple silicon. Open the DMG and drag <strong>Backer</strong> to <strong>Applications</strong>. The app is signed and notarized by Apple. It lives in the menu bar.</p>
       <h3>Windows</h3>
-      <p>Backer needs Windows 10 or 11, 64-bit. Run the installer. It is not code-signed yet, so Windows SmartScreen may say &ldquo;unknown publisher&rdquo;. Click <span class="kbd">More info</span>, then <span class="kbd">Run anyway</span>. Backer lives in the system tray.</p>
+      <p>Backer needs Windows 10 or 11, 64-bit. Run the installer and follow its steps. The installer is code-signed. Backer lives in the system tray.</p>
       <p><a href="/#download">Download Backer</a> &middot; <a href="/releases.html">Every release</a> &middot; <a href="/notes.html">What changed</a></p>
       <p>Backer updates itself: when a new 1.x version is out, the app offers it.</p>
     </section>
