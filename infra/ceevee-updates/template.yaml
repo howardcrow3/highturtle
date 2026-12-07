@@ -8,6 +8,7 @@ Parameters:
   DomainName: { Type: String, Default: dl.turtlebox.studio }
   HostedZoneId: { Type: String, Default: Z10129731J68Q270CHC29 }
   GitHubRepo: { Type: String, Default: howardcrow3/CeeVee }
+  GitHubRepoWithIds: { Type: String, Default: 'howardcrow3@154955899/CeeVee@1453295305' }
   CreateGitHubOidcProvider: { Type: String, Default: 'true', AllowedValues: ['true', 'false'] }
   ExistingOidcProviderArn: { Type: String, Default: '' }
 
@@ -113,6 +114,10 @@ Resources:
                 'token.actions.githubusercontent.com:sub':
                   - !Sub 'repo:${GitHubRepo}:environment:release'
                   - !Sub 'repo:${GitHubRepo}:environment:release-beta'
+                  # GitHub now puts the owner and repository IDs in the subject (found with CeeVee's OIDC check run),
+                  # so the role trusts that form too. Still limited to this one repository and these two environments.
+                  - !Sub 'repo:${GitHubRepoWithIds}:environment:release'
+                  - !Sub 'repo:${GitHubRepoWithIds}:environment:release-beta'
       Policies:
         - PolicyName: publish
           PolicyDocument:
