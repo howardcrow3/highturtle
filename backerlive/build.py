@@ -20,7 +20,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 OUT = os.path.join(HERE, "site")
 TB = os.path.join(ROOT, "turtlebox")
-V = "bl4"  # cache tag for this site's CSS and JS
+V = "bl5"  # cache tag for this site's CSS and JS
 
 DOMAIN = "https://backer.live"
 BUY = "https://turtlebox.studio/checkout/?buy=backer"
@@ -166,7 +166,10 @@ def localize(s):
     s = s.replace(' data-paddle-buy', '')
     for a, b in (('/backer/report.html', '/report.html'), ('/backer/releases.html', '/releases.html'),
                  ('/backer/notes.html', '/notes.html'), ('href="/backer/"', 'href="/"'),
-                 ('href="/account/"', f'href="{ACCOUNT}"'), ('href="/apps/"', 'href="https://turtlebox.studio/apps/"')):
+                 ('href="/account/"', f'href="{ACCOUNT}"'), ('href="/apps/"', 'href="https://turtlebox.studio/apps/"'),
+                 ('<p class="fine">Included in the Mac and Windows downloads on this page.</p>',
+                  '<p class="fine">Included in the Mac and Windows downloads on this page. '
+                  '<a href="/support.html#assistants">How to connect Claude or ChatGPT</a>.</p>')):
         s = s.replace(a, b)
     return s
 
@@ -281,13 +284,101 @@ REVEAL = """<script>
 })();
 </script>"""
 
+
+ASSIST_PROMPT = ("Help me connect the Backer backup app to you, so you can check on my backups and run them.\n\n"
+ "Backer has a local MCP server. It is a program on my computer, started with one argument, mcp-bridge. No URL, account or password is needed.\n"
+ "- Mac: /Applications/Backer.app/Contents/MacOS/backer-agent\n"
+ "- Windows: C:\\Program Files\\Backer\\backer-agent.exe\n"
+ "Backer shows the exact settings for this computer under Settings, Connect an assistant, with a Copy button.\n\n"
+ "Please:\n"
+ "1. Ask whether I use a Mac or Windows, if you can't tell.\n"
+ "2. Tell me exactly where to add a local (STDIO) MCP server in this app, and what to paste or type, one step at a time. If you can make the change yourself, do it.\n"
+ "3. Remind me to quit and reopen this app afterwards.\n"
+ "4. Then try listing my Backer jobs. The first time, Backer holds the request until I open Backer, go to Settings, AI assistants, and click Allow next to this app. Tell me to do that, then try again.")
+
+MAC_AGENT = "/Applications/Backer.app/Contents/MacOS/backer-agent"
+WIN_AGENT = r"C:\Program Files\Backer\backer-agent.exe"
+CLAUDE_MAC = json.dumps({"mcpServers": {"backer": {"command": MAC_AGENT, "args": ["mcp-bridge"]}}}, indent=2)
+CLAUDE_WIN = json.dumps({"mcpServers": {"backer": {"command": WIN_AGENT, "args": ["mcp-bridge"]}}}, indent=2)
+CODEX_MAC = f'[mcp_servers.backer]\ncommand = "{MAC_AGENT}"\nargs = ["mcp-bridge"]'
+CODEX_WIN = f"[mcp_servers.backer]\ncommand = '{WIN_AGENT}'\nargs = [\"mcp-bridge\"]"
+
+def copyblock(text, label, cls=""):
+    """A block of text with a Copy button (the page script wires the buttons; without it the text can still be selected)."""
+    return (f'<div class="copy{(" " + cls) if cls else ""}"><pre aria-label="{e(label)}"><code>{e(text)}</code></pre>'
+            f'<button type="button" class="btn btn-quiet btn-small copy-btn" data-copy hidden>Copy</button></div>')
+
+def os_pair(mac, win, label):
+    return copyblock(mac, label + " (Mac)", "os-mac") + copyblock(win, label + " (Windows)", "os-win")
+
+ASSIST_SECTION = f"""
+    <section id="assistants" class="prose">
+      <h2>Connect Backer to Claude or ChatGPT</h2>
+      <p>Backer includes a local <abbr title="Model Context Protocol">MCP</abbr> server, so an AI assistant on your computer can check on your backups and run them for you. It runs on your computer, not in the cloud, so use the assistant&rsquo;s desktop app. Nothing gets an answer until you allow that app in Backer, and an assistant can never delete files from your NAS.</p>
+
+      <h3>The quick way: let the assistant walk you through it</h3>
+      <p>Copy this and paste it into a new chat in the Claude or ChatGPT desktop app. The assistant will tell you what to do, step by step.</p>
+      {copyblock(ASSIST_PROMPT, "Message to paste into Claude or ChatGPT", "copy-prompt")}
+
+      <h3>Or set it up yourself</h3>
+      <div class="os-pick" role="radiogroup" aria-label="Your computer">
+        <label><input type="radio" name="os" id="os-mac" value="mac" checked> Mac</label>
+        <label><input type="radio" name="os" id="os-win" value="win"> Windows</label>
+      </div>
+      <p class="fine">The settings below assume Backer is in its usual place. Backer shows the exact settings for this computer under <span class="kbd">Settings</span>, then <span class="kbd">Connect an assistant</span>, with a <span class="kbd">Copy</span> button.</p>
+
+      <h3>Claude desktop app</h3>
+      <ol class="steps">
+        <li>In Claude, open <span class="kbd">Settings</span>, then <span class="kbd">Developer</span>, and click <span class="kbd">Edit Config</span>. This opens the file <code class="os-mac-i">claude_desktop_config.json</code><span class="os-mac-i"> in <code>~/Library/Application Support/Claude</code></span><span class="os-win-i"><code>claude_desktop_config.json</code> in <code>%APPDATA%\\Claude</code></span>.</li>
+        <li>If the file is empty or only has <code>{{}}</code>, replace everything with the text below. If it already has <code>"mcpServers"</code>, add just the <code>"backer"</code> entry inside it.</li>
+        <li>Save the file, then quit Claude completely (<span class="os-mac-i">Claude menu, Quit</span><span class="os-win-i">right-click Claude in the system tray, Quit</span>) and open it again.</li>
+        <li>Ask Claude &ldquo;What Backer jobs do I have?&rdquo; Then open Backer, go to <span class="kbd">Settings</span>, <span class="kbd">AI assistants</span>, and click <span class="kbd">Allow</span> next to Claude. Ask again.</li>
+      </ol>
+      {os_pair(CLAUDE_MAC, CLAUDE_WIN, "Claude config")}
+
+      <h3>ChatGPT desktop app</h3>
+      <p>ChatGPT on the web can&rsquo;t reach programs on your computer, so use the ChatGPT desktop app.</p>
+      <ol class="steps">
+        <li>In ChatGPT, open <span class="kbd">Settings</span>, then <span class="kbd">MCP servers</span>, and add a server.</li>
+        <li>Name it <code>backer</code> and choose <span class="kbd">STDIO</span>.</li>
+        <li>For the command, paste the path below. Add one argument: <code>mcp-bridge</code>. Save, then quit and reopen ChatGPT.</li>
+        <li>Ask ChatGPT &ldquo;What Backer jobs do I have?&rdquo; Then open Backer, go to <span class="kbd">Settings</span>, <span class="kbd">AI assistants</span>, and click <span class="kbd">Allow</span> next to ChatGPT. Ask again.</li>
+      </ol>
+      {os_pair(MAC_AGENT, WIN_AGENT, "Command")}
+      <p>The ChatGPT desktop app shares these settings with OpenAI&rsquo;s Codex. If you prefer a settings file, add this to <code>~/.codex/config.toml</code> instead, then restart ChatGPT or Codex:</p>
+      {os_pair(CODEX_MAC, CODEX_WIN, "Codex config")}
+
+      <h3>If it doesn&rsquo;t connect</h3>
+      <ul>
+        <li><strong>The assistant can&rsquo;t find Backer.</strong> Make sure Backer is running, and copy the exact settings from Backer&rsquo;s <span class="kbd">Settings</span>, <span class="kbd">Connect an assistant</span>, in case Backer is installed somewhere else.</li>
+        <li><strong>The assistant waits or says it was refused.</strong> Open Backer&rsquo;s <span class="kbd">Settings</span>, <span class="kbd">AI assistants</span>. The app will be listed as <em>Waiting for you</em>: click <span class="kbd">Allow</span>. You can revoke it there any time.</li>
+        <li><strong>On Windows</strong>, every assistant is listed as one &ldquo;unverified&rdquo; program, because Windows can&rsquo;t tell which program is on the other end. Allowing it allows any assistant on this computer that you have added Backer to.</li>
+      </ul>
+      <p>An approved assistant can list your jobs, read run summaries and logs, test the NAS connection, run, pause and resume jobs, change schedules, delete a whole job when you give its exact name (files on the NAS are never touched), and ask you to set up a new job. It can&rsquo;t delete files from your NAS or choose which folders are backed up or where they go.</p>
+    </section>"""
+
+COPY_JS = """<script>
+(function () {
+  var win = /Windows/i.test(navigator.userAgent), r = document.getElementById(win ? 'os-win' : 'os-mac'); if (r) r.checked = true;
+  if (!navigator.clipboard) return;
+  document.querySelectorAll('[data-copy]').forEach(function (b) {
+    b.hidden = false;
+    b.addEventListener('click', function () {
+      var t = b.parentNode.querySelector('code').textContent;
+      navigator.clipboard.writeText(t).then(function () { b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy'; }, 1600); },
+        function () { b.textContent = 'Select and copy'; });
+    });
+  });
+})();
+</script>"""
+
 SUPPORT_BODY = f'''
   <main id="main" class="bk-simple wrap support">
     <h1>Backer support</h1>
     <p class="lede">Answers to the common questions, and how to reach us when they are not enough. We usually reply within two business days.</p>
 
     <nav class="support-jump" aria-label="On this page">
-      <a href="#install">Install</a><a href="#license">License key</a><a href="#trial">Trial</a><a href="#nas">Connecting a NAS</a><a href="#orders">Orders and refunds</a><a href="#help">Get help</a>
+      <a href="#install">Install</a><a href="#license">License key</a><a href="#trial">Trial</a><a href="#nas">Connecting a NAS</a><a href="#assistants">Claude and ChatGPT</a><a href="#orders">Orders and refunds</a><a href="#help">Get help</a>
     </nav>
 
     <section id="install" class="prose">
@@ -328,6 +419,8 @@ SUPPORT_BODY = f'''
       </ul>
     </section>
 
+{ASSIST_SECTION}
+
     <section id="orders" class="prose">
       <h2>Orders, receipts and refunds</h2>
       <p>Our orders are processed by Paddle.com, our online reseller and Merchant of Record, which handles payment, sales tax, receipts and refunds. Checkout opens on turtlebox.studio, the Turtlebox store, and brings you back here when you are done.</p>
@@ -357,7 +450,7 @@ PAGES = [  # path, file, title, description, body, current nav, noindex
     ("/", "index.html", "Backer: photo and video backup to your NAS",
      "Backer backs up your photos, videos and other folders from a Mac or PC to a NAS you own, on a schedule or as files change. It checks every copy and never deletes anything on the NAS without asking. One-time $4.99, no subscription.",
      INDEX, "", False),
-    ("/support.html", "support.html", "Backer support", "Install Backer, activate your license key, connect your NAS, and get help.", SUPPORT_BODY, "support", False),
+    ("/support.html", "support.html", "Backer support", "Install Backer, activate your license key, connect your NAS, connect Claude or ChatGPT, and get help.", SUPPORT_BODY, "support", False),
     ("/releases.html", "releases.html", "Backer releases and downloads", "Every Backer release with download links for macOS and Windows.", bp.releases_body(RELEASES), "download", False),
     ("/notes.html", "notes.html", "Backer release notes", "What changed in each version of Backer.", bp.notes_body(RELEASES), "", False),
     ("/report.html", "report.html", "Report an issue with Backer", "Tell us what went wrong with Backer.", bp.REPORT, "support", False),
@@ -384,7 +477,7 @@ def main():
     os.makedirs(OUT)
     for path, fname, title, desc, body, cur, noindex in PAGES:
         is_index = fname == "index.html"
-        html_ = page(path, title, desc, body, cur, noindex, extra=REVEAL if is_index else "")
+        html_ = page(path, title, desc, body, cur, noindex, extra=REVEAL if is_index else (COPY_JS if fname == "support.html" else ""))
         html_ = fill(html_)
         open(os.path.join(OUT, fname), "w").write(html_)
     A = os.path.join(OUT, "assets")
