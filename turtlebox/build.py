@@ -228,12 +228,19 @@ APP_PAGES = {
                 ("Your profile from your resume", "Upload a PDF, Word, text or Markdown resume, or your LinkedIn profile PDF or data export. CeeVee builds your profile and shows what it found before saving anything."),
                 ("Optional Google sign-in", "Signing in with Google lets CeeVee read recruiter and employer replies in Gmail. It is read-only: it cannot send, change or delete anything, and you can use another mailbox instead."),
             ]),
+            ("Chat first", [
+                ("CeeVee opens to a chat", "Ask about your jobs and applications and the AI answers from what CeeVee has found. It can also act: ask it to add a job type, switch one off or watch a company, and it tells you what it changed. An Ask CeeVee button opens the same chat beside Jobs or Applications, and it knows which job you have open."),
+                ("Add anything by chatting", "Say “product manager jobs in Denver or remote, at least 120k” or “I applied to Acme as a product manager” and the form fills in beside the chat. Fix anything in the chat or by typing in the form, and the two stay in step. Nothing is saved until you press Create or Save."),
+                ("Add a job from a link", "Paste a link to any job posting. CeeVee reads it, fills in the company, title, place and pay, and can write a cover letter and tailored resume and open the application form for you to check and submit."),
+            ]),
             ("Finding jobs", [
                 ("Job types", "Each job type is a saved search with titles, keywords and places. Switch them on and off, add rules such as remote only or a lowest yearly pay, or ask the chat to add one."),
                 ("Explained matches", "CeeVee scores every job as Strong, Possible or Skip and says why in one sentence. A job that breaks a hard rule is always Skip."),
+                ("Companies you care about", "Add a company by name or by pasting its careers link, and CeeVee finds its Greenhouse, Lever, Ashby or Workday job board. Their jobs are marked Watching and listed first at the same match. The built-in list of well-known companies is optional."),
+                ("When each job was found", "Jobs show a Found date, and you can sort by best fit or newest found, or show only jobs found today, this week or this month."),
                 ("Searches while you are away", "CeeVee searches the job boards of the companies you follow and tells you from the menu bar or system tray when something new turns up. A first search works right away, because it also looks at about 30 well-known companies."),
                 ("Jobs found in your email", "CeeVee notices job updates and recruiter messages in your mail, starts tracking those jobs for you to keep or dismiss, and follows the company of any job you keep."),
-                ("Quick to scan", "A compact list with a detail panel, filters by job type, and keyboard shortcuts. Dismiss several jobs at once."),
+                ("Quick to scan", "A compact list with a detail panel, filters by job type, and keyboard shortcuts. Dismiss several jobs at once. Applications are a board with a column for each stage: drag a card to move it."),
             ]),
             ("Applying", [
                 ("A tailored resume for each job", "CeeVee lists what the job asks for, shows where you match and where you don't, and drafts a resume and cover letter. Changes are highlighted, anything it could not find in your profile or the posting is flagged, and it never invents experience."),
@@ -256,7 +263,9 @@ APP_PAGES = {
             ("Your AI, your choice", [
                 ("The AI runs on your computer", "A one-time model download of about 2.5 GB. There is no AI account or key, and your resume never leaves your computer."),
                 ("Optional Turtle AI", "An optional add-on that writes stronger resumes and cover letters in seconds. You choose which features use it, see what is sent before it is, can hide your phone number and home address, and CeeVee falls back to your computer if the cloud is busy or out of credits."),
-                ("Yours to keep", "Export everything, or delete everything, any time."),
+                ("Yours to keep", "Export everything, or delete everything, any time. CeeVee also backs up your data on a schedule you choose, to a folder you pick, and catches up if your computer was off."),
+                ("Downloads in one place", "A Downloads button shows progress, size, speed and time left for the AI model, with pause, cancel and retry."),
+                ("Works with your other AI apps (coming in the next update)", "Optional and off by default. Let Claude Desktop, Claude Code or another AI app on your computer read your jobs, applications, companies, documents and profile through a connection that needs a secret and never leaves your computer. An AI app can only ask for changes, such as adding a job or running a search, and each request waits for your approval in CeeVee."),
             ]),
         ],
         "facts": [
@@ -264,7 +273,7 @@ APP_PAGES = {
             ("Trial", "14 days with every feature. After that, CeeVee turns read-only until you add a license: you can still view and export everything."),
             ("Computers", "Windows 11 (64-bit) or a Mac with Apple silicon running macOS 13 or newer."),
             ("AI model", "A one-time download of about 2.5 GB that runs on your computer. You need about 3 GB of free space."),
-            ("What goes over the internet", "License and update checks, the one-time model download, and the mailbox and job sites you choose to connect. If you turn on Turtle AI, only what a request needs, usually your resume and the job listing."),
+            ("What goes over the internet", "License and update checks, the one-time model download, and the mailbox and job sites you choose to connect. If you turn on Turtle AI, only what a request needs, usually your resume and the job listing. Once a day, one anonymous summary of which features were used (counts only, no text and no identifier)."),
         ],
         "help": "/ceevee/help/",
         # No CeeVee release is published yet. Its release workflow puts stable copies at these addresses; set
@@ -600,7 +609,7 @@ def w(rel, content):
 
 ceevee_privacy = """  <div class="wrap page-head">
     <h1>CeeVee privacy notice</h1>
-    <p>Last updated 21 November 2026. CeeVee is sold by High Turtle LLC under the Turtlebox name.</p>
+    <p>Last updated 7 December 2026. CeeVee is sold by High Turtle LLC under the Turtlebox name.</p>
   </div>
   <section class="section" aria-label="Privacy">
     <div class="wrap prose-help">
@@ -617,12 +626,13 @@ ceevee_privacy = """  <div class="wrap page-head">
         <li><strong>License and trial checks</strong> go to turtlebox.studio: a random machine identifier (a one-way hash, not your name or computer name), the app version, and your license key when you activate or remove it.</li>
         <li><strong>Update checks</strong> go to dl.turtlebox.studio: a request for the update file list. No account or personal data.</li>
         <li><strong>Downloading the AI model</strong> goes to Hugging Face, a model host. A normal file download; they see your IP address, as any website would.</li>
+        <li><strong>Anonymous usage statistics</strong> go to feedback.turtlebox.studio, at most once a day, after you accept the terms when you first open CeeVee. One summary holds the app version, operating system, processor type, license type, trial day, the week you first opened CeeVee, how many times each feature was used, and error codes. It has no text of any kind (no resume, job, email or chat), and no name, email address, license key, machine identifier or other ID, so it cannot be tied to you.</li>
         <li><strong>Searching for jobs</strong> goes to the job boards and company career pages you choose, with the same requests your browser would make to read public job lists.</li>
         <li><strong>Applying for a job</strong> goes to the employer&rsquo;s application site, through Chrome or Edge on your computer. It sends what you submit, the same as if you typed it yourself.</li>
         <li><strong>Turtle AI cloud, only if you turn it on</strong> in Settings, AI: for each request, the text that feature needs (for example your resume and the job listing) goes to ai.turtlebox.studio and on to Amazon Bedrock in the US for an answer. Nothing is kept after the reply: no prompts, replies or files are stored or logged, and they are not used to train AI models. We keep only a count of credits used. You can choose to hide your phone number and home address from anything sent.</li>
         <li><strong>Buying</strong> is handled by Paddle.com, our online reseller and Merchant of Record. Your payment details go to Paddle, not to CeeVee.</li>
       </ul>
-      <p>CeeVee has no analytics or advertising trackers.</p>
+      <p>CeeVee has no advertising trackers.</p>
       <h2>Optional: Sign in with Google</h2>
       <p>If you choose to sign in with Google, CeeVee asks for read-only access to your Gmail (the gmail.readonly permission), plus your email address and basic profile. CeeVee uses it for one purpose: to notice replies from employers and recruiters so it can keep your job applications up to date.</p>
       <ul>
