@@ -4,7 +4,7 @@
   python3 backer/fetch_releases.py      first, for the download links, releases and release notes
   python3 backerlive/build.py           writes backerlive/site/
 
-Everything about Backer lives on backer.live: the product page with the motion scenes, downloads, releases, release
+Everything about Backer lives on backer.live: the one-page product page, downloads, releases, release
 notes, support, issue reports, the thank-you page and the policy pages Paddle asks for. Only payment happens on
 turtlebox.studio, whose shared checkout page opens the Paddle checkout for Backer (turtlebox.studio/checkout/?buy=backer)
 and sends the buyer back to backer.live/thanks.html. Orders and keys are in the Turtlebox account (turtlebox.studio/account/).
@@ -20,7 +20,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 OUT = os.path.join(HERE, "site")
 TB = os.path.join(ROOT, "turtlebox")
-V = "bl2"  # cache tag for this site's CSS and JS
+V = "bl3"  # cache tag for this site's CSS and JS
 
 DOMAIN = "https://backer.live"
 BUY = "https://turtlebox.studio/checkout/?buy=backer"
@@ -37,7 +37,6 @@ def load(name, path):
 bp = load("backer_pages", os.path.join(ROOT, "backer", "build.py"))   # Backer page text (shared with turtlebox.studio/backer/)
 lp = load("legal_pages", os.path.join(ROOT, "legal", "build.py"))     # policy text (shared with the other sites)
 import motion                                   # noqa: E402  (turtlebox/, on sys.path via backer/build.py)
-from showcase import SCREENS                    # noqa: E402
 from site_legal import footer_block, PADDLE_FOOTNOTE  # noqa: E402
 
 CFG = json.load(open(os.path.join(ROOT, "backer", "config.json")))
@@ -120,7 +119,7 @@ def footer():
 </footer>'''
 
 
-def page(path, title, desc, body, current="", noindex=False, motion_page=False, extra=""):
+def page(path, title, desc, body, current="", noindex=False, extra=""):
     canonical = DOMAIN + path
     meta = f'<meta name="description" content="{e(desc)}">\n' if desc else ""
     if noindex:
@@ -128,9 +127,6 @@ def page(path, title, desc, body, current="", noindex=False, motion_page=False, 
     css = (f'<link rel="stylesheet" href="/assets/styles.css?v={V}">\n'
            f'<link rel="stylesheet" href="/assets/store.css?v={V}">\n'
            f'<link rel="stylesheet" href="/assets/backer.css?v={V}">\n')
-    if motion_page:
-        css += f'<link rel="stylesheet" href="/assets/motion.css?v={V}">\n'
-        extra = (extra + f'\n<script src="/assets/motion.js?v={V}" defer></script>').strip()
     css += f'<link rel="stylesheet" href="/assets/site.css?v={V}">'
     return f'''<!doctype html>
 <html lang="en" data-theme="dark">
@@ -185,12 +181,105 @@ def fill(s):
 
 
 # ---------- pages ----------
-MOTION = motion.scenes("backer",
-    [("Buy Backer", BUY, ""), ("Try free for 14 days", "#download", "")],
-    [(f"Buy Backer · {PRICE}", BUY, ""), ("Download for macOS", "#download", ""), ("Download for Windows", "#download", "")],
-    "#download")
-assert bp.MOTION in bp.INDEX
-INDEX = bp.INDEX.replace(bp.MOTION, MOTION)
+# The home page is a plain one-page site that scrolls normally (no pinned or 3D scroll scenes). Its words and
+# screenshots come from the same sources as turtlebox.studio/backer/: the benefit chapters in turtlebox/motion.py,
+# and the download, assistants, pricing, install and help sections of backer/build.py.
+from brandmarks import CLAUDE, OPENAI  # noqa: E402  (turtlebox/)
+
+P = motion.PAGES["backer"]
+
+
+def section(sid):
+    m = re.search(rf'    <section class="section" id="{sid}".*?</section>', bp.INDEX, re.S)
+    assert m, sid
+    return m.group(0)
+
+
+def shot(name, alt, eager=False):
+    w, h = motion.SIZES[name]
+    lazy = "" if eager else ' loading="lazy" decoding="async"'
+    return f'<img src="/assets/motion/{name}.webp" width="{w}" height="{h}" alt="{e(alt)}"{lazy}>'
+
+
+def feature_rows():
+    rows = []
+    for i, ch in enumerate(P["chapters"]):
+        bens = "".join(f"<h3>{e(h)}</h3><p>{e(t)}</p>" for h, t in ch["benefits"])
+        name, alt = ch["a"]
+        tall = " bl-tall" if motion.ar(name) < 1.6 else ""
+        rows.append(f'''
+      <article class="bl-row{" bl-flip" if i % 2 else ""} reveal">
+        <div class="bl-copy"><p class="bl-eyebrow"><span class="num">{i + 1:02d}</span> {e(ch["eyebrow"])}</p>{bens}</div>
+        <figure class="bl-fig{tall}">{shot(name, alt)}</figure>
+      </article>''')
+    return "".join(rows)
+
+
+DL = re.search(r'      <div class="downloads downloads-trial">.*?\n      <div class="meta">.*?</div>', bp.INDEX, re.S).group(0)
+
+INDEX = f'''
+  <main id="main" class="bl">
+    <section class="bl-hero" aria-labelledby="bl-h1"><div class="wrap">
+      <div class="bl-hero-copy">
+        <p class="bl-app"><img src="/assets/icons/backer.svg" width="56" height="56" alt=""><span>Backer</span></p>
+        <h1 id="bl-h1">Back up your photos and videos to your own NAS.</h1>
+        <p class="lede">{e(P["intro"])}</p>
+        <div class="bl-cta">
+          <a class="btn btn-buy" href="{BUY}">Buy Backer &middot; {e(PRICE)}</a>
+          <a class="btn btn-quiet btn-lg" href="#download">Try free for 14 days</a>
+        </div>
+        <p class="bl-note">One-time purchase. Two computers, Mac or Windows. Every 1.x update included.</p>
+        <div class="bl-works"><div class="ww-marks">{CLAUDE}{OPENAI}</div><p>{e(P["works_with"])}</p></div>
+      </div>
+      <figure class="bl-hero-shot">{shot(P["collage"]["center"][0], P["collage"]["center"][1], eager=True)}</figure>
+    </div></section>
+
+    <section class="bl-facts" aria-label="At a glance"><div class="wrap">
+      <ul>
+        <li><b>100,000+ files</b><span>Built for big photo and video libraries</span></li>
+        <li><b>Every copy checked</b><span>Read back and compared with your original</span></li>
+        <li><b>Nothing deleted</b><span>Never removes files on the NAS without asking</span></li>
+        <li><b>{e(PRICE)} once</b><span>No cloud, no subscription</span></li>
+      </ul>
+    </div></section>
+
+    <section class="section bl-features" id="features" aria-labelledby="features-h"><div class="wrap">
+      <h2 id="features-h">What Backer does</h2>{feature_rows()}
+    </div></section>
+
+    <section class="section bl-download" id="download" aria-labelledby="download-h"><div class="wrap">
+      <h2 id="download-h">Try it free for 14 days</h2>
+      <p class="lede">Every feature, no sign-up and no card. When you are ready, one key unlocks it.</p>
+{DL}
+    </div></section>
+
+{section("assistants")}
+
+{section("pricing")}
+
+{section("install")}
+
+{section("help")}
+
+    <section class="bl-end" aria-labelledby="end-h"><div class="wrap">
+      <img src="/assets/icons/backer.svg" width="72" height="72" alt="">
+      <h2 id="end-h">Your photos, safely on your NAS.</h2>
+      <p>{e(P["finale"])}</p>
+      <div class="bl-cta"><a class="btn btn-buy" href="{BUY}">Buy Backer &middot; {e(PRICE)}</a><a class="btn btn-quiet btn-lg" href="#download">Download the free trial</a></div>
+    </div></section>
+  </main>'''
+
+REVEAL = """<script>
+/* Sections fade in once as they come into view. Without scripting, or with reduced motion, everything just shows. */
+(function () {
+  if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  document.documentElement.classList.add('js-reveal');
+  var io = new IntersectionObserver(function (es) {
+    es.forEach(function (x) { if (x.isIntersecting) { x.target.classList.add('in'); io.unobserve(x.target); } });
+  }, { rootMargin: '0px 0px -10% 0px' });
+  document.querySelectorAll('.reveal').forEach(function (el) { io.observe(el); });
+})();
+</script>"""
 
 SUPPORT_BODY = f'''
   <main id="main" class="bk-simple wrap support">
@@ -281,9 +370,7 @@ PAGES = [  # path, file, title, description, body, current nav, noindex
     ("/404.html", "404.html", "Page not found | Backer", "", NOT_FOUND, "", True),
 ]
 
-MOTION_SHOTS = sorted({n for ch in motion.PAGES["backer"]["chapters"] for n in (ch["a"][0], (ch.get("b") or ("",))[0]) if n}
-                      | {motion.PAGES["backer"]["float"][0], motion.PAGES["backer"]["collage"]["center"][0]}
-                      | set(motion.PAGES["backer"]["collage"]["corners"]))
+MOTION_SHOTS = sorted({ch["a"][0] for ch in motion.PAGES["backer"]["chapters"]} | {motion.PAGES["backer"]["collage"]["center"][0]})
 
 
 def copy(src, dst):
@@ -297,13 +384,13 @@ def main():
     os.makedirs(OUT)
     for path, fname, title, desc, body, cur, noindex in PAGES:
         is_index = fname == "index.html"
-        html_ = page(path, title, desc, body, cur, noindex, motion_page=is_index)
+        html_ = page(path, title, desc, body, cur, noindex, extra=REVEAL if is_index else "")
         html_ = fill(html_)
         open(os.path.join(OUT, fname), "w").write(html_)
     A = os.path.join(OUT, "assets")
     os.makedirs(A)
     open(os.path.join(A, "styles.css"), "w").write(dark_css())
-    for f in ("store.css", "motion.css", "motion.js"):
+    for f in ("store.css",):
         copy(os.path.join(TB, "assets", f), os.path.join(A, f))
     copy(os.path.join(ROOT, "backer", "backer.css"), os.path.join(A, "backer.css"))
     copy(os.path.join(HERE, "site.css"), os.path.join(A, "site.css"))
@@ -312,8 +399,6 @@ def main():
     copy(os.path.join(TB, "assets", "icons", "backer.svg"), os.path.join(A, "icons", "backer.svg"))
     for n in MOTION_SHOTS:
         copy(os.path.join(TB, "assets", "motion", n + ".webp"), os.path.join(A, "motion", n + ".webp"))
-    for key, _, _ in SCREENS["backer"]:
-        copy(os.path.join(TB, "assets", "screens", key + ".webp"), os.path.join(A, "screens", key + ".webp"))
     static = os.path.join(HERE, "static")
     for dirpath, _, files in os.walk(static):
         for f in files:
@@ -329,7 +414,7 @@ def main():
     left = [f for f in os.listdir(OUT) if f.endswith(".html") and "{{" in open(os.path.join(OUT, f)).read()]
     if left:
         raise SystemExit(f"unfilled placeholders in {left}")
-    print(f"backer.live built into {os.path.relpath(OUT, ROOT)}/ ({len(PAGES)} pages, {len(MOTION_SHOTS)} motion shots)")
+    print(f"backer.live built into {os.path.relpath(OUT, ROOT)}/ ({len(PAGES)} pages, {len(MOTION_SHOTS) } screenshots)")
 
 
 if __name__ == "__main__":
