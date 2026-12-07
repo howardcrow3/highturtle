@@ -17,6 +17,7 @@ import json, os, sys, time
 from datetime import date, datetime, timedelta, timezone
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import perf
 import rules
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -226,6 +227,26 @@ def read_account(client, cid, st, today):
                       "cost": r.metrics.cost_micros / MICRO, "conv": r.metrics.all_conversions})
     terms.sort(key=lambda t: -t["cost"])
     return list(camps.values()), list(groups.values()), list(kws.values()), list(ads.values()), terms[:25]
+
+
+def save_perf(client, cid, st, today):
+    """Per-ad, per-day impressions, clicks and cost for the funnel dashboard (see perf.py). Best effort."""
+    t = _table()
+    if t is None:
+        return
+    try:
+        pre = PLAN["managed_prefix"].replace("'", "")
+        rows = [{"date": r.segments.date, "campaign_id": r.campaign.id, "campaign": r.campaign.name, "ad_group": r.ad_group.name,
+                 "ad_rn": r.ad_group_ad.resource_name, "ad_id": r.ad_group_ad.ad.id, "impressions": r.metrics.impressions,
+                 "clicks": r.metrics.clicks, "cost_micros": r.metrics.cost_micros}
+                for r in query(client, cid, f"SELECT segments.date, campaign.id, campaign.name, ad_group.name, ad_group_ad.resource_name, ad_group_ad.ad.id, "
+                                            f"metrics.impressions, metrics.clicks, metrics.cost_micros FROM ad_group_ad "
+                                            f"WHERE campaign.name LIKE '{pre}%' AND segments.date DURING LAST_7_DAYS")]
+        for item in perf.perf_items(PLAN, rows, st.get("ad_variants", {})):
+            t.put_item(Item={"pk": f"ads#perf#{item['date']}", "json": json.dumps(item)})
+        log("perf: ok")
+    except Exception:
+        log("perf: error (the dashboard misses ad impressions for now)")
 
 
 def conversion_actions(client, cid):
@@ -533,6 +554,7 @@ def cmd_daily(client, cfg):
         notes.append("Conversion tracking is not set up in Google Ads yet (GA4 purchase and trial_download imported as conversions), so nothing will be launched.")
 
     camps, groups, kws, ads, terms = read_account(client, cid, st, today)
+    save_perf(client, cid, st, today)
     if not camps:
         notes.append("No Backer campaigns exist yet. The sync step creates them, paused.")
 

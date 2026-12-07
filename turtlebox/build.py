@@ -19,7 +19,7 @@ from nav import nav_links
 from gtag import add_tag  # Google tag on every page
 from showcase import gallery, feature_groups
 import motion  # scroll scenes at the top of the home page and the app pages
-from dlcount import dl_url, SRC_JS  # counted download links for the funnel dashboard
+from dlcount import dl_url, SRC_JS, ATTR_JS, PADDLE_CUSTOM_DATA  # counted downloads and checkout attribution for the funnel dashboard
 mark = open(os.path.join(HERE, "..", "assets", "mark.svg")).read()
 mark_path = re.search(r'<path[^>]*/>', mark).group(0)
 mark_vb = re.search(r'viewBox="([^"]+)"', mark).group(1)
@@ -30,7 +30,8 @@ e = html.escape
 PADDLE_TOKEN = json.load(open(os.path.join(HERE, "..", "backer", "config.json")))["paddle_client_token"]
 # Buy buttons: open Paddle's overlay checkout for the button's price ID (or several, space-separated, bought together). The token and price IDs are public by design.
 # Without Paddle.js the button falls back to the app page.
-PADDLE_BUY = """<script src="https://cdn.paddle.com/paddle/v2/paddle.js"></script>
+PADDLE_BUY = ATTR_JS + """
+<script src="https://cdn.paddle.com/paddle/v2/paddle.js"></script>
 <script>
 (function () {
   if (!window.Paddle) return;
@@ -40,12 +41,13 @@ PADDLE_BUY = """<script src="https://cdn.paddle.com/paddle/v2/paddle.js"></scrip
       ev.preventDefault();
       Paddle.Checkout.open({
         items: b.getAttribute('data-paddle-price').split(' ').filter(Boolean).map(function (id) { return { priceId: id, quantity: 1 }; }),
-        settings: { displayMode: 'overlay', theme: 'light', successUrl: b.getAttribute('data-success') }
+        settings: { displayMode: 'overlay', theme: 'light', successUrl: b.getAttribute('data-success') },
+        customData: %s
       });
     });
   });
 })();
-</script>""" % PADDLE_TOKEN
+</script>""" % (PADDLE_TOKEN, PADDLE_CUSTOM_DATA)
 
 
 def page(title, desc, body, path, robots=True, nav_current=""):
@@ -571,9 +573,17 @@ checkout_body = """  <div class="simple wrap">
       if (ev && ev.name === 'checkout.closed' && buy && !buy.done) location.href = buy.back;
     }
   });
-  if (buy) Paddle.Checkout.open({ items: [{ priceId: buy.price, quantity: 1 }] });
+  /* Attribution for the funnel dashboard: the tags the app's own site added to the Buy link (src, ch, t, v), else
+     this page's own utm_* tags (a link from inside an app, such as the trial-end reminder). Campaign tags only. */
+  var own = window.tbAttr ? window.tbAttr() : {};
+  function qp(k) { var x = new RegExp('[?&]' + k + '=([a-z0-9._-]{1,40})(&|$)').exec(location.search); return x ? x[1] : ''; }
+  var tagged = qp('src') || qp('ch') || qp('t') || qp('v');
+  var custom = tagged ? { source: qp('src'), channel: qp('ch'), test: qp('t'), variant: qp('v') }
+                      : { source: own.src || '', channel: own.ch || '', test: own.t || '', variant: own.v || '' };
+  if (buy) Paddle.Checkout.open({ items: [{ priceId: buy.price, quantity: 1 }], customData: custom });
 })();
 </script>""" % (json.dumps(CHECKOUT_BUY), json.dumps(PRICE_APP), PADDLE_TOKEN)
+checkout_body = ATTR_JS + "\n" + checkout_body
 
 nf = """  <div class="simple wrap">
     <h1>That page isn't here.</h1>

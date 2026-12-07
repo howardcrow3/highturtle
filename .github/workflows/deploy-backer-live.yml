@@ -16,6 +16,8 @@ on:
       - "turtlebox/motion.py"
       - "turtlebox/showcase.py"
       - "turtlebox/brandmarks.py"
+      - "turtlebox/gtag.py"
+      - "turtlebox/dlcount.py"
       - "turtlebox/assets/**"
       - "turtlebox/design-system/ui/**"
       - "turtlebox/design-system/compat.css"

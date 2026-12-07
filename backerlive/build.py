@@ -38,6 +38,7 @@ bp = load("backer_pages", os.path.join(ROOT, "backer", "build.py"))   # Backer p
 lp = load("legal_pages", os.path.join(ROOT, "legal", "build.py"))     # policy text (shared with the other sites)
 import motion                                   # noqa: E402  (turtlebox/, on sys.path via backer/build.py)
 from site_legal import footer_block, PADDLE_FOOTNOTE  # noqa: E402
+from gtag import add_tag  # noqa: E402  Google tag and consent banner, the same as turtlebox.studio
 
 CFG = json.load(open(os.path.join(ROOT, "backer", "config.json")))
 PRICE = CFG["price"]
@@ -109,7 +110,7 @@ def header(current=""):
 def footer():
     return f'''<footer class="site-footer">
   <div class="wrap">
-    <p class="bk-privacy"><strong>Privacy.</strong> Backer sends nothing anywhere except update checks to our server and the purchase page. There is no telemetry. This website has no tracking scripts and sets no cookies.</p>
+    <p class="bk-privacy"><strong>Privacy.</strong> Backer sends nothing anywhere except update checks to our server and the purchase page. There is no telemetry. This website uses Google Analytics to count visits and see which of our ads work; in the EEA, the UK and Switzerland only if you accept. <a href="/privacy.html#website">Privacy notice</a></p>
     {PADDLE_FOOTNOTE}
     <div class="foot" style="margin-top:var(--space-sm)">
       <p><a href="/#download">Download</a> &middot; <a href="/releases.html">Releases</a> &middot; <a href="/notes.html">Release notes</a> &middot; <a href="/support.html">Support</a> &middot; <a href="/report.html">Report an issue</a> &middot; <a href="{ACCOUNT}">Your orders and keys</a> &middot; <a href="https://turtlebox.studio">Turtlebox</a></p>
@@ -478,7 +479,7 @@ def main():
     for path, fname, title, desc, body, cur, noindex in PAGES:
         is_index = fname == "index.html"
         html_ = page(path, title, desc, body, cur, noindex, extra=REVEAL if is_index else (COPY_JS if fname == "support.html" else ""))
-        html_ = fill(html_)
+        html_ = add_tag(fill(html_))
         open(os.path.join(OUT, fname), "w").write(html_)
     A = os.path.join(OUT, "assets")
     os.makedirs(A)

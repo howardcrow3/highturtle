@@ -130,3 +130,15 @@
 .fb-tag.nl-subscribed { border-color: var(--s1); color: var(--s1); }
 .fb-tag.nl-unsubscribed, .fb-tag.nl-expired { color: var(--muted); }
 .nl-table .fbx-email { max-width: none; font-size: 14px; }
+/* Experiments tab */
+.ex-table { min-width: 1060px; }
+.ex-table td:nth-child(-n+3) { white-space: nowrap; }
+.ex-cards { display: grid; gap: 14px; }
+.ex-card { border: 1px solid var(--grid); border-radius: 6px; padding: 12px 14px; }
+.ex-card-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.ex-id { font-size: 15px; min-width: 2.4rem; }
+.ex-name { font-weight: 600; }
+.ex-rule { margin: 6px 0 8px; }
+.ex-cap { width: 120px; height: 8px; background: var(--grid); border-radius: 2px; overflow: hidden; }
+.ex-cap i { display: block; height: 100%; background: var(--s2); }
+.ex-lead td { background: var(--hover); }

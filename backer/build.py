@@ -23,7 +23,7 @@ from site_legal import footer_block, todo, PADDLE_FOOTNOTE  # policy links and l
 sys.path.insert(0, OUT)
 from nav import nav_links  # same menu as the other Turtlebox pages
 from gtag import add_tag  # Google tag on every Turtlebox page
-from dlcount import dl_url, SRC_JS  # counted download links for the funnel dashboard
+from dlcount import dl_url, SRC_JS, ATTR_JS, PADDLE_CUSTOM_DATA  # counted downloads and checkout attribution for the funnel dashboard
 from showcase import gallery, feature_groups, BACKER_FEATURES  # screenshots and feature list, shared with the other app pages
 import motion  # scroll scenes at the top of the page, shared with the other app pages
 TB_V = re.search(r'V = "(\w+)"', open(os.path.join(OUT, "build.py")).read()).group(1)  # same cache tag as the Turtlebox pages
@@ -101,7 +101,8 @@ VERSION_JS = '''<script>
 })();
 </script>'''
 
-PADDLE_JS = '''<script src="https://cdn.paddle.com/paddle/v2/paddle.js"></script>
+PADDLE_JS = ATTR_JS + '''
+<script src="https://cdn.paddle.com/paddle/v2/paddle.js"></script>
 <script>
 /* Paddle checkout (overlay). The client-side token and price ID are public by design. If Paddle.js does not
    load, the Buy buttons fall back to the pricing section. */
@@ -113,7 +114,8 @@ PADDLE_JS = '''<script src="https://cdn.paddle.com/paddle/v2/paddle.js"></script
       e.preventDefault();
       Paddle.Checkout.open({
         items: [{ priceId: '{{PRICE_ID}}', quantity: 1 }],
-        settings: { displayMode: 'overlay', theme: 'light', successUrl: 'https://turtlebox.studio/backer/thanks.html' }
+        settings: { displayMode: 'overlay', theme: 'light', successUrl: 'https://turtlebox.studio/backer/thanks.html' },
+        customData: {{CUSTOM_DATA}}
       });
     });
   });
@@ -562,9 +564,9 @@ def fill(s, cfg):
     if "data-paddle-buy" not in s:  # the Paddle footnote belongs only on pages with a Buy button
         s = s.replace("    " + PADDLE_FOOTNOTE + "\n", "")
     if paddle:
-        s = s.replace("</body>", PADDLE_JS.replace("{{TOKEN}}", cfg["paddle_client_token"].strip())
+        s = s.replace("</body>", PADDLE_JS.replace("{{TOKEN}}", cfg["paddle_client_token"].strip()).replace("{{CUSTOM_DATA}}", PADDLE_CUSTOM_DATA)
                       .replace("{{PRICE_ID}}", cfg["paddle_price_id"].strip()) + "\n</body>", 1) if "data-paddle-buy" in s else s
-    if "turtlebox.studio/api/dl?" in s:
+    if "turtlebox.studio/api/dl?" in s or "turtlebox.studio/checkout/?buy=" in s:
         s = s.replace("</body>", SRC_JS + "\n</body>", 1)
     price = (cfg.get("price") or "").strip()
     s = s.replace("{{PRICE}}", price.replace("&", "&amp;").replace("<", "&lt;") if price else todo("Backer price, e.g. $29"))
