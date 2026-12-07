@@ -5,7 +5,9 @@ name: CeeVee update hosting setup (AWS, run by hand)
 # Safe to re-run; the bucket is retained if the stack is ever deleted. Template: infra/ceevee-updates/template.yaml.
 #
 # Secrets used: AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY (the same setup keys the other workflows here use).
-# The values to put in CeeVee's Settings (variables AWS_ROLE_ARN, AWS_REGION, DOWNLOAD_BUCKET) are printed in the summary.
+# Optional: CEEVEE_ADMIN_TOKEN, a fine-grained token on howardcrow3/CeeVee with Variables read/write. With it the workflow
+# sets CeeVee's repository variables AWS_ROLE_ARN, AWS_REGION and DOWNLOAD_BUCKET itself (the release and release-beta
+# environments see repository variables); without it the values are printed in the run summary for you to paste.
 
 on:
   workflow_dispatch:
@@ -40,6 +42,8 @@ jobs:
           aws cloudformation deploy --stack-name "$STACK" --template-file infra/ceevee-updates/template.yaml \
             --capabilities CAPABILITY_NAMED_IAM --no-fail-on-empty-changeset ${PARAMS:+--parameter-overrides "${PARAMS[@]}"}
       - name: Summary and smoke test
+        env:
+          CEEVEE_ADMIN_TOKEN: ${{ secrets.CEEVEE_ADMIN_TOKEN }}
         run: |
           set -euo pipefail
           get() { aws cloudformation describe-stacks --stack-name "$STACK" --query "Stacks[0].Outputs[?OutputKey=='$1'].OutputValue" --output text; }
@@ -48,10 +52,18 @@ jobs:
           echo "stable.json -> HTTP $code (403/404 is normal until the first release uploads it)"
           direct=$(curl -s -o /dev/null -w '%{http_code}' "https://$bucket.s3.$REGION.amazonaws.com/ceevee/updates/v1/stable.json" || true)
           echo "bucket direct -> HTTP $direct (must not be 200)"
+          if [ -n "${CEEVEE_ADMIN_TOKEN:-}" ]; then
+            GH_TOKEN="$CEEVEE_ADMIN_TOKEN" gh variable set AWS_ROLE_ARN --repo howardcrow3/CeeVee --body "$role"
+            GH_TOKEN="$CEEVEE_ADMIN_TOKEN" gh variable set AWS_REGION --repo howardcrow3/CeeVee --body "$REGION"
+            GH_TOKEN="$CEEVEE_ADMIN_TOKEN" gh variable set DOWNLOAD_BUCKET --repo howardcrow3/CeeVee --body "$bucket"
+            SET=1
+          else
+            echo "CEEVEE_ADMIN_TOKEN not set; paste the values from the summary into CeeVee's variables."
+          fi
           {
             echo "## CeeVee update hosting is ready"
             echo
-            echo "Add these as variables on howardcrow3/CeeVee (Settings, Secrets and variables, Actions, Variables):"
+            if [ "${SET:-0}" = "1" ]; then echo "These were set on howardcrow3/CeeVee for you:"; else echo "Add these as variables on howardcrow3/CeeVee (Settings, Secrets and variables, Actions, Variables):"; fi
             echo
             echo "| Variable | Value |"
             echo "|---|---|"

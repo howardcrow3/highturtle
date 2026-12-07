@@ -7,6 +7,9 @@ name: Golden update hosting setup (AWS, run by hand)
 #   - Secrets Manager secret golden/updater (us-east-1): the updater signing key pair, made once with the Tauri CLI.
 #     It is never replaced: installed copies trust only its public key, so a new key would cut them off from updates.
 # Safe to re-run; never deletes anything. Secrets used: AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY.
+# Optional: GOLDEN_ADMIN_TOKEN, a fine-grained token on howardcrow3/golden with Variables read/write. With it the
+# workflow also sets Golden's repository variables UPDATE_ROLE_ARN and UPDATE_BASE_URL; without it the values are
+# only printed in the run summary, as before.
 
 on:
   workflow_dispatch:
@@ -79,6 +82,8 @@ jobs:
             --secret-string "file://$dir/secret.json" >/dev/null
           echo "Created $KEY_SECRET."
       - name: Summary and smoke test
+        env:
+          GOLDEN_ADMIN_TOKEN: ${{ secrets.GOLDEN_ADMIN_TOKEN }}
         run: |
           set -euo pipefail
           get() { aws cloudformation describe-stacks --stack-name "$STACK" --query "Stacks[0].Outputs[?OutputKey=='$1'].OutputValue" --output text; }
@@ -88,6 +93,13 @@ jobs:
           echo "stable feed -> HTTP $code (403/404 is normal until the first release uploads it)"
           direct=$(curl -s -o /dev/null -w '%{http_code}' "https://$bucket.s3.us-east-1.amazonaws.com/golden/stable/latest.json" || true)
           echo "bucket direct -> HTTP $direct (must not be 200)"
+          if [ -n "${GOLDEN_ADMIN_TOKEN:-}" ]; then
+            GH_TOKEN="$GOLDEN_ADMIN_TOKEN" gh variable set UPDATE_ROLE_ARN --repo howardcrow3/golden --body "$role"
+            GH_TOKEN="$GOLDEN_ADMIN_TOKEN" gh variable set UPDATE_BASE_URL --repo howardcrow3/golden --body "$base"
+            SET=1
+          else
+            echo "GOLDEN_ADMIN_TOKEN not set; paste the values from the summary into Golden."
+          fi
           {
             echo "## Golden update hosting is ready"
             echo
@@ -97,6 +109,7 @@ jobs:
             echo "| Publish role (put in golden app.yml UPDATE_ROLE_ARN) | \`$role\` |"
             echo "| Stable feed answered | HTTP $code |"
             echo "| Updater public key | \`$pub\` |"
+            if [ "${SET:-0}" = "1" ]; then echo; echo "UPDATE_ROLE_ARN and UPDATE_BASE_URL were set as variables on howardcrow3/golden."; fi
           } >> "$GITHUB_STEP_SUMMARY"
           echo "::notice title=UPDATE_ROLE_ARN::$role"
           echo "::notice title=Update address::$base (feed HTTP $code)"
