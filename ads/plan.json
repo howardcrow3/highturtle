@@ -84,7 +84,7 @@
     {
       "key": "core",
       "name": "Backer | Search | Photo backup to NAS",
-      "start_daily": 7.0,
+      "start_daily": 3.0,
       "ad_groups": [
         {
           "key": "synology",
@@ -192,6 +192,7 @@
     {
       "key": "alternatives",
       "name": "Backer | Search | Alternatives",
+      "phase": 2,
       "start_daily": 2.0,
       "start_week": 2,
       "ad_groups": [
@@ -227,6 +228,7 @@
     {
       "key": "brand",
       "name": "Backer | Search | Brand",
+      "phase": 2,
       "start_daily": 1.0,
       "fixed_budget": true,
       "ad_groups": [

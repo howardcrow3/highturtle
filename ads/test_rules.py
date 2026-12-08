@@ -34,6 +34,9 @@ class Plan(unittest.TestCase):
                 for v in PLAN["experiments"][g["experiment"]]["variants"]:
                     self.assertIn(v, PLAN["copy"])
 
+    def test_phase_one_fits_three_a_day(self):
+        self.assertLessEqual(sum(c["start_daily"] for c in PLAN["campaigns"] if c.get("phase", 1) == 1), 3)
+
     def test_start_budgets_fit_ten_a_day(self):
         self.assertLessEqual(sum(c["start_daily"] for c in PLAN["campaigns"]), 10)
 
@@ -157,8 +160,29 @@ class Operations(unittest.TestCase):
         with self.assertRaises(SystemExit):
             run.create_campaign_ops(client, "123", PLAN["campaigns"][0], ["CA"], 10, tmp)
         with self.assertRaises(SystemExit):
-            run.create_campaign_ops(client, "123", PLAN["campaigns"][0], ["US"], 5, tmp)
+            run.create_campaign_ops(client, "123", PLAN["campaigns"][0], ["US"], PLAN["campaigns"][0]["start_daily"] - 1, tmp)
 
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class PerProductEnv(unittest.TestCase):
+    def test_app_value_wins_then_shared(self):
+        import importlib, sys
+        sys.path.insert(0, HERE)
+        run = importlib.import_module("run")
+        old = dict(os.environ)
+        try:
+            for k in ["GOOGLE_ADS_CUSTOMER_ID", "GOOGLE_ADS_CUSTOMER_ID_BACKER", "ADS_TOTAL_CAP", "ADS_TOTAL_CAP_BACKER"]:
+                os.environ.pop(k, None)
+            os.environ["GOOGLE_ADS_CUSTOMER_ID"] = "111-222-3333"
+            os.environ["ADS_TOTAL_CAP"] = "40"
+            self.assertEqual(run.settings()["customer_id"], "1112223333")
+            self.assertEqual(run.settings()["total_cap"], 40.0)
+            os.environ["GOOGLE_ADS_CUSTOMER_ID_BACKER"] = "444-555-6666"
+            os.environ["ADS_TOTAL_CAP_BACKER"] = "25"
+            self.assertEqual(run.settings()["customer_id"], "4445556666")
+            self.assertEqual(run.settings()["total_cap"], 25.0)
+        finally:
+            os.environ.clear(); os.environ.update(old)
