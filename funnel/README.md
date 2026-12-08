@@ -24,7 +24,7 @@ customer id, transaction id or email). Feedback is read with a projection that n
 - Checkouts: Paddle.js creates a transaction when a checkout opens; it gets a customer when the buyer enters an
   email and is completed when paid. Every website checkout passes `custom_data` `{source, channel, test, variant}`;
   the By source table groups by `source`, the Experiments tab by the rest.
-- Website visits and ad clicks: the existing GA4 property (measurement id G-CGE32J3G3E, in GTM-TZCX2QL8 on
+- Website visits and ad clicks: the existing GA4 property (measurement id G-CGE32J3G3E, loaded with gtag.js on
   turtlebox.studio) through the GA4 Data API (`ga4.mjs`). Sessions are mapped to an app by landing page
   (`/backer/`, `/golden/`, ...) or host (backer.live is Backer, which carries the same Google tag and consent banner as
   turtlebox.studio); paid channel groups count as ad clicks.

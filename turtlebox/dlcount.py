@@ -13,7 +13,7 @@ stored in the browser. It gives four short tags, the same for every app and site
   v    variant: utm_content (for example "synology-safety", or Google's numeric ad id)
 
 SRC_JS adds them to every counted download link and to every Buy link that goes to the shared turtlebox.studio
-checkout page, and pushes trial_download for the GTM container. Pages that open Paddle in place call
+checkout page, and sends trial_download to GA4. Pages that open Paddle in place call
 window.tbAttr() and pass the result to Paddle as customData (see paddle_custom_data in the checkout pages)."""
 from urllib.parse import quote
 
@@ -60,10 +60,9 @@ SRC_JS = ATTR_JS + """
     if (!a) return;
     if (a.href.indexOf('&src=') < 0) a.href += window.tbAttrQuery();
     if (a.href.indexOf('/api/dl?') < 0) return;
-    /* trial_download for the GTM container (GA4 key event, imported into Google Ads). */
+    /* trial_download straight to GA4 (key event, imported into Google Ads). Sent as a beacon so it survives the download. */
     var q = function (k) { return (a.href.match(new RegExp('[?&]' + k + '=([^&]*)')) || [])[1] || ''; };
-    window.dataLayer = window.dataLayer || [];
-    window.dataLayer.push({ event: 'trial_download', app: q('app'), os: q('os'), test: decodeURIComponent(q('t')), variant: decodeURIComponent(q('v')) });
+    if (window.gtag) gtag('event', 'trial_download', { app: q('app'), os: q('os'), test: decodeURIComponent(q('t')), variant: decodeURIComponent(q('v')), transport_type: 'beacon' });
   }, true);
 })();
 </script>"""
@@ -71,21 +70,21 @@ SRC_JS = ATTR_JS + """
 # For pages that open Paddle in place: the attribution tags as Paddle customData (needs ATTR_JS on the page).
 PADDLE_CUSTOM_DATA = "(function () { var a = window.tbAttr ? window.tbAttr() : {}; return { source: a.src || '', channel: a.ch || '', test: a.t || '', variant: a.v || '' }; })()"
 
-# GA4 purchase for the GTM container (and from there Google Ads), for pages that open Paddle in place. The same event
-# and format as the shared checkout page. Call window.tbPurchase(ev.data, app, successUrl) on checkout.completed: it
-# sends the event, then goes to successUrl once the event is sent or after 2 seconds, so Paddle must not redirect.
+# GA4 purchase (and from there Google Ads) on Paddle checkout.completed, for the shared checkout page and for pages
+# that open Paddle in place. Call window.tbPurchase(ev.data, app, successUrl): it sends the event, then goes to
+# successUrl (if any) once the event is sent or after 2 seconds, so Paddle must not redirect by itself.
 PURCHASE_JS = """<script>
 (function () {
   if (window.tbPurchase) return;
   window.tbPurchase = function (d, app, url) {
-    d = d || {}; var t = d.totals || {}, gone = false;
+    d = d || {}; var t = d.totals || {}, cd = d.custom_data || {}, gone = false;
     var go = function () { if (url && !gone) { gone = true; location.href = url; } };
-    window.dataLayer = window.dataLayer || [];
-    dataLayer.push({ ecommerce: null });
-    dataLayer.push({ event: 'purchase', app: app || '', ecommerce: {
+    if (window.gtag) gtag('event', 'purchase', {
       transaction_id: d.transaction_id || '', value: Number(t.total) || 0, currency: d.currency_code || 'USD',
-      items: (d.items || []).map(function (x) { return { item_id: x.price_id, item_name: (x.product && x.product.name) || app, price: Number(x.totals && x.totals.total) || 0, quantity: x.quantity || 1 }; })
-    }, eventCallback: go, eventTimeout: 2000 });
+      app: app || '', test: cd.test || '', variant: cd.variant || '',
+      items: (d.items || []).map(function (x) { return { item_id: x.price_id, item_name: (x.product && x.product.name) || app, price: Number(x.totals && x.totals.total) || 0, quantity: x.quantity || 1 }; }),
+      event_callback: go, event_timeout: 2000
+    });
     setTimeout(go, 2500);
   };
 })();
