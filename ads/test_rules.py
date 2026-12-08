@@ -162,3 +162,24 @@ class Operations(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class PerProductEnv(unittest.TestCase):
+    def test_app_value_wins_then_shared(self):
+        import importlib, sys
+        sys.path.insert(0, HERE)
+        run = importlib.import_module("run")
+        old = dict(os.environ)
+        try:
+            for k in ["GOOGLE_ADS_CUSTOMER_ID", "GOOGLE_ADS_CUSTOMER_ID_BACKER", "ADS_TOTAL_CAP", "ADS_TOTAL_CAP_BACKER"]:
+                os.environ.pop(k, None)
+            os.environ["GOOGLE_ADS_CUSTOMER_ID"] = "111-222-3333"
+            os.environ["ADS_TOTAL_CAP"] = "40"
+            self.assertEqual(run.settings()["customer_id"], "1112223333")
+            self.assertEqual(run.settings()["total_cap"], 40.0)
+            os.environ["GOOGLE_ADS_CUSTOMER_ID_BACKER"] = "444-555-6666"
+            os.environ["ADS_TOTAL_CAP_BACKER"] = "25"
+            self.assertEqual(run.settings()["customer_id"], "4445556666")
+            self.assertEqual(run.settings()["total_cap"], 25.0)
+        finally:
+            os.environ.clear(); os.environ.update(old)
