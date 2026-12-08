@@ -262,7 +262,7 @@ def save_perf(client, cid, st, today):
                 for r in query(client, cid, f"SELECT segments.date, campaign.id, campaign.name, ad_group.name, ad_group_ad.resource_name, ad_group_ad.ad.id, "
                                             f"metrics.impressions, metrics.clicks, metrics.cost_micros FROM ad_group_ad "
                                             f"WHERE campaign.name LIKE '{pre}%' AND segments.date DURING LAST_7_DAYS")]
-        for item in perf.perf_items(PLAN, rows, st.get("ad_variants", {})):
+        for item in perf.perf_items(PLAN, rows, st.get("ad_variants", {}), today.isoformat()):
             t.put_item(Item={"pk": f"ads#perf#{item['date']}", "json": json.dumps(item)})
         log("perf: ok")
     except Exception:

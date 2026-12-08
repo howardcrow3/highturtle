@@ -473,9 +473,12 @@
 
   function renderFunnel() {
     const ads = attrGroups(apps(), days(), () => 'all')[0];
+    // Connected ad platforms with nothing served yet show 0, not "not connected".
+    const adsOn = String(snap.status?.ads || '').startsWith('ok');
+    const adV = (f) => (ads && ads[f]) || (adsOn ? 0 : null);
     const steps = [
-      { label: 'Ad impressions', v: ads?.impressions || null },
-      { label: 'Ad clicks', v: ads?.clicks || null },
+      { label: 'Ad impressions', v: adV('impressions') },
+      { label: 'Ad clicks', v: adV('clicks') },
       { label: 'Site visits', v: total('visits'), fresh: true }, // includes unpaid visits, so no rate from ad clicks
       { label: 'Downloads', v: total('downloads_requested') },
       { label: 'Trials started', v: total('trials_started') },
@@ -493,7 +496,7 @@
       if (!off) prev = s;
     }
     $('funnel').innerHTML = html;
-    $('funnel-note').textContent = 'Each step is a separate daily total. Visitors can buy without downloading, so steps are not one path. Ad steps are paid ads only; trials started are installs on their first trial day. By test and channel: Experiments tab.';
+    $('funnel-note').textContent = (adsOn && !adV('impressions') ? 'Google Ads is connected but no ad has run yet in this range. ' : '') + 'Each step is a separate daily total. Visitors can buy without downloading, so steps are not one path. Ad steps are paid ads only; trials started are installs on their first trial day. By test and channel: Experiments tab.';
   }
 
   // Line chart: one line per app (fixed color per app), shared crosshair tooltip.
