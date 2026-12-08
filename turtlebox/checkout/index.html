@@ -107,11 +107,11 @@
     var q = location.search, r = document.referrer || '', m = param('utm_medium'), h = host(), src, ch;
     if (/[?&](gclid|gbraid|wbraid|msclkid|fbclid|rdt_cid)=/.test(q) || /^(cpc|ppc|paid|display|paidsocial)$/i.test(m)) src = 'ad';
     else if (/^(social|community|forum|referral)$/i.test(m) || /reddit\.|news\.ycombinator|facebook\.|twitter\.|x\.com|t\.co\/|linkedin\.|youtube\.|discord|mastodon|bsky\./.test(r)) src = 'community';
-    else if (!r || r.indexOf(location.origin) === 0 || /turtlebox\.studio|backer\.live|highturtle\./.test(r)) src = m ? 'other' : 'direct';
+    else if (!r || r.indexOf(location.origin) === 0 || /turtlebox\.studio|backer\.live|ceevee\.jobs|highturtle\./.test(r)) src = m ? 'other' : 'direct';
     else src = 'other';
     ch = param('utm_source');
     if (!ch) ch = /[?&](gclid|gbraid|wbraid)=/.test(q) ? 'google' : /[?&]msclkid=/.test(q) ? 'bing' : /[?&]fbclid=/.test(q) ? 'facebook' : /[?&]rdt_cid=/.test(q) ? 'reddit' : '';
-    if (!ch && h && !/(^|\.)(turtlebox\.studio|backer\.live|highturtle\.(com|ai))$/.test(h)) ch = h.replace(/^(old|new|m|l|lm)\./, '').replace(/\.(com|org|net|io|co|studio|live|ai)$/, '').replace(/^t$/, 'twitter').replace(/^news\.ycombinator$/, 'hackernews');
+    if (!ch && h && !/(^|\.)(turtlebox\.studio|backer\.live|ceevee\.jobs|highturtle\.(com|ai))$/.test(h)) ch = h.replace(/^(old|new|m|l|lm)\./, '').replace(/\.(com|org|net|io|co|studio|live|ai)$/, '').replace(/^t$/, 'twitter').replace(/^news\.ycombinator$/, 'hackernews');
     return { src: src, ch: tag(ch || 'direct'), t: tag(param('utm_campaign')), v: tag(param('utm_content')) };
   };
   /* The same tags as query parameters, for links to /api/dl and the shared checkout page. */
@@ -143,7 +143,7 @@
 <script>
 (function () {
   var has = /[?&]_ptxn=txn_/.test(location.search);
-  var BUY = {"backer": {"price": "pri_01m7esmmmhtvqh0518kmb0xqdq", "app": "backer", "success": "https://backer.live/thanks.html", "back": "https://backer.live/"}}, APPS = {"pri_01m7esmmmhtvqh0518kmb0xqdq": "backer", "pri_01m7h6mzqfxxp3y3b2vdr9zhfj": "ceevee", "pri_01m7h6qqb0y4f9r6mftw05y772": "golden"};
+  var BUY = {"backer": {"price": "pri_01m7esmmmhtvqh0518kmb0xqdq", "app": "backer", "success": "https://backer.live/thanks.html", "back": "https://backer.live/"}, "ceevee": {"price": "pri_01m7h6mzqfxxp3y3b2vdr9zhfj", "app": "ceevee", "success": "https://ceevee.jobs/thanks.html", "back": "https://ceevee.jobs/"}, "ceeveeaimonth": {"price": "pri_01m8j4c3byb4pfzczqvbz8c6ay", "app": "ceevee", "success": "https://ceevee.jobs/thanks.html?addon=1", "back": "https://ceevee.jobs/#turtle-ai"}, "ceeveeaiyear": {"price": "pri_01m8j4db5nr63ne855jrkadjc5", "app": "ceevee", "success": "https://ceevee.jobs/thanks.html?addon=1", "back": "https://ceevee.jobs/#turtle-ai"}}, APPS = {"pri_01m7esmmmhtvqh0518kmb0xqdq": "backer", "pri_01m7h6mzqfxxp3y3b2vdr9zhfj": "ceevee", "pri_01m7h6qqb0y4f9r6mftw05y772": "golden"};
   var m = /[?&]buy=([a-z]+)/.exec(location.search), buy = m && Object.prototype.hasOwnProperty.call(BUY, m[1]) ? BUY[m[1]] : null;
   function show(id) { ['co-wait', 'co-none', 'co-done'].forEach(function (x) { document.getElementById(x).hidden = x !== id; }); }
   if (/[?&]done=/.test(location.search)) { show('co-done'); return; }

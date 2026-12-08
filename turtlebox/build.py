@@ -513,7 +513,7 @@ ceevee_help = f"""  <div class="wrap page-head">
   <section class="section" aria-label="Help">
     <div class="wrap prose-help">
       <h2>Install</h2>
-      <p><strong>Windows 11:</strong> run <code>CeeVee-setup.exe</code>. It installs for your user account and needs no administrator password. If Windows SmartScreen warns you, choose More info, then Run anyway, but only if you downloaded the file from turtlebox.studio.</p>
+      <p><strong>Windows 11:</strong> run <code>CeeVee-setup.exe</code>. It installs for your user account and needs no administrator password. The installer is code-signed.</p>
       <p><strong>Mac (Apple silicon):</strong> open <code>CeeVee.dmg</code> and drag CeeVee to Applications.</p>
       <p>CeeVee updates itself. To check now, open Settings, then About CeeVee, and choose Check for updates.</p>
       <h2>First steps</h2>
@@ -547,10 +547,18 @@ ceevee_help = f"""  <div class="wrap page-head">
 
 # Shared checkout page: Paddle's default payment link for every app (Paddle > Checkout > Checkout settings).
 # Paddle sends buyers here with ?_ptxn=txn_...; Paddle.js opens the checkout for that transaction by itself.
-# Sites outside turtlebox.studio that are not approved in Paddle (backer.live) send buyers here with ?buy=<slug>
+# Sites outside turtlebox.studio that are not approved in Paddle (backer.live, ceevee.jobs) send buyers here with ?buy=<slug>
 # instead, and this page opens the checkout for that app's price, returning to the app's own site afterwards.
 CHECKOUT_BUY = {"backer": {"price": next(a["price_id"] for a in apps if a["slug"] == "backer"), "app": "backer",
-                           "success": "https://backer.live/thanks.html", "back": "https://backer.live/"}}
+                           "success": "https://backer.live/thanks.html", "back": "https://backer.live/"},
+                # ceevee.jobs, CeeVee's own site (ceeveejobs/build.py): the app, and the optional Turtle AI add-on
+                "ceevee": {"price": by_slug["ceevee"]["price_id"], "app": "ceevee",
+                           "success": "https://ceevee.jobs/thanks.html", "back": "https://ceevee.jobs/"},
+                "ceeveeaimonth": {"price": by_slug["ceevee"]["plans"][0]["price_id"], "app": "ceevee",
+                                  "success": "https://ceevee.jobs/thanks.html?addon=1", "back": "https://ceevee.jobs/#turtle-ai"},
+                "ceeveeaiyear": {"price": by_slug["ceevee"]["plans"][1]["price_id"], "app": "ceevee",
+                                 "success": "https://ceevee.jobs/thanks.html?addon=1", "back": "https://ceevee.jobs/#turtle-ai"}}
+assert [p["label"] for p in by_slug["ceevee"]["plans"]] == ["Monthly", "Yearly"]
 PRICE_APP = {a["price_id"]: a["slug"] for a in apps if a.get("price_id")}  # price id -> app, for the purchase event
 checkout_body = """  <div class="simple wrap">
     <div id="co-wait">

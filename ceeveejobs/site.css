@@ -1,0 +1,49 @@
+/* ceevee.jobs: the few things CeeVee's site adds to backer.live's dark stylesheet (backerlive/site.css). Loaded last. */
+
+/* Download section before the first public release: release news in a panel the size of the download cards */
+.cv-soon { margin-top: var(--space-lg); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-xl); align-items: center;
+  padding: var(--space-xl); border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--sidebar); }
+.cv-soon h3 { font-size: 1.25rem; letter-spacing: -0.015em; color: var(--ink); }
+.cv-soon p { margin-top: var(--space-xs); color: var(--body); line-height: 1.6; }
+.cv-soon .notify-form .fine { margin-top: 0; }
+@media (max-width: 860px) { .cv-soon { grid-template-columns: minmax(0, 1fr); padding: var(--space-lg); } }
+
+/* Turtle AI add-on under the price */
+.cv-addon { margin-top: var(--space-lg); display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-xl); align-items: center;
+  padding: var(--space-lg) var(--space-xl); border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--sidebar); }
+.cv-addon h3 { font-size: 1.0625rem; color: var(--ink); }
+.cv-addon p { margin-top: var(--space-xs); color: var(--body); line-height: 1.6; max-width: 44rem; }
+.cv-addon .plans-row { margin: 0; flex-direction: column; }
+.cv-addon .btn-plan { min-width: 11rem; justify-content: center; }
+@media (max-width: 860px) { .cv-addon { grid-template-columns: minmax(0, 1fr); padding: var(--space-lg); } .cv-addon .plans-row { flex-direction: row; } }
+
+/* "Everything in CeeVee": the grouped feature list on the dark ground */
+.cv .fgroup p { color: var(--body); line-height: 1.55; }
+#everything-h, #pricing-h, #facts-h { font-size: clamp(1.75rem, 3.5vw, 2.5rem); letter-spacing: -0.03em; }
+@media (max-width: 1000px) { .fgroups { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .fgroups { grid-template-columns: minmax(0, 1fr); } }
+
+/* Support: a small tag for a section about something not in the app yet */
+.support .cv-soon-tag { display: flex; width: fit-content; align-items: center; min-height: 26px; padding: 0 12px; border-radius: var(--r-pill);
+  background: var(--accent-soft); color: var(--accent); font: 500 0.8125rem/1 var(--sans); }
+
+/* The CeeVee privacy notice and terms of use (the same text as turtlebox.studio/ceevee/privacy and /terms) */
+.cv-notice .page-head { padding-top: var(--space-3xl); }
+.cv-notice .page-head h1 { font-size: clamp(2.25rem, 5vw, 3.25rem); letter-spacing: -0.03em; color: var(--ink); }
+.cv-notice .page-head p { margin-top: var(--space-sm); color: var(--body); }
+.cv-notice .prose-help { max-width: var(--measure-prose, 46rem); }
+.cv-notice .prose-help h2 { margin-top: var(--space-xl); font-size: 1.375rem; color: var(--ink); }
+.cv-notice .prose-help p, .cv-notice .prose-help li { margin-top: var(--space-sm); line-height: 1.65; color: var(--body); }
+.cv-notice .prose-help ul, .cv-notice .prose-help ol { padding-left: 1.25rem; }
+.cv-notice .prose-help ul { list-style: disc; }
+.cv-notice .prose-help strong { color: var(--ink); }
+
+/* "Everything in CeeVee" folds away, so the page stays a short read */
+.cv-all { margin-top: var(--space-md); }
+.cv-all summary { display: inline-flex; align-items: center; gap: 10px; min-height: var(--button-h-lg, 48px); padding: 0 20px; cursor: pointer; list-style: none;
+  border: 1px solid var(--line); border-radius: var(--r-sm); color: var(--ink); font: 500 0.9375rem/1.3 var(--sans); }
+.cv-all summary::-webkit-details-marker { display: none; }
+.cv-all summary::after { content: ""; width: 8px; height: 8px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: translateY(-2px) rotate(45deg); transition: transform .2s; }
+.cv-all[open] summary::after { transform: translateY(2px) rotate(-135deg); }
+.cv-all summary:hover { background: var(--hover); }
+.cv-all summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }

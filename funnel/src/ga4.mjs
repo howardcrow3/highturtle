@@ -20,10 +20,11 @@ export async function googleToken(sa, fetchImpl = fetch, now = Date.now()) {
   return j.access_token;
 }
 
-// Which app a session is about: backer.live is Backer; on turtlebox.studio the landing page's first folder.
+// Which app a session is about: backer.live is Backer, ceevee.jobs is CeeVee; on turtlebox.studio the landing page's first folder.
 // Anything else (home page, checkout, legal pages) counts as "other".
 export function appOfSession(host, landing, slugs) {
   if (/(^|\.)backer\.live$/.test(host || '')) return 'backer';
+  if (/(^|\.)ceevee\.jobs$/.test(host || '')) return 'ceevee';
   const first = String(landing || '').split('?')[0].split('/').filter(Boolean)[0] || '';
   return slugs.includes(first) ? first : 'other';
 }
