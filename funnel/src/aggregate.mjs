@@ -36,13 +36,21 @@ function appOfItems(items, idx) {
 
 const cents = (v) => (v == null || v === '' ? 0 : Math.round(Number(v)) || 0);
 
+// What a paid transaction earns after tax and Paddle's fee, in cents.
+export function netCents(t) {
+  const pt = t.details?.payout_totals || t.details?.totals || {};
+  return cents(pt.earnings ?? (cents(pt.total) - cents(pt.tax) - cents(pt.fee)));
+}
+
+export function appOfTransaction(t, idx) { return appOfItems(t.items, idx).app; }
+
 export function emptyDay() {
   return {
     visits: null, ad_clicks: null, // GA4, filled once it is connected
     downloads_requested: 0, downloads_delivered: 0,
     checkout_opened: 0, checkout_details: 0, paid_new: 0, renewals: 0,
     gross_cents: 0, net_cents: 0, refunds: 0, refund_cents: 0,
-    active_installs: null, trials: null, paid_installs: null, errors: null,
+    active_installs: null, trials: null, trials_started: null, paid_installs: null, errors: null,
     feedback: 0, rating_sum: 0, rating_n: 0, issues: 0,
   };
 }
@@ -83,7 +91,7 @@ export function addTransactions(series, sources, txns, idx) {
         if (recurring) c.renewals++; else c.paid_new++;
         const pt = t.details?.payout_totals || t.details?.totals || {};
         c.gross_cents += cents(pt.total) - cents(pt.tax);
-        c.net_cents += cents(pt.earnings ?? (cents(pt.total) - cents(pt.tax) - cents(pt.fee)));
+        c.net_cents += netCents(t);
       }
       if (!recurring) sources[app][src].paid++;
     }
@@ -123,6 +131,7 @@ export function addUsage(series, items) {
     if (!c) continue;
     c.active_installs = it.n || 0;
     c.trials = it['lic:trial'] || 0;
+    c.trials_started = Number(it['trial_day:0']) || 0; // installs on the first day of their trial
     c.paid_installs = it['lic:paid'] || 0;
     let errs = 0;
     for (const [k, v] of Object.entries(it)) if (k.startsWith('e:')) errs += Number(v) || 0;

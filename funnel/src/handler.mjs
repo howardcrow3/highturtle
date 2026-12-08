@@ -11,7 +11,7 @@ import { SESv2Client, SendEmailCommand, ListContactsCommand, GetContactCommand }
 import { LambdaClient, InvokeCommand } from '@aws-sdk/client-lambda';
 import * as auth from './auth.mjs';
 import { buildSnapshot, paddleClient, loadCatalog } from './collect.mjs';
-import { ga4SiteRows } from './ga4.mjs';
+import { ga4SiteRows, ga4AttrRows } from './ga4.mjs';
 import { newsletterRows } from './newsletter.mjs';
 import { authUrl, exchangeCode } from './google.mjs';
 
@@ -127,22 +127,26 @@ async function ga4Reader(slugs) {
   try {
     const cfg = await secret(env.GA4_SECRET);
     if (!cfg?.property_id || !cfg?.service_account?.private_key) return null;
-    return (days) => ga4SiteRows(cfg, days, slugs);
+    return { site: (days) => ga4SiteRows(cfg, days, slugs), tags: (days) => ga4AttrRows(cfg, days, slugs) };
   } catch (e) {
     if (e.name === 'ResourceNotFoundException') return null;
-    return async () => { throw e; };
+    const fail = async () => { throw e; };
+    return { site: fail, tags: fail };
   }
 }
 
 export async function collect() {
   let paddle = null;
   try { const k = await paddleKey(); if (k) paddle = paddleClient(k); } catch (e) { console.log(JSON.stringify({ paddleKey: e.message })); }
+  const ga4 = await ga4Reader(loadCatalog().apps.map((a) => a.slug));
   const snap = await buildSnapshot({
     paddle,
     usageItems: (keys) => batchGet(env.USAGE_TABLE, keys),
     feedbackRows,
     downloadItems: (keys) => batchGet(T, keys),
-    siteRows: await ga4Reader(loadCatalog().apps.map((a) => a.slug)),
+    siteRows: ga4?.site || null,
+    attrVisitRows: ga4?.tags || null,
+    adPerfItems: (keys) => batchGet(T, keys),
   });
   const data = gzipSync(JSON.stringify(snap));
   await store.put({ pk: 'snapshot#latest', data, generatedAt: snap.generatedAt });

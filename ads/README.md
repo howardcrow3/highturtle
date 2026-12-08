@@ -27,7 +27,8 @@ Google Ads API enabled with Explorer access), `GOOGLE_ADS_REFRESH_TOKEN` (scope 
 `GOOGLE_ADS_CUSTOMER_ID` (the Ads account, digits only), optional `GOOGLE_ADS_LOGIN_CUSTOMER_ID` (manager account, if used)
 and optional `GOOGLE_ADS_DEVELOPER_TOKEN` (Google retired developer tokens in 2026 in favour of Cloud-project access).
 The report goes to the `DASHBOARD_ADMINS` addresses through SES. State is the item `ads#state` in DynamoDB `highturtle-funnel`,
-plus one `ads#day#YYYY-MM-DD` item per day for the funnel dashboard.
+plus one `ads#day#YYYY-MM-DD` item per day, and `ads#perf#YYYY-MM-DD` items with impressions, clicks and cost per ad for the
+last 7 days (`perf.py`), which the funnel dashboard's Experiments tab joins to downloads and sales by experiment and copy angle.
 
 ## What it will and won't do
 

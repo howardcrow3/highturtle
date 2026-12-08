@@ -4,7 +4,9 @@ import { readFileSync } from 'node:fs';
 import {
   lastDays, priceIndex, makeSeries, addTransactions, addRefunds, countSubscriptions,
   addUsage, addFeedback, addDownloads, addSite,
+  netCents, appOfTransaction, day,
 } from './aggregate.mjs';
+import { makeResolver, AttrTable, addAdPerf, addDownloadTags, addCheckoutTags, addVisitTags } from './attribution.mjs';
 
 export const DAYS = 90;
 
@@ -12,7 +14,8 @@ export function loadCatalog(dir = new URL('.', import.meta.url)) {
   const read = (f, fallback) => { try { return JSON.parse(readFileSync(new URL(f, dir), 'utf8')); } catch { return fallback; } };
   const apps = read('apps.json', []).map((a) => ({ slug: a.slug, name: a.name, price_id: a.price_id, plans: a.plans }));
   const extra = read('prices-extra.json', {});
-  return { apps, extra };
+  const experiments = read('experiments.json', { tests: [] });
+  return { apps, extra, experiments };
 }
 
 async function paddleAll(fetchJson, path, max = 5000) {
@@ -36,7 +39,8 @@ export function paddleClient(key, base = 'https://api.paddle.com', fetchImpl = f
   };
 }
 
-// deps: { paddle (fetchJson) | null, usageItems(keys), feedbackRows(app, sinceIso), downloadItems(keys), siteRows(days) | null, now }
+// deps: { paddle (fetchJson) | null, usageItems(keys), feedbackRows(app, sinceIso), downloadItems(keys), siteRows(days) | null,
+//         adPerfItems(keys) | undefined, attrVisitRows(days) | null, now }
 export async function buildSnapshot(deps, catalog = loadCatalog()) {
   const now = deps.now || new Date();
   const days = lastDays(DAYS, now);
@@ -47,11 +51,13 @@ export async function buildSnapshot(deps, catalog = loadCatalog()) {
   const status = {};
   const out = { generatedAt: now.toISOString(), days, apps: [...catalog.apps.map((a) => ({ slug: a.slug, name: a.name })), { slug: 'other', name: 'Other / unmatched' }], series, sources, status };
   const idx = priceIndex(catalog.apps, catalog.extra);
+  const raw = {}; // rows kept from the sources above for the channel / test / variant table below
 
   try {
     if (!deps.paddle) throw new Error('no Paddle key');
     const txns = await paddleAll(deps.paddle, `/transactions?created_at[GTE]=${since}&per_page=200&order_by=created_at[ASC]`);
     const appOf = addTransactions(series, sources, txns, idx);
+    raw.txns = txns;
     const refunds = await paddleAll(deps.paddle, '/adjustments?action=refund&per_page=50');
     const missing = [...new Set(refunds.filter((r) => r.created_at >= since && !appOf.has(r.transaction_id)).map((r) => r.transaction_id))].slice(0, 50);
     for (const id of missing) {
@@ -83,6 +89,7 @@ export async function buildSnapshot(deps, catalog = loadCatalog()) {
     const keys = catalog.apps.flatMap((a) => days.map((d) => `dl#${a.slug}#${d}`));
     const items = await deps.downloadItems(keys);
     addDownloads(series, sources, items);
+    raw.downloads = items;
     status.downloads = `ok: ${items.length} app-days `;
   } catch (e) { status.downloads = 'error: ' + e.message; }
 
@@ -96,6 +103,27 @@ export async function buildSnapshot(deps, catalog = loadCatalog()) {
       status.site = `ok: ${rows.length} rows`;
     }
   } catch (e) { status.site = 'error: ' + e.message; }
+
+  // Funnel by channel, test and variant (Experiments tab). Ad platform rows come first: they also teach the resolver
+  // which experiment and variant each Google campaign id and ad id belongs to.
+  let perf = [];
+  try {
+    if (!deps.adPerfItems) throw new Error('not connected');
+    const got = await deps.adPerfItems(days.map((d) => `ads#perf#${d}`));
+    perf = got.map((it) => (typeof it.json === 'string' ? JSON.parse(it.json) : it)).filter((it) => it && it.date);
+    status.ads = perf.length ? `ok: ${perf.length} ad-days` : 'not connected: no ad performance yet (the Google Ads job writes it daily once connected)';
+  } catch (e) { status.ads = e.message === 'not connected' ? 'not connected' : 'error: ' + e.message; }
+  const experiments = catalog.experiments || { tests: [] };
+  const table = new AttrTable(makeResolver(experiments, perf));
+  addAdPerf(table, perf, days);
+  if (raw.downloads) addDownloadTags(table, raw.downloads);
+  if (raw.txns) addCheckoutTags(table, raw.txns, (t) => appOfTransaction(t, idx), day, netCents);
+  try {
+    if (deps.attrVisitRows) addVisitTags(table, await deps.attrVisitRows(days));
+  } catch (e) { status.site_tags = 'error: ' + e.message; }
+  out.attribution = table.list();
+  out.experiments = experiments.tests || [];
+  out.visitTags = !!deps.attrVisitRows && !status.site_tags;
 
   return out;
 }

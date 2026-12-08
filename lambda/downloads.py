@@ -45,9 +45,28 @@ FUNNEL_TABLE = os.environ.get("FUNNEL_TABLE", "highturtle-funnel")
 SOURCES = ("ad", "community", "direct", "other")
 
 
-def count_download(slug, field, source=None, os_name=None):
+TAG_RE = re.compile(r"[^a-z0-9._-]+")
+
+
+def attr_tag(value):
+    """A campaign tag (channel, test or variant) as a short lower-case id; kept in step with tbAttr() in
+    turtlebox/dlcount.py. Anything else is dropped, so a counter name can never carry free text."""
+    return TAG_RE.sub("-", str(value or "").strip().lower()).strip("-")[:40]
+
+
+def attr_key(channel, test, variant):
+    """Counter name for one channel / test / variant combination: "x:<channel>|<test>|<variant>", or None when the
+    link carried no tags at all (older pages)."""
+    ch, t, v = attr_tag(channel), attr_tag(test), attr_tag(variant)
+    if not (ch or t or v):
+        return None
+    return f"x:{ch or 'direct'}|{t}|{v}"
+
+
+def count_download(slug, field, source=None, os_name=None, attr=None):
     """Adds one to the anonymous per-app, per-UTC-day download counters the funnel dashboard reads
-    (pk "dl#<app>#<YYYY-MM-DD>"). No email, token or IP is stored. Never breaks a download if it fails."""
+    (pk "dl#<app>#<YYYY-MM-DD>"). No email, token or IP is stored, only campaign tags from the page's own link.
+    Never breaks a download if it fails."""
     try:
         names = {"#f": field}
         expr = "ADD #f :one"
@@ -57,6 +76,9 @@ def count_download(slug, field, source=None, os_name=None):
         if os_name in ("mac", "win", "linux"):
             names["#o"] = "os:" + os_name
             expr += ", #o :one"
+        if attr:
+            names["#x"] = attr
+            expr += ", #x :one"
         ddb.update_item(
             TableName=FUNNEL_TABLE,
             Key={"pk": {"S": f"dl#{slug}#{time.strftime('%Y-%m-%d', time.gmtime())}"}},
@@ -219,7 +241,8 @@ def get_download(event):
 
 
 def counted_redirect(event):
-    """GET /api/dl?app=<slug>&os=mac|win&to=<installer URL>[&src=ad|community|direct|other]: count, then redirect.
+    """GET /api/dl?app=<slug>&os=mac|win&to=<installer URL>[&src=ad|community|direct|other][&ch=&t=&v=]: count, then
+    redirect. ch, t and v are the channel, test and variant tags from the page (see turtlebox/dlcount.py).
     Only our own download hosts are allowed as targets, so this can't be used as an open redirect."""
     q = event.get("queryStringParameters") or {}
     slug = (q.get("app") or "").strip().lower()
@@ -229,7 +252,8 @@ def counted_redirect(event):
         u.hostname == "dl.turtlebox.studio" or (u.hostname == "github.com" and u.path.startswith("/howardcrow3/")))
     if not ours or not SLUG_RE.match(slug) or len(to) > 600:
         return redirect(SITE + "/")
-    count_download(slug, "clicked", (q.get("src") or "").strip().lower(), (q.get("os") or "").strip().lower())
+    count_download(slug, "clicked", (q.get("src") or "").strip().lower(), (q.get("os") or "").strip().lower(),
+                   attr_key(q.get("ch"), q.get("t"), q.get("v")))
     return {"statusCode": 302, "headers": {"Location": to, "Cache-Control": "no-store", "Referrer-Policy": "no-referrer"}, "body": ""}
 
 

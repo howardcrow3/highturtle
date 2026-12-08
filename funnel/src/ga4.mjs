@@ -44,18 +44,43 @@ export function toSiteRows(report, slugs) {
   return [...out.values()];
 }
 
-export async function ga4SiteRows({ property_id, service_account }, days, slugs, fetchImpl = fetch) {
-  const token = await googleToken(service_account, fetchImpl);
+async function runReport({ property_id, service_account }, days, dimensions, fetchImpl, token) {
   const res = await fetchImpl(`https://analyticsdata.googleapis.com/v1beta/properties/${encodeURIComponent(property_id)}:runReport`, {
-    method: 'POST', headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
+    method: 'POST', headers: { authorization: `Bearer ${token || await googleToken(service_account, fetchImpl)}`, 'content-type': 'application/json' },
     body: JSON.stringify({
       dateRanges: [{ startDate: days[0], endDate: days[days.length - 1] }],
-      dimensions: [{ name: 'date' }, { name: 'hostName' }, { name: 'landingPage' }, { name: 'sessionDefaultChannelGroup' }],
+      dimensions: dimensions.map((name) => ({ name })),
       metrics: [{ name: 'sessions' }],
       limit: 100000,
     }),
   });
   const j = await res.json();
   if (!res.ok) throw new Error(`GA4 runReport -> ${res.status} ${j.error?.status || ''}`);
-  return toSiteRows(j, slugs);
+  return j;
+}
+
+export async function ga4SiteRows(cfg, days, slugs, fetchImpl = fetch) {
+  return toSiteRows(await runReport(cfg, days, ['date', 'hostName', 'landingPage', 'sessionDefaultChannelGroup'], fetchImpl), slugs);
+}
+
+// Sessions by app, day and the visit's own tags: source (utm_source or the referring site), campaign (utm_campaign,
+// or the Google Ads campaign name once the accounts are linked) and ad content (utm_content). For the Experiments tab.
+export const ATTR_DIMENSIONS = ['date', 'hostName', 'landingPage', 'sessionSource', 'sessionCampaignName', 'sessionManualAdContent'];
+
+export function toAttrRows(report, slugs) {
+  const out = new Map();
+  for (const r of report.rows || []) {
+    const [date, host, landing, source, campaign, content] = r.dimensionValues.map((d) => d.value);
+    const app = appOfSession(host, landing, slugs);
+    const d = `${date.slice(0, 4)}-${date.slice(4, 6)}-${date.slice(6, 8)}`;
+    const k = [app, d, source, campaign, content].join('|');
+    const row = out.get(k) || { app, date: d, source, campaign, content, sessions: 0 };
+    row.sessions += Number(r.metricValues[0].value) || 0;
+    out.set(k, row);
+  }
+  return [...out.values()];
+}
+
+export async function ga4AttrRows(cfg, days, slugs, fetchImpl = fetch) {
+  return toAttrRows(await runReport(cfg, days, ATTR_DIMENSIONS, fetchImpl), slugs);
 }

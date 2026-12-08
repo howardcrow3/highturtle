@@ -56,6 +56,9 @@
     m.innerHTML = METRICS.map((x, i) => `<option value="${i}">${esc(x.label)}</option>`).join('');
     m.value = '3';
     $('updated').textContent = 'Updated ' + new Date(snap.generatedAt).toLocaleString();
+    $('ex-app').innerHTML = sel.innerHTML;
+    const tests = snap.experiments || [];
+    $('ex-test').innerHTML = '<option value="all">All tests and traffic</option>' + tests.map((t) => `<option value="${esc(t.id)}">${esc(t.id)} · ${esc(t.name)}</option>`).join('') + '<option value="none">Not in a test</option>';
     render();
   }
 
@@ -83,6 +86,7 @@
     { key: 'refunds', label: 'Refunds' },
     { key: 'active_installs', label: 'Active installs' },
     { key: 'trials', label: 'Active trials' },
+    { key: 'trials_started', label: 'Trials started' },
     { key: 'feedback', label: 'Feedback received' },
   ];
 
@@ -111,14 +115,16 @@
 
   // ---------- tabs ----------
   function showTab() {
-    const tab = { '#feedback': 'feedback', '#newsletter': 'newsletter' }[location.hash] || 'funnel';
+    const tab = { '#feedback': 'feedback', '#newsletter': 'newsletter', '#experiments': 'experiments' }[location.hash] || 'funnel';
     $('view-funnel').hidden = tab !== 'funnel';
+    $('view-experiments').hidden = tab !== 'experiments';
     $('view-feedback').hidden = tab !== 'feedback';
     $('view-newsletter').hidden = tab !== 'newsletter';
     for (const a of document.querySelectorAll('#tabs a')) {
       if (a.dataset.tab === tab) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     }
-    document.title = { feedback: 'Feedback', newsletter: 'Newsletter', funnel: 'Funnel' }[tab] + ' dashboard · High Turtle';
+    document.title = { feedback: 'Feedback', newsletter: 'Newsletter', funnel: 'Funnel', experiments: 'Experiments' }[tab] + ' dashboard · High Turtle';
+    if (tab === 'experiments' && snap && !snap.empty) renderExperiments();
     if (tab === 'feedback') loadFeedback();
     if (tab === 'newsletter') loadNewsletter();
   }
@@ -345,7 +351,115 @@
 
   function render() {
     renderTiles(); renderFunnel(); renderTrend(); renderByApp(); renderSources(); renderFeatures(); renderCohorts(); renderSubs(); renderStatus();
+    if (!$('view-experiments').hidden) renderExperiments();
   }
+
+  // ---------- experiments: funnel by channel, test and variant ----------
+  const AF = ['impressions', 'clicks', 'cost_cents', 'visits', 'downloads', 'checkouts', 'paid', 'net_cents'];
+  // Sum attribution rows for the given apps and days (and an optional row filter) into groups by key(row).
+  function attrGroups(appList, dayList, key, keep = () => true) {
+    const ds = new Set(dayList); const as = new Set(appList); const out = new Map();
+    for (const r of snap.attribution || []) {
+      if (!as.has(r.app) || !ds.has(r.date) || !keep(r)) continue;
+      const k = key(r);
+      let g = out.get(k);
+      if (!g) { g = { key: k, channel: r.channel, test: r.test, variant: r.variant }; for (const f of AF) g[f] = 0; out.set(k, g); }
+      for (const f of AF) g[f] += r[f] || 0;
+    }
+    return [...out.values()];
+  }
+  // Rates for one group. Download rate uses visits when GA4 has them, else ad clicks.
+  function rates(g) {
+    const base = g.visits || g.clicks;
+    return {
+      ctr: g.impressions ? g.clicks / g.impressions : null,
+      download_per_impression: g.impressions ? g.downloads / g.impressions : null,
+      download_rate: base ? g.downloads / base : null,
+      cost_per_download: g.cost_cents && g.downloads ? g.cost_cents / g.downloads : null,
+      sale_rate: g.downloads ? g.paid / g.downloads : null,
+      cost_per_sale: g.cost_cents && g.paid ? g.cost_cents / g.paid : null,
+    };
+  }
+  const rate = (v, digits = 1) => (v == null ? '–' : (Math.round(v * 100 * 10 ** digits) / 10 ** digits).toLocaleString('en-US') + '%');
+  const METRIC_INFO = {
+    ctr: { label: 'Click-through', fmt: (g) => rate(rates(g).ctr, 2), val: (g) => rates(g).ctr, better: 1 },
+    download_per_impression: { label: 'Downloads per 1,000 impressions', fmt: (g) => (rates(g).download_per_impression == null ? '–' : (rates(g).download_per_impression * 1000).toFixed(1)), val: (g) => rates(g).download_per_impression, better: 1 },
+    download_rate: { label: 'Download rate', fmt: (g) => rate(rates(g).download_rate), val: (g) => rates(g).download_rate, better: 1 },
+    cost_per_download: { label: 'Cost per download', fmt: (g) => money(rates(g).cost_per_download == null ? null : Math.round(rates(g).cost_per_download)), val: (g) => rates(g).cost_per_download, better: -1 },
+    trial_to_paid: { label: 'Sales per download', fmt: (g) => rate(rates(g).sale_rate), val: (g) => rates(g).sale_rate, better: 1 },
+    downloads: { label: 'Downloads', fmt: (g) => num(g.downloads), val: (g) => g.downloads, better: 1 },
+    sales: { label: 'Sales', fmt: (g) => num(g.paid), val: (g) => g.paid, better: 1 },
+  };
+
+  const exApps = () => { const a = $('ex-app').value; return a === 'all' ? snap.apps.map((x) => x.slug) : [a]; };
+  const exDays = () => snap.days.slice(-Number($('ex-range').value));
+  function exKeep() {
+    const t = $('ex-test').value;
+    return t === 'all' ? () => true : t === 'none' ? (r) => !(snap.experiments || []).some((x) => x.id === r.test) : (r) => r.test === t;
+  }
+  const label = (s, none) => (s ? esc(s) : `<span class="dash-note">${none}</span>`);
+  let exRows = [];
+
+  function renderExperiments() {
+    const group = $('ex-group').value;
+    const key = { test: (r) => `${r.test}|${r.variant}`, channel: (r) => r.channel, 'channel-test': (r) => `${r.channel}|${r.test}`, all: (r) => `${r.channel}|${r.test}|${r.variant}` }[group];
+    const rows = attrGroups(exApps(), exDays(), key, exKeep()).sort((a, b) => b.downloads - a.downloads || b.clicks - a.clicks || b.visits - a.visits);
+    exRows = rows.map((g) => ({ ...g, channel: group === 'test' ? '' : g.channel, test: group === 'channel' ? '' : g.test, variant: group === 'channel' || group === 'channel-test' ? '' : g.variant }));
+    const tot = attrGroups(exApps(), exDays(), () => 'all', exKeep())[0];
+    const rt = tot ? rates(tot) : {};
+    $('ex-tiles').innerHTML = [
+      tile('Ad spend', money(tot?.cost_cents ?? null), `${num(tot?.impressions ?? null)} impressions · ${num(tot?.clicks ?? null)} clicks`, !tot?.impressions),
+      tile('Tagged visits', snap.visitTags ? num(tot?.visits ?? 0) : 'Not connected', snap.visitTags ? 'Google Analytics sessions' : 'Waiting on Google Analytics', !snap.visitTags),
+      tile('Downloads', num(tot?.downloads ?? 0), `${rate(rt.download_rate)} of ${tot?.visits ? 'visits' : 'ad clicks'} · ${money(rt.cost_per_download == null ? null : Math.round(rt.cost_per_download))} each`),
+      tile('Sales', num(tot?.paid ?? 0), `${num(tot?.checkouts ?? 0)} checkouts · ${money(tot?.net_cents ?? 0)} net · ${money(rt.cost_per_sale == null ? null : Math.round(rt.cost_per_sale))} ad cost each`),
+    ].join('');
+    $('ex-note').textContent = `${exDays()[0]} to ${exDays().slice(-1)[0]} (UTC)`;
+    const head = (group === 'test' ? ['Test', 'Variant'] : group === 'channel' ? ['Channel'] : group === 'channel-test' ? ['Channel', 'Test'] : ['Channel', 'Test', 'Variant']);
+    const cols = ['Impr.', 'Clicks', 'CTR', 'Cost', 'Visits', 'Downloads', 'Dl rate', 'Cost / dl', 'Checkouts', 'Paid', 'Paid / dl', 'Net', 'Cost / sale'];
+    if (!exRows.length) {
+      $('ex-table').innerHTML = '<p class="dash-empty">No tagged traffic in this range yet. Links need utm_source, utm_campaign (the test, such as B3) and utm_content (the variant).</p>';
+    } else {
+      $('ex-table').innerHTML = `<table class="dash-table ex-table"><thead><tr>${head.map((h) => `<th>${h}</th>`).join('')}${cols.map((c) => `<th class="n">${c}</th>`).join('')}</tr></thead><tbody>${exRows.map((g) => {
+        const r = rates(g);
+        const names = (group === 'test' ? [label(g.test, 'no test'), label(g.variant, '–')] : group === 'channel' ? [label(g.channel, 'direct')] : group === 'channel-test' ? [label(g.channel, 'direct'), label(g.test, 'no test')] : [label(g.channel, 'direct'), label(g.test, 'no test'), label(g.variant, '–')]);
+        return `<tr>${names.map((n) => `<td>${n}</td>`).join('')}<td class="n">${num(g.impressions)}</td><td class="n">${num(g.clicks)}</td><td class="n">${rate(r.ctr, 2)}</td><td class="n">${money(g.cost_cents)}</td><td class="n">${num(g.visits)}</td><td class="n"><b>${num(g.downloads)}</b></td><td class="n">${rate(r.download_rate)}</td><td class="n">${money(r.cost_per_download == null ? null : Math.round(r.cost_per_download))}</td><td class="n">${num(g.checkouts)}</td><td class="n"><b>${num(g.paid)}</b></td><td class="n">${rate(r.sale_rate)}</td><td class="n">${money(g.net_cents)}</td><td class="n">${money(r.cost_per_sale == null ? null : Math.round(r.cost_per_sale))}</td></tr>`;
+      }).join('')}</tbody></table>`;
+    }
+    renderExperimentCards();
+  }
+
+  function renderExperimentCards() {
+    const apps = exApps(); const ds = exDays();
+    const tests = (snap.experiments || []).filter((t) => apps.includes(t.app) && ($('ex-test').value === 'all' || $('ex-test').value === t.id));
+    if (!tests.length) { $('ex-cards').innerHTML = '<p class="dash-empty">No experiments listed for this app. Add them to funnel/src/experiments.json.</p>'; return; }
+    const all = snap.days; // spend against the cap counts the whole 90-day window
+    $('ex-cards').innerHTML = tests.map((t) => {
+      const m = METRIC_INFO[t.metric] || METRIC_INFO.downloads;
+      const vars = attrGroups(apps, ds, (r) => r.variant, (r) => r.test === t.id).sort((a, b) => (a.variant < b.variant ? -1 : 1));
+      const spent = attrGroups(apps, all, () => 'x', (r) => r.test === t.id)[0]?.cost_cents || 0;
+      // Only tagged variants compete; the star needs at least two with a value.
+      const vals = vars.filter((g) => g.variant).map((g) => m.val(g)).filter((v) => v != null && v > 0);
+      const best = vals.length > 1 ? (m.better > 0 ? Math.max(...vals) : Math.min(...vals)) : null;
+      const capBar = t.cap ? `<div class="ex-cap" title="${money(spent)} of the $${t.cap} cap"><i style="width:${Math.min(100, (100 * spent) / (t.cap * 100))}%"></i></div><span class="dash-note">${money(spent)} of $${num(t.cap)} cap</span>` : '<span class="dash-note">No paid cap</span>';
+      const body = vars.length ? `<table class="dash-table"><thead><tr><th>Variant</th><th class="n">Impr.</th><th class="n">Clicks</th><th class="n">Visits</th><th class="n">Downloads</th><th class="n">Paid</th><th class="n">${esc(m.label)}</th></tr></thead><tbody>${vars.map((g) => {
+        const lead = best != null && g.variant && m.val(g) === best;
+        return `<tr${lead ? ' class="ex-lead"' : ''}><td>${lead ? '★ ' : ''}${label(g.variant, 'no variant tag')}</td><td class="n">${num(g.impressions)}</td><td class="n">${num(g.clicks)}</td><td class="n">${num(g.visits)}</td><td class="n">${num(g.downloads)}</td><td class="n">${num(g.paid)}</td><td class="n"><b>${m.fmt(g)}</b></td></tr>`;
+      }).join('')}</tbody></table>` : `<p class="dash-empty">No traffic tagged ${esc(t.id)} in this range.</p>`;
+      return `<article class="ex-card"><div class="ex-card-head"><b class="ex-id">${esc(t.id)}</b><span class="ex-name">${esc(t.name)}</span><span class="fb-tag">${esc(t.channel)}</span><span class="dash-note">weeks ${esc(t.weeks || '–')}</span><span class="dash-spacer"></span>${capBar}</div>`
+        + `<p class="dash-note ex-rule">Judged on ${esc(m.label.toLowerCase())}. ${esc(t.decide || '')}</p>${body}</article>`;
+    }).join('');
+  }
+
+  for (const id of ['ex-app', 'ex-range', 'ex-test', 'ex-group']) $(id).addEventListener('change', renderExperiments);
+  $('ex-csv').addEventListener('click', () => {
+    const cell = (v) => { let t = String(v ?? ''); if (/^[=+\-@\t\r]/.test(t)) t = "'" + t; return /[",\n\r]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; };
+    const ds = exDays();
+    const rows = (snap.attribution || []).filter((r) => exApps().includes(r.app) && ds.includes(r.date) && exKeep()(r));
+    const lines = [['date', 'app', 'channel', 'test', 'variant', ...AF].join(',')].concat(rows.map((r) => [r.date, r.app, r.channel, r.test, r.variant, ...AF.map((f) => r[f])].map(cell).join(',')));
+    const url = URL.createObjectURL(new Blob([lines.join('\r\n')], { type: 'text/csv' }));
+    const a = document.createElement('a'); a.href = url; a.download = `funnel-by-test-${ds[0]}-${ds[ds.length - 1]}.csv`; a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
 
   function tile(k, v, s, off) {
     return `<div class="dash-tile${off ? ' off' : ''}"><div class="k">${esc(k)}</div><div class="v">${v}</div>${s ? `<div class="s">${s}</div>` : ''}</div>`;
@@ -368,9 +482,13 @@
   }
 
   function renderFunnel() {
+    const ads = attrGroups(apps(), days(), () => 'all')[0];
     const steps = [
-      { label: 'Site visits', v: total('visits') },
+      { label: 'Ad impressions', v: ads?.impressions || null },
+      { label: 'Ad clicks', v: ads?.clicks || null },
+      { label: 'Site visits', v: total('visits'), fresh: true }, // includes unpaid visits, so no rate from ad clicks
       { label: 'Downloads', v: total('downloads_requested') },
+      { label: 'Trials started', v: total('trials_started') },
       { label: 'Checkout opened', v: total('checkout_opened') },
       { label: 'Entered details', v: total('checkout_details') },
       { label: 'Paid', v: total('paid_new') },
@@ -379,13 +497,13 @@
     const max = Math.max(1, ...steps.map((s) => s.v || 0));
     let html = ''; let prev = null;
     for (const s of steps) {
-      if (prev && prev.v && s.v != null) html += `<div class="fn-conv">↓ ${pct(s.v, prev.v)} of ${esc(prev.label.toLowerCase())}</div>`;
+      if (prev && prev.v && s.v != null && !s.fresh) html += `<div class="fn-conv">↓ ${pct(s.v, prev.v)} of ${esc(prev.label.toLowerCase())}</div>`;
       const off = s.v == null;
       html += `<div class="fn-step"><span class="fn-label">${esc(s.label)}</span><div class="fn-track"><div class="fn-bar${off ? ' off' : ''}" style="width:${off ? 100 : Math.max(0.4, (100 * s.v) / max)}%"></div></div><span class="fn-val">${off ? 'not connected' : num(s.v)}</span></div>`;
       if (!off) prev = s;
     }
     $('funnel').innerHTML = html;
-    $('funnel-note').textContent = 'Each step is a separate daily total. Visitors can buy without downloading, so steps are not one path.';
+    $('funnel-note').textContent = 'Each step is a separate daily total. Visitors can buy without downloading, so steps are not one path. Ad steps are paid ads only; trials started are installs on their first trial day. By test and channel: Experiments tab.';
   }
 
   // Line chart: one line per app (fixed color per app), shared crosshair tooltip.
@@ -488,7 +606,7 @@
   }
 
   function renderStatus() {
-    const names = { paddle: 'Paddle', usage: 'App usage', feedback: 'Feedback', downloads: 'Downloads', site: 'Website (GA4)' };
+    const names = { paddle: 'Paddle', usage: 'App usage', feedback: 'Feedback', downloads: 'Downloads', site: 'Website (GA4)', site_tags: 'GA4 campaign tags', ads: 'Ad platforms' };
     $('status').innerHTML = Object.entries(snap.status || {}).map(([k, v]) => {
       const cls = v.startsWith('ok') ? 'st-ok' : v.startsWith('not connected') ? 'st-off' : 'st-bad';
       return `<li class="${cls}"><b>${esc(names[k] || k)}</b>${esc(v.replace(/^ok: /, ''))}</li>`;

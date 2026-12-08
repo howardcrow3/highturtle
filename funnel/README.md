@@ -19,14 +19,15 @@ customer id, transaction id or email). Feedback is read with a projection that n
     `login`, `verify`, `me`, `data`, `refresh`, `logout`, `people`.
 - Download counters: every Download button on turtlebox.studio and backer.live goes through
   `https://turtlebox.studio/api/dl?app=&os=&to=` (`lambda/downloads.py`), which adds one to `dl#<app>#<day>` and
-  redirects to the installer. A coarse source (ad, community, direct, other) is worked out in the page at click time
-  (`turtlebox/dlcount.py`).
+  redirects to the installer. A coarse source (ad, community, direct, other) and the channel, test and variant tags are
+  worked out in the page at click time (`turtlebox/dlcount.py`).
 - Checkouts: Paddle.js creates a transaction when a checkout opens; it gets a customer when the buyer enters an
-  email and is completed when paid. If the checkout passes `custom_data.source` (ad, community, direct, other), the
-  By source table groups checkouts by it.
+  email and is completed when paid. Every website checkout passes `custom_data` `{source, channel, test, variant}`;
+  the By source table groups by `source`, the Experiments tab by the rest.
 - Website visits and ad clicks: the existing GA4 property (measurement id G-CGE32J3G3E, in GTM-TZCX2QL8 on
   turtlebox.studio) through the GA4 Data API (`ga4.mjs`). Sessions are mapped to an app by landing page
-  (`/backer/`, `/golden/`, ...) or host (backer.live is Backer); paid channel groups count as ad clicks.
+  (`/backer/`, `/golden/`, ...) or host (backer.live is Backer, which carries the same Google tag and consent banner as
+  turtlebox.studio); paid channel groups count as ad clicks.
   To connect it (one time):
   1. Google Cloud console: in any project, enable the "Google Analytics Data API", create a service account and a
      JSON key for it.
@@ -34,6 +35,28 @@ customer id, transaction id or email). Feedback is read with a projection that n
   3. GA4 Admin > Property details: copy the numeric **Property ID**.
   4. Add repository secrets `GA4_PROPERTY_ID` and `GA4_SERVICE_ACCOUNT_JSON` (the whole key file), then run
      "Funnel dashboard deploy". The key goes to Secrets Manager `highturtle/ga4`; it is never printed.
+
+## Experiments tab: the funnel by channel, test and variant
+
+`#experiments` lines up every stage for each link's tags, still as daily totals with nothing per person:
+
+| Stage | Source | Tags come from |
+|---|---|---|
+| Ad impressions, clicks, cost | `ads#perf#<day>` items in `highturtle-funnel`, written daily by `ads/run.py` (`ads/perf.py`) | Google campaign id and ad id, mapped to the ad group's experiment and copy angle |
+| Visits | GA4 Data API (`ga4AttrRows`) | session source, campaign and manual ad content |
+| Downloads | `/api/dl` counters `x:<channel>\|<test>\|<variant>` (`lambda/downloads.py`) | the page's own utm tags, added at click time by `tbAttr()` in `turtlebox/dlcount.py` |
+| Checkouts, paid, net | Paddle transactions' `custom_data` `{source, channel, test, variant}` | the same tags, passed by the Buy buttons and the shared checkout page (`turtlebox/build.py`, `backer/build.py`) |
+
+Tagging a link: `utm_source=<channel>&utm_campaign=<test id, e.g. B3>&utm_content=<variant>`. Tags are lower-cased and
+cut to 40 characters of `a-z 0-9 . _ -`, the same in the browser, the counter and the dashboard. Google search ads need
+no hand tagging: their `{campaignid}` and `{creative}` are mapped back through the ads job's perf rows.
+
+Trials started (installs on their first trial day) and paid installs come from anonymous app usage and can't be split
+by test, because the app never learns which link it was downloaded from; read those by install week on the Funnel tab.
+
+**Adding a test, or another app's tests (CeeVee, Golden):** add an entry to `src/experiments.json` (id, app, name,
+optional aliases, channel, metric, cap, weeks, decide) and push; the deploy picks it up. Another ad platform (Reddit,
+Apple) joins by writing `ads#perf#<day>` items of the same shape with its own `channel`.
 
 ## Access
 

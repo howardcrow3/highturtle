@@ -159,6 +159,31 @@
   </div>
 </footer>
   <script src="/assets/site.js?v=tb17" defer></script>
+<script>
+(function () {
+  if (window.tbAttr) return;
+  function param(k) { var m = location.search.match(new RegExp('[?&]' + k + '=([^&#]*)')); try { return m ? decodeURIComponent(m[1].replace(/\+/g, ' ')) : ''; } catch (e) { return ''; } }
+  function tag(s) { return String(s || '').toLowerCase().replace(/[^a-z0-9._-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40); }
+  function host() { try { return new URL(document.referrer).hostname.replace(/^www\./, ''); } catch (e) { return ''; } }
+  window.tbAttr = function () {
+    var q = location.search, r = document.referrer || '', m = param('utm_medium'), h = host(), src, ch;
+    if (/[?&](gclid|gbraid|wbraid|msclkid|fbclid|rdt_cid)=/.test(q) || /^(cpc|ppc|paid|display|paidsocial)$/i.test(m)) src = 'ad';
+    else if (/^(social|community|forum|referral)$/i.test(m) || /reddit\.|news\.ycombinator|facebook\.|twitter\.|x\.com|t\.co\/|linkedin\.|youtube\.|discord|mastodon|bsky\./.test(r)) src = 'community';
+    else if (!r || r.indexOf(location.origin) === 0 || /turtlebox\.studio|backer\.live|highturtle\./.test(r)) src = m ? 'other' : 'direct';
+    else src = 'other';
+    ch = param('utm_source');
+    if (!ch) ch = /[?&](gclid|gbraid|wbraid)=/.test(q) ? 'google' : /[?&]msclkid=/.test(q) ? 'bing' : /[?&]fbclid=/.test(q) ? 'facebook' : /[?&]rdt_cid=/.test(q) ? 'reddit' : '';
+    if (!ch && h && !/(^|\.)(turtlebox\.studio|backer\.live|highturtle\.(com|ai))$/.test(h)) ch = h.replace(/^(old|new|m|l|lm)\./, '').replace(/\.(com|org|net|io|co|studio|live|ai)$/, '').replace(/^t$/, 'twitter').replace(/^news\.ycombinator$/, 'hackernews');
+    return { src: src, ch: tag(ch || 'direct'), t: tag(param('utm_campaign')), v: tag(param('utm_content')) };
+  };
+  /* The same tags as query parameters, for links to /api/dl and the shared checkout page. */
+  window.tbAttrQuery = function () {
+    var a = window.tbAttr(), out = '';
+    for (var k in a) if (a[k]) out += '&' + k + '=' + encodeURIComponent(a[k]);
+    return out;
+  };
+})();
+</script>
 <script src="https://cdn.paddle.com/paddle/v2/paddle.js"></script>
 <script>
 (function () {
@@ -169,7 +194,8 @@
       ev.preventDefault();
       Paddle.Checkout.open({
         items: b.getAttribute('data-paddle-price').split(' ').filter(Boolean).map(function (id) { return { priceId: id, quantity: 1 }; }),
-        settings: { displayMode: 'overlay', theme: 'light', successUrl: b.getAttribute('data-success') }
+        settings: { displayMode: 'overlay', theme: 'light', successUrl: b.getAttribute('data-success') },
+        customData: (function () { var a = window.tbAttr ? window.tbAttr() : {}; return { source: a.src || '', channel: a.ch || '', test: a.t || '', variant: a.v || '' }; })()
       });
     });
   });

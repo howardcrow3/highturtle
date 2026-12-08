@@ -54,6 +54,7 @@ jobs:
             --cache-control "no-cache"
       - name: Update the downloads function
         run: |
+          python3 -m unittest discover -s lambda -p 'test_downloads.py'
           (cd lambda && zip -q ../downloads.zip downloads.py)
           aws lambda update-function-code --function-name turtlebox-downloads --zip-file fileb://downloads.zip >/dev/null
       - uses: actions/setup-node@v4
