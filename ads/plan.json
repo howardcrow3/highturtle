@@ -258,19 +258,19 @@
   ],
   "experiments": {
     "E1": {
-      "question": "Which angle earns more trial downloads per impression: safety (never deletes, checks every copy) or ownership (no cloud, no subscription, pay once)?",
+      "question": "Which angle earns more trial downloads per impression: safety (never deletes, checks every copy) or ownership (no cloud, no subscription)?",
       "variants": [
         "safety",
         "ownership",
-        "price",
+        "ai",
         "set-and-forget"
       ]
     },
     "E2": {
-      "question": "For no-cloud and alternative searchers, does naming the price beat leading with privacy?",
+      "question": "For no-cloud and alternative searchers, does leading with ownership beat safety or asking your AI assistant?",
       "variants": [
         "ownership",
-        "price",
+        "ai",
         "safety"
       ]
     }
@@ -285,14 +285,14 @@
         "Works With Synology and More",
         "Mac and Windows",
         "Alerts If Something Goes Wrong",
-        "Try It Free for 14 Days",
+        "Try It Free",
         "Your NAS, Your Files",
         "Catches Up After Sleep",
         "SMB, SFTP or NFS"
       ],
       "descriptions": [
         "Backer copies your photos and videos to a NAS you own and checks every copy.",
-        "It never deletes anything on your NAS without asking. Try it free for 14 days.",
+        "Never deletes on your NAS without asking. Try it free.",
         "Back up on a schedule, as files change or on demand. Mac and Windows.",
         "Get an alert if a backup fails. No cloud, no account, no subscription."
       ]
@@ -306,36 +306,36 @@
         "Back Up Photos to Your NAS",
         "Works With Synology and More",
         "Mac and Windows",
-        "Try It Free for 14 Days",
+        "Try It Free",
         "No Account Needed",
         "Private Photo Backup",
         "Never Deletes Without Asking"
       ],
       "descriptions": [
         "Back up photos and videos from a Mac or PC to a NAS you own. No cloud needed.",
-        "No monthly fee and no account. Pay once. Try Backer free for 14 days.",
+        "No monthly fee. No account. Try it free.",
         "Your files go straight to your own NAS over SMB, SFTP or NFS.",
         "Runs on a schedule or as files change, and checks every copy it makes."
       ]
     },
-    "price": {
+    "ai": {
       "headlines": [
         "Backer: Photo Backup to NAS",
-        "NAS Photo Backup for $4.99",
-        "$4.99 Once. No Subscription.",
+        "Ask Claude: Did It Back Up?",
+        "Backups Your AI Can Check",
+        "Back Up Now. Just Ask.",
+        "Works With Claude via MCP",
         "Back Up Photos to Your NAS",
-        "Works With Synology and More",
         "Mac and Windows",
-        "Try It Free for 14 Days",
+        "Try It Free",
         "Never Deletes Without Asking",
-        "No Cloud Needed",
-        "Every Copy Is Checked"
+        "No Cloud. No Subscription."
       ],
       "descriptions": [
-        "Backer backs up photos and videos to your NAS for $4.99, once. No subscription.",
-        "Try it free for 14 days on Mac or Windows. It never deletes without asking.",
-        "Schedules, change watching and checked copies, straight to a NAS you own.",
-        "No cloud and no account. Your files stay on hardware you own."
+        "Ask your AI assistant if last night's NAS backup ran. Backer answers.",
+        "Tell Claude to back up now. Backer runs the job. Try it free.",
+        "Backs up a Mac or PC to your NAS and checks every copy.",
+        "No cloud. No subscription. Mac and Windows."
       ]
     },
     "set-and-forget": {
@@ -347,7 +347,7 @@
         "Back Up Photos to Your NAS",
         "Works With Synology and More",
         "Mac and Windows",
-        "Try It Free for 14 Days",
+        "Try It Free",
         "Alerts If Something Fails",
         "Never Deletes Without Asking"
       ],
@@ -355,7 +355,7 @@
         "Pick your folders and your NAS once. Backer keeps them backed up from then on.",
         "Back up on a schedule or as files change. Alerts if a backup fails.",
         "Every copy is checked, and nothing on the NAS is deleted without asking.",
-        "No cloud and no subscription. Try it free for 14 days on Mac or Windows."
+        "No cloud. No subscription. Try it free."
       ]
     }
   },
