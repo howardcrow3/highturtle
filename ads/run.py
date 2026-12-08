@@ -49,6 +49,18 @@ def app_env(name):
     return (os.environ.get(f"{name}_{APP}") or os.environ.get(name) or "").strip()
 
 
+def phase():
+    """Spending phase from ADS_PHASE_<APP> or ADS_PHASE (default 1). Campaigns with a higher "phase" in the plan are not created or launched."""
+    try:
+        return int(app_env("ADS_PHASE") or 1)
+    except ValueError:
+        return 1
+
+
+def in_phase(spec):
+    return spec.get("phase", 1) <= phase()
+
+
 def settings():
     countries = [c.strip().upper() for c in os.environ.get("ADS_COUNTRIES", "US").split(",") if c.strip()]
     return {
@@ -497,6 +509,9 @@ def cmd_sync(client, cfg):
         counter[0] -= 1
         return counter[0]
     for spec in PLAN["campaigns"]:
+        if not in_phase(spec):
+            log(f"sync: campaign waits for phase {spec['phase']}, skipped")
+            continue
         if spec["name"] in have:
             log("sync: campaign exists, skipped")
             continue
@@ -571,7 +586,7 @@ def cmd_daily(client, cfg):
     if not st.get("start") and camps and tracking_ok and cfg["daily_cap"] and cfg["total_cap"]:
         for c in camps:
             spec = next((s for s in PLAN["campaigns"] if s["name"] == c["name"]), {})
-            if c["status"] == "PAUSED" and spec.get("start_week", 1) == 1:
+            if c["status"] == "PAUSED" and spec.get("start_week", 1) == 1 and in_phase(spec):
                 launch.append({"op": "enable_campaign", "id": c["id"], "reason": f"launch {c['name']}"})
         launch, dropped_launch = rules.cap_check(launch, camps, cfg["daily_cap"])
         if dropped_launch:
