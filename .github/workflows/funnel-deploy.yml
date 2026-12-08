@@ -1,7 +1,8 @@
 name: Funnel dashboard deploy
 
-# Deploys funnel/template.yaml (stack highturtle-funnel, us-east-2): the private dashboard behind
-# https://highturtle.com/dashboard/ and its API at /api/dashboard/*. Safe to re-run; never deletes data.
+# Deploys funnel/template.yaml (stack highturtle-funnel, us-east-2): the private dashboard at
+# https://highturtle.com/dashboard/ (pages served by the function, only to signed-in people with access; everyone
+# else gets the sign-in page) and its API at /api/dashboard/*. Safe to re-run; never deletes data.
 # Owners (people who can always sign in and manage access) come from the DASHBOARD_ADMINS secret, comma-separated,
 # so no email address is in this public repo. Owners add more people from the dashboard's Access panel.
 # Logs print only ok/error per source, never counts or money: this repo and its logs are public.
@@ -9,7 +10,7 @@ name: Funnel dashboard deploy
 on:
   push:
     branches: [main]
-    paths: ["funnel/**", "turtlebox/apps.json", ".github/workflows/funnel-deploy.yml"]
+    paths: ["funnel/**", "dashboard/**", "turtlebox/apps.json", ".github/workflows/funnel-deploy.yml"]
   workflow_dispatch:
 
 permissions:
@@ -34,8 +35,11 @@ jobs:
       - name: Unit tests
         working-directory: funnel
         run: npm test
-      - name: Bundle the app catalog (price ids -> apps)
-        run: cp turtlebox/apps.json funnel/src/apps.json
+      - name: Bundle the app catalog (price ids -> apps) and the dashboard pages
+        run: |
+          cp turtlebox/apps.json funnel/src/apps.json
+          rm -rf funnel/src/site && mkdir -p funnel/src/site
+          cp dashboard/index.html dashboard/dashboard.js dashboard/dashboard.css dashboard/signin.html dashboard/signin.js funnel/src/site/
       - name: Check the owners secret
         env:
           OWNERS: ${{ secrets.DASHBOARD_ADMINS }}
@@ -93,6 +97,10 @@ jobs:
         run: |
           set -o pipefail
           bash funnel/setup-cloudfront.sh 2>&1 | tee /tmp/step.log
+      - name: Remove the old public copy of the dashboard from S3 (CloudFront now serves /dashboard from the function)
+        run: |
+          aws s3 rm s3://highturtle.com/dashboard/ --recursive --only-show-errors \
+            || echo "::warning title=Old dashboard files::Could not remove s3://highturtle.com/dashboard/. CloudFront no longer serves them, but delete them in the S3 console."
       - name: Build the first snapshot (prints ok/error per source only)
         run: |
           set -euo pipefail
@@ -111,8 +119,15 @@ jobs:
           data=$(curl -s -o /dev/null -w '%{http_code}' "$base/data")
           login=$(curl -s -o /dev/null -w '%{http_code}' -X POST -H 'content-type: application/json' -H 'origin: https://highturtle.com' -d '{"email":"nobody@example.com"}' "$base/login")
           xsite=$(curl -s -o /dev/null -w '%{http_code}' -X POST -H 'origin: https://evil.example' -d 'email=a@b.co' "$base/login")
-          echo "::notice title=funnel smoke::me=$me data=$data (401) login-unknown=$login (202, nothing sent) cross-site=$xsite (400)"
-          echo "$me" | grep -q '"signedIn":false' && [ "$data" = 401 ] && [ "$login" = 202 ] && [ "$xsite" = 400 ]
+          # The pages: signed out, every dashboard address shows the sign-in page and the dashboard script is not served.
+          page=ok
+          for p in /dashboard /dashboard/ /dashboard/index.html; do
+            curl -s "https://highturtle.com$p" | grep -q 'id="signin-form"' || page="no sign-in page at $p"
+            curl -s "https://highturtle.com$p" | grep -q 'id="app"' && page="dashboard markup shown signed out at $p"
+          done
+          js=$(curl -s -o /dev/null -w '%{http_code}' https://highturtle.com/dashboard/dashboard.js)
+          echo "::notice title=funnel smoke::me=$me data=$data (401) login-unknown=$login (202, nothing sent) cross-site=$xsite (400) pages=$page dashboard.js=$js (404)"
+          echo "$me" | grep -q '"signedIn":false' && [ "$data" = 401 ] && [ "$login" = 202 ] && [ "$xsite" = 400 ] && [ "$page" = ok ] && [ "$js" = 404 ]
       - name: Show why it failed (log tail as an annotation; Actions logs aren't readable from Claude sessions)
         if: failure()
         run: |

@@ -11,3 +11,4 @@ __pycache__/
 # backer.live build output (the deploy builds it)
 backerlive/site/
 funnel/src/apps.json
+funnel/src/site/

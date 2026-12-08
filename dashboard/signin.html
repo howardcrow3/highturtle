@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in · High Turtle dashboard</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#f7f3ea">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/assets/fonts/Inter-Regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/assets/styles.css?v=hc5">
+  <link rel="stylesheet" href="/dashboard/dashboard.css?v=8">
+</head>
+<body class="dash">
+  <header class="dash-head">
+    <div class="dash-wrap dash-bar">
+      <a class="dash-brand" href="/">High Turtle</a>
+    </div>
+  </header>
+
+  <main class="dash-wrap" id="main">
+    <section id="signin" class="dash-card dash-signin">
+      <h1>Sign in</h1>
+      <p>This dashboard is private. Sign in with the Google account whose email has access.</p>
+      <p><a class="dash-btn dash-google" href="/api/dashboard/google/start">Sign in with Google</a></p>
+      <p class="dash-note dash-or">Or get a one-time sign-in link by email:</p>
+      <form id="signin-form">
+        <label for="email">Email</label>
+        <div class="dash-row">
+          <input id="email" name="email" type="email" autocomplete="email" required>
+          <button class="dash-btn" type="submit">Email me a link</button>
+        </div>
+      </form>
+      <p class="dash-note" id="signin-msg" role="status"></p>
+    </section>
+  </main>
+  <script src="/dashboard/signin.js?v=1" defer></script>
+</body>
+</html>
