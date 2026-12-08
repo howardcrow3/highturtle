@@ -1,18 +1,181 @@
 {
-  "_about": "Experiment registry for the funnel dashboard's Experiments tab. One entry per test, for any app in turtlebox/apps.json. A visit, download or checkout belongs to a test when its link carries utm_campaign=<id> (or one of its aliases, such as the ads autopilot's experiment keys E1 and E2), and to a variant through utm_content. metric is the stage the test is judged on: ctr, download_per_impression, download_rate, cost_per_download, trial_to_paid, downloads or sales. cap is the spend cap in USD (0 for unpaid tests). Plan: https://claude.ai/artifact/C8usgRCP1aQ7F3T4pUbbTX. Public repo: no results or account ids here.",
+  "_about": "Experiment registry for the funnel dashboard's Experiments tab. One entry per test, for any app in turtlebox/apps.json. A visit, download or checkout belongs to a test when its link carries utm_campaign=<id> (or one of its aliases, such as the ads autopilot's experiment keys E1 and E2), and to a variant through utm_content. metric is the stage the test is judged on: ctr, download_per_impression, download_rate, cost_per_download, trial_to_paid, downloads or sales. cap is the current phase's spend cap in USD (0 for unpaid tests or tests waiting for a later phase). Plan: https://claude.ai/artifact/C8usgRCP1aQ7F3T4pUbbTX. Public repo: no results or account ids here.",
   "tests": [
-    { "id": "B0", "app": "backer", "name": "Tracking", "channel": "all", "metric": "downloads", "cap": 0, "weeks": "0", "decide": "Must pass before any spend: every download and website checkout shows a test and variant" },
-    { "id": "B1", "app": "backer", "name": "Message on search", "aliases": ["E1"], "channel": "google", "metric": "download_per_impression", "cap": 200, "weeks": "1-3", "decide": "Autopilot A/B rule at 90%; judge on CTR until 10 downloads" },
-    { "id": "B2", "app": "backer", "name": "No-cloud and alternatives", "aliases": ["E2"], "channel": "google", "metric": "download_per_impression", "cap": 80, "weeks": "2-4", "decide": "Autopilot A/B rule at 90%" },
-    { "id": "B3", "app": "backer", "name": "Audience", "channel": "reddit", "metric": "cost_per_download", "cap": 150, "weeks": "2-4", "decide": "Kill an ad set at $25 with no download; keep the cheapest" },
-    { "id": "B4", "app": "backer", "name": "Community answers", "channel": "reddit", "metric": "downloads", "cap": 0, "weeks": "1-4", "decide": "Repeat the audiences with 5 or more downloads a post" },
-    { "id": "B5", "app": "backer", "name": "Landing page", "channel": "google", "metric": "download_rate", "cap": 100, "weeks": "3-5", "decide": "90% chance of better, at least 400 visits each" },
-    { "id": "B6", "app": "backer", "name": "Headline", "channel": "all", "metric": "download_rate", "cap": 0, "weeks": "5-6", "decide": "Same rule as B5" },
-    { "id": "B7", "app": "backer", "name": "Visual treatment", "channel": "reddit", "metric": "cost_per_download", "cap": 0, "weeks": "2-4", "decide": "Kill a style at $25 with no download; the cheapest at 90% becomes the style for every audience (inside B3's cap)" },
-    { "id": "B8", "app": "backer", "name": "Trial-end nudge", "channel": "app", "metric": "trial_to_paid", "cap": 0, "weeks": "4-8", "decide": "Keep if the paid rate rises by a third or more (install-week cohorts)" },
-    { "id": "B9", "app": "backer", "name": "Creator seeding", "channel": "all", "metric": "downloads", "cap": 0, "weeks": "2-8", "decide": "Pay to sponsor the best 1-2 later" },
-    { "id": "B10", "app": "backer", "name": "Directories and launch", "channel": "all", "metric": "downloads", "cap": 0, "weeks": "6", "decide": "Repeat launches only for sites over 20 downloads" },
-    { "id": "B11", "app": "backer", "name": "Search content", "channel": "organic", "metric": "downloads", "cap": 0, "weeks": "2-8", "decide": "Write more for the best page's topic" },
-    { "id": "B12", "app": "backer", "name": "Mac App Store", "channel": "apple", "metric": "sales", "cap": 100, "weeks": "when the edition ships", "decide": "Keep both if the store adds sales without cutting direct" }
+    {
+      "id": "B0",
+      "app": "backer",
+      "name": "Tracking",
+      "channel": "all",
+      "metric": "downloads",
+      "cap": 0,
+      "weeks": "0",
+      "decide": "Must pass before any spend: every download and website checkout shows a test and variant"
+    },
+    {
+      "id": "B1",
+      "app": "backer",
+      "name": "Message on search",
+      "aliases": [
+        "E1"
+      ],
+      "channel": "google",
+      "metric": "download_per_impression",
+      "cap": 40,
+      "weeks": "Phase 1",
+      "decide": "Phase 1 ($40): keep an angle only if it beats the others by 1.5x on CTR or downloads per impression; autopilot pauses at the cap"
+    },
+    {
+      "id": "B2",
+      "app": "backer",
+      "name": "No-cloud and alternatives",
+      "aliases": [
+        "E2"
+      ],
+      "channel": "google",
+      "metric": "download_per_impression",
+      "cap": 0,
+      "weeks": "Phase 2",
+      "decide": "Phase 2: autopilot A/B rule at 90%"
+    },
+    {
+      "id": "B3",
+      "app": "backer",
+      "name": "Audience",
+      "channel": "reddit",
+      "metric": "cost_per_download",
+      "cap": 60,
+      "weeks": "Phase 1",
+      "decide": "Phase 1 ($60 lifetime on Reddit, NAS owners and photographers, 2 ads each): keep an audience only if it beats the other by 1.5x on cost per download"
+    },
+    {
+      "id": "B4",
+      "app": "backer",
+      "name": "Community answers",
+      "channel": "reddit",
+      "metric": "downloads",
+      "cap": 0,
+      "weeks": "1-4",
+      "decide": "Repeat the audiences with 5 or more downloads a post"
+    },
+    {
+      "id": "B5",
+      "app": "backer",
+      "name": "Landing page",
+      "channel": "google",
+      "metric": "download_rate",
+      "cap": 0,
+      "weeks": "Phase 2",
+      "decide": "90% chance of better, at least 400 visits each"
+    },
+    {
+      "id": "B6",
+      "app": "backer",
+      "name": "Headline",
+      "channel": "all",
+      "metric": "download_rate",
+      "cap": 0,
+      "weeks": "5-6",
+      "decide": "Same rule as B5"
+    },
+    {
+      "id": "B7",
+      "app": "backer",
+      "name": "Visual treatment",
+      "channel": "reddit",
+      "metric": "cost_per_download",
+      "cap": 0,
+      "weeks": "Phase 2",
+      "decide": "Phase 2: kill a style at $25 with no download; the cheapest at 90% becomes the style for every audience"
+    },
+    {
+      "id": "B8",
+      "app": "backer",
+      "name": "Trial-end nudge",
+      "channel": "app",
+      "metric": "trial_to_paid",
+      "cap": 0,
+      "weeks": "4-8",
+      "decide": "Keep if the paid rate rises by a third or more (install-week cohorts)"
+    },
+    {
+      "id": "B9",
+      "app": "backer",
+      "name": "Creator seeding",
+      "channel": "all",
+      "metric": "downloads",
+      "cap": 0,
+      "weeks": "2-8",
+      "decide": "Pay to sponsor the best 1-2 later"
+    },
+    {
+      "id": "B10",
+      "app": "backer",
+      "name": "Directories and launch",
+      "channel": "all",
+      "metric": "downloads",
+      "cap": 0,
+      "weeks": "6",
+      "decide": "Repeat launches only for sites over 20 downloads"
+    },
+    {
+      "id": "B11",
+      "app": "backer",
+      "name": "Search content",
+      "channel": "organic",
+      "metric": "downloads",
+      "cap": 0,
+      "weeks": "2-8",
+      "decide": "Write more for the best page's topic"
+    },
+    {
+      "id": "B12",
+      "app": "backer",
+      "name": "Mac App Store",
+      "channel": "apple",
+      "metric": "sales",
+      "cap": 0,
+      "weeks": "when the edition ships",
+      "decide": "Waits for the Mac App Store edition; keep both if the store adds sales without cutting direct"
+    },
+    {
+      "id": "B13",
+      "app": "backer",
+      "name": "Meta (Instagram and Facebook)",
+      "channel": "facebook",
+      "metric": "cost_per_download",
+      "cap": 0,
+      "weeks": "Phase 2, after B3",
+      "decide": "Keep if cost per download is within 1.5x of Reddit"
+    },
+    {
+      "id": "B14",
+      "app": "backer",
+      "name": "YouTube",
+      "channel": "youtube",
+      "metric": "downloads",
+      "cap": 0,
+      "weeks": "1-8",
+      "decide": "Make more of whichever format (how-to or Short) brings more downloads per hour of work"
+    },
+    {
+      "id": "B15",
+      "app": "backer",
+      "name": "Launch posts",
+      "channel": "all",
+      "metric": "downloads",
+      "cap": 0,
+      "weeks": "1-4",
+      "decide": "Repost the format on the best site for the next big release (judge on downloads in 72 hours)"
+    },
+    {
+      "id": "B16",
+      "app": "backer",
+      "name": "Social clips",
+      "channel": "all",
+      "metric": "downloads",
+      "cap": 0,
+      "weeks": "1-8",
+      "decide": "Keep the 2 networks with any downloads; drop the rest"
+    }
   ]
 }
