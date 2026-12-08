@@ -160,7 +160,7 @@ class Operations(unittest.TestCase):
         with self.assertRaises(SystemExit):
             run.create_campaign_ops(client, "123", PLAN["campaigns"][0], ["CA"], 10, tmp)
         with self.assertRaises(SystemExit):
-            run.create_campaign_ops(client, "123", PLAN["campaigns"][0], ["US"], 5, tmp)
+            run.create_campaign_ops(client, "123", PLAN["campaigns"][0], ["US"], PLAN["campaigns"][0]["start_daily"] - 1, tmp)
 
 
 if __name__ == "__main__":
