@@ -183,18 +183,39 @@
     return out;
   };
 })();
+</script><script>
+(function () {
+  if (window.tbPurchase) return;
+  window.tbPurchase = function (d, app, url) {
+    d = d || {}; var t = d.totals || {}, gone = false;
+    var go = function () { if (url && !gone) { gone = true; location.href = url; } };
+    window.dataLayer = window.dataLayer || [];
+    dataLayer.push({ ecommerce: null });
+    dataLayer.push({ event: 'purchase', app: app || '', ecommerce: {
+      transaction_id: d.transaction_id || '', value: Number(t.total) || 0, currency: d.currency_code || 'USD',
+      items: (d.items || []).map(function (x) { return { item_id: x.price_id, item_name: (x.product && x.product.name) || app, price: Number(x.totals && x.totals.total) || 0, quantity: x.quantity || 1 }; })
+    }, eventCallback: go, eventTimeout: 2000 });
+    setTimeout(go, 2500);
+  };
+})();
 </script>
 <script src="https://cdn.paddle.com/paddle/v2/paddle.js"></script>
 <script>
 (function () {
   if (!window.Paddle) return;
-  Paddle.Initialize({ token: 'live_07ce70479acc6466ead095e609c' });
+  var APPS = {"pri_01m7esmmmhtvqh0518kmb0xqdq": "backer", "pri_01m7h6mzqfxxp3y3b2vdr9zhfj": "ceevee", "pri_01m7h6qqb0y4f9r6mftw05y772": "golden"}, open = null;
+  Paddle.Initialize({ token: 'live_07ce70479acc6466ead095e609c', eventCallback: function (ev) {
+    if (!ev || ev.name !== 'checkout.completed' || !open) return;
+    var it = ((ev.data || {}).items || [])[0] || {};
+    window.tbPurchase(ev.data, APPS[it.price_id] || '', open.getAttribute('data-success'));
+  } });
   document.querySelectorAll('[data-paddle-price]').forEach(function (b) {
     b.addEventListener('click', function (ev) {
       ev.preventDefault();
+      open = b;
       Paddle.Checkout.open({
         items: b.getAttribute('data-paddle-price').split(' ').filter(Boolean).map(function (id) { return { priceId: id, quantity: 1 }; }),
-        settings: { displayMode: 'overlay', theme: 'light', successUrl: b.getAttribute('data-success') },
+        settings: { displayMode: 'overlay', theme: 'light' },
         customData: (function () { var a = window.tbAttr ? window.tbAttr() : {}; return { source: a.src || '', channel: a.ch || '', test: a.t || '', variant: a.v || '' }; })()
       });
     });

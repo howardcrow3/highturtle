@@ -19,7 +19,7 @@ from nav import nav_links
 from gtag import add_tag  # Google tag on every page
 from showcase import gallery, feature_groups
 import motion  # scroll scenes at the top of the home page and the app pages
-from dlcount import dl_url, SRC_JS, ATTR_JS, PADDLE_CUSTOM_DATA  # counted downloads and checkout attribution for the funnel dashboard
+from dlcount import dl_url, SRC_JS, ATTR_JS, PADDLE_CUSTOM_DATA, PURCHASE_JS  # counted downloads and checkout attribution for the funnel dashboard
 mark = open(os.path.join(HERE, "..", "assets", "mark.svg")).read()
 mark_path = re.search(r'<path[^>]*/>', mark).group(0)
 mark_vb = re.search(r'viewBox="([^"]+)"', mark).group(1)
@@ -30,24 +30,31 @@ e = html.escape
 PADDLE_TOKEN = json.load(open(os.path.join(HERE, "..", "backer", "config.json")))["paddle_client_token"]
 # Buy buttons: open Paddle's overlay checkout for the button's price ID (or several, space-separated, bought together). The token and price IDs are public by design.
 # Without Paddle.js the button falls back to the app page.
-PADDLE_BUY = ATTR_JS + """
+# Paddle does not redirect: on checkout.completed the page sends the GA4 purchase event, then goes to data-success.
+PADDLE_BUY = ATTR_JS + PURCHASE_JS + """
 <script src="https://cdn.paddle.com/paddle/v2/paddle.js"></script>
 <script>
 (function () {
   if (!window.Paddle) return;
-  Paddle.Initialize({ token: '%s' });
+  var APPS = %s, open = null;
+  Paddle.Initialize({ token: '%s', eventCallback: function (ev) {
+    if (!ev || ev.name !== 'checkout.completed' || !open) return;
+    var it = ((ev.data || {}).items || [])[0] || {};
+    window.tbPurchase(ev.data, APPS[it.price_id] || '', open.getAttribute('data-success'));
+  } });
   document.querySelectorAll('[data-paddle-price]').forEach(function (b) {
     b.addEventListener('click', function (ev) {
       ev.preventDefault();
+      open = b;
       Paddle.Checkout.open({
         items: b.getAttribute('data-paddle-price').split(' ').filter(Boolean).map(function (id) { return { priceId: id, quantity: 1 }; }),
-        settings: { displayMode: 'overlay', theme: 'light', successUrl: b.getAttribute('data-success') },
+        settings: { displayMode: 'overlay', theme: 'light' },
         customData: %s
       });
     });
   });
 })();
-</script>""" % (PADDLE_TOKEN, PADDLE_CUSTOM_DATA)
+</script>""" % (json.dumps({a["price_id"]: a["slug"] for a in json.load(open(os.path.join(HERE, "apps.json"))) if a.get("price_id")}), PADDLE_TOKEN, PADDLE_CUSTOM_DATA)
 
 
 def page(title, desc, body, path, robots=True, nav_current=""):

@@ -23,7 +23,7 @@ from site_legal import footer_block, todo, PADDLE_FOOTNOTE  # policy links and l
 sys.path.insert(0, OUT)
 from nav import nav_links  # same menu as the other Turtlebox pages
 from gtag import add_tag  # Google tag on every Turtlebox page
-from dlcount import dl_url, SRC_JS, ATTR_JS, PADDLE_CUSTOM_DATA  # counted downloads and checkout attribution for the funnel dashboard
+from dlcount import dl_url, SRC_JS, ATTR_JS, PADDLE_CUSTOM_DATA, PURCHASE_JS  # counted downloads and checkout attribution for the funnel dashboard
 from showcase import gallery, feature_groups, BACKER_FEATURES  # screenshots and feature list, shared with the other app pages
 import motion  # scroll scenes at the top of the page, shared with the other app pages
 TB_V = re.search(r'V = "(\w+)"', open(os.path.join(OUT, "build.py")).read()).group(1)  # same cache tag as the Turtlebox pages
@@ -101,20 +101,23 @@ VERSION_JS = '''<script>
 })();
 </script>'''
 
-PADDLE_JS = ATTR_JS + '''
+PADDLE_JS = ATTR_JS + PURCHASE_JS + '''
 <script src="https://cdn.paddle.com/paddle/v2/paddle.js"></script>
 <script>
 /* Paddle checkout (overlay). The client-side token and price ID are public by design. If Paddle.js does not
    load, the Buy buttons fall back to the pricing section. */
 (function () {
   if (!window.Paddle) return;
-  Paddle.Initialize({ token: '{{TOKEN}}' });
+  /* On payment: the GA4 purchase event, then the thank-you page (Paddle itself does not redirect). */
+  Paddle.Initialize({ token: '{{TOKEN}}', eventCallback: function (ev) {
+    if (ev && ev.name === 'checkout.completed') window.tbPurchase(ev.data, 'backer', 'https://turtlebox.studio/backer/thanks.html');
+  } });
   document.querySelectorAll('[data-paddle-buy]').forEach(function (b) {
     b.addEventListener('click', function (e) {
       e.preventDefault();
       Paddle.Checkout.open({
         items: [{ priceId: '{{PRICE_ID}}', quantity: 1 }],
-        settings: { displayMode: 'overlay', theme: 'light', successUrl: 'https://turtlebox.studio/backer/thanks.html' },
+        settings: { displayMode: 'overlay', theme: 'light' },
         customData: {{CUSTOM_DATA}}
       });
     });
