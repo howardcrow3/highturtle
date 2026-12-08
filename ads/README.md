@@ -14,6 +14,7 @@ Runs Backer's Google Search ads and copy experiments without day-to-day help, in
 | `ADS_DAILY_CAP` | Most the enabled campaigns may budget per day, in USD, e.g. `10` | nothing is created; anything running is paused |
 | `ADS_TOTAL_CAP` | Total spend for the test, e.g. `300`; reaching it pauses everything | anything running is paused |
 | `ADS_COUNTRIES` | Countries allowed, e.g. `US` | `US` |
+| `ADS_PHASE` | Spending phase, default `1`. Campaigns whose plan `phase` is higher are not created or launched (Phase 1: the core campaign only) | `1` |
 | `ADS_LIVE` | `on` lets the job change the account | report only ("dry run"); creation is only validated |
 
 Google can spend up to 2x a campaign's daily budget on a single day, but not more than about 30.4x the daily budget in a month,

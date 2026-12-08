@@ -34,6 +34,9 @@ class Plan(unittest.TestCase):
                 for v in PLAN["experiments"][g["experiment"]]["variants"]:
                     self.assertIn(v, PLAN["copy"])
 
+    def test_phase_one_fits_three_a_day(self):
+        self.assertLessEqual(sum(c["start_daily"] for c in PLAN["campaigns"] if c.get("phase", 1) == 1), 3)
+
     def test_start_budgets_fit_ten_a_day(self):
         self.assertLessEqual(sum(c["start_daily"] for c in PLAN["campaigns"]), 10)
 
