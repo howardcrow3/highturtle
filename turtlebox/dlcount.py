@@ -70,3 +70,23 @@ SRC_JS = ATTR_JS + """
 
 # For pages that open Paddle in place: the attribution tags as Paddle customData (needs ATTR_JS on the page).
 PADDLE_CUSTOM_DATA = "(function () { var a = window.tbAttr ? window.tbAttr() : {}; return { source: a.src || '', channel: a.ch || '', test: a.t || '', variant: a.v || '' }; })()"
+
+# GA4 purchase for the GTM container (and from there Google Ads), for pages that open Paddle in place. The same event
+# and format as the shared checkout page. Call window.tbPurchase(ev.data, app, successUrl) on checkout.completed: it
+# sends the event, then goes to successUrl once the event is sent or after 2 seconds, so Paddle must not redirect.
+PURCHASE_JS = """<script>
+(function () {
+  if (window.tbPurchase) return;
+  window.tbPurchase = function (d, app, url) {
+    d = d || {}; var t = d.totals || {}, gone = false;
+    var go = function () { if (url && !gone) { gone = true; location.href = url; } };
+    window.dataLayer = window.dataLayer || [];
+    dataLayer.push({ ecommerce: null });
+    dataLayer.push({ event: 'purchase', app: app || '', ecommerce: {
+      transaction_id: d.transaction_id || '', value: Number(t.total) || 0, currency: d.currency_code || 'USD',
+      items: (d.items || []).map(function (x) { return { item_id: x.price_id, item_name: (x.product && x.product.name) || app, price: Number(x.totals && x.totals.total) || 0, quantity: x.quantity || 1 }; })
+    }, eventCallback: go, eventTimeout: 2000 });
+    setTimeout(go, 2500);
+  };
+})();
+</script>"""
