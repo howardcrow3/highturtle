@@ -14,6 +14,7 @@ import { buildSnapshot, paddleClient, loadCatalog } from './collect.mjs';
 import { ga4SiteRows, ga4AttrRows } from './ga4.mjs';
 import { newsletterRows } from './newsletter.mjs';
 import { authUrl, exchangeCode } from './google.mjs';
+import { dashboardFile, pageResponse } from './pages.mjs';
 
 const env = process.env;
 const db = DynamoDBDocumentClient.from(new DynamoDBClient({}));
@@ -187,6 +188,14 @@ const verifyPage = (t) => html(200, `<!doctype html><meta charset="utf-8"><meta 
 
 export async function http(event) {
   const method = event.requestContext?.http?.method || 'GET';
+  // The dashboard pages themselves (/dashboard, /dashboard/, /dashboard/*): the page and its script only for people
+  // signed in with access, the sign-in page for everyone else.
+  if (/^\/dashboard(\/|$)/.test(event.rawPath || '')) {
+    if (method !== 'GET' && method !== 'HEAD') return json(405, { ok: false });
+    const who = await auth.sessionFrom(event.headers, event.cookies, { store, env });
+    const name = dashboardFile(event.rawPath, !!who);
+    return name ? pageResponse(name) : json(404, { ok: false, error: 'not_found' });
+  }
   const path = (event.rawPath || '/').replace(/^\/api\/dashboard/, '') || '/';
   const ctx = { store, env };
   // 400, not 403: highturtle.com's CloudFront turns origin 403s into its 404 page.
@@ -200,7 +209,7 @@ export async function http(event) {
   // https://highturtle.com/api/dashboard/google/callback).
   if (path === '/google/start' && method === 'GET') {
     const g = await googleCfg();
-    if (!g) return redirect('/dashboard/index.html?google=off');
+    if (!g) return redirect('/dashboard/?google=off');
     const { state, nonce, cookie } = await auth.startGoogle(ctx);
     return redirect(authUrl({ clientId: g.id, redirectUri: GOOGLE_REDIRECT(), state, nonce }), { 'set-cookie': cookie });
   }
@@ -214,23 +223,24 @@ export async function http(event) {
         exchange: ({ code, nonce }) => exchangeCode({ code, nonce, clientId: g.id, clientSecret: g.secret, redirectUri: GOOGLE_REDIRECT() }),
       }) : null;
     } catch (e) { console.log(JSON.stringify({ google: e.message })); }
-    if (s === 'denied') return redirect('/dashboard/index.html?denied=1');
-    return s ? redirect('/dashboard/index.html', { 'set-cookie': auth.setCookie(s) }) : redirect('/dashboard/index.html?link=expired');
+    if (s === 'denied') return redirect('/dashboard/?denied=1');
+    return s ? { ...redirect('/dashboard/'), cookies: auth.signInCookies(s) } : redirect('/dashboard/?link=expired');
   }
   // GET only shows a button: mail scanners that open links must not use up the one-time token.
   if (path === '/verify' && method === 'GET') return verifyPage(event.queryStringParameters?.t || '');
   if (path === '/verify' && method === 'POST') {
     const s = await auth.finishLogin(body(event).t, ctx);
-    return s ? redirect('/dashboard/index.html', { 'set-cookie': auth.setCookie(s) }) : redirect('/dashboard/index.html?link=expired');
+    return s ? { ...redirect('/dashboard/'), cookies: auth.signInCookies(s) } : redirect('/dashboard/?link=expired');
   }
 
-  const who = await auth.sessionOf(auth.cookieValue(event.headers, event.cookies), ctx);
+  const who = await auth.sessionFrom(event.headers, event.cookies, ctx);
   if (path === '/me') return json(200, who ? { signedIn: true, ...who } : { signedIn: false });
   if (!who) return json(401, { ok: false, error: 'signed_out' });
 
   if (path === '/logout' && method === 'POST') {
-    await store.del('sess#' + auth.sha(auth.cookieValue(event.headers, event.cookies)));
-    return json(200, { ok: true }, { 'set-cookie': auth.clearCookie() });
+    for (const raw of auth.cookiesNamed(auth.COOKIE, event.headers, event.cookies).slice(0, 4)) await store.del('sess#' + auth.sha(raw));
+    // Clears the cookie at both paths it has been set at (/api/dashboard before the pages moved behind sign-in).
+    return { ...json(200, { ok: true }), cookies: auth.clearCookies() };
   }
   if (path === '/data' && method === 'GET') {
     const item = await store.get('snapshot#latest');

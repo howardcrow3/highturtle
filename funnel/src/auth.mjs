@@ -72,16 +72,27 @@ export async function finishGoogle({ state, cookieState, code, store, env, excha
   return createSession(email, { store, now });
 }
 
-export function cookieNamed(name, headers, cookies) {
+// Every value sent under this name (a browser can hold one per path), in the order sent.
+export function cookiesNamed(name, headers, cookies) {
   const all = [...(cookies || []), ...String(headers?.cookie || '').split(';')];
+  const out = [];
   for (const c of all) {
     const [k, ...v] = c.trim().split('=');
-    if (k === name) return v.join('=');
+    if (k === name && !out.includes(v.join('='))) out.push(v.join('='));
+  }
+  return out;
+}
+export const cookieNamed = (name, headers, cookies) => cookiesNamed(name, headers, cookies)[0] ?? null;
+export const cookieValue = (headers, cookies) => cookieNamed(COOKIE, headers, cookies);
+
+// The first live session among the session cookies sent (an old cookie at Path=/api/dashboard can outlive its session).
+export async function sessionFrom(headers, cookies, ctx) {
+  for (const raw of cookiesNamed(COOKIE, headers, cookies).slice(0, 4)) {
+    const who = await sessionOf(raw, ctx);
+    if (who) return who;
   }
   return null;
 }
-
-export const cookieValue = (headers, cookies) => cookieNamed(COOKIE, headers, cookies);
 
 // Returns { email, role } for a live session whose person still has access, else null.
 export async function sessionOf(raw, { store, env, now = Date.now() }) {
@@ -92,8 +103,12 @@ export async function sessionOf(raw, { store, env, now = Date.now() }) {
   return role ? { email: s.email, role } : null;
 }
 
-export const setCookie = (v) => `${COOKIE}=${v}; Path=/api/dashboard; Max-Age=${SESSION_DAYS * 86400}; Secure; HttpOnly; SameSite=Lax`;
-export const clearCookie = () => `${COOKIE}=; Path=/api/dashboard; Max-Age=0; Secure; HttpOnly; SameSite=Lax`;
+// Path=/ so the browser sends it both to /api/dashboard/* and to the gated /dashboard pages.
+export const setCookie = (v) => `${COOKIE}=${v}; Path=/; Max-Age=${SESSION_DAYS * 86400}; Secure; HttpOnly; SameSite=Lax`;
+const LEGACY_PATH = '/api/dashboard';
+// On sign-in: the new cookie, and the old one at the API path removed so it can't shadow the new one.
+export const signInCookies = (v) => [setCookie(v), `${COOKIE}=; Path=${LEGACY_PATH}; Max-Age=0; Secure; HttpOnly; SameSite=Lax`];
+export const clearCookies = () => ['/', LEGACY_PATH].map((p) => `${COOKIE}=; Path=${p}; Max-Age=0; Secure; HttpOnly; SameSite=Lax`);
 
 export async function listPeople({ store, env }) {
   const people = owners(env).map((email) => ({ email, role: 'owner' }));

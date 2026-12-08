@@ -1,6 +1,6 @@
 # Funnel dashboard (private)
 
-https://highturtle.com/dashboard/index.html shows the whole path for every app in `turtlebox/apps.json`
+https://highturtle.com/dashboard/ shows the whole path for every app in `turtlebox/apps.json`
 (Backer, CeeVee, Golden, and any app added there later): site visits and ad clicks (Google Analytics 4, once it is
 set up), download button clicks, checkouts opened, details entered, paid orders, renewals, revenue and refunds
 (Paddle), active installs, trials, feature reach and install-week cohorts (anonymous in-app usage), and feedback.
@@ -60,9 +60,17 @@ Apple) joins by writing `ads#perf#<day>` items of the same shape with its own `c
 
 ## Access
 
+**What is protected, and where.** The dashboard pages are not on S3. CloudFront sends `/dashboard`, `/dashboard/*` and
+`/api/dashboard/*` to the function (`setup-cloudfront.sh`), which checks the session cookie on every request
+(`src/pages.mjs`): someone signed in with access gets the dashboard (`/dashboard` and `/dashboard/` both open it);
+anyone else gets the sign-in page (`dashboard/signin.html`), and the dashboard script answers 404. All data comes from
+`/api/dashboard/*`, which answers 401 without a live session. Nothing is hidden only by JavaScript. The page files live
+in the repo's `dashboard/` folder; the deploy copies them into the function (`src/site/`, not committed). The home
+page footer links to it as "Team sign-in".
+
 Sign-in is **Sign in with Google** (the same OAuth client as turtlebox.studio accounts, read from Secrets Manager
 `highturtle/billing`; its Authorized redirect URIs must include `https://highturtle.com/api/dashboard/google/callback`)
-or an emailed one-time link (15 minutes). Either way the email must have access; then an HttpOnly cookie lasts 30 days.
+or an emailed one-time link (15 minutes). Either way the email must have access; then an HttpOnly cookie (Path=/) lasts 30 days.
 
 - **Owners** come from the `DASHBOARD_ADMINS` repository secret (comma-separated emails), so no address is in this
   public repo. Owners are always admins. Change the secret, then run the "Funnel dashboard deploy" workflow.
@@ -71,6 +79,6 @@ or an emailed one-time link (15 minutes). Either way the email must have access;
 
 ## Deploy
 
-`.github/workflows/funnel-deploy.yml` runs on pushes to `funnel/**` or `turtlebox/apps.json`: unit tests, SAM deploy,
-CloudFront route, a first snapshot (log shows only ok/error per source, since the logs are public), and a
+`.github/workflows/funnel-deploy.yml` runs on pushes to `funnel/**`, `dashboard/**` or `turtlebox/apps.json`: unit
+tests, SAM deploy, CloudFront routes, a first snapshot (log shows only ok/error per source, since the logs are public), and a
 signed-out smoke test.

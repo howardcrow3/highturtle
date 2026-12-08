@@ -1,4 +1,5 @@
-// Private funnel dashboard. Data comes from /api/dashboard/* (sign-in by emailed link, HttpOnly cookie).
+// Private funnel dashboard, served only to people signed in (see funnel/src/pages.mjs). Data comes from
+// /api/dashboard/* (HttpOnly session cookie).
 (() => {
   const API = '/api/dashboard';
   const $ = (id) => document.getElementById(id);
@@ -16,15 +17,13 @@
     return { status: res.status, body };
   }
 
-  // ---------- sign in ----------
+  // ---------- session ----------
+  // Signed-out visitors are served the sign-in page instead of this one, so /me is signed in here unless the session
+  // ended a moment ago; then load the address again and the server shows the sign-in page.
   async function start() {
-    const q = new URLSearchParams(location.search);
-    if (q.get('link') === 'expired') $('signin-msg').textContent = 'That sign-in expired or was already used. Please try again.';
-    if (q.get('denied')) $('signin-msg').textContent = "That Google account doesn't have access. Sign in with the account an admin added, or ask an admin to add it.";
-    if (q.get('google') === 'off') $('signin-msg').textContent = 'Google sign-in is not set up yet. Use the email link below.';
     const r = await api('/me');
     me = r.body;
-    if (!me.signedIn) { $('signin').hidden = false; return; }
+    if (!me.signedIn) { location.replace('/dashboard/'); return; }
     $('who').textContent = me.email; $('who').hidden = false; $('logout').hidden = false;
     if (me.role === 'owner' || me.role === 'admin') $('access-btn').hidden = false;
     $('tabs').hidden = false;
@@ -32,21 +31,12 @@
     showTab();
   }
 
-  $('signin-form').addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const btn = e.submitter; btn.disabled = true;
-    const r = await api('/login', { method: 'POST', body: JSON.stringify({ email: $('email').value }) });
-    btn.disabled = false;
-    $('signin-msg').textContent = r.status === 202
-      ? 'If that email has access, a sign-in link is on its way. It works once, for 15 minutes.'
-      : 'Please enter a valid email address.';
-  });
-  $('logout').addEventListener('click', async () => { await api('/logout', { method: 'POST' }); location.href = '/dashboard/index.html'; });
+  $('logout').addEventListener('click', async () => { await api('/logout', { method: 'POST' }); location.replace('/dashboard/'); });
 
   // ---------- data ----------
   async function load() {
     const r = await api('/data');
-    if (r.status === 401) { location.reload(); return; }
+    if (r.status === 401) { location.replace('/dashboard/'); return; }
     snap = r.body;
     $('app').hidden = false;
     if (snap.empty) { $('updated').textContent = 'No data yet. Press Refresh data.'; return; }
@@ -147,7 +137,7 @@
     $('fb-table').innerHTML = '<p class="dash-empty">Loading…</p>';
     const r = await api('/feedback?app=all&days=all');
     fbLoading = false;
-    if (r.status === 401) { location.reload(); return; }
+    if (r.status === 401) { location.replace('/dashboard/'); return; }
     if (r.status !== 200) { $('fb-table').innerHTML = '<p class="dash-empty">Could not load feedback. Try Reload.</p>'; return; }
     fbItems = r.body.items || []; fbTruncated = !!r.body.truncated;
     const sel = $('fb-app'); const keep = sel.value || 'all';
@@ -282,7 +272,7 @@
     $('nl-table').innerHTML = '<p class="dash-empty">Loading…</p>';
     const r = await api('/newsletter');
     nlLoading = false;
-    if (r.status === 401) { location.reload(); return; }
+    if (r.status === 401) { location.replace('/dashboard/'); return; }
     if (r.status !== 200) { $('nl-table').innerHTML = '<p class="dash-empty">Could not load the list. Try Reload.</p>'; return; }
     nlItems = r.body.items || [];
     const sel = $('nl-source'); const keep = sel.value;
