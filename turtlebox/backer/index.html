@@ -467,11 +467,11 @@
     var q = location.search, r = document.referrer || '', m = param('utm_medium'), h = host(), src, ch;
     if (/[?&](gclid|gbraid|wbraid|msclkid|fbclid|rdt_cid)=/.test(q) || /^(cpc|ppc|paid|display|paidsocial)$/i.test(m)) src = 'ad';
     else if (/^(social|community|forum|referral)$/i.test(m) || /reddit\.|news\.ycombinator|facebook\.|twitter\.|x\.com|t\.co\/|linkedin\.|youtube\.|discord|mastodon|bsky\./.test(r)) src = 'community';
-    else if (!r || r.indexOf(location.origin) === 0 || /turtlebox\.studio|backer\.live|highturtle\./.test(r)) src = m ? 'other' : 'direct';
+    else if (!r || r.indexOf(location.origin) === 0 || /turtlebox\.studio|backer\.live|ceevee\.jobs|highturtle\./.test(r)) src = m ? 'other' : 'direct';
     else src = 'other';
     ch = param('utm_source');
     if (!ch) ch = /[?&](gclid|gbraid|wbraid)=/.test(q) ? 'google' : /[?&]msclkid=/.test(q) ? 'bing' : /[?&]fbclid=/.test(q) ? 'facebook' : /[?&]rdt_cid=/.test(q) ? 'reddit' : '';
-    if (!ch && h && !/(^|\.)(turtlebox\.studio|backer\.live|highturtle\.(com|ai))$/.test(h)) ch = h.replace(/^(old|new|m|l|lm)\./, '').replace(/\.(com|org|net|io|co|studio|live|ai)$/, '').replace(/^t$/, 'twitter').replace(/^news\.ycombinator$/, 'hackernews');
+    if (!ch && h && !/(^|\.)(turtlebox\.studio|backer\.live|ceevee\.jobs|highturtle\.(com|ai))$/.test(h)) ch = h.replace(/^(old|new|m|l|lm)\./, '').replace(/\.(com|org|net|io|co|studio|live|ai)$/, '').replace(/^t$/, 'twitter').replace(/^news\.ycombinator$/, 'hackernews');
     return { src: src, ch: tag(ch || 'direct'), t: tag(param('utm_campaign')), v: tag(param('utm_content')) };
   };
   /* The same tags as query parameters, for links to /api/dl and the shared checkout page. */

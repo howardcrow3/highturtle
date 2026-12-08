@@ -108,6 +108,12 @@ def products(site):
 <p>Backer is a desktop app for Mac and Windows that backs up photos, videos and other folders to a NAS or shared folder you own. It is made by Turtlebox. The <a href="/">Backer page</a> says what it does, what it costs and what is included. We do not sell consulting or other services.</p>
 <p><strong>Backer licenses.</strong> Backer is free to try for 14 days. A purchase gives you a license key, sent by email and shown on your order confirmation, that unlocks Backer on two computers and covers all 1.x versions. The license is personal, non-exclusive and non-transferable. You may not share your key publicly, resell it, or try to get around the license check.</p>
 <p><strong>Your data and backups.</strong> Backer copies files you choose to storage you own. It never deletes files on your NAS without asking, but no backup tool can rule out every failure, so keep more than one copy of anything you cannot replace and use Verify to check your backups."""
+    if site == "ceevee":
+        return f"""<h2>3. What you buy</h2>
+<p>CeeVee is a desktop app for Mac and Windows for running a job search: it finds and scores jobs, drafts resumes and cover letters, fills in applications for you to check, and tracks replies. It is made by Turtlebox. The <a href="/">CeeVee page</a> says what it does, what it costs and what is included. We do not sell consulting, recruiting or other services.</p>
+<p><strong>CeeVee licenses.</strong> CeeVee is free to try for 14 days. A purchase gives you a license key, sent by email, that unlocks CeeVee on two computers and covers all 1.x versions. The license is personal, non-exclusive and non-transferable. You may not share your key publicly, resell it, or try to get around the license check. After the trial without a license, CeeVee is read-only: you can still view and export your data.</p>
+<p><strong>Turtle AI add-on.</strong> Turtle AI is an optional subscription on top of the CeeVee purchase, billed monthly or yearly until you cancel. It gives a monthly allowance of credits for cloud AI; unused credits do not carry over. You can cancel at any time from your Paddle receipt or by writing to us, and it ends at the close of the period you have paid for.</p>
+<p><strong>Your applications.</strong> You decide what CeeVee sends in your name, and you are responsible for it and for following each job site's rules. CeeVee does not promise you a job or an interview. The <a href="/app-terms.html">CeeVee terms of use</a> cover the app itself."""
     if site == "highturtle":
         return f"""<h2>3. Our companies and their products</h2>
 <p>High Turtle LLC is a holding company. It owns and operates AI companies that trade under their own names, such as <a href="https://turtlebox.studio">Turtlebox</a>. Nothing is sold on highturtle.com. Each company sells its products on its own website, and the terms, refund policy and prices on that website apply to those products. High Turtle does not sell consulting or other services.</p>
@@ -182,7 +188,8 @@ def terms(site):
 
 def refund(site):
     s = SITES[site]
-    key = " If you bought Backer, its license key stops working after the refund." if site in ("turtlebox", "backer") else ""
+    key = (" If you bought Backer, its license key stops working after the refund." if site in ("turtlebox", "backer") else
+           " Your CeeVee license key stops working after the refund." if site == "ceevee" else "")
     return f"""<h1>Refund policy</h1>
 <p class="updated">Last updated {CFG["effective_date"]}</p>
 
@@ -204,7 +211,7 @@ def privacy(site):
     return f"""<h1>Privacy notice</h1>
 <p class="updated">Last updated {CFG["effective_date"]}</p>
 
-<p>This notice covers highturtle.com, turtlebox.studio, backer.live, and the High Turtle and Turtlebox products, including the Backer app. We collect as little as we can.</p>
+<p>This notice covers highturtle.com, turtlebox.studio, backer.live, ceevee.jobs, and the High Turtle and Turtlebox products, including the Backer app. The CeeVee app also has a notice of its own that says what it keeps on your computer and sends. We collect as little as we can.</p>
 
 <h2>Who is responsible</h2>
 <p>{v("legal_name")}, trading as High Turtle and Turtlebox, of {v("address")}, is the controller of your personal data. Privacy questions and requests: <a href="mailto:{CFG["highturtle_email"]}">{CFG["highturtle_email"]}</a> or <a href="mailto:{CFG["turtlebox_email"]}">{CFG["turtlebox_email"]}</a>.</p>
@@ -214,19 +221,19 @@ def privacy(site):
 <li><strong>Email list.</strong> Your email address and when you confirmed it, so we can send news about High Turtle and Turtlebox releases. Legal basis: your consent. Buying an app does not put you on the list. As a buyer you can join only by ticking the box at checkout (it starts unticked) or by pressing "Yes, send me product news" on the page linked from your license email; we then note that you joined through a purchase and which app it was. Kept until you unsubscribe. A signup you never confirm is deleted after 48 hours. After you unsubscribe, your address stays on a suppression list only so we never email you again.</li>
 <li><strong>App downloads.</strong> Your email address and the app you asked for, so we can email you a download link. Asking for a download also adds you to the email list, as the form says. Legal basis: your consent.</li>
 <li><strong>Purchases.</strong> Paddle, our Merchant of Record, collects your name, email, billing address, country and payment details at checkout and shares the order details with us (name, email, country, what you bought, your license key, and whether you ticked the box to get our news). We use them to deliver your purchase, give support and keep business records. Legal basis: to perform our contract with you, and our legal obligations for tax and accounting. Kept for as long as tax and accounting law requires. We never see your full card details. If you reach the checkout from one of our ads, posts or links, the order also carries that link's campaign tags (the source, campaign and ad or post it names, never anything about you), so we can count which of them lead to purchases.</li>
-<li><strong>Issue reports.</strong> What you type into the Backer report form: a summary, details, your computer type, Backer version, NAS model, and your email if you add one so we can reply. We use it to fix problems and answer you. Legal basis: our legitimate interest in supporting and improving our products. Stored in our own database at Amazon Web Services. Kept while the issue is open and for up to 2 years after, so we can spot repeat problems.</li>
+<li><strong>Issue reports.</strong> What you type into the Backer or CeeVee report form: a summary, details, your computer type, the app version, for Backer your NAS model, and your email if you add one so we can reply. We use it to fix problems and answer you. Legal basis: our legitimate interest in supporting and improving our products. Stored in our own database at Amazon Web Services. Kept while the issue is open and for up to 2 years after, so we can spot repeat problems.</li>
 <li><strong>Emails you send us.</strong> Your message and address, to answer you. Legal basis: our legitimate interest in replying. Kept for up to 2 years after the conversation ends.</li>
 <li><strong>The Backer app.</strong> Backer checks our server for updates. Like any web request, this sends your IP address and the app's version. Backer sends no telemetry, and your files and backups never leave your computer and NAS.</li>
 <li><strong>Your account.</strong> If you sign in on turtlebox.studio with Google, Google tells us your email address, name and profile picture. We use them to show your orders and license keys and let you manage billing. Legal basis: to perform our contract with you. They are kept only in a sign-in cookie on your device, which expires after 7 days or when you sign out.</li>
-<li id="website"><strong>Website visits.</strong> highturtle.com uses no analytics or tracking scripts. Download buttons on turtlebox.studio and backer.live go through our own counter, which adds one to a daily total per app, operating system and campaign tag, and stores no IP address, email or identifier. Our hosting provider handles your IP address to deliver pages and may keep short-lived logs for security.</li>
-<li><strong>Analytics and ad measurement on turtlebox.studio and backer.live.</strong> turtlebox.studio and backer.live use Google Analytics to count visits, app downloads and purchases, and Google Ads to see which of our ads lead to them. Google receives your IP address, browser and device type, the pages you view, where you came from, the ad you clicked if you came from one, and for a purchase the order number, app and amount (not your name, email or payment details). These tools set cookies. In the EEA, the UK and Switzerland they set no cookies and identify no one until you choose Accept in the cookie banner; everywhere else they are on unless you choose Reject under "Cookie choices" at the bottom of any turtlebox.studio or backer.live page. We do not use remarketing or ad personalization. Legal basis: your consent where the law requires it, otherwise our legitimate interest in knowing whether our website and ads work. Google Analytics keeps this data for up to 14 months.</li>
+<li id="website"><strong>Website visits.</strong> highturtle.com uses no analytics or tracking scripts. Download buttons on turtlebox.studio, backer.live and ceevee.jobs go through our own counter, which adds one to a daily total per app, operating system and campaign tag, and stores no IP address, email or identifier. Our hosting provider handles your IP address to deliver pages and may keep short-lived logs for security.</li>
+<li><strong>Analytics and ad measurement on turtlebox.studio, backer.live and ceevee.jobs.</strong> turtlebox.studio, backer.live and ceevee.jobs use Google Analytics to count visits, app downloads and purchases, and Google Ads to see which of our ads lead to them. Google receives your IP address, browser and device type, the pages you view, where you came from, the ad you clicked if you came from one, and for a purchase the order number, app and amount (not your name, email or payment details). These tools set cookies. In the EEA, the UK and Switzerland they set no cookies and identify no one until you choose Accept in the cookie banner; everywhere else they are on unless you choose Reject under "Cookie choices" at the bottom of any turtlebox.studio, backer.live or ceevee.jobs page. We do not use remarketing or ad personalization. Legal basis: your consent where the law requires it, otherwise our legitimate interest in knowing whether our website and ads work. Google Analytics keeps this data for up to 14 months.</li>
 </ul>
 
 <h2>Who we share it with</h2>
 <p>We do not sell or rent your personal data. We share it only with:</p>
 <ul>
 <li><strong>Paddle.com</strong>, our online reseller and Merchant of Record, which processes orders, payments, taxes and refunds. Paddle uses your data as described in <a href="{PADDLE_PRIVACY}">its privacy notice</a>.</li>
-<li><strong>Google</strong>, if you choose to sign in with Google, which confirms who you are, and for Google Analytics and Google Ads on turtlebox.studio and backer.live as described above, under <a href="https://policies.google.com/privacy">its privacy policy</a> and <a href="https://policies.google.com/technologies/partner-sites">how Google uses information from sites that use its services</a>.</li>
+<li><strong>Google</strong>, if you choose to sign in with Google, which confirms who you are, and for Google Analytics and Google Ads on turtlebox.studio, backer.live and ceevee.jobs as described above, under <a href="https://policies.google.com/privacy">its privacy policy</a> and <a href="https://policies.google.com/technologies/partner-sites">how Google uses information from sites that use its services</a>.</li>
 <li><strong>Service providers</strong> that run things for us: Amazon Web Services (hosting, email sending and storage, including issue reports and feedback, in the United States) and MXroute (our email inbox).</li>
 <li><strong>Professional advisers</strong>, such as accountants and lawyers, when needed.</li>
 <li><strong>Authorities</strong>, when the law requires it.</li>
@@ -242,7 +249,7 @@ def privacy(site):
 <p>We protect your data with encryption in transit, access controls and providers with strong security practices, and we keep only what we need.</p>
 
 <h2>Cookies</h2>
-<p>highturtle.com sets no cookies. On turtlebox.studio and backer.live, Google Analytics and Google Ads set cookies (such as _ga and _gcl_aw) to count visits and measure our ads, as described above; in the EEA, the UK and Switzerland only after you accept. Your choice is kept in your browser's storage so we don't ask again. Signing in to your Turtlebox account sets one strictly necessary cookie that keeps you signed in for up to 7 days; signing out removes it. Paddle's checkout may use cookies it needs to process your payment safely; those are covered by Paddle's privacy notice.</p>
+<p>highturtle.com sets no cookies. On turtlebox.studio, backer.live and ceevee.jobs, Google Analytics and Google Ads set cookies (such as _ga and _gcl_aw) to count visits and measure our ads, as described above; in the EEA, the UK and Switzerland only after you accept. Your choice is kept in your browser's storage so we don't ask again. Signing in to your Turtlebox account sets one strictly necessary cookie that keeps you signed in for up to 7 days; signing out removes it. Paddle's checkout may use cookies it needs to process your payment safely; those are covered by Paddle's privacy notice.</p>
 
 <h2>Children</h2>
 <p>Our products are not meant for children under 16, and we do not knowingly collect their data.</p>
@@ -255,6 +262,8 @@ def contact(site):
     s = SITES[site]
     extra = ('<p>Problem with Backer? You can also <a href="/report.html">report an issue</a>, or read <a href="/support.html">Backer support</a>.</p>'
              if site == "backer" else
+             '<p>Problem with CeeVee? You can also <a href="/report.html">report an issue</a>, or read <a href="/support.html">CeeVee support</a>.</p>'
+             if site == "ceevee" else
              '<p>Problem with Backer? You can also <a href="/backer/report.html">report an issue</a>.</p>'
              if site == "turtlebox" else
              f'<p>Questions about a Turtlebox app or order: email {email("turtlebox")}.</p>')

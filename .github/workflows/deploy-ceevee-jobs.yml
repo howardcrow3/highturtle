@@ -1,0 +1,81 @@
+name: Deploy ceevee.jobs
+
+# Builds CeeVee's own site (ceeveejobs/build.py) and publishes it to ceevee.jobs. Runs on every change to main that
+# touches the site or the text it shares with turtlebox.studio/ceevee/, and can be run by hand.
+# Before uploading it runs infra/setup-ceevee-jobs.sh, which creates the certificate, bucket, CloudFront distribution
+# and DNS records the first time and changes nothing after that. Uses the AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY
+# secrets, like deploy-backer-live.yml.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "ceeveejobs/**"
+      - "backerlive/site.css"
+      - "backerlive/build.py"
+      - "backer/backer.css"
+      - "legal/**"
+      - "turtlebox/build.py"
+      - "turtlebox/apps.json"
+      - "turtlebox/motion.py"
+      - "turtlebox/brandmarks.py"
+      - "turtlebox/gtag.py"
+      - "turtlebox/assets/**"
+      - "turtlebox/design-system/ui/**"
+      - "turtlebox/design-system/compat.css"
+      - "infra/setup-ceevee-jobs.sh"
+      - ".github/workflows/deploy-ceevee-jobs.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-ceevee-jobs
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: us-east-1
+      - name: Hosting (creates what is missing, otherwise changes nothing)
+        run: |
+          set -o pipefail
+          bash infra/setup-ceevee-jobs.sh 2>&1 | tee -a /tmp/log.txt
+      - name: Build the site
+        run: python3 ceeveejobs/build.py
+      - name: Upload assets
+        run: |
+          set -o pipefail
+          aws s3 sync ceeveejobs/site/assets "s3://ceevee.jobs/assets" --region us-east-2 --delete --only-show-errors \
+            --cache-control "public, max-age=3600, must-revalidate" 2>&1 | tee -a /tmp/log.txt
+      - name: Upload pages and root files (always revalidated)
+        run: |
+          set -o pipefail
+          aws s3 sync ceeveejobs/site "s3://ceevee.jobs" --region us-east-2 --delete --only-show-errors --exclude "assets/*" \
+            --cache-control "no-cache" 2>&1 | tee -a /tmp/log.txt
+      - name: Clear the CloudFront cache
+        run: |
+          set -o pipefail
+          aws cloudfront create-invalidation --distribution-id "$DIST_ID" --paths "/*" 2>&1 >/dev/null | tee -a /tmp/log.txt
+      - name: Smoke test
+        run: |
+          sleep 20
+          for u in https://ceevee.jobs/ https://www.ceevee.jobs/ https://ceevee.jobs/support.html https://ceevee.jobs/terms.html \
+                   https://ceevee.jobs/refund.html https://ceevee.jobs/privacy.html https://ceevee.jobs/contact.html \
+                   https://ceevee.jobs/assets/styles.css https://ceevee.jobs/nope; do
+            echo "$(curl -s -o /dev/null -w '%{http_code}' "$u") $u"
+          done
+          echo "::notice title=smoke test::$(for u in https://ceevee.jobs/ https://www.ceevee.jobs/ https://ceevee.jobs/nope; do printf '%s %s; ' "$(curl -s -o /dev/null -w '%{http_code}' "$u")" "$u"; done)"
+      - name: Show the end of the log as an annotation (readable without the Actions log)
+        if: failure()
+        run: |
+          touch /tmp/log.txt
+          echo "::error title=deploy log::$(tail -30 /tmp/log.txt | sed -e 's/%/%25/g' | sed -e ':a;N;$!ba;s/\n/%0A/g')"

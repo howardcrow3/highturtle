@@ -50,6 +50,15 @@ test('a request from an allowed website origin is accepted without a signature',
   assert.equal(items[0].source, 'web');
 });
 
+test('ceevee.jobs can file a CeeVee issue report', async () => {
+  const { app, items } = setup();
+  const res = await app(post({ app: 'ceevee', category: 'issue', subject: 'No jobs after the first search', message: 'What happened: empty list.', platform: 'Windows' },
+    { origin: 'https://ceevee.jobs' }));
+  assert.equal(res.statusCode, 201);
+  assert.equal(items[0].app, 'ceevee');
+  assert.equal(items[0].source, 'web');
+});
+
 test('backer.live can file an issue report with a subject', async () => {
   const { app, items } = setup();
   const res = await app(post({ app: 'backer', category: 'issue', subject: 'Backup stops at 40%', message: 'What happened: it stops.', platform: 'macOS', appVersion: '0.9.6' },
