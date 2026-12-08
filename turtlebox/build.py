@@ -230,12 +230,19 @@ APP_PAGES = {
                 ("Your profile from your resume", "Upload a PDF, Word, text or Markdown resume, or your LinkedIn profile PDF or data export. CeeVee builds your profile and shows what it found before saving anything."),
                 ("Optional Google sign-in", "Signing in with Google lets CeeVee read recruiter and employer replies in Gmail. It is read-only: it cannot send, change or delete anything, and you can use another mailbox instead."),
             ]),
+            ("Chat first", [
+                ("CeeVee opens to a chat", "Ask about your jobs and applications and the AI answers from what CeeVee has found. It can also act: ask it to add a job type, switch one off or watch a company, and it tells you what it changed. An Ask CeeVee button opens the same chat beside Jobs or Applications, and it knows which job you have open."),
+                ("Add anything by chatting", "Say “product manager jobs in Denver or remote, at least 120k” or “I applied to Acme as a product manager” and the form fills in beside the chat. Fix anything in the chat or by typing in the form, and the two stay in step. Nothing is saved until you press Create or Save."),
+                ("Add a job from a link", "Paste a link to any job posting. CeeVee reads it, fills in the company, title, place and pay, and can write a cover letter and tailored resume and open the application form for you to check and submit."),
+            ]),
             ("Finding jobs", [
                 ("Job types", "Each job type is a saved search with titles, keywords and places. Switch them on and off, add rules such as remote only or a lowest yearly pay, or ask the chat to add one."),
                 ("Explained matches", "CeeVee scores every job as Strong, Possible or Skip and says why in one sentence. A job that breaks a hard rule is always Skip."),
+                ("Companies you care about", "Add a company by name or by pasting its careers link, and CeeVee finds its Greenhouse, Lever, Ashby or Workday job board. Their jobs are marked Watching and listed first at the same match. The built-in list of well-known companies is optional."),
+                ("When each job was found", "Jobs show a Found date, and you can sort by best fit or newest found, or show only jobs found today, this week or this month."),
                 ("Searches while you are away", "CeeVee searches the job boards of the companies you follow and tells you from the menu bar or system tray when something new turns up. A first search works right away, because it also looks at about 30 well-known companies."),
                 ("Jobs found in your email", "CeeVee notices job updates and recruiter messages in your mail, starts tracking those jobs for you to keep or dismiss, and follows the company of any job you keep."),
-                ("Quick to scan", "A compact list with a detail panel, filters by job type, and keyboard shortcuts. Dismiss several jobs at once."),
+                ("Quick to scan", "A compact list with a detail panel, filters by job type, and keyboard shortcuts. Dismiss several jobs at once. Applications are a board with a column for each stage: drag a card to move it."),
             ]),
             ("Applying", [
                 ("A tailored resume for each job", "CeeVee lists what the job asks for, shows where you match and where you don't, and drafts a resume and cover letter. Changes are highlighted, anything it could not find in your profile or the posting is flagged, and it never invents experience."),
@@ -258,7 +265,9 @@ APP_PAGES = {
             ("Your AI, your choice", [
                 ("The AI runs on your computer", "A one-time model download of about 2.5 GB. There is no AI account or key, and your resume never leaves your computer."),
                 ("Optional Turtle AI", "An optional add-on that writes stronger resumes and cover letters in seconds. You choose which features use it, see what is sent before it is, can hide your phone number and home address, and CeeVee falls back to your computer if the cloud is busy or out of credits."),
-                ("Yours to keep", "Export everything, or delete everything, any time."),
+                ("Yours to keep", "Export everything, or delete everything, any time. CeeVee also backs up your data on a schedule you choose, to a folder you pick, and catches up if your computer was off."),
+                ("Downloads in one place", "A Downloads button shows progress, size, speed and time left for the AI model, with pause, cancel and retry."),
+                ("Works with your other AI apps (coming in the next update)", "Optional and off by default. Let Claude Desktop, Claude Code or another AI app on your computer read your jobs, applications, companies, documents and profile through a connection that needs a secret and never leaves your computer. An AI app can only ask for changes, such as adding a job or running a search, and each request waits for your approval in CeeVee."),
             ]),
         ],
         "facts": [
@@ -266,7 +275,7 @@ APP_PAGES = {
             ("Trial", "14 days with every feature. After that, CeeVee turns read-only until you add a license: you can still view and export everything."),
             ("Computers", "Windows 11 (64-bit) or a Mac with Apple silicon running macOS 13 or newer."),
             ("AI model", "A one-time download of about 2.5 GB that runs on your computer. You need about 3 GB of free space."),
-            ("What goes over the internet", "License and update checks, the one-time model download, and the mailbox and job sites you choose to connect. If you turn on Turtle AI, only what a request needs, usually your resume and the job listing."),
+            ("What goes over the internet", "License and update checks, the one-time model download, and the mailbox and job sites you choose to connect. If you turn on Turtle AI, only what a request needs, usually your resume and the job listing. Once a day, one anonymous summary of which features were used (counts only, no text and no identifier)."),
         ],
         "help": "/ceevee/help/",
         # No CeeVee release is published yet. Its release workflow puts stable copies at these addresses; set
@@ -284,15 +293,19 @@ APP_PAGES = {
                 ("Statements in, books out", "Import CSV, OFX or text PDF statements one at a time, a whole folder at once, or from a folder Golden watches. Each import is checked against the closing balance the statement prints."),
                 ("Counted once, never twice", "Import the same month as CSV and OFX, or a statement that overlaps the last one, and each line still counts once. Transfers between your accounts, card payments, refunds and trades inside an investment account are never counted as spending or income."),
                 ("Categories that learn", "Fix a category once and Golden remembers that merchant. The built-in model suggests categories for lines it hasn't seen."),
+                ("Splits, notes and tags", "Split one purchase across categories, add a note or tag to any line, and fix many lines at once in the list or on a board. A refund is paired with its purchase and marked Refunded."),
                 ("Ask in plain words", "Ask “what did we spend on groceries last quarter?” and get an answer taken only from your own books."),
                 ("Month close", "Check a finished month, read a short summary, and lock it so nothing changes by accident. Reopen it if you need to."),
                 ("Paystubs and withholding", "Paste a paystub to add pay to the plan, and check whether enough tax is being taken out of each paycheck."),
+                ("Social Security and investments", "Open your Social Security Statement and Golden sets that person's benefit from it. Import a broker's positions file, or type in holdings by hand."),
             ]),
             ("Spending and saving", [
-                ("Where the money goes", "Budgets, cash flow by week, month, quarter or year, and a flow chart of money in and out with a slider for each year."),
-                ("What repeats", "Golden finds your subscriptions, bills and paychecks, adds up what they cost in a year, and shows when the next one is due."),
-                ("What stands out", "Plain-language notes on last month: what went up, what went down, and anything unusual."),
-                ("Debts and goals", "Compare paying debts off by highest rate or smallest balance, see what extra money saves, and track savings goals against their dates."),
+                ("Where the money goes", "Cash flow by week, month, quarter or year, and a flow chart of money in and out with a slider for each year."),
+                ("Budgets that roll over", "A monthly budget for each category, with unspent money carried into next month and what's left to assign from the income you expect. Export the budget as a spreadsheet."),
+                ("Safe to spend", "How much is safe to spend today, a bills calendar, and every dated paycheck and bill for the next 13 weeks."),
+                ("What repeats", "Golden finds your subscriptions, bills and paychecks, adds up what they cost in a year, shows when the next one is due, and keeps a list of the ones you mean to cancel."),
+                ("What stands out", "Plain-language notes on last month: what went up, what went down, and anything unusual. Keep watch lists for the categories and merchants you want to keep an eye on."),
+                ("Debts and goals", "Compare paying debts off by highest rate or smallest balance, see what extra money saves, see what a mortgage offset account saves in interest, and track savings goals against their dates."),
                 ("Net worth over time", "Everything you own and owe, a month-end history, and a 12-month forecast of where you're headed."),
             ]),
             ("Personal and business", [
@@ -304,10 +317,10 @@ APP_PAGES = {
             ]),
             ("Your retirement", [
                 ("When you could retire", "The earliest age that meets the success target you choose, for each of you, with milestones such as your FI number, Coast FI, Social Security, Medicare and required withdrawals."),
-                ("The chance it lasts", "Thousands of market paths drawn from historical returns, with a fan chart of good and rough outcomes. Backtest the plan against real past markets."),
+                ("The chance it lasts", "Thousands of market paths drawn from historical returns, with a fan chart of good and rough outcomes. Backtest the plan against real past markets and compare stock mixes side by side."),
                 ("Safe spending", "The most you can spend each year at the comfort level you pick, with spending rules and the order to draw from your accounts."),
                 ("Progress against the plan", "See how your real net worth is tracking against what the plan expected, with check-ins along the way."),
-                ("A score for your plan", "A checklist of what's missing and warnings where the plan may be less accurate than it looks."),
+                ("A score for your plan", "A checklist of what's missing and warnings where the plan may be less accurate than it looks. Golden lets you know with a notification when something new needs a look."),
             ]),
             ("Taxes", [
                 ("Federal, state and local income tax", "Every state, with its own rules for pensions, military retired pay, Social Security and extra deductions at 65, plus city and county taxes such as every Maryland and Indiana county, New York City and Yonkers."),
@@ -316,6 +329,7 @@ APP_PAGES = {
                 ("Medicare and required withdrawals", "Medicare premiums with the two-year income lookback, required minimum distributions, and giving straight from an IRA."),
                 ("Gains and subsidies", "How much gain you can take at 0% tax, and where the health insurance subsidy cliff sits."),
                 ("Self-employed", "Self-employment tax, the QBI deduction, and how much you can put in a Solo 401(k) or SEP IRA."),
+                ("Stock pay", "Calculators for RSU vests and ESPP purchases."),
             ]),
             ("Big decisions", [
                 ("Ask “what if”", "Type “what if we both retire at 62” and see the plan with and without the change. Save scenarios and compare up to three."),
@@ -324,13 +338,21 @@ APP_PAGES = {
                 ("Health care", "Estimates for health care and long-term care costs that you can adjust, with long-term care prices for your state."),
                 ("Investments and estate", "A check-up of your mix, fees and concentration, plus estate tax, the inherited IRA ten-year rule, early-withdrawal plans and donor-advised fund bunching."),
             ]),
+            ("Your AI, your choice", [
+                ("AI that stays home", "The built-in AI model runs on your computer. It suggests categories, names and files your statements, explains plan results and answers your what-if questions, and an activity log shows what it did."),
+                ("Optional Turtle AI", "A faster cloud model, offered as an add-on and used only after you choose it. If the cloud isn't available, Golden goes back to the model on your computer."),
+                ("Works with your AI assistant", "Turn on assistant access and Claude Desktop, or any assistant app that supports MCP, can look at your books and plan, try a what-if and check your tax estimate, all read from Golden on your computer. One click adds Golden to Claude Desktop. Access is off until you turn it on, every request is logged, and the Privacy page shows that your assistant app can now send what it reads to its own service."),
+                ("Suggestions you approve", "Let an assistant suggest changes too, and it can propose a category, a note, a budget, a goal, a scenario or a subscription to cancel. Nothing changes until you press Approve in Golden."),
+            ]),
             ("Your data", [
-                ("Encrypted on your computer", "The database is encrypted, with the key in your computer's keychain. Private by default: a Privacy page lists every outside service and what it would send, and nothing leaves your computer unless you turn it on."),
+                ("Encrypted on your computer", "The database is encrypted, with the key in your computer's keychain. Private mode is the default: a Privacy page lists every outside service and what it would send, and your statements and plan stay on your computer unless you turn something on. Delete everything in one step whenever you like."),
+                ("Scheduled backups", "Encrypted backups of your database on a schedule, every Sunday at 2 AM unless you pick another time, keeping the last 10 in the folder you choose. Settings shows when the last one ran and whether it worked. Export a full backup to move to another computer and restore it there."),
+                ("Excel workbook", "Save a formatted Excel workbook of your household: accounts, transactions, spending by category, mine, yours and ours, budgets, the plan, the projection and your scenarios. Transactions also export as CSV."),
+                ("Mine, yours and ours", "Every account, line and split part belongs to one of you or to both, and each person's pensions, employer match and HSA count in the plan."),
                 ("A document vault that reads", "Keep tax forms, statements and receipts in the encrypted vault, including scans and phone photos. Golden reads them with your computer's own text recognition, so nothing is sent anywhere, and matches each receipt to the charge it paid for, tip included."),
                 ("Hide amounts", "One click hides dollar amounts when you share your screen."),
                 ("Reports and plan files", "Save a printable plan report with CSV and JSON data, or share your plan as a file."),
-                ("AI that stays home", "The built-in AI model runs on your computer. Turtle AI, a faster cloud model, is an optional add-on used only after you choose it. AI assistants you connect get read-only access, so they can look at your plan but never change it."),
-                ("Two people, one plan", "Every account and income belongs to one of you or to both, including pensions, employer match and HSA."),
+                ("Updates you control", "Golden tells you when a new version is ready. Nothing installs until you press Install, and each update is checked against our signature first."),
             ]),
         ],
         "facts": [
@@ -339,7 +361,7 @@ APP_PAGES = {
             ("Trial", "14 days with every feature, no account and no card."),
             ("Computers", "A Mac with Apple silicon running macOS 13 or newer, or Windows 10 or 11 (64-bit)."),
             ("Where it works", "United States households. Five states' income tax (AR, MD, MN, NY and VT) is approximate for now."),
-            ("What goes over the internet", "Update and license checks only, unless you turn on something that needs more, such as Turtle AI. Your statements and plan never leave your computer on their own."),
+            ("What goes over the internet", "Update and license checks, and anonymous counts of which features are used (never amounts, names, files or anything you type). Anything more, such as Turtle AI or a backup folder in cloud storage, only after you turn it on. Your statements and plan never leave your computer on their own."),
             ("Before you rely on it", "Golden is an educational planning tool, not tax, legal or investment advice. You accept its terms when you first open it."),
         ],
         "help": "",
@@ -349,7 +371,7 @@ APP_PAGES = {
                   "mac_url": "https://github.com/howardcrow3/golden/releases/tag/nightly", "win_url": "https://github.com/howardcrow3/golden/releases/tag/nightly",
                   "mac_file": "Golden for Mac (.dmg)", "win_file": "Golden for Windows (setup .exe)",
                   "github": "howardcrow3/golden@nightly",
-                  "note": "This is the latest build of Golden, updated as we work on it."},
+                  "note": "This is the latest build of Golden, updated as we work on it. Once it's installed, Golden offers each new build from inside the app."},
     },
 }
 
@@ -610,7 +632,7 @@ def w(rel, content):
 
 ceevee_privacy = """  <div class="wrap page-head">
     <h1>CeeVee privacy notice</h1>
-    <p>Last updated 21 November 2026. CeeVee is sold by High Turtle LLC under the Turtlebox name.</p>
+    <p>Last updated 7 December 2026. CeeVee is sold by High Turtle LLC under the Turtlebox name.</p>
   </div>
   <section class="section" aria-label="Privacy">
     <div class="wrap prose-help">
@@ -627,12 +649,13 @@ ceevee_privacy = """  <div class="wrap page-head">
         <li><strong>License and trial checks</strong> go to turtlebox.studio: a random machine identifier (a one-way hash, not your name or computer name), the app version, and your license key when you activate or remove it.</li>
         <li><strong>Update checks</strong> go to dl.turtlebox.studio: a request for the update file list. No account or personal data.</li>
         <li><strong>Downloading the AI model</strong> goes to Hugging Face, a model host. A normal file download; they see your IP address, as any website would.</li>
+        <li><strong>Anonymous usage statistics</strong> go to feedback.turtlebox.studio, at most once a day, after you accept the terms when you first open CeeVee. One summary holds the app version, operating system, processor type, license type, trial day, the week you first opened CeeVee, how many times each feature was used, and error codes. It has no text of any kind (no resume, job, email or chat), and no name, email address, license key, machine identifier or other ID, so it cannot be tied to you.</li>
         <li><strong>Searching for jobs</strong> goes to the job boards and company career pages you choose, with the same requests your browser would make to read public job lists.</li>
         <li><strong>Applying for a job</strong> goes to the employer&rsquo;s application site, through Chrome or Edge on your computer. It sends what you submit, the same as if you typed it yourself.</li>
         <li><strong>Turtle AI cloud, only if you turn it on</strong> in Settings, AI: for each request, the text that feature needs (for example your resume and the job listing) goes to ai.turtlebox.studio and on to Amazon Bedrock in the US for an answer. Nothing is kept after the reply: no prompts, replies or files are stored or logged, and they are not used to train AI models. We keep only a count of credits used. You can choose to hide your phone number and home address from anything sent.</li>
         <li><strong>Buying</strong> is handled by Paddle.com, our online reseller and Merchant of Record. Your payment details go to Paddle, not to CeeVee.</li>
       </ul>
-      <p>CeeVee has no analytics or advertising trackers.</p>
+      <p>CeeVee has no advertising trackers.</p>
       <h2>Optional: Sign in with Google</h2>
       <p>If you choose to sign in with Google, CeeVee asks for read-only access to your Gmail (the gmail.readonly permission), plus your email address and basic profile. CeeVee uses it for one purpose: to notice replies from employers and recruiters so it can keep your job applications up to date.</p>
       <ul>
