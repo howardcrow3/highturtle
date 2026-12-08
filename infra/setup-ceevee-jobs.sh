@@ -34,8 +34,8 @@ if [ -z "$CERT_ARN" ] || [ "$CERT_ARN" = "None" ]; then
 fi
 for i in $(seq 1 24); do
   n=$(aws acm describe-certificate --region us-east-1 --certificate-arn "$CERT_ARN" \
-    --query 'length(Certificate.DomainValidationOptions[?ResourceRecord!=null])' --output text)
-  [ "$n" -ge 2 ] && break
+    --query 'length(Certificate.DomainValidationOptions[?ResourceRecord!=null] || `[]`)' --output text 2>/dev/null || echo 0)
+  [ "${n:-0}" -ge 2 ] 2>/dev/null && break
   sleep 5
 done
 aws acm describe-certificate --region us-east-1 --certificate-arn "$CERT_ARN" \
