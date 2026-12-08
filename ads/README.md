@@ -14,17 +14,23 @@ Runs Backer's Google Search ads and copy experiments without day-to-day help, in
 | `ADS_DAILY_CAP` | Most the enabled campaigns may budget per day, in USD, e.g. `10` | nothing is created; anything running is paused |
 | `ADS_TOTAL_CAP` | Total spend for the test, e.g. `300`; reaching it pauses everything | anything running is paused |
 | `ADS_COUNTRIES` | Countries allowed, e.g. `US` | `US` |
+| `ADS_PHASE` | Spending phase, default `1`. Campaigns whose plan `phase` is higher are not created or launched (Phase 1: the core campaign only) | `1` |
 | `ADS_LIVE` | `on` lets the job change the account | report only ("dry run"); creation is only validated |
 
 Google can spend up to 2x a campaign's daily budget on a single day, but not more than about 30.4x the daily budget in a month,
-so the total cap is the one to trust. For a hard stop on Google's side as well, pay with prepaid (manual) payments if the
+so the total cap is the one to trust.
+
+Per product: each plan names its `app`. The job reads `<NAME>_<APP>` first, then the shared `<NAME>`, for
+`GOOGLE_ADS_CUSTOMER_ID`, `ADS_DAILY_CAP` and `ADS_TOTAL_CAP` (e.g. `GOOGLE_ADS_CUSTOMER_ID_BACKER`, `ADS_TOTAL_CAP_BACKER`).
+Golden and CeeVee get `_GOLDEN` and `_CEEVEE` with their own plan. The OAuth secrets and `GOOGLE_ADS_LOGIN_CUSTOMER_ID`
+(the manager account) are shared. For a hard stop on Google's side as well, pay with prepaid (manual) payments if the
 account offers them, or set an account budget.
 
 ## Secrets
 
 `GOOGLE_ADS_CLIENT_ID`, `GOOGLE_ADS_CLIENT_SECRET` (an OAuth client of type "Web" in the Google Cloud project that has the
 Google Ads API enabled with Explorer access), `GOOGLE_ADS_REFRESH_TOKEN` (scope `https://www.googleapis.com/auth/adwords`),
-`GOOGLE_ADS_CUSTOMER_ID` (the Ads account, digits only), optional `GOOGLE_ADS_LOGIN_CUSTOMER_ID` (manager account, if used)
+`GOOGLE_ADS_CUSTOMER_ID_BACKER` (Backer's Ads account, digits only; the plain `GOOGLE_ADS_CUSTOMER_ID` still works as a fallback), optional `GOOGLE_ADS_LOGIN_CUSTOMER_ID` (manager account, if used)
 and optional `GOOGLE_ADS_DEVELOPER_TOKEN` (Google retired developer tokens in 2026 in favour of Cloud-project access).
 The report goes to the `DASHBOARD_ADMINS` addresses through SES. State is the item `ads#state` in DynamoDB `highturtle-funnel`,
 plus one `ads#day#YYYY-MM-DD` item per day, and `ads#perf#YYYY-MM-DD` items with impressions, clicks and cost per ad for the

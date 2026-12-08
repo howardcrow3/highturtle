@@ -41,14 +41,34 @@ def env_money(name):
         return None
 
 
+APP = (PLAN.get("app") or "backer").upper()
+
+
+def app_env(name):
+    """Per-product value: NAME_BACKER (or NAME_GOLDEN, NAME_CEEVEE...) first, then the shared NAME."""
+    return (os.environ.get(f"{name}_{APP}") or os.environ.get(name) or "").strip()
+
+
+def phase():
+    """Spending phase from ADS_PHASE_<APP> or ADS_PHASE (default 1). Campaigns with a higher "phase" in the plan are not created or launched."""
+    try:
+        return int(app_env("ADS_PHASE") or 1)
+    except ValueError:
+        return 1
+
+
+def in_phase(spec):
+    return spec.get("phase", 1) <= phase()
+
+
 def settings():
     countries = [c.strip().upper() for c in os.environ.get("ADS_COUNTRIES", "US").split(",") if c.strip()]
     return {
         "live": os.environ.get("ADS_LIVE", "").strip().lower() == "on",
-        "daily_cap": env_money("ADS_DAILY_CAP"),
-        "total_cap": env_money("ADS_TOTAL_CAP"),
+        "daily_cap": env_money(f"ADS_DAILY_CAP_{APP}") if os.environ.get(f"ADS_DAILY_CAP_{APP}") else env_money("ADS_DAILY_CAP"),
+        "total_cap": env_money(f"ADS_TOTAL_CAP_{APP}") if os.environ.get(f"ADS_TOTAL_CAP_{APP}") else env_money("ADS_TOTAL_CAP"),
         "countries": countries,
-        "customer_id": os.environ.get("GOOGLE_ADS_CUSTOMER_ID", "").replace("-", "").strip(),
+        "customer_id": app_env("GOOGLE_ADS_CUSTOMER_ID").replace("-", ""),
         "login_customer_id": os.environ.get("GOOGLE_ADS_LOGIN_CUSTOMER_ID", "").replace("-", "").strip(),
     }
 
@@ -91,8 +111,8 @@ def save_state(st, day_summary=None):
 # ---------- Google Ads client ----------
 
 def client_or_none(cfg):
-    need = ["GOOGLE_ADS_CLIENT_ID", "GOOGLE_ADS_CLIENT_SECRET", "GOOGLE_ADS_REFRESH_TOKEN", "GOOGLE_ADS_CUSTOMER_ID"]
-    if any(not os.environ.get(n) for n in need):
+    need = ["GOOGLE_ADS_CLIENT_ID", "GOOGLE_ADS_CLIENT_SECRET", "GOOGLE_ADS_REFRESH_TOKEN"]
+    if any(not os.environ.get(n) for n in need) or not cfg["customer_id"]:
         return None
     from google.ads.googleads.client import GoogleAdsClient
     conf = {
@@ -489,6 +509,9 @@ def cmd_sync(client, cfg):
         counter[0] -= 1
         return counter[0]
     for spec in PLAN["campaigns"]:
+        if not in_phase(spec):
+            log(f"sync: campaign waits for phase {spec['phase']}, skipped")
+            continue
         if spec["name"] in have:
             log("sync: campaign exists, skipped")
             continue
@@ -563,7 +586,7 @@ def cmd_daily(client, cfg):
     if not st.get("start") and camps and tracking_ok and cfg["daily_cap"] and cfg["total_cap"]:
         for c in camps:
             spec = next((s for s in PLAN["campaigns"] if s["name"] == c["name"]), {})
-            if c["status"] == "PAUSED" and spec.get("start_week", 1) == 1:
+            if c["status"] == "PAUSED" and spec.get("start_week", 1) == 1 and in_phase(spec):
                 launch.append({"op": "enable_campaign", "id": c["id"], "reason": f"launch {c['name']}"})
         launch, dropped_launch = rules.cap_check(launch, camps, cfg["daily_cap"])
         if dropped_launch:
@@ -607,7 +630,7 @@ def main():
     cfg = settings()
     client = client_or_none(cfg)
     if client is None:
-        log("::warning title=Google Ads not connected::Add the GOOGLE_ADS_* secrets (see ads/README.md). Nothing was done.")
+        log("::warning title=Google Ads not connected::Add the GOOGLE_ADS_* secrets, including GOOGLE_ADS_CUSTOMER_ID_" + APP + " (see ads/README.md). Nothing was done.")
         return
     for attempt in range(3):
         try:
