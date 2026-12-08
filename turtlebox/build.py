@@ -594,18 +594,10 @@ checkout_body = """  <div class="simple wrap">
       if (ev && ev.name === 'checkout.completed') {
         if (buy) buy.done = true;
         show('co-done');
-        /* GA4 purchase for the GTM container (and from there Google Ads). This page, not Paddle, goes on to the
-           thanks page, after the event is sent or 2 seconds, whichever comes first. */
-        var d = ev.data || {}, t = d.totals || {}, it = (d.items || [])[0] || {};
-        var app = (buy && buy.app) || (APPS[it.price_id] || '');
-        var go = function () { if (buy && !buy.gone) { buy.gone = true; location.href = buy.success; } };
-        window.dataLayer = window.dataLayer || [];
-        dataLayer.push({ ecommerce: null });
-        dataLayer.push({ event: 'purchase', app: app, ecommerce: {
-          transaction_id: d.transaction_id || '', value: Number(t.total) || 0, currency: d.currency_code || 'USD',
-          items: (d.items || []).map(function (x) { return { item_id: x.price_id, item_name: (x.product && x.product.name) || app, price: Number(x.totals && x.totals.total) || 0, quantity: x.quantity || 1 }; })
-        }, eventCallback: go, eventTimeout: 2000 });
-        if (buy) setTimeout(go, 2500);
+        /* GA4 purchase (and from there Google Ads). This page, not Paddle, goes on to the thanks page, after the
+           event is sent or 2 seconds, whichever comes first. */
+        var it = ((ev.data || {}).items || [])[0] || {};
+        window.tbPurchase(ev.data, (buy && buy.app) || (APPS[it.price_id] || ''), buy ? buy.success : '');
       }
       if (ev && ev.name === 'checkout.closed' && buy && !buy.done) location.href = buy.back;
     }
@@ -620,7 +612,7 @@ checkout_body = """  <div class="simple wrap">
   if (buy) Paddle.Checkout.open({ items: [{ priceId: buy.price, quantity: 1 }], customData: custom });
 })();
 </script>""" % (json.dumps(CHECKOUT_BUY), json.dumps(PRICE_APP), PADDLE_TOKEN)
-checkout_body = ATTR_JS + "\n" + checkout_body
+checkout_body = ATTR_JS + "\n" + PURCHASE_JS + "\n" + checkout_body
 
 nf = """  <div class="simple wrap">
     <h1>That page isn't here.</h1>

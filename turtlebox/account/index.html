@@ -10,9 +10,10 @@
   (function () { var c = null; try { c = localStorage.getItem('tb_consent'); } catch (e) {}
     if (c === 'granted' || c === 'denied') gtag('consent', 'update', {ad_storage: c, analytics_storage: c, ad_user_data: c}); })();
   gtag('set', 'ads_data_redaction', true);
-  dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
+  gtag('js', new Date());
+  gtag('config', 'G-CGE32J3G3E');
 </script>
-<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TZCX2QL8"></script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-CGE32J3G3E"></script>
 <script>
 /* Cookie banner for the EEA, UK and Switzerland (guessed from the time zone; Google's own region check backs it up),
    and a "Cookie choices" link in the footer for everyone. */

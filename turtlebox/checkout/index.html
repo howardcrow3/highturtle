@@ -10,9 +10,10 @@
   (function () { var c = null; try { c = localStorage.getItem('tb_consent'); } catch (e) {}
     if (c === 'granted' || c === 'denied') gtag('consent', 'update', {ad_storage: c, analytics_storage: c, ad_user_data: c}); })();
   gtag('set', 'ads_data_redaction', true);
-  dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
+  gtag('js', new Date());
+  gtag('config', 'G-CGE32J3G3E');
 </script>
-<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TZCX2QL8"></script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-CGE32J3G3E"></script>
 <script>
 /* Cookie banner for the EEA, UK and Switzerland (guessed from the time zone; Google's own region check backs it up),
    and a "Cookie choices" link in the footer for everyone. */
@@ -122,6 +123,22 @@
   };
 })();
 </script>
+<script>
+(function () {
+  if (window.tbPurchase) return;
+  window.tbPurchase = function (d, app, url) {
+    d = d || {}; var t = d.totals || {}, cd = d.custom_data || {}, gone = false;
+    var go = function () { if (url && !gone) { gone = true; location.href = url; } };
+    if (window.gtag) gtag('event', 'purchase', {
+      transaction_id: d.transaction_id || '', value: Number(t.total) || 0, currency: d.currency_code || 'USD',
+      app: app || '', test: cd.test || '', variant: cd.variant || '',
+      items: (d.items || []).map(function (x) { return { item_id: x.price_id, item_name: (x.product && x.product.name) || app, price: Number(x.totals && x.totals.total) || 0, quantity: x.quantity || 1 }; }),
+      event_callback: go, event_timeout: 2000
+    });
+    setTimeout(go, 2500);
+  };
+})();
+</script>
   <div class="simple wrap">
     <div id="co-wait">
       <h1>Opening checkout.</h1>
@@ -156,18 +173,10 @@
       if (ev && ev.name === 'checkout.completed') {
         if (buy) buy.done = true;
         show('co-done');
-        /* GA4 purchase for the GTM container (and from there Google Ads). This page, not Paddle, goes on to the
-           thanks page, after the event is sent or 2 seconds, whichever comes first. */
-        var d = ev.data || {}, t = d.totals || {}, it = (d.items || [])[0] || {};
-        var app = (buy && buy.app) || (APPS[it.price_id] || '');
-        var go = function () { if (buy && !buy.gone) { buy.gone = true; location.href = buy.success; } };
-        window.dataLayer = window.dataLayer || [];
-        dataLayer.push({ ecommerce: null });
-        dataLayer.push({ event: 'purchase', app: app, ecommerce: {
-          transaction_id: d.transaction_id || '', value: Number(t.total) || 0, currency: d.currency_code || 'USD',
-          items: (d.items || []).map(function (x) { return { item_id: x.price_id, item_name: (x.product && x.product.name) || app, price: Number(x.totals && x.totals.total) || 0, quantity: x.quantity || 1 }; })
-        }, eventCallback: go, eventTimeout: 2000 });
-        if (buy) setTimeout(go, 2500);
+        /* GA4 purchase (and from there Google Ads). This page, not Paddle, goes on to the thanks page, after the
+           event is sent or 2 seconds, whichever comes first. */
+        var it = ((ev.data || {}).items || [])[0] || {};
+        window.tbPurchase(ev.data, (buy && buy.app) || (APPS[it.price_id] || ''), buy ? buy.success : '');
       }
       if (ev && ev.name === 'checkout.closed' && buy && !buy.done) location.href = buy.back;
     }

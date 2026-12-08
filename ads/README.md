@@ -48,5 +48,6 @@ Won't: touch billing, payments, account budgets, users or account links; touch c
 country not in `ADS_COUNTRIES`; raise the total of budgets above `ADS_DAILY_CAP`; print numbers in the public log.
 
 Conversion actions it expects in Google Ads: GA4 key events imported from the Turtlebox property, one whose name contains `purchase`
-(primary) and one containing `trial_download` (secondary). The pages push both events; `gtm-import.json` adds the GA4 event tags
-and a Conversion Linker to container GTM-TZCX2QL8 (Admin > Import container > Merge).
+(primary) and one containing `trial_download` (secondary). The pages send both events straight to GA4 (G-CGE32J3G3E) with gtag.js
+(`turtlebox/gtag.py`); in GA4 mark them as key events, then import them in Google Ads (Goals > Conversions > New > Import > GA4).
+`gtm-import.json` is from when the pages used Tag Manager container GTM-TZCX2QL8 and is no longer needed.
