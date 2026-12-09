@@ -5,10 +5,10 @@ import * as auth from '../src/auth.mjs';
 
 const repoDashboard = new URL('../../dashboard/', import.meta.url);
 
-test('signed out: every dashboard address shows the sign-in page, and the dashboard script is not served', () => {
-  for (const p of ['/dashboard', '/dashboard/', '/dashboard/index.html']) assert.equal(dashboardFile(p, false), 'signin.html', p);
+test('signed out: every dashboard address goes to the log-in page, and the dashboard script is not served', () => {
+  for (const p of ['/dashboard', '/dashboard/', '/dashboard/index.html']) assert.equal(dashboardFile(p, false), 'login', p);
   assert.equal(dashboardFile('/dashboard/dashboard.js', false), null);
-  assert.equal(dashboardFile('/dashboard/signin.js', false), 'signin.js');
+  assert.equal(dashboardFile('/dashboard/signin.js', false), null);
   assert.equal(dashboardFile('/dashboard/dashboard.css', false), 'dashboard.css');
 });
 
@@ -23,17 +23,17 @@ test('nothing else is served from the function', () => {
   }
 });
 
-test('every page file exists in dashboard/, and the sign-in page holds no dashboard markup or script', () => {
+test('every page file exists in dashboard/, and the site log-in page holds no dashboard markup or script', () => {
   for (const name of Object.keys(FILES)) assert.ok(readPage(name, repoDashboard).length > 0, name);
-  const signin = readPage('signin.html', repoDashboard).toString();
-  assert.match(signin, /id="signin-form"/);
-  assert.doesNotMatch(signin, /dashboard\.js|id="app"|id="access"/);
+  const login = readPage('login.html', new URL('../../', import.meta.url)).toString();
+  assert.match(login, /id="signin-form"/);
+  assert.doesNotMatch(login, /dashboard\.js|id="app"|id="access"/);
   const index = readPage('index.html', repoDashboard).toString();
   assert.doesNotMatch(index, /id="signin-form"/);
 });
 
 test('pages are never cached and carry their content type', () => {
-  const r = pageResponse('signin.html', () => Buffer.from('<p>hi</p>'));
+  const r = pageResponse('index.html', () => Buffer.from('<p>hi</p>'));
   assert.equal(r.statusCode, 200);
   assert.equal(r.headers['cache-control'], 'no-store');
   assert.equal(r.headers['content-type'], 'text/html; charset=utf-8');

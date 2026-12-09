@@ -86,3 +86,37 @@ test('Google sign-in: state must match the browser cookie, is single use, and on
   g = await auth.startGoogle({ store, now: Date.now() - 11 * 60_000 });
   assert.equal(await auth.finishGoogle({ state: g.state, cookieState: g.state, code: 'c', store, env, exchange: ok }), null);
 });
+
+test('after logging in, people go back only to a page on this site', () => {
+  for (const ok of ['/', '/contact.html', '/dashboard/', '/dashboard/#feedback', '/privacy.html?x=1']) assert.equal(auth.safeNext(ok), ok);
+  for (const bad of [null, undefined, '', 'https://evil.example/', '//evil.example', '/\\evil.example', 'javascript:alert(1)', '/a b', '/"><script>', '/' + 'a'.repeat(300)]) {
+    assert.equal(auth.safeNext(bad), '/dashboard/', String(bad));
+  }
+});
+
+test('the emailed link carries the page to return to; the dashboard is the default', async () => {
+  const store = memStore(); const sent = [];
+  const sendMail = async (_, link) => sent.push(link);
+  await auth.startLogin('owner@example.com', { store, env, sendMail, next: '/contact.html' });
+  await auth.startLogin('owner@example.com', { store, env, sendMail });
+  await auth.startLogin('owner@example.com', { store, env, sendMail, next: '//evil.example' });
+  assert.equal(new URL(sent[0]).searchParams.get('next'), '/contact.html');
+  assert.equal(new URL(sent[1]).searchParams.get('next'), null);
+  assert.equal(new URL(sent[2]).searchParams.get('next'), null);
+});
+
+test('Google sign-in remembers the page to return to in a short cookie', () => {
+  const c = auth.nextCookie('/dashboard/#feedback');
+  assert.match(c, /^ht_dash_next=[^;]+; Path=\/api\/dashboard; Max-Age=600; Secure; HttpOnly/);
+  const value = c.split(';')[0];
+  assert.equal(auth.nextFromCookie({ cookie: value }), '/dashboard/#feedback');
+  assert.equal(auth.nextFromCookie({ cookie: 'ht_dash_next=%2F%2Fevil.example' }), '/dashboard/');
+  assert.equal(auth.nextFromCookie({ cookie: 'ht_dash_next=%E0%A4%A' }), '/dashboard/');
+  assert.equal(auth.nextFromCookie({}), '/dashboard/');
+});
+
+test('the readable signed-in hint holds no secret and is cleared the same way it is set', () => {
+  assert.equal(auth.hintCookie().split(';')[0], 'ht_in=1');
+  assert.doesNotMatch(auth.hintCookie(), /HttpOnly/);
+  assert.match(auth.clearHint(), /^ht_in=; Path=\/; Max-Age=0/);
+});

@@ -43,9 +43,11 @@ def shell(site, title, desc, path, body):
     s = SITES[site]
     if site == "highturtle":
         html_open, scheme = '<html lang="en" data-theme="light">', '<meta name="color-scheme" content="light">'
-        css = '<link rel="stylesheet" href="/assets/styles.css?v=hc5">'
+        css = '<link rel="stylesheet" href="/assets/styles.css?v=hc6">'
         nav = ('<a href="/#portfolio">Portfolio</a>\n'
-                              '        <a href="/contact.html">Contact</a>')
+                              '        <a href="/contact.html">Contact</a>\n'
+                              '        <a class="nav-auth" href="/login.html" data-auth>Log in</a>')
+        tail = '  <script src="/assets/auth.js?v=1" defer></script>\n'
         foot_intro = "<p>High Turtle LLC is a holding company for AI companies.</p>"
         gtm_head = ""
     else:
@@ -56,6 +58,7 @@ def shell(site, title, desc, path, body):
         nav = nav_links("", TB_V, indent="        ")
         css += f'\n  <link rel="stylesheet" href="/assets/store.css?v={TB_V}">'
         foot_intro = "<p>Turtlebox makes Backer, CeeVee and Golden.</p>"
+        tail = ""
     return f"""<!doctype html>
 {html_open}
 <head>{gtm_head}
@@ -93,7 +96,7 @@ def shell(site, title, desc, path, body):
       {footer_block(site)}
   </div>
 </footer>
-</body>
+{tail}</body>
 </html>
 """
 

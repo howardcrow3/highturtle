@@ -63,10 +63,14 @@ Apple) joins by writing `ads#perf#<day>` items of the same shape with its own `c
 **What is protected, and where.** The dashboard pages are not on S3. CloudFront sends `/dashboard`, `/dashboard/*` and
 `/api/dashboard/*` to the function (`setup-cloudfront.sh`), which checks the session cookie on every request
 (`src/pages.mjs`): someone signed in with access gets the dashboard (`/dashboard` and `/dashboard/` both open it);
-anyone else gets the sign-in page (`dashboard/signin.html`), and the dashboard script answers 404. All data comes from
+anyone else is sent to the site's log-in page (`/login.html?next=/dashboard/`, a static page), and the dashboard
+script answers 404. All data comes from
 `/api/dashboard/*`, which answers 401 without a live session. Nothing is hidden only by JavaScript. The page files live
-in the repo's `dashboard/` folder; the deploy copies them into the function (`src/site/`, not committed). The home
-page footer links to it as "Team sign-in".
+in the repo's `dashboard/` folder; the deploy copies them into the function (`src/site/`, not committed). Every
+High Turtle page has **Log in** at the right of the header (`assets/auth.js`). Logged in, the header shows **Dashboard**
+and **Log out**, and after logging in people return to the page they were on. A readable `ht_in=1` hint cookie (no
+secret) tells pages someone may be logged in, so anonymous visitors never call the function. Logging in only works on
+highturtle.com (the Google redirect URI and the cookie belong to it), so on highturtle.ai the button goes there.
 
 Sign-in is **Sign in with Google** (the same OAuth client as turtlebox.studio accounts, read from Secrets Manager
 `highturtle/billing`; its Authorized redirect URIs must include `https://highturtle.com/api/dashboard/google/callback`)

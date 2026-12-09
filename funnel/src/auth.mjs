@@ -14,6 +14,13 @@ export const token = () => randomBytes(32).toString('base64url');
 export const normEmail = (e) => String(e || '').trim().toLowerCase();
 export const owners = (env) => (env.OWNER_EMAILS || '').split(',').map(normEmail).filter(Boolean);
 
+// Where to go after signing in: a path on this site only (no other host, no scheme), else the dashboard.
+export function safeNext(n) {
+  const v = String(n ?? '');
+  if (!/^\/(?![/\\])[A-Za-z0-9/._~%#?=&+-]{0,200}$/.test(v)) return '/dashboard/';
+  return v;
+}
+
 // store: { get(pk), put(item), del(pk) -> old item or null, list(prefix) }
 export async function roleOf(email, { store, env }) {
   const e = normEmail(email);
@@ -24,7 +31,7 @@ export async function roleOf(email, { store, env }) {
 }
 
 // Always answers the same way, so the form can't be used to learn who has access.
-export async function startLogin(email, { store, env, sendMail, now = Date.now() }) {
+export async function startLogin(email, { store, env, sendMail, next, now = Date.now() }) {
   const e = normEmail(email);
   if (!EMAIL_RE.test(e)) return { ok: false, error: 'invalid_email' };
   const role = await roleOf(e, { store, env });
@@ -35,7 +42,8 @@ export async function startLogin(email, { store, env, sendMail, now = Date.now()
   await store.put({ pk: 'rate#' + sha(e), times: [...recent, now], expiresAt: Math.floor(now / 1000) + 3600 });
   const t = token();
   await store.put({ pk: 'login#' + sha(t), email: e, expiresAt: Math.floor(now / 1000) + LINK_MINUTES * 60 });
-  await sendMail(e, `${env.SITE}/api/dashboard/verify?t=${t}`);
+  const back = safeNext(next);
+  await sendMail(e, `${env.SITE}/api/dashboard/verify?t=${t}` + (back === '/dashboard/' ? '' : `&next=${encodeURIComponent(back)}`));
   return { ok: true };
 }
 
@@ -55,6 +63,13 @@ export async function createSession(email, { store, now = Date.now() }) {
 
 // Google sign-in: state is bound to this browser by a short cookie and stored (hashed) with the nonce.
 export const STATE_COOKIE = 'ht_dash_state';
+export const NEXT_COOKIE = 'ht_dash_next';
+// Where the Google sign-in returns to, kept beside the state for the same ten minutes.
+export const nextCookie = (next) => `${NEXT_COOKIE}=${encodeURIComponent(safeNext(next))}; Path=/api/dashboard; Max-Age=600; Secure; HttpOnly; SameSite=Lax`;
+export const nextFromCookie = (headers, cookies) => {
+  const v = cookieNamed(NEXT_COOKIE, headers, cookies);
+  try { return safeNext(v == null ? null : decodeURIComponent(v)); } catch { return '/dashboard/'; }
+};
 export async function startGoogle({ store, now = Date.now() }) {
   const state = token();
   const nonce = token();
@@ -109,6 +124,11 @@ const LEGACY_PATH = '/api/dashboard';
 // On sign-in: the new cookie, and the old one at the API path removed so it can't shadow the new one.
 export const signInCookies = (v) => [setCookie(v), `${COOKIE}=; Path=${LEGACY_PATH}; Max-Age=0; Secure; HttpOnly; SameSite=Lax`];
 export const clearCookies = () => ['/', LEGACY_PATH].map((p) => `${COOKIE}=; Path=${p}; Max-Age=0; Secure; HttpOnly; SameSite=Lax`);
+// A readable "signed in here" hint (no secret in it), so site pages only ask /me when someone may be signed in and
+// anonymous visitors cost no function call. The session itself stays in the HttpOnly cookie.
+export const HINT = 'ht_in';
+export const hintCookie = () => `${HINT}=1; Path=/; Max-Age=${SESSION_DAYS * 86400}; Secure; SameSite=Lax`;
+export const clearHint = () => `${HINT}=; Path=/; Max-Age=0; Secure; SameSite=Lax`;
 
 export async function listPeople({ store, env }) {
   const people = owners(env).map((email) => ({ email, role: 'owner' }));

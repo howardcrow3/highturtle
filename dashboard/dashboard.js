@@ -18,8 +18,8 @@
   }
 
   // ---------- session ----------
-  // Signed-out visitors are served the sign-in page instead of this one, so /me is signed in here unless the session
-  // ended a moment ago; then load the address again and the server shows the sign-in page.
+  // Signed-out visitors are sent to /login.html instead of this page, so /me is signed in here unless the session
+  // ended a moment ago; then load the address again and the server sends them to log in.
   async function start() {
     const r = await api('/me');
     me = r.body;
@@ -31,7 +31,7 @@
     showTab();
   }
 
-  $('logout').addEventListener('click', async () => { await api('/logout', { method: 'POST' }); location.replace('/dashboard/'); });
+  $('logout').addEventListener('click', async () => { await api('/logout', { method: 'POST' }); location.replace('/'); });
 
   // ---------- data ----------
   async function load() {

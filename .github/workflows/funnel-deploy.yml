@@ -39,7 +39,7 @@ jobs:
         run: |
           cp turtlebox/apps.json funnel/src/apps.json
           rm -rf funnel/src/site && mkdir -p funnel/src/site
-          cp dashboard/index.html dashboard/dashboard.js dashboard/dashboard.css dashboard/signin.html dashboard/signin.js funnel/src/site/
+          cp dashboard/index.html dashboard/dashboard.js dashboard/dashboard.css funnel/src/site/
       - name: Check the owners secret
         env:
           OWNERS: ${{ secrets.DASHBOARD_ADMINS }}
@@ -119,10 +119,11 @@ jobs:
           data=$(curl -s -o /dev/null -w '%{http_code}' "$base/data")
           login=$(curl -s -o /dev/null -w '%{http_code}' -X POST -H 'content-type: application/json' -H 'origin: https://highturtle.com' -d '{"email":"nobody@example.com"}' "$base/login")
           xsite=$(curl -s -o /dev/null -w '%{http_code}' -X POST -H 'origin: https://evil.example' -d 'email=a@b.co' "$base/login")
-          # The pages: signed out, every dashboard address shows the sign-in page and the dashboard script is not served.
+          # The pages: signed out, every dashboard address sends you to the site's log-in page and the dashboard script is not served.
           page=ok
           for p in /dashboard /dashboard/ /dashboard/index.html; do
-            curl -s "https://highturtle.com$p" | grep -q 'id="signin-form"' || page="no sign-in page at $p"
+            loc=$(curl -s -o /dev/null -w '%{redirect_url}' "https://highturtle.com$p")
+            echo "$loc" | grep -q '/login.html?next=%2Fdashboard%2F' || page="no redirect to the log-in page at $p ($loc)"
             curl -s "https://highturtle.com$p" | grep -q 'id="app"' && page="dashboard markup shown signed out at $p"
           done
           js=$(curl -s -o /dev/null -w '%{http_code}' https://highturtle.com/dashboard/dashboard.js)
