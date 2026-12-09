@@ -15,7 +15,7 @@ def experiment_of(plan, ad_group_name):
     return next((ag.get("experiment") for c in plan["campaigns"] for ag in c["ad_groups"] if ag["name"] == ad_group_name), None)
 
 
-def perf_items(plan, rows, variants):
+def perf_items(plan, rows, variants, today=None):
     """rows: dicts {date, campaign_id, campaign (name), ad_group, ad_rn, ad_id, impressions, clicks, cost_micros};
     variants: run.py state "ad_variants" {ad resource name: {"variant": ...}}. Returns one item per date."""
     by_day = {}
@@ -30,5 +30,8 @@ def perf_items(plan, rows, variants):
         row["impressions"] += int(r["impressions"] or 0)
         row["clicks"] += int(r["clicks"] or 0)
         row["cost_cents"] += round((r["cost_micros"] or 0) / MICRO * 100)
+    # today's item is written even with no rows, so the dashboard can tell "connected, nothing served" from "not connected"
+    if today and today not in by_day:
+        by_day[today] = {}
     return [{"date": d, "channel": "google", "app": plan.get("app", ""), "rows": sorted(v.values(), key=lambda x: (x["campaign_id"], x["ad_id"]))}
             for d, v in sorted(by_day.items())]

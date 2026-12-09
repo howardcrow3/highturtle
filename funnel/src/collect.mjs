@@ -111,7 +111,9 @@ export async function buildSnapshot(deps, catalog = loadCatalog()) {
     if (!deps.adPerfItems) throw new Error('not connected');
     const got = await deps.adPerfItems(days.map((d) => `ads#perf#${d}`));
     perf = got.map((it) => (typeof it.json === 'string' ? JSON.parse(it.json) : it)).filter((it) => it && it.date);
-    status.ads = perf.length ? `ok: ${perf.length} ad-days` : 'not connected: no ad performance yet (the Google Ads job writes it daily once connected)';
+    const served = perf.reduce((n, it) => n + (it.rows || []).length, 0);
+    status.ads = !perf.length ? 'not connected: no ad performance yet (the Google Ads job writes it daily once connected)'
+      : served ? `ok: ${perf.length} ad-days` : `ok: connected, no impressions yet (campaigns paused or not started)`;
   } catch (e) { status.ads = e.message === 'not connected' ? 'not connected' : 'error: ' + e.message; }
   const experiments = catalog.experiments || { tests: [] };
   const table = new AttrTable(makeResolver(experiments, perf));

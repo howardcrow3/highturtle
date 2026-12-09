@@ -24,5 +24,11 @@ class Perf(unittest.TestCase):
         self.assertIsNone(items[1]["rows"][0]["experiment"])
 
 
+    def test_today_is_written_even_with_nothing_served(self):
+        items = perf.perf_items(PLAN, [], {}, "2026-12-08")
+        self.assertEqual(items, [{"date": "2026-12-08", "channel": "google", "app": PLAN.get("app", ""), "rows": []}])
+        self.assertEqual(perf.perf_items(PLAN, [], {}), [])
+
+
 if __name__ == "__main__":
     unittest.main()
