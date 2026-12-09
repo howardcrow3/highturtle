@@ -180,11 +180,20 @@ const sameOrigin = (event) => {
   return !o || env.SITE_ORIGINS.split(',').includes(o);
 };
 
-const verifyPage = (t) => html(200, `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sign in</title>
+const esc = (v) => String(v).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+const verifyPage = (t, next) => html(200, `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Log in</title>
 <body style="font-family:system-ui,sans-serif;max-width:28rem;margin:15vh auto;padding:0 1rem;color:#2e3033">
-<h1 style="font-size:1.4rem">High Turtle dashboard</h1>
-<form method="post" action="/api/dashboard/verify"><input type="hidden" name="t" value="${t.replace(/[^A-Za-z0-9_-]/g, '')}">
-<button style="font:inherit;font-weight:600;background:#17181a;color:#f6f6f5;border:0;border-radius:3px;padding:12px 20px;cursor:pointer">Continue to the dashboard</button></form>`);
+<h1 style="font-size:1.4rem">High Turtle</h1>
+<form method="post" action="/api/dashboard/verify"><input type="hidden" name="t" value="${t.replace(/[^A-Za-z0-9_-]/g, '')}"><input type="hidden" name="next" value="${esc(auth.safeNext(next))}">
+<button style="font:inherit;font-weight:600;background:#17181a;color:#f6f6f5;border:0;border-radius:3px;padding:12px 20px;cursor:pointer">Continue and log in</button></form>`);
+
+// The site's log-in page (a static page on S3) with a message and where to return afterwards.
+const loginPage = (why, next) => {
+  const q = new URLSearchParams(why || {});
+  q.set('next', auth.safeNext(next));
+  return `/login.html?${q}`;
+};
+const signedIn = (to, s) => ({ ...redirect(to), cookies: [...auth.signInCookies(s), auth.hintCookie()] });
 
 export async function http(event) {
   const method = event.requestContext?.http?.method || 'GET';
@@ -194,6 +203,8 @@ export async function http(event) {
     if (method !== 'GET' && method !== 'HEAD') return json(405, { ok: false });
     const who = await auth.sessionFrom(event.headers, event.cookies, { store, env });
     const name = dashboardFile(event.rawPath, !!who);
+    // Signed out: the site's log-in page, coming back here afterwards.
+    if (name === 'login') return redirect(loginPage(null, '/dashboard/'));
     return name ? pageResponse(name) : json(404, { ok: false, error: 'not_found' });
   }
   const path = (event.rawPath || '/').replace(/^\/api\/dashboard/, '') || '/';
@@ -202,16 +213,18 @@ export async function http(event) {
   if (method === 'POST' && !sameOrigin(event)) return json(400, { ok: false, error: 'origin' });
 
   if (path === '/login' && method === 'POST') {
-    const r = await auth.startLogin(body(event).email, { ...ctx, sendMail });
+    const b = body(event);
+    const r = await auth.startLogin(b.email, { ...ctx, sendMail, next: b.next });
     return json(r.ok ? 202 : 400, r);
   }
   // Sign in with Google (same OAuth client as turtlebox.studio accounts; its redirect URI list must include
   // https://highturtle.com/api/dashboard/google/callback).
   if (path === '/google/start' && method === 'GET') {
     const g = await googleCfg();
-    if (!g) return redirect('/dashboard/?google=off');
+    const next = event.queryStringParameters?.next;
+    if (!g) return redirect(loginPage({ google: 'off' }, next));
     const { state, nonce, cookie } = await auth.startGoogle(ctx);
-    return redirect(authUrl({ clientId: g.id, redirectUri: GOOGLE_REDIRECT(), state, nonce }), { 'set-cookie': cookie });
+    return { ...redirect(authUrl({ clientId: g.id, redirectUri: GOOGLE_REDIRECT(), state, nonce })), cookies: [cookie, auth.nextCookie(next)] };
   }
   if (path === '/google/callback' && method === 'GET') {
     const q = event.queryStringParameters || {};
@@ -223,24 +236,29 @@ export async function http(event) {
         exchange: ({ code, nonce }) => exchangeCode({ code, nonce, clientId: g.id, clientSecret: g.secret, redirectUri: GOOGLE_REDIRECT() }),
       }) : null;
     } catch (e) { console.log(JSON.stringify({ google: e.message })); }
-    if (s === 'denied') return redirect('/dashboard/?denied=1');
-    return s ? { ...redirect('/dashboard/'), cookies: auth.signInCookies(s) } : redirect('/dashboard/?link=expired');
+    const next = auth.nextFromCookie(event.headers, event.cookies);
+    if (s === 'denied') return redirect(loginPage({ denied: '1' }, next));
+    return s ? signedIn(next, s) : redirect(loginPage({ link: 'expired' }, next));
   }
   // GET only shows a button: mail scanners that open links must not use up the one-time token.
-  if (path === '/verify' && method === 'GET') return verifyPage(event.queryStringParameters?.t || '');
+  if (path === '/verify' && method === 'GET') return verifyPage(event.queryStringParameters?.t || '', event.queryStringParameters?.next);
   if (path === '/verify' && method === 'POST') {
-    const s = await auth.finishLogin(body(event).t, ctx);
-    return s ? { ...redirect('/dashboard/'), cookies: auth.signInCookies(s) } : redirect('/dashboard/?link=expired');
+    const b = body(event);
+    const s = await auth.finishLogin(b.t, ctx);
+    const next = auth.safeNext(b.next);
+    return s ? signedIn(next, s) : redirect(loginPage({ link: 'expired' }, next));
   }
 
   const who = await auth.sessionFrom(event.headers, event.cookies, ctx);
-  if (path === '/me') return json(200, who ? { signedIn: true, ...who } : { signedIn: false });
+  // Keeps the readable hint in step with the real session (see auth.HINT).
+  if (path === '/me') return { ...json(200, who ? { signedIn: true, ...who } : { signedIn: false }), cookies: [who ? auth.hintCookie() : auth.clearHint()] };
+  if (path === '/logout' && method === 'POST' && !who) return { ...json(200, { ok: true }), cookies: [...auth.clearCookies(), auth.clearHint()] };
   if (!who) return json(401, { ok: false, error: 'signed_out' });
 
   if (path === '/logout' && method === 'POST') {
     for (const raw of auth.cookiesNamed(auth.COOKIE, event.headers, event.cookies).slice(0, 4)) await store.del('sess#' + auth.sha(raw));
     // Clears the cookie at both paths it has been set at (/api/dashboard before the pages moved behind sign-in).
-    return { ...json(200, { ok: true }), cookies: auth.clearCookies() };
+    return { ...json(200, { ok: true }), cookies: [...auth.clearCookies(), auth.clearHint()] };
   }
   if (path === '/data' && method === 'GET') {
     const item = await store.get('snapshot#latest');

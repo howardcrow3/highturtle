@@ -1,5 +1,6 @@
 // The dashboard pages are served by this function (CloudFront routes /dashboard and /dashboard/* here), not from S3,
-// so nobody who isn't signed in can load the dashboard page or its script. Signed-out visitors get the sign-in page.
+// so nobody who isn't signed in can load the dashboard page or its script. Signed-out visitors are sent to the site's
+// log-in page (/login.html, a plain static page) and come back here afterwards.
 // The files come from the repo's dashboard/ folder, copied into src/site/ by the deploy (see funnel-deploy.yml).
 import { readFileSync } from 'node:fs';
 
@@ -7,12 +8,11 @@ import { readFileSync } from 'node:fs';
 export const FILES = {
   'index.html': ['text/html; charset=utf-8', true],
   'dashboard.js': ['text/javascript; charset=utf-8', true],
-  'signin.html': ['text/html; charset=utf-8', false],
-  'signin.js': ['text/javascript; charset=utf-8', false],
   'dashboard.css': ['text/css; charset=utf-8', false],
 };
 
-// Which file a /dashboard path shows, given whether the visitor is signed in. null means "not found".
+// Which file a /dashboard path shows, given whether the visitor is signed in. null means "not found", 'login' means
+// "send them to the log-in page".
 export function dashboardFile(rawPath, signedIn) {
   const p = String(rawPath || '');
   if (!p.startsWith('/dashboard')) return null;
@@ -20,7 +20,7 @@ export function dashboardFile(rawPath, signedIn) {
   if (name === '' || name === 'index.html') name = 'index.html';
   const f = Object.hasOwn(FILES, name) ? FILES[name] : null;
   if (!f) return null;
-  if (f[1] && !signedIn) return name === 'index.html' ? 'signin.html' : null;
+  if (f[1] && !signedIn) return name === 'index.html' ? 'login' : null;
   return name;
 }
 
