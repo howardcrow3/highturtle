@@ -297,9 +297,10 @@ APP_PAGES = {
         "lede": "Golden turns the statement files your bank and card companies already give you into household books and a retirement plan. It shows the month each of you can retire and what would move that date. Your statements and plan stay on your computer.",
         "features": [
             ("Your books", [
-                ("Statements in, books out", "Import CSV, OFX or text PDF statements one at a time, a whole folder at once, or from a folder Golden watches. Each import is checked against the closing balance the statement prints."),
+                ("Statements in, books out", "Import CSV, OFX or text PDF statements one at a time, a whole folder at once, or from a folder Golden watches. A CSV with unfamiliar columns shows its first rows so you can pick which column is which. Each import is checked against the closing balance the statement prints."),
                 ("Counted once, never twice", "Import the same month as CSV and OFX, or a statement that overlaps the last one, and each line still counts once. Transfers between your accounts, card payments, refunds and trades inside an investment account are never counted as spending or income."),
-                ("Categories that learn", "Fix a category once and Golden remembers that merchant. The built-in model suggests categories for lines it hasn't seen."),
+                ("Categories that learn", "Fix a category once and Golden remembers that merchant, with Undo if it guessed wrong. The built-in model suggests categories for lines it hasn't seen."),
+                ("Rules you can check first", "Build a rule from the merchant, amount, account or whose it is, then rename, file, tag, set personal or business, or hide the line. Golden shows every line a rule would change before it changes anything."),
                 ("Splits, notes and tags", "Split one purchase across categories, add a note or tag to any line, and fix many lines at once in the list or on a board. A refund is paired with its purchase and marked Refunded."),
                 ("Ask in plain words", "Ask “what did we spend on groceries last quarter?” and get an answer taken only from your own books."),
                 ("Month close", "Check a finished month, read a short summary, and lock it so nothing changes by accident. Reopen it if you need to."),
@@ -308,7 +309,7 @@ APP_PAGES = {
             ]),
             ("Spending and saving", [
                 ("Where the money goes", "Cash flow by week, month, quarter or year, and a flow chart of money in and out with a slider for each year."),
-                ("Budgets that roll over", "A monthly budget for each category, with unspent money carried into next month and what's left to assign from the income you expect. Export the budget as a spreadsheet."),
+                ("Budgets that roll over", "A monthly budget for each category, with unspent money carried into next month and what's left to assign from the income you expect. Fill it from your average spending, group it into fixed, flexible and non-monthly, and export it as a spreadsheet."),
                 ("Safe to spend", "How much is safe to spend today, a bills calendar, and every dated paycheck and bill for the next 13 weeks."),
                 ("What repeats", "Golden finds your subscriptions, bills and paychecks, adds up what they cost in a year, shows when the next one is due, and keeps a list of the ones you mean to cancel."),
                 ("What stands out", "Plain-language notes on last month: what went up, what went down, and anything unusual. Keep watch lists for the categories and merchants you want to keep an eye on."),
@@ -323,16 +324,19 @@ APP_PAGES = {
                 ("Your books feed the plan", "Use your real business profit and personal spending as the starting point for the retirement plan, in one click."),
             ]),
             ("Your retirement", [
+                ("Guided setup", "Six short steps (people, income, savings, spending, home and goals), filled in from your statements where Golden can, with the answer updating as you go. Then a Refine list shows every value Golden assumed for you, to keep or change."),
                 ("When you could retire", "The earliest age that meets the success target you choose, for each of you, with milestones such as your FI number, Coast FI, Social Security, Medicare and required withdrawals."),
                 ("The chance it lasts", "Thousands of market paths drawn from historical returns, with a fan chart of good and rough outcomes. Backtest the plan against real past markets and compare stock mixes side by side."),
                 ("Safe spending", "The most you can spend each year at the comfort level you pick, with spending rules and the order to draw from your accounts."),
                 ("Progress against the plan", "See how your real net worth is tracking against what the plan expected, with check-ins along the way."),
-                ("A score for your plan", "A checklist of what's missing and warnings where the plan may be less accurate than it looks. Golden lets you know with a notification when something new needs a look."),
+                ("A score for your plan", "Your plan in one sentence, plan health ratings, and a checklist of what's missing with a button that jumps to the fix. Golden lets you know with a notification when something new needs a look."),
+                ("Bad luck, tested", "Run the plan through a crash the year you retire, two bad years in a row, a lost decade and lower returns, next to real past markets."),
+                ("Life events", "One-off costs and windfalls you can switch on and off, a move to another state, a rental property check, savings targets, needs a spending rule never cuts below, and this year's 401(k), IRA and HSA limits."),
             ]),
             ("Taxes", [
                 ("Federal, state and local income tax", "Every state, with its own rules for pensions, military retired pay, Social Security and extra deductions at 65, plus city and county taxes such as every Maryland and Indiana county, New York City and Yonkers."),
                 ("The federal details", "The alternative minimum tax, the SALT cap, investment income tax, the senior deductions, and Social Security taxed by the IRS rules."),
-                ("Roth conversions", "Compare fixed or bracket-filling conversions side by side, including ones sized to stay under the first Medicare surcharge."),
+                ("Roth conversions", "Compare fixed or bracket-filling conversions side by side, including ones sized to stay under the first Medicare surcharge. Find a better tax plan tries withdrawal orders and conversions together and ranks what's left."),
                 ("Medicare and required withdrawals", "Medicare premiums with the two-year income lookback, required minimum distributions, and giving straight from an IRA."),
                 ("Gains and subsidies", "How much gain you can take at 0% tax, and where the health insurance subsidy cliff sits."),
                 ("Self-employed", "Self-employment tax, the QBI deduction, and how much you can put in a Solo 401(k) or SEP IRA."),
@@ -372,13 +376,14 @@ APP_PAGES = {
             ("Before you rely on it", "Golden is an educational planning tool, not tax, legal or investment advice. You accept its terms when you first open it."),
         ],
         "help": "",
-        # Golden's installers are the rolling "nightly" release on GitHub. Their names carry the build number, so
-        # the page looks up the current files when it loads, and falls back to the release page.
+        # Golden's installers are the latest stable release on GitHub (the one marked Latest, never the nightly).
+        # Their names carry the version, so the page looks up the current files when it loads, and falls back to
+        # the release page.
         "trial": {"ready": True, "macos": "macOS 13 or newer, Apple silicon", "windows": "Windows 10 or 11, 64-bit",
-                  "mac_url": "https://github.com/howardcrow3/golden/releases/tag/nightly", "win_url": "https://github.com/howardcrow3/golden/releases/tag/nightly",
+                  "mac_url": "https://github.com/howardcrow3/golden/releases/latest", "win_url": "https://github.com/howardcrow3/golden/releases/latest",
                   "mac_file": "Golden for Mac (.dmg)", "win_file": "Golden for Windows (setup .exe)",
-                  "github": "howardcrow3/golden@nightly",
-                  "note": "This is the latest build of Golden, updated as we work on it. Once it's installed, Golden offers each new build from inside the app."},
+                  "github": "howardcrow3/golden@latest",
+                  "note": "This is the latest release of Golden. Once it's installed, Golden offers each new release from inside the app."},
     },
 }
 
@@ -389,7 +394,7 @@ TRIAL_JS = """<script>
   document.documentElement.setAttribute('data-os', /Windows/.test(ua) ? 'win' : (/Mac/.test(ua) ? 'mac' : ''));
   document.querySelectorAll('[data-gh-release]').forEach(function (box) {
     var r = box.getAttribute('data-gh-release').split('@');
-    fetch('https://api.github.com/repos/' + r[0] + '/releases/tags/' + r[1], { headers: { Accept: 'application/vnd.github+json' } })
+    fetch('https://api.github.com/repos/' + r[0] + (r[1] === 'latest' ? '/releases/latest' : '/releases/tags/' + r[1]), { headers: { Accept: 'application/vnd.github+json' } })
       .then(function (res) { return res.ok ? res.json() : null; })
       .then(function (rel) {
         if (!rel || !rel.assets) return;
