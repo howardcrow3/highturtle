@@ -283,6 +283,8 @@ APP_PAGES = {
             ("Computers", "Windows 11 (64-bit) or a Mac with Apple silicon running macOS 13 or newer."),
             ("AI model", "A one-time download of about 2.5 GB that runs on your computer. You need about 3 GB of free space."),
             ("What goes over the internet", "License and update checks, the one-time model download, and the mailbox and job sites you choose to connect. If you turn on Turtle AI, only what a request needs, usually your resume and the job listing. Once a day, one anonymous summary of which features were used (counts only, no text and no identifier)."),
+            ("What it installs", "The CeeVee app and nothing else. It opens at login and stays in the menu bar or system tray; you can turn that off in Settings."),
+            ("Uninstall", "Mac: quit CeeVee from the menu bar and drag it from Applications to the Trash; to remove your data too, delete ~/Library/Application Support/studio.turtlebox.ceevee. Windows: quit it from the system tray, then Settings, Apps, Installed apps, CeeVee, Uninstall, and tick Delete the application data to remove your data too."),
         ],
         "help": "/ceevee/help/",
         # The CeeVee release workflow puts the stable copies at these addresses (live since 2026-12-09).
@@ -373,6 +375,8 @@ APP_PAGES = {
             ("Computers", "A Mac with Apple silicon running macOS 13 or newer, or Windows 10 or 11 (64-bit)."),
             ("Where it works", "United States households. Five states' income tax (AR, MD, MN, NY and VT) is approximate for now."),
             ("What goes over the internet", "Update and license checks, and anonymous counts of which features are used (never amounts, names, files or anything you type). Anything more, such as Turtle AI or a backup folder in cloud storage, only after you turn it on. Your statements and plan never leave your computer on their own."),
+            ("What it installs", "The Golden app and nothing else. It runs only while it is open and does not start at login."),
+            ("Uninstall", "Mac: quit Golden and drag it from Applications to the Trash; to remove your data too, delete ~/Library/Application Support/com.highturtle.golden. Windows: Settings, Apps, Installed apps, Golden, Uninstall, and tick Delete the application data to remove your data too. Back up your plan first if you want to keep it."),
             ("Before you rely on it", "Golden is an educational planning tool, not tax, legal or investment advice. You accept its terms when you first open it."),
         ],
         "help": "",
@@ -520,6 +524,9 @@ ceevee_help = f"""  <div class="wrap page-head">
       <p><strong>Windows 11:</strong> run <code>CeeVee-setup.exe</code>. It installs for your user account and needs no administrator password. The installer is code-signed.</p>
       <p><strong>Mac (Apple silicon):</strong> open <code>CeeVee.dmg</code> and drag CeeVee to Applications.</p>
       <p>CeeVee updates itself. To check now, open Settings, then About CeeVee, and choose Check for updates.</p>
+      <h2>Uninstall</h2>
+      <p><strong>Mac:</strong> quit CeeVee from the menu bar, then drag it from Applications to the Trash. To remove your data too, delete <code>~/Library/Application Support/studio.turtlebox.ceevee</code>.</p>
+      <p><strong>Windows:</strong> quit CeeVee from the system tray, then open Settings, Apps, Installed apps, find CeeVee and choose Uninstall. Tick Delete the application data to remove your data too.</p>
       <h2>First steps</h2>
       <ol>
         <li>Open CeeVee. Your 14-day trial starts automatically.</li>
