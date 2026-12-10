@@ -177,7 +177,7 @@ def downloads():
         <div class="dl dl-win">
           <h2>Windows <span class="rec">For this computer</span></h2>
           <p class="req">{e(TRIAL["windows"])}</p>
-          <p class="note">The installer is code-signed. It installs for your user account, with no administrator password.</p>
+          <p class="note">{e(TRIAL["win_note"])} It installs for your user account, with no administrator password.</p>
           <a class="btn" data-dl="win" href="{e(dl_url("ceevee", "win", TRIAL["win_url"]))}">Download for Windows</a>
           <p class="file">{e(TRIAL["win_file"])}</p>
         </div>
@@ -219,7 +219,7 @@ INDEX = f'''
           <a class="btn btn-buy" href="{BUY}">Buy CeeVee &middot; {e(PRICE)}</a>
           <a class="btn btn-quiet btn-lg" href="{TRY[1]}">{TRY[0]}</a>
         </div>
-        <p class="bl-note">One-time purchase. Two computers, Mac or Windows. Every 1.x update included.</p>
+        <p class="bl-note"><strong>14-day free trial</strong>, every feature, no card. Then {e(PRICE)} once: two computers, Mac or Windows, every 1.x update included.</p>
       </div>
       <figure class="bl-hero-shot">{shot(P["collage"]["center"][0], P["collage"]["center"][1], eager=True)}</figure>
     </div></section>
@@ -327,7 +327,7 @@ SUPPORT_BODY = f'''
       <h3>macOS</h3>
       <p>CeeVee needs macOS 13 or newer on Apple silicon. Open <code>CeeVee.dmg</code> and drag <strong>CeeVee</strong> to <strong>Applications</strong>.</p>
       <h3>Windows</h3>
-      <p>CeeVee needs Windows 11, 64-bit. Run <code>CeeVee-setup.exe</code>. It installs for your user account and needs no administrator password. The installer is code-signed.</p>
+      <p>CeeVee needs Windows 11, 64-bit. Run <code>CeeVee-setup.exe</code>. It installs for your user account and needs no administrator password. {e(TRIAL["win_note"])}</p>
       <p><a href="/#download">Download CeeVee</a></p>
       <p>CeeVee updates itself. To check now, open <span class="kbd">Settings</span>, then <span class="kbd">About CeeVee</span>, and choose <span class="kbd">Check for updates</span>. It keeps running in the menu bar (Mac) or system tray (Windows) when you close the window; quit from there.</p>
     </section>
