@@ -16,7 +16,7 @@ pages Paddle asks for. Only payment happens elsewhere: Buy buttons go to `https:
   `turtlebox/motion.py` (chapters and screenshots), and `legal/build.py` with site key `ceevee`.
 - Downloads: while `APP_PAGES["ceevee"]["trial"]["ready"]` is False (no public release yet), the download section offers
   release news (the High Turtle list). Set it to True when `dl.turtlebox.studio/ceevee/latest/` has the installers;
-  both sites then show the downloads. The Windows installer is not code-signed yet, so the pages tell people to choose More info, then Run anyway.
+  both sites then show the downloads. Windows installers before 0.2.1 are not code-signed, so the pages (note in `win_note`) tell people to choose More info, then Run anyway.
 - `static/` is copied as is (touch icon, social preview image `assets/og.png`).
 - Report an issue posts to the AWS feedback service (`feedback/`) as app `ceevee`, category `issue`; ceevee.jobs is on
   its website origin allowlist.

@@ -288,7 +288,8 @@ APP_PAGES = {
         # The CeeVee release workflow puts the stable copies at these addresses (live since 2026-12-09).
         "trial": {"ready": True, "macos": "macOS 13 or newer, Apple silicon", "windows": "Windows 11, 64-bit",
                   "mac_url": "https://dl.turtlebox.studio/ceevee/latest/CeeVee.dmg", "win_url": "https://dl.turtlebox.studio/ceevee/latest/CeeVee-setup.exe",
-                  "mac_file": "CeeVee.dmg", "win_file": "CeeVee-setup.exe", "github": "", "note": ""},
+                  "mac_file": "CeeVee.dmg", "win_file": "CeeVee-setup.exe", "github": "", "note": "",
+                  "win_note": "Windows may warn you about an unrecognized app. If it does, choose More info, then Run anyway. CeeVee 0.2.1 and later are code-signed; earlier versions are not."},
     },
     "golden": {
         "title": "Golden household finance and retirement app",
@@ -431,7 +432,7 @@ def trial_section(a, t):
           <p class="req">{e(t["windows"])}</p>
           <a class="btn" data-dl="win" href="{e(dl_url(a["slug"], "win", t["win_url"]))}">Download for Windows</a>
           <p class="file" data-file="win">{e(t["win_file"])}</p>
-          <p class="fine">The installer isn't code-signed yet, so Windows may warn you. Choose More info, then Run anyway.</p>
+          <p class="fine">{e(t["win_note"]) if t.get("win_note") else "The installer isn't code-signed yet, so Windows may warn you. Choose More info, then Run anyway."}</p>
         </div>
       </div>
       {note}

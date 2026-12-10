@@ -177,7 +177,7 @@ def downloads():
         <div class="dl dl-win">
           <h2>Windows <span class="rec">For this computer</span></h2>
           <p class="req">{e(TRIAL["windows"])}</p>
-          <p class="note">The installer isn&rsquo;t code-signed yet, so Windows may warn you. Choose More info, then Run anyway. It installs for your user account, with no administrator password.</p>
+          <p class="note">{e(TRIAL["win_note"])} It installs for your user account, with no administrator password.</p>
           <a class="btn" data-dl="win" href="{e(dl_url("ceevee", "win", TRIAL["win_url"]))}">Download for Windows</a>
           <p class="file">{e(TRIAL["win_file"])}</p>
         </div>
@@ -327,7 +327,7 @@ SUPPORT_BODY = f'''
       <h3>macOS</h3>
       <p>CeeVee needs macOS 13 or newer on Apple silicon. Open <code>CeeVee.dmg</code> and drag <strong>CeeVee</strong> to <strong>Applications</strong>.</p>
       <h3>Windows</h3>
-      <p>CeeVee needs Windows 11, 64-bit. Run <code>CeeVee-setup.exe</code>. It installs for your user account and needs no administrator password. The installer isn&rsquo;t code-signed yet, so Windows may warn you: choose More info, then Run anyway.</p>
+      <p>CeeVee needs Windows 11, 64-bit. Run <code>CeeVee-setup.exe</code>. It installs for your user account and needs no administrator password. {e(TRIAL["win_note"])}</p>
       <p><a href="/#download">Download CeeVee</a></p>
       <p>CeeVee updates itself. To check now, open <span class="kbd">Settings</span>, then <span class="kbd">About CeeVee</span>, and choose <span class="kbd">Check for updates</span>. It keeps running in the menu bar (Mac) or system tray (Windows) when you close the window; quit from there.</p>
     </section>
