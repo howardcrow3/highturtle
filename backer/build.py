@@ -72,7 +72,7 @@ HEADER = f'''<header class="site-header">
 def footer(extra=""):
     return f'''<footer class="site-footer">
   <div class="wrap">
-    <p class="bk-privacy"><strong>Privacy.</strong> Backer sends nothing anywhere except update checks to our server and the purchase page. There is no telemetry. This website uses Google Analytics and Google Ads to count visits and measure our ads; see the <a href="/privacy.html#website">privacy notice</a> and &ldquo;Cookie choices&rdquo; below.</p>
+    <p class="bk-privacy"><strong>Privacy.</strong> Backer never sends your files, folder names or backups anywhere. It checks for updates, confirms your license key, and sends anonymous daily usage counts that never identify you or your computer (<a href="/privacy.html">details</a>). This website uses Google Analytics and Google Ads to count visits and measure our ads; see the <a href="/privacy.html#website">privacy notice</a> and &ldquo;Cookie choices&rdquo; below.</p>
     {PADDLE_FOOTNOTE}
     <div class="foot" style="margin-top:var(--space-sm)">
       <p><a href="/backer/releases.html">Releases</a> &middot; <a href="/backer/notes.html">Release notes</a> &middot; <a href="/backer/report.html">Report an issue</a> &middot; <a href="/apps/">Apps</a> &middot; <a href="https://highturtle.com">High Turtle</a></p>
@@ -140,7 +140,7 @@ INDEX = '''
       <h2 class="app-title">Backer</h2>
       <p class="app-headline">Back up your photos and videos.</p>
       <p class="lede">Backer copies your photo, video and other folders from a Mac or PC to a Synology or other NAS you own, on a schedule, as files change or on demand. It checks every copy and lets you know if something goes wrong. <strong>It never deletes anything on the NAS without asking.</strong> No cloud, no subscription.</p>
-      <div class="app-row-meta"><p class="status status-live">On sale</p><p class="app-kind">Photo and video backup &middot; a Turtlebox app</p></div>
+      <div class="app-row-meta"><p class="status status-live">Available now</p><p class="app-kind">Photo and video backup &middot; a Turtlebox app</p></div>
 
       <div class="buy">
         <a class="btn btn-buy" href="{{CHECKOUT_URL}}" data-paddle-buy>Buy Backer &middot; {{PRICE}}</a>
@@ -231,12 +231,15 @@ INDEX = '''
         <div>
           <h3>macOS</h3>
           <p>Open the DMG and drag <strong>Backer</strong> to <strong>Applications</strong>. The app is signed and notarized.</p>
+          <p><strong>Uninstall:</strong> choose <span class="kbd">Quit Backer and stop backups</span> from the menu bar icon, then drag Backer from Applications to the Trash. To remove its settings and background helper as well, delete <code>~/Library/Application Support/Backer</code>, <code>~/Library/LaunchAgents/com.backer.agent.plist</code> and <code>~/Library/LaunchAgents/studio.turtlebox.backer.login.plist</code>. Your backups on the NAS stay where they are.</p>
         </div>
         <div>
           <h3>Windows</h3>
           <p>Run the installer and follow its steps. The installer is code-signed.</p>
+          <p><strong>Uninstall:</strong> choose <span class="kbd">Quit Backer and stop backups</span> from the tray icon, then open <span class="kbd">Settings</span>, <span class="kbd">Apps</span>, <span class="kbd">Installed apps</span>, find Backer and choose <span class="kbd">Uninstall</span>. To remove its settings and background helper as well, delete the folder <code>%LOCALAPPDATA%\Backer</code> and the task <code>BackerAgent</code> in Task Scheduler. Your backups on the NAS stay where they are.</p>
         </div>
       </div>
+      <div class="prose"><p>Backer installs one app. It also runs a small background helper that carries out your scheduled backups and starts when you log in, and it shows an icon in the menu bar or system tray. You can turn off opening at login in Settings. Backer installs no other software.</p></div>
     </div></section>
 
     <section class="section" id="help" aria-labelledby="help-h"><div class="wrap">
