@@ -277,15 +277,15 @@
           <h2>macOS <span class="rec">For this computer</span></h2>
           <p class="req">macOS 13 or newer · Apple silicon</p>
           <p class="note">Signed and notarized by Apple. Not available for Intel Macs.</p>
-          <a class="btn" href="https://turtlebox.studio/api/dl?app=backer&amp;os=mac&amp;to=https%3A%2F%2Fgithub.com%2Fhowardcrow3%2FBacker%2Freleases%2Fdownload%2Fv1.0.0%2FBacker_1.0.0_aarch64.dmg">Download for macOS</a>
-          
+          <a class="btn" href="https://turtlebox.studio/api/dl?app=backer&amp;os=mac&amp;to=https%3A%2F%2Fdl.turtlebox.studio%2Fbacker%2Flatest%2FBacker-macOS-arm64.dmg">Download for macOS</a>
+          <p class="file">Backer-macOS-arm64.dmg</p>
         </div>
         <div class="dl dl-win">
           <h2>Windows <span class="rec">For this computer</span></h2>
           <p class="req">Windows 10 or 11 · 64-bit</p>
           <p class="note">The installer is code-signed.</p>
-          <a class="btn" href="https://turtlebox.studio/api/dl?app=backer&amp;os=win&amp;to=https%3A%2F%2Fgithub.com%2Fhowardcrow3%2FBacker%2Freleases%2Fdownload%2Fv1.0.0%2FBacker_1.0.0_x64_en-US.msi">Download for Windows</a>
-          
+          <a class="btn" href="https://turtlebox.studio/api/dl?app=backer&amp;os=win&amp;to=https%3A%2F%2Fdl.turtlebox.studio%2Fbacker%2Flatest%2FBacker-Windows-x64.msi">Download for Windows</a>
+          <p class="file">Backer-Windows-x64.msi</p>
         </div>
       </div>
       <div class="meta">
@@ -441,7 +441,7 @@
 <script>
 /* Show the current version from latest.json. If the request fails, the version stays hidden. */
 (function () {
-  var base = '';
+  var base = 'https://dl.turtlebox.studio/backer';
   if (!window.fetch || !base || base.indexOf('{{') === 0) return;
   var ctl = window.AbortController ? new AbortController() : null;
   var timer = ctl ? setTimeout(function () { ctl.abort(); }, 4000) : null;
@@ -530,11 +530,11 @@
     var q = location.search, r = document.referrer || '', m = param('utm_medium'), h = host(), src, ch;
     if (/[?&](gclid|gbraid|wbraid|msclkid|fbclid|rdt_cid)=/.test(q) || /^(cpc|ppc|paid|display|paidsocial)$/i.test(m)) src = 'ad';
     else if (/^(social|community|forum|referral)$/i.test(m) || /reddit\.|news\.ycombinator|facebook\.|twitter\.|x\.com|t\.co\/|linkedin\.|youtube\.|discord|mastodon|bsky\./.test(r)) src = 'community';
-    else if (!r || r.indexOf(location.origin) === 0 || /turtlebox\.studio|backer\.live|highturtle\./.test(r)) src = m ? 'other' : 'direct';
+    else if (!r || r.indexOf(location.origin) === 0 || /turtlebox\.studio|backer\.live|ceevee\.jobs|highturtle\./.test(r)) src = m ? 'other' : 'direct';
     else src = 'other';
     ch = param('utm_source');
     if (!ch) ch = /[?&](gclid|gbraid|wbraid)=/.test(q) ? 'google' : /[?&]msclkid=/.test(q) ? 'bing' : /[?&]fbclid=/.test(q) ? 'facebook' : /[?&]rdt_cid=/.test(q) ? 'reddit' : '';
-    if (!ch && h && !/(^|\.)(turtlebox\.studio|backer\.live|highturtle\.(com|ai))$/.test(h)) ch = h.replace(/^(old|new|m|l|lm)\./, '').replace(/\.(com|org|net|io|co|studio|live|ai)$/, '').replace(/^t$/, 'twitter').replace(/^news\.ycombinator$/, 'hackernews');
+    if (!ch && h && !/(^|\.)(turtlebox\.studio|backer\.live|ceevee\.jobs|highturtle\.(com|ai))$/.test(h)) ch = h.replace(/^(old|new|m|l|lm)\./, '').replace(/\.(com|org|net|io|co|studio|live|ai)$/, '').replace(/^t$/, 'twitter').replace(/^news\.ycombinator$/, 'hackernews');
     return { src: src, ch: tag(ch || 'direct'), t: tag(param('utm_campaign')), v: tag(param('utm_content')) };
   };
   /* The same tags as query parameters, for links to /api/dl and the shared checkout page. */

@@ -5,7 +5,9 @@
   python3 backer/build.py --artifact DIR  write review copies into DIR (placeholders left visible, Google Fonts, inline CSS)
 
 Config values:
-  base_url        update hosting address, ending in /backer, for example https://dxxxx.cloudfront.net/backer
+  base_url        where the installers and latest.json are served, https://dl.turtlebox.studio/backer (our own domain:
+                  Google Ads wants software downloadable from the advertiser's site). Backer's release job uploads
+                  latest/Backer-macOS-arm64.dmg, latest/Backer-Windows-x64.msi and latest.json there.
   checkout_url    Paddle checkout link for "Buy now" (the old key fastspring_url is still read)
   price           Backer's price as shown on the page, for example $29
   support_email   support address shown on the pages
@@ -151,15 +153,15 @@ INDEX = '''
           <h2>macOS <span class="rec">For this computer</span></h2>
           <p class="req">macOS 13 or newer · Apple silicon</p>
           <p class="note">Signed and notarized by Apple. Not available for Intel Macs.</p>
-          <a class="btn" href="{{BASE_URL}}/download/Backer-macOS-arm64.dmg">Download for macOS</a>
+          <a class="btn" href="{{BASE_URL}}/latest/Backer-macOS-arm64.dmg">Download for macOS</a>
           <p class="file">Backer-macOS-arm64.dmg</p>
         </div>
         <div class="dl dl-win">
           <h2>Windows <span class="rec">For this computer</span></h2>
           <p class="req">Windows 10 or 11 · 64-bit</p>
           <p class="note">The installer is code-signed.</p>
-          <a class="btn" href="{{BASE_URL}}/download/Backer-Windows-x64-setup.exe">Download for Windows</a>
-          <p class="file">Backer-Windows-x64-setup.exe</p>
+          <a class="btn" href="{{BASE_URL}}/latest/Backer-Windows-x64.msi">Download for Windows</a>
+          <p class="file">Backer-Windows-x64.msi</p>
         </div>
       </div>
       <div class="meta">
@@ -267,13 +269,13 @@ THANKS = '''
         <h2>macOS</h2>
         <p class="req">macOS 13 or newer · Apple silicon</p>
         <p class="note">Open the DMG and drag Backer to Applications.</p>
-        <a class="btn" href="{{BASE_URL}}/download/Backer-macOS-arm64.dmg">Download for macOS</a>
+        <a class="btn" href="{{BASE_URL}}/latest/Backer-macOS-arm64.dmg">Download for macOS</a>
       </div>
       <div class="dl dl-win">
         <h2>Windows</h2>
         <p class="req">Windows 64-bit</p>
         <p class="note">Run the installer and follow its steps.</p>
-        <a class="btn" href="{{BASE_URL}}/download/Backer-Windows-x64-setup.exe">Download for Windows</a>
+        <a class="btn" href="{{BASE_URL}}/latest/Backer-Windows-x64.msi">Download for Windows</a>
       </div>
     </div>
     <p>Need help? <a href="/backer/report.html">Report an issue</a> or write to <a class="support-mail" href="mailto:{{SUPPORT_EMAIL}}">{{SUPPORT_EMAIL}}</a>.</p>
@@ -544,8 +546,15 @@ def render(cfg, artifact):
 def fill(s, cfg):
     """Fill placeholders. Anything not configured yet is shown honestly as "Coming soon" instead of a dead link."""
     soon = '<span class="btn" aria-disabled="true">Coming soon</span>'
-    if not cfg["base_url"].strip():
-        # No update host yet: link the installers from the newest published GitHub release instead.
+    if cfg["base_url"].strip():
+        # Installers on our download host; every button goes through /api/dl so downloads are counted.
+        base = cfg["base_url"].strip().rstrip("/")
+        def dl(m):
+            os_name = "mac" if "macOS" in m.group(0) else "win"
+            return m.group(0).replace(m.group(1), _html.escape(dl_url("backer", os_name, m.group(1).replace("{{BASE_URL}}", base))))
+        s = re.sub(r'<a class="btn" href="(\{\{BASE_URL\}\}/latest/[^"]*)">.*?</a>', dl, s)
+    else:
+        # No download host: link the installers from the newest published GitHub release instead.
         latest = {}
         for rel in load_releases()[:1]:
             for a in rel.get("assets", []):
@@ -556,7 +565,7 @@ def fill(s, cfg):
             os_name = "mac" if "macOS" in m.group(1) else "win"
             url = latest.get(os_name)
             return m.group(0).replace(m.group(1), _html.escape(dl_url("backer", os_name, url))) if url else soon
-        s = re.sub(r'<a class="btn" href="(\{\{BASE_URL\}\}/download/[^"]*)">.*?</a>', dl, s)
+        s = re.sub(r'<a class="btn" href="(\{\{BASE_URL\}\}/latest/[^"]*)">.*?</a>', dl, s)
         s = re.sub(r'<p class="file">Backer-[^<]*</p>', "", s)
     paddle = bool(cfg.get("paddle_client_token", "").strip() and cfg.get("paddle_price_id", "").strip())
     checkout = (cfg.get("checkout_url") or cfg.get("fastspring_url") or "").strip()

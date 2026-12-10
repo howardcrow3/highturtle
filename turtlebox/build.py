@@ -376,13 +376,12 @@ APP_PAGES = {
             ("Before you rely on it", "Golden is an educational planning tool, not tax, legal or investment advice. You accept its terms when you first open it."),
         ],
         "help": "",
-        # Golden's installers are the latest stable release on GitHub (the one marked Latest, never the nightly).
-        # Their names carry the version, so the page looks up the current files when it loads, and falls back to
-        # the release page.
+        # Golden's installers are served from our own domain (Google Ads wants software downloadable from the
+        # advertiser's site). Golden's version-release job copies the latest stable release (never the nightly)
+        # to these fixed names at dl.turtlebox.studio/golden/latest/.
         "trial": {"ready": True, "macos": "macOS 13 or newer, Apple silicon", "windows": "Windows 10 or 11, 64-bit",
-                  "mac_url": "https://github.com/howardcrow3/golden/releases/latest", "win_url": "https://github.com/howardcrow3/golden/releases/latest",
+                  "mac_url": "https://dl.turtlebox.studio/golden/latest/Golden-macOS-arm64.dmg", "win_url": "https://dl.turtlebox.studio/golden/latest/Golden-Windows-x64-setup.exe",
                   "mac_file": "Golden for Mac (.dmg)", "win_file": "Golden for Windows (setup .exe)",
-                  "github": "howardcrow3/golden@latest",
                   "note": "This is the latest release of Golden. Once it's installed, Golden offers each new release from inside the app."},
     },
 }
