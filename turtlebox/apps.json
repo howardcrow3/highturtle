@@ -12,7 +12,8 @@
     "url": "/backer/",
     "on_sale": true,
     "price_id": "pri_01m7esmmmhtvqh0518kmb0xqdq",
-    "success_url": "https://turtlebox.studio/backer/thanks.html"
+    "success_url": "https://turtlebox.studio/backer/thanks.html",
+    "try_url": "/backer/#download"
   },
   {
     "slug": "ceevee",

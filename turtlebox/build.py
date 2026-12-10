@@ -131,7 +131,7 @@ def buy_plate(a, hid, compact=False):
     plats = f'<p class="plats">{e(a["platforms"])}</p>'
     if a.get("on_sale"):
         action = (f'<a class="btn btn-buy" href="{e(a["url"])}#buy" data-paddle-price="{e(a["price_id"])}" data-success="{e(a["success_url"])}">Buy {e(a["name"])}</a>'
-                  f'<p class="fine">14-day free trial in the app.</p>')
+                  f'<p class="fine"><a href="{e(a.get("try_url", a["url"] + "#try"))}">Try it free for 14 days</a>, with every feature.</p>')
     else:
         action = f'<p class="soon">Not on sale yet</p>' + (
             f'<a class="btn btn-small btn-quiet" href="{e(a["url"])}#buy">Get notified</a>' if compact else notify_form(a, hid))
@@ -191,14 +191,14 @@ HOW_TO_BUY = """  <section class="section" aria-labelledby="buying-h">
     <div class="wrap">
       <h2 id="buying-h">How buying works</h2>
       <ul class="points">
-        <li><h3>Pay once</h3><p>Each app has a one-time price. Golden also has an optional Turtle AI add-on, $9.97 a month or $99.97 a year. It is not part of the one-time price, and you pay for it on top of Golden.</p></li>
+        <li><h3>Try free, then pay once</h3><p>Every app is free for 14 days with every feature. After that, each app has a one-time price. Golden also has an optional Turtle AI add-on, $9.97 a month or $99.97 a year. It is not part of the one-time price, and you pay for it on top of Golden.</p></li>
         <li><h3>Key by email</h3><p>Your license key arrives by email a few minutes after checkout. It is also in <a href="/account/">your account</a> when you sign in with Google.</p></li>
         <li><h3>14 days to change your mind</h3><p>Paddle, our Merchant of Record, takes payment and adds any tax. Ask for a refund within 14 days. <a href="/refund.html">Refund policy</a></p></li>
       </ul>
     </div>
   </section>"""
 
-home = motion.scenes("home", [("See the apps", "#c1", ""), ("Buy an app", "#store", "")],
+home = motion.scenes("home", [("See the apps", "#c1", ""), ("Try an app free", "#store", "")],
                      [("See Backer", "/backer/", ""), ("See CeeVee", "/ceevee/", ""), ("See Golden", "/golden/", "")], "#store") + f"""  <section class="hero store-hero" id="store">
     <div class="wrap">
       <h2 class="display">Desktop apps that keep your files on your computer.</h2>
