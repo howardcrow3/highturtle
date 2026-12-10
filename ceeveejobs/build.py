@@ -95,7 +95,7 @@ def header(current=""):
 def footer():
     return f'''<footer class="site-footer">
   <div class="wrap">
-    <p class="bk-privacy"><strong>Privacy.</strong> CeeVee runs on your computer: your resume, jobs, documents and mail stay there and are not sent to us. This website uses Google Analytics to count visits and see which of our ads work; in the EEA, the UK and Switzerland only if you accept. <a href="/app-privacy.html">CeeVee privacy notice</a> &middot; <a href="/privacy.html#website">Website privacy</a></p>
+    <p class="bk-privacy"><strong>Privacy.</strong> CeeVee runs on your computer: your resume, jobs, documents and mail stay there and are not sent to us. CeeVee checks its license and updates, and sends one anonymous daily count of which features were used (no text and no identifier). This website uses Google Analytics to count visits and see which of our ads work; in the EEA, the UK and Switzerland only if you accept. <a href="/app-privacy.html">CeeVee privacy notice</a> &middot; <a href="/privacy.html#website">Website privacy</a></p>
     {PADDLE_FOOTNOTE}
     <div class="foot" style="margin-top:var(--space-sm)">
       <p><a href="/#download">Download</a> &middot; <a href="/support.html">Support</a> &middot; <a href="/report.html">Report an issue</a> &middot; <a href="/app-terms.html">CeeVee terms of use</a> &middot; <a href="{ACCOUNT}">Your orders and keys</a> &middot; <a href="https://turtlebox.studio">Turtlebox</a></p>
@@ -330,6 +330,10 @@ SUPPORT_BODY = f'''
       <p>CeeVee needs Windows 11, 64-bit. Run <code>CeeVee-setup.exe</code>. It installs for your user account and needs no administrator password. {e(TRIAL["win_note"])}</p>
       <p><a href="/#download">Download CeeVee</a></p>
       <p>CeeVee updates itself. To check now, open <span class="kbd">Settings</span>, then <span class="kbd">About CeeVee</span>, and choose <span class="kbd">Check for updates</span>. It keeps running in the menu bar (Mac) or system tray (Windows) when you close the window; quit from there.</p>
+      <h3 id="uninstall">What it installs, and uninstalling</h3>
+      <p>CeeVee installs one app. It opens at login and stays in the menu bar or system tray; you can turn that off in <span class="kbd">Settings</span>. It installs no other software.</p>
+      <p><strong>Mac:</strong> quit CeeVee from the menu bar, then drag it from Applications to the Trash. To remove your data too, delete <code>~/Library/Application Support/studio.turtlebox.ceevee</code>.</p>
+      <p><strong>Windows:</strong> quit CeeVee from the system tray, then open <span class="kbd">Settings</span>, <span class="kbd">Apps</span>, <span class="kbd">Installed apps</span>, find CeeVee and choose <span class="kbd">Uninstall</span>. Tick <span class="kbd">Delete the application data</span> to remove your data too.</p>
     </section>
 
     <section id="start" class="prose">
