@@ -16,7 +16,7 @@ import html
 from brandmarks import CLAUDE, OPENAI
 from moments import MOMENTS
 
-MV = "mo2"  # cache tag for motion.css and motion.js
+MV = "mo3"  # cache tag for motion.css and motion.js
 HEAD = f'<link rel="stylesheet" href="/assets/motion.css?v={MV}">'
 SCRIPT = f'<script src="/assets/motion.js?v={MV}" defer></script>'
 
@@ -88,7 +88,8 @@ def chapter(i, ch, app):
         bens.append(f'        <div class="benefit" data-at="{at}"><h3{hid}>{e(h3)}</h3><p>{e(p)}</p></div>')
     if ch.get("price"):
         bens.append(f'        <div class="benefit" data-at=".45"><p class="price-tag">{e(ch["price"][0])} <span>{e(ch["price"][1])}</span></p>'
-                    f'<a class="app-link" href="{ch["link"][1]}">{e(ch["link"][0])} <span class="arr" aria-hidden="true">→</span></a></div>')
+                    f'<a class="app-link" href="{ch["link"][1]}">{e(ch["link"][0])} <span class="arr" aria-hidden="true">→</span></a>'
+                    + (f'<a class="app-link app-try" href="{ch["try"]}">Try free for 14 days</a>' if ch.get("try") else "") + '</div>')
     a_name, a_alt = ch["a"]
     if ch.get("moment"):
         stage = (f'      <div class="stage">\n        <div class="card a moment m-{ch["moment"]}" role="img" aria-label="{e(a_alt)}">{MOMENTS[ch["moment"]]}</div>\n'
@@ -160,7 +161,7 @@ def scenes(slug, cta, finale_buttons, badge_href):
       {band}
       </div>
       <div class="intro">
-        <p class="mo-price">{P["hero_price"]}</p>
+        <p class="mo-price">{P["hero_price"]}<span class="mo-trial">{e(P.get("trial_note", "Free for 14 days"))}</span></p>
         <p>{e(P["intro"])}</p>
         <div class="cta">{cta_html}</div>
       </div>{works_with(P)}
@@ -286,7 +287,7 @@ PAGES = {
         "collage": {"head": "Your whole job search in one place", "center": ("full-ceevee", "The whole CeeVee window: the Jobs screen with fits and a resume check."),
                     "corners": ["ceevee-tailor", "ceevee-waiting", "ceevee-this-week", "ceevee-chat-answer"],
                     "line": "Mac or Windows 11 · <b>One-time $19.99</b> · Two computers"},
-        "finale": "One-time purchase for two computers. The AI runs on your computer, with an optional Turtle AI add-on for stronger drafts.",
+        "finale": "One-time purchase for two computers. Try every feature free for 14 days. The AI runs on your computer, with an optional Turtle AI add-on for stronger drafts.",
     },
     "golden": {
         "name": "Golden", "word": "golden",
@@ -339,25 +340,26 @@ PAGES = {
         "name": "Turtlebox", "word": "turtlebox", "app": "backer",
         "hw": "15vw", "hwm": "13.5vw", "fw": "17vw",
         "hero_price": "3 apps",
+        "trial_note": "Each one free for 14 days",
         "intro": "Small, calm apps that run on your own computer: backups to a NAS you own, a job search that stays private, and a household plan that shows when you can retire. Each one is a one-time purchase.",
         "chapters": [
             {"eyebrow": "Backer", "icon": "backer", "word": "backer",
              "benefits": [("Back up your photos and videos to a NAS you own.", "Backer copies your photo, video and other folders from a Mac or PC to a NAS on a schedule, checks every copy and never deletes anything without asking.")],
-             "price": ("$4.99", "once · Mac and Windows"), "link": ("See Backer", "/backer/"),
+             "price": ("$4.99", "once · Mac and Windows"), "link": ("See Backer", "/backer/"), "try": "/backer/#download",
              "a": ("full-jobs", "The Backer window with five backup jobs."), "b": ("run-stats", "A Backer run summary.")},
             {"eyebrow": "CeeVee", "icon": "ceevee", "word": "ceevee",
              "benefits": [("Run your whole job search from your own computer.", "CeeVee finds and scores jobs, drafts a tailored resume and cover letter for each, fills in applications and tracks replies. Its AI runs on your computer.")],
-             "price": ("$19.99", "once · 2 computers"), "link": ("See CeeVee", "/ceevee/"),
+             "price": ("$19.99", "once · 2 computers"), "link": ("See CeeVee", "/ceevee/"), "try": "/ceevee/#try",
              "a": ("full-ceevee", "The CeeVee window with jobs and their fit."), "b": ("ceevee-tailor", "A tailored resume in CeeVee.")},
             {"eyebrow": "Golden", "icon": "golden", "word": "golden",
              "benefits": [("See when your household can retire.", "Golden turns your bank and card statements into household books and a retirement plan, and shows what would move the date. Everything stays on your computer.")],
-             "price": ("$39.99", "once · Mac and Windows"), "link": ("See Golden", "/golden/"),
+             "price": ("$39.99", "once · Mac and Windows"), "link": ("See Golden", "/golden/"), "try": "/golden/#try",
              "a": ("full-golden-plan", "Golden's retirement plan with an 89% chance of success."), "b": ("golden-overview-cards", "Golden's monthly overview.")},
         ],
         "collage": {"head": "Three apps, one way of working", "center": ("full-golden", "The Golden window."),
                     "corners": ["full-jobs", "full-ceevee", "golden-plan-fan", "ceevee-waiting"],
-                    "line": "Runs on your computer · <b>One-time purchases</b> · No subscription needed"},
-        "finale": "Each app is a one-time purchase that runs on your computer. Your files and your data stay with you.",
+                    "line": "Runs on your computer · <b>Free for 14 days, then one-time purchases</b> · No subscription needed"},
+        "finale": "Try any app free for 14 days, with every feature. Then it is a one-time purchase that runs on your computer, and your files stay with you.",
     },
 }
 for _slug, _order in MOMENT_ORDER.items():
