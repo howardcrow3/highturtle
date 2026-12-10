@@ -285,9 +285,8 @@ APP_PAGES = {
             ("What goes over the internet", "License and update checks, the one-time model download, and the mailbox and job sites you choose to connect. If you turn on Turtle AI, only what a request needs, usually your resume and the job listing. Once a day, one anonymous summary of which features were used (counts only, no text and no identifier)."),
         ],
         "help": "/ceevee/help/",
-        # No CeeVee release is published yet. Its release workflow puts stable copies at these addresses; set
-        # "ready" to True after the first stable release.
-        "trial": {"ready": False, "macos": "macOS 13 or newer, Apple silicon", "windows": "Windows 11, 64-bit",
+        # The CeeVee release workflow puts the stable copies at these addresses (live since 2026-12-09).
+        "trial": {"ready": True, "macos": "macOS 13 or newer, Apple silicon", "windows": "Windows 11, 64-bit",
                   "mac_url": "https://dl.turtlebox.studio/ceevee/latest/CeeVee.dmg", "win_url": "https://dl.turtlebox.studio/ceevee/latest/CeeVee-setup.exe",
                   "mac_file": "CeeVee.dmg", "win_file": "CeeVee-setup.exe", "github": "", "note": ""},
     },

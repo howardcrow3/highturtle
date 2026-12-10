@@ -219,7 +219,7 @@ INDEX = f'''
           <a class="btn btn-buy" href="{BUY}">Buy CeeVee &middot; {e(PRICE)}</a>
           <a class="btn btn-quiet btn-lg" href="{TRY[1]}">{TRY[0]}</a>
         </div>
-        <p class="bl-note">One-time purchase. Two computers, Mac or Windows. Every 1.x update included.</p>
+        <p class="bl-note"><strong>14-day free trial</strong>, every feature, no card. Then {e(PRICE)} once: two computers, Mac or Windows, every 1.x update included.</p>
       </div>
       <figure class="bl-hero-shot">{shot(P["collage"]["center"][0], P["collage"]["center"][1], eager=True)}</figure>
     </div></section>
