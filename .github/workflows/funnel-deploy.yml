@@ -58,12 +58,23 @@ jobs:
       - name: Deploy stack
         env:
           OWNERS: ${{ secrets.DASHBOARD_ADMINS }}
+          # Optional read-only token for scripts (Claude sessions): only its SHA-256 is deployed. See funnel/README.md.
+          READ_TOKEN: ${{ secrets.DASHBOARD_READ_TOKEN }}
         run: |
           set -uo pipefail
-          # An empty "OwnerEmails=" override is a usage error in sam, so it is passed only when the secret is set.
+          # An empty "Name=" override is a usage error in sam, so each is passed only when its secret is set.
+          params=()
+          [ -n "$OWNERS" ] && params+=("OwnerEmails=$OWNERS")
+          if [ -n "$READ_TOKEN" ]; then
+            if [ ${#READ_TOKEN} -lt 32 ]; then echo "::error title=DASHBOARD_READ_TOKEN::Too short; use openssl rand -hex 32"; exit 1; fi
+            params+=("ReadTokenHash=$(printf %s "$READ_TOKEN" | sha256sum | cut -d' ' -f1)")
+            echo "::notice title=Read token::Script access to /api/dashboard/data is on"
+          else
+            echo "::notice title=Read token::Off (no DASHBOARD_READ_TOKEN secret)"
+          fi
           sam deploy --template-file funnel/template.yaml --stack-name highturtle-funnel \
             --resolve-s3 --capabilities CAPABILITY_IAM --no-confirm-changeset --no-fail-on-empty-changeset \
-            ${OWNERS:+--parameter-overrides "OwnerEmails=$OWNERS"} 2>&1 | tee /tmp/step.log
+            ${params[@]:+--parameter-overrides "${params[@]}"} 2>&1 | tee /tmp/step.log
           rc=${PIPESTATUS[0]}
           if [ "$rc" != 0 ]; then
             aws cloudformation describe-stack-events --stack-name highturtle-funnel --max-items 40 \
@@ -117,6 +128,7 @@ jobs:
             me=$(curl -s "$base/me" || true); echo "$me" | grep -q '"signedIn":false' && break; sleep 15
           done
           data=$(curl -s -o /dev/null -w '%{http_code}' "$base/data")
+          badtoken=$(curl -s -o /dev/null -w '%{http_code}' -H 'x-ht-read-token: not-the-token-not-the-token-not-the-token' "$base/data")
           login=$(curl -s -o /dev/null -w '%{http_code}' -X POST -H 'content-type: application/json' -H 'origin: https://highturtle.com' -d '{"email":"nobody@example.com"}' "$base/login")
           xsite=$(curl -s -o /dev/null -w '%{http_code}' -X POST -H 'origin: https://evil.example' -d 'email=a@b.co' "$base/login")
           # The pages: signed out, every dashboard address sends you to the site's log-in page and the dashboard script is not served.
@@ -127,8 +139,8 @@ jobs:
             curl -s "https://highturtle.com$p" | grep -q 'id="app"' && page="dashboard markup shown signed out at $p"
           done
           js=$(curl -s -o /dev/null -w '%{http_code}' https://highturtle.com/dashboard/dashboard.js)
-          echo "::notice title=funnel smoke::me=$me data=$data (401) login-unknown=$login (202, nothing sent) cross-site=$xsite (400) pages=$page dashboard.js=$js (404)"
-          echo "$me" | grep -q '"signedIn":false' && [ "$data" = 401 ] && [ "$login" = 202 ] && [ "$xsite" = 400 ] && [ "$page" = ok ] && [ "$js" = 404 ]
+          echo "::notice title=funnel smoke::me=$me data=$data (401) bad-token=$badtoken (401) login-unknown=$login (202, nothing sent) cross-site=$xsite (400) pages=$page dashboard.js=$js (404)"
+          echo "$me" | grep -q '"signedIn":false' && [ "$data" = 401 ] && [ "$badtoken" = 401 ] && [ "$login" = 202 ] && [ "$xsite" = 400 ] && [ "$page" = ok ] && [ "$js" = 404 ]
       - name: Show why it failed (log tail as an annotation; Actions logs aren't readable from Claude sessions)
         if: failure()
         run: |
