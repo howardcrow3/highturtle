@@ -80,8 +80,20 @@ Resources:
           Compress: true
           # Managed CachingOptimized; per-object Cache-Control still applies within its min/max TTL.
           CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6
-          # Managed SimpleCORS: lets turtlebox.studio pages read <app>/latest.json to show the current version.
-          ResponseHeadersPolicyId: 60669652-455b-4ae9-85a4-c4c02393f86c
+          # Lets turtlebox.studio pages read <app>/latest.json to show the current version.
+          ResponseHeadersPolicyId: !Ref CorsPolicy
+
+  CorsPolicy:
+    Type: AWS::CloudFront::ResponseHeadersPolicy
+    Properties:
+      ResponseHeadersPolicyConfig:
+        Name: !Sub '${AWS::StackName}-cors'
+        CorsConfig:
+          AccessControlAllowOrigins: { Items: ['https://turtlebox.studio', 'https://backer.live', 'https://ceevee.jobs'] }
+          AccessControlAllowMethods: { Items: [GET, HEAD] }
+          AccessControlAllowHeaders: { Items: ['*'] }
+          AccessControlAllowCredentials: false
+          OriginOverride: true
 
   Record:
     Type: AWS::Route53::RecordSet
