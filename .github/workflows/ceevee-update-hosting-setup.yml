@@ -107,6 +107,8 @@ jobs:
           code() { curl -s -o /dev/null -w '%{http_code}' -I "$1" || true; }
           direct=$(code "https://$BUCKET.s3.$REGION.amazonaws.com/backer/latest/Backer-macOS-arm64.dmg")
           echo "bucket direct -> HTTP $direct (must not be 200)"
+          cors=$(curl -s -o /dev/null -D - -H 'Origin: https://turtlebox.studio' "$BASE/backer/latest.json?cors-check" | tr -d '\r' | awk -F': ' 'tolower($1)=="access-control-allow-origin"{print $2}')
+          echo "CORS for turtlebox.studio -> '${cors}' (the page needs it to show the version)"
           rows=""; bad=0
           for p in backer/latest/Backer-macOS-arm64.dmg backer/latest/Backer-Windows-x64.msi backer/latest.json \
                    golden/latest/Golden-macOS-arm64.dmg golden/latest/Golden-Windows-x64-setup.exe ceevee/latest/CeeVee.dmg; do

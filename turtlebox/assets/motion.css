@@ -64,6 +64,8 @@
 @keyframes mo-fade{from{opacity:0;transform:translateY(16px)}}
 .mo .mo-price{font-weight:600;font-size:15px}
 .mo .mo-price sup{font-size:.7em}
+.mo .mo-trial{display:block;margin-top:6px;font-size:12px;font-weight:500;color:var(--ink);background:var(--accent-soft);border-radius:999px;padding:3px 10px;width:max-content}
+.mo .app-try{margin-left:18px;border-bottom-color:var(--accent)}
 .mo .intro p{font-size:14px;line-height:1.55;color:var(--body)}
 .mo .intro .cta{grid-column:2;display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
 .mo .scrollhint{position:absolute;right:clamp(16px,4vw,48px);bottom:clamp(24px,7vh,72px);font-size:12px;color:var(--body);z-index:4;display:flex;gap:10px;align-items:center;
