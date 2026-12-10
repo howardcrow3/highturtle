@@ -239,7 +239,7 @@ PAGES = {
         ],
         "collage": {"head": "A calm app that stays out of the way", "center": ("full-jobs", "The whole Backer window: the Jobs screen with five backup jobs and a notice about deleted files."),
                     "corners": ["run-stats", "integrity", "last-backup", "needs-attention"],
-                    "line": "Lives in the menu bar or system tray · <b>One-time $4.99</b> · Two computers, Mac or Windows"},
+                    "line": "Lives in the menu bar or system tray · <b>Free for 14 days, then $4.99 once</b> · Two computers, Mac or Windows"},
         "finale": "One-time purchase. One license key covers every 1.x version on two computers. Try every feature free for 14 days.",
     },
     "ceevee": {
@@ -286,7 +286,7 @@ PAGES = {
         ],
         "collage": {"head": "Your whole job search in one place", "center": ("full-ceevee", "The whole CeeVee window: the Jobs screen with fits and a resume check."),
                     "corners": ["ceevee-tailor", "ceevee-waiting", "ceevee-this-week", "ceevee-chat-answer"],
-                    "line": "Mac or Windows 11 · <b>One-time $19.99</b> · Two computers"},
+                    "line": "Mac or Windows 11 · <b>Free for 14 days, then $19.99 once</b> · Two computers"},
         "finale": "One-time purchase for two computers. Try every feature free for 14 days. The AI runs on your computer, with an optional Turtle AI add-on for stronger drafts.",
     },
     "golden": {
@@ -333,7 +333,7 @@ PAGES = {
         ],
         "collage": {"head": "Your household and your plan in one place", "center": ("full-golden", "The whole Golden window: the Overview with this month's income, spending and notes."),
                     "corners": ["golden-plan-fan", "golden-ss", "golden-roth", "golden-transactions"],
-                    "line": "Encrypted on your computer · <b>One-time $39.99</b> · Mac or Windows"},
+                    "line": "Encrypted on your computer · <b>Free for 14 days, then $39.99 once</b> · Mac or Windows"},
         "finale": "One-time purchase. Your statements and plan stay on your computer. Try every feature free for 14 days.",
     },
     "home": {
