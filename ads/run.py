@@ -433,7 +433,12 @@ def money(x):
 
 def report(today, cfg, camps, groups, kws, ads, terms, total_spend, purchases, trials, actions, dropped, applied, notes):
     L = [f"Backer Google Ads, {today.isoformat()}", ""]
-    mode = "LIVE: changes below were made." if applied else "DRY RUN: nothing was changed. Set ADS_LIVE=on to let it act."
+    if applied:
+        mode = "LIVE: changes below were made."
+    elif cfg["live"]:
+        mode = "LIVE: no changes were needed today."
+    else:
+        mode = "DRY RUN: nothing was changed. Set ADS_LIVE=on to let it act."
     L.append(mode)
     cap_d = money(cfg["daily_cap"]) if cfg["daily_cap"] else "not set"
     cap_t = money(cfg["total_cap"]) if cfg["total_cap"] else "not set"
@@ -493,7 +498,25 @@ def cmd_check(client, cfg):
     log("daily cap: " + ("ok" if cfg["daily_cap"] else "missing"))
     log("total cap: " + ("ok" if cfg["total_cap"] else "missing"))
     log("live: " + ("on" if cfg["live"] else "off"))
+    for line in policy_lines(client, cid):
+        log(line)
     return tracking_ready(acts)
+
+
+def policy_lines(client, cid):
+    """One line per enabled managed ad with a policy limit: its ad group, variant and the policy topics (no ids)."""
+    pre = PLAN["managed_prefix"].replace("'", "")
+    variants = load_state().get("ad_variants", {})
+    out = []
+    for r in query(client, cid, f"SELECT ad_group.name, ad_group_ad.resource_name, ad_group_ad.policy_summary.approval_status, "
+                                f"ad_group_ad.policy_summary.policy_topic_entries FROM ad_group_ad "
+                                f"WHERE campaign.name LIKE '{pre}%' AND ad_group_ad.status = 'ENABLED'"):
+        ps = r.ad_group_ad.policy_summary
+        topics = sorted({f"{e.topic} ({e.type_.name.lower()})" for e in ps.policy_topic_entries})
+        if topics or ps.approval_status.name != "APPROVED":
+            v = variants.get(r.ad_group_ad.resource_name, {}).get("variant", "unknown")
+            out.append(f"policy: {r.ad_group.name} / {v}: {ps.approval_status.name.lower()}: {', '.join(topics) or 'no topic given'}")
+    return out
 
 
 def cmd_sync(client, cfg):
