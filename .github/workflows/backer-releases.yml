@@ -2,7 +2,7 @@ name: Publish Backer releases to the site
 
 # Keeps turtlebox.studio/backer/releases.html and notes.html current. Every 15 minutes it compares the published Backer
 # releases on GitHub with the copy live on the site; if they differ (a new release, or edited notes), it runs the
-# "Deploy turtlebox.studio" workflow, which fetches the releases again and rebuilds the pages.
+# "Deploy turtlebox.studio" and "Deploy backer.live" workflows, which fetch the releases again and rebuild the pages.
 # It can also be started by hand, or from another repository with a repository_dispatch event of type backer-release.
 
 on:
@@ -36,8 +36,11 @@ jobs:
           else
             echo "Site is out of date (or has no release data yet)"; echo "stale=true" >> "$GITHUB_OUTPUT"
           fi
-      - name: Deploy the site
+      - name: Deploy the sites
         if: steps.diff.outputs.stale == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh workflow run deploy-turtlebox.yml --repo "${{ github.repository }}" --ref main
+        # backer.live shows the same downloads and version, so it is rebuilt with turtlebox.studio.
+        run: |
+          gh workflow run deploy-turtlebox.yml --repo "${{ github.repository }}" --ref main
+          gh workflow run deploy-backer-live.yml --repo "${{ github.repository }}" --ref main
