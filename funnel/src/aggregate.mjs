@@ -47,7 +47,7 @@ export function appOfTransaction(t, idx) { return appOfItems(t.items, idx).app; 
 export function emptyDay() {
   return {
     visits: null, ad_clicks: null, // GA4, filled once it is connected
-    downloads_requested: 0, downloads_delivered: 0,
+    downloads_requested: 0, downloads_delivered: 0, downloads_untagged: 0,
     checkout_opened: 0, checkout_details: 0, paid_new: 0, renewals: 0,
     gross_cents: 0, net_cents: 0, refunds: 0, refund_cents: 0,
     active_installs: null, trials: null, trials_started: null, paid_installs: null, errors: null,
@@ -191,7 +191,9 @@ export function addFeedback(series, rows) {
 }
 
 // Download counters: { pk: "dl#backer#2026-12-05", clicked, requested, delivered, "src:ad": 3, "os:mac": 2 }.
-// clicked = Download buttons (turtlebox.studio/api/dl), requested = the older email-a-link form.
+// clicked = Download button clicks on our pages (they carry src), requested = the older email-a-link form,
+// untagged = /api/dl hits without the page's tags (copied links, previews; before Dec 12 these were in clicked),
+// bot = crawlers by user agent (not shown).
 export function addDownloads(series, sources, items) {
   for (const it of items) {
     const [, app, d] = String(it.pk).split('#');
@@ -199,6 +201,7 @@ export function addDownloads(series, sources, items) {
     if (!c) continue;
     c.downloads_requested += (Number(it.clicked) || 0) + (Number(it.requested) || 0);
     c.downloads_delivered += Number(it.delivered) || 0;
+    c.downloads_untagged += Number(it.untagged) || 0;
     for (const [k, v] of Object.entries(it)) {
       const m = /^src:(.+)$/.exec(k);
       if (!m) continue;

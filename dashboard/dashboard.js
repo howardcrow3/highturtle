@@ -485,7 +485,7 @@
     const net = total('net_cents'); const refundC = total('refund_cents');
     $('tiles').innerHTML = [
       visits == null ? tile('Site visits', 'Not connected', 'Waiting on Google Analytics', true) : tile('Site visits', num(visits)),
-      tile('Downloads', num(total('downloads_requested')), 'Download button clicks'),
+      tile('Downloads', num(total('downloads_requested')), total('downloads_untagged') ? `Download button clicks · ${num(total('downloads_untagged'))} link hits without page tags not counted` : 'Download button clicks'),
       tile('Checkouts opened', num(total('checkout_opened'))),
       tile('Paid orders', num(total('paid_new')), `${num(total('renewals'))} renewals`),
       tile('Net revenue', money(net), `after Paddle fees, ${money(refundC)} refunded`),
