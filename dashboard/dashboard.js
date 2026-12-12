@@ -418,6 +418,28 @@
       }).join('')}</tbody></table>`;
     }
     renderExperimentCards();
+    renderRedditConnect();
+  }
+
+  // Reddit Ads connection: a line above the tiles until it is connected (the button is for owners and admins).
+  const REDDIT_RESULT = {
+    connected: 'Reddit Ads connected. Its spend shows here within a minute; press Refresh data if it does not.',
+    declined: 'Reddit Ads was not connected: the request was declined on Reddit.',
+    expired: 'That Reddit connection attempt expired. Try again.',
+    failed: 'Reddit did not accept the connection. Check the app\'s redirect URI and try again.',
+    denied: 'Only owners and admins can connect Reddit Ads.',
+    'no-app': 'Add the Reddit app secrets first (funnel/README.md, Reddit Ads), then connect.',
+  };
+  function renderRedditConnect() {
+    const el = $('ex-reddit');
+    const st = String(snap.status?.reddit || '');
+    const result = new URLSearchParams(location.search).get('reddit');
+    const admin = me && (me.role === 'owner' || me.role === 'admin');
+    const msg = REDDIT_RESULT[result] || '';
+    const offer = admin && (st.startsWith('not connected: an owner') || st.startsWith('error: Reddit token') || (result && result !== 'connected' && result !== 'no-app' && result !== 'denied'));
+    el.hidden = !msg && !offer && !st.startsWith('error');
+    el.innerHTML = [msg ? esc(msg) : st.startsWith('error') ? `Reddit Ads: ${esc(st)}` : 'Reddit Ads is not connected yet.',
+      offer ? ' <a class="dash-btn small" href="/api/dashboard/reddit/start">Connect Reddit Ads</a>' : ''].join('');
   }
 
   function renderExperimentCards() {
@@ -498,7 +520,7 @@
       if (!off) prev = s;
     }
     $('funnel').innerHTML = html;
-    $('funnel-note').textContent = (adsOn && !adV('impressions') ? 'Google Ads is connected but no ad has run yet in this range. ' : '') + 'Each step is a separate daily total. Visitors can buy without downloading, so steps are not one path. Ad steps are paid ads only; trials started are installs on their first trial day. By test and channel: Experiments tab.';
+    $('funnel-note').textContent = (adsOn && !adV('impressions') ? 'Ad platforms are connected but no ad has run yet in this range. ' : '') + 'Each step is a separate daily total. Visitors can buy without downloading, so steps are not one path. Ad steps are paid ads only; trials started are installs on their first trial day. By test and channel: Experiments tab.';
   }
 
   // Line chart: one line per app (fixed color per app), shared crosshair tooltip.
@@ -601,7 +623,7 @@
   }
 
   function renderStatus() {
-    const names = { paddle: 'Paddle', usage: 'App usage', feedback: 'Feedback', downloads: 'Downloads', site: 'Website (GA4)', site_tags: 'GA4 campaign tags', ads: 'Ad platforms' };
+    const names = { paddle: 'Paddle', usage: 'App usage', feedback: 'Feedback', downloads: 'Downloads', site: 'Website (GA4)', site_tags: 'GA4 campaign tags', ads: 'Ad platforms', reddit: 'Reddit Ads' };
     $('status').innerHTML = Object.entries(snap.status || {}).map(([k, v]) => {
       const cls = v.startsWith('ok') ? 'st-ok' : v.startsWith('not connected') ? 'st-off' : 'st-bad';
       return `<li class="${cls}"><b>${esc(names[k] || k)}</b>${esc(v.replace(/^ok: /, ''))}</li>`;

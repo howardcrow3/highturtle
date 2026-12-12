@@ -1,6 +1,6 @@
 // Funnel by channel, test and variant: daily totals per app and per (channel, test, variant), joined from
-//   ad platforms   impressions, clicks, cost      ads#perf#<day> items written by ads/run.py (Google; other
-//                                                  channels can write the same shape)
+//   ad platforms   impressions, clicks, cost      ads#perf#<day> items written by ads/run.py (Google) and
+//                                                  ads#perf#reddit#<day> items written by reddit.mjs (Reddit)
 //   GA4            visits                         session source, campaign and ad content
 //   /api/dl        downloads                      "x:<channel>|<test>|<variant>" counters (lambda/downloads.py)
 //   Paddle         checkouts opened, paid, net    transaction custom_data { channel, test, variant }
@@ -13,7 +13,7 @@ export const ATTR_FIELDS = ['impressions', 'clicks', 'cost_cents', 'visits', 'do
 export const tag = (s) => String(s ?? '').trim().toLowerCase().replace(/[^a-z0-9._-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40);
 
 // Channel names that mean the same platform.
-const CHANNEL_ALIASES = { 'google-ads': 'google', adwords: 'google', 'reddit-ads': 'reddit', yt: 'youtube', 'producthunt-com': 'producthunt', '(direct)': 'direct', 'direct-none': 'direct' };
+const CHANNEL_ALIASES = { 'google-ads': 'google', adwords: 'google', 'reddit-ads': 'reddit', 'reddit.com': 'reddit', 'www.reddit.com': 'reddit', yt: 'youtube', 'producthunt-com': 'producthunt', '(direct)': 'direct', 'direct-none': 'direct' };
 export const channelOf = (s) => { const t = tag(s); return CHANNEL_ALIASES[t] || t || 'direct'; };
 
 // Resolves raw link tags to the registry's experiment ids and variant names.
@@ -76,9 +76,10 @@ export function addAdPerf(table, items, days) {
     if (!inRange.has(item.date)) continue;
     for (const r of item.rows || []) {
       const raw = { channel: item.channel, test: r.campaign_id, variant: r.ad_id };
-      table.add(item.app || 'other', item.date, raw, 'impressions', r.impressions);
-      table.add(item.app || 'other', item.date, raw, 'clicks', r.clicks);
-      table.add(item.app || 'other', item.date, raw, 'cost_cents', r.cost_cents);
+      const app = r.app || item.app || 'other'; // Reddit rows carry their own app (from the test they belong to)
+      table.add(app, item.date, raw, 'impressions', r.impressions);
+      table.add(app, item.date, raw, 'clicks', r.clicks);
+      table.add(app, item.date, raw, 'cost_cents', r.cost_cents);
       n++;
     }
   }
