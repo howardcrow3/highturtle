@@ -46,6 +46,9 @@ jobs:
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           aws-region: ${{ env.AWS_REGION }}
       - name: Deploy stack
+        env:
+          # Cloudflare Turnstile secret for the website forms (optional: empty leaves the check off).
+          TURNSTILE_SECRET: ${{ secrets.TURNSTILE_SECRET }}
         run: |
           set -euo pipefail
           # Passed every time: CloudFormation keeps a parameter's previous value when it is left out.
@@ -54,7 +57,8 @@ jobs:
           ZONE_ID=$(aws route53 list-hosted-zones-by-name --dns-name "$ZONE." --query "HostedZones[?Name=='$ZONE.'].Id | [0]" --output text | sed 's#/hostedzone/##')
           sam deploy --template-file feedback/template.yaml --stack-name highturtle-feedback \
             --resolve-s3 --capabilities CAPABILITY_IAM --no-confirm-changeset --no-fail-on-empty-changeset \
-            --parameter-overrides "HostedZoneId=$ZONE_ID" "DomainName=$DOMAIN" "AllowedOrigins=$ORIGINS"
+            --parameter-overrides "HostedZoneId=$ZONE_ID" "DomainName=$DOMAIN" "AllowedOrigins=$ORIGINS" "TurnstileSecret=${TURNSTILE_SECRET:-off}"  # sam refuses an empty value; "off" turns the check off
+          if [ -n "${TURNSTILE_SECRET:-}" ]; then echo "Turnstile check: on"; else echo "::notice title=Turnstile::off (no TURNSTILE_SECRET secret)"; fi
           aws cloudformation describe-stacks --stack-name highturtle-feedback --query "Stacks[0].Outputs" --output table
       - name: Delete the retired shared app keys (idempotent)
         run: |

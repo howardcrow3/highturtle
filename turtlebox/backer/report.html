@@ -200,17 +200,21 @@
     if (!d.details) { setErr('details', 'Describe what happened.'); first = first || 'details'; }
     if (d.email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email)) { setErr('email', 'That email address does not look right.'); first = first || 'email'; }
     if (first) { document.getElementById(first).focus(); return; }
+    var human = form.elements['cf-turnstile-response'];   // Cloudflare Turnstile token, when the check is on
+    if (human && !human.value) { fail('One moment: the check that you are a person is still running. Try again in a few seconds.'); return; }
     var msg = 'What happened:\n' + d.details;
     if (d.steps) msg += '\n\nSteps to reproduce:\n' + d.steps;
     if (d.nas) msg += '\n\nNAS: ' + d.nas;
     var body = { app: 'backer', category: 'issue', subject: d.summary, message: msg, platform: d.platform, hp: form.elements.website.value };
     if (d.version) body.appVersion = d.version;
     if (d.email) body.email = d.email;
+    if (human) body.turnstile = human.value;
     send.disabled = true; status.textContent = 'Sending…';
     fetch(form.action, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { s: r.status, j: j }; }); })
       .then(function (x) {
         send.disabled = false;
+        if (x.s !== 201 && window.turnstile) { try { window.turnstile.reset(); } catch (e) {} }   // each token works once
         if (x.s === 201) {
           form.hidden = true; document.getElementById('done').hidden = false;
           if (x.j.id) { document.getElementById('ref').textContent = String(x.j.id).slice(0, 8).toUpperCase(); document.getElementById('ref-wrap').hidden = false; }
@@ -218,6 +222,8 @@
         } else if (x.s === 400 && x.j.error) {
           if (/email/.test(x.j.error)) { setErr('email', 'That email address does not look right.'); document.getElementById('email').focus(); }
           else fail('That did not go through: ' + x.j.error + '. Check the form, or write to info@turtlebox.studio.');
+        } else if (x.s === 403 && /human check/.test(x.j.error || '')) {
+          fail('We could not confirm you are a person. Reload the page and try again, or write to info@turtlebox.studio.');
         } else if (x.s === 429) {
           fail('Too many reports from your network right now. Try again in an hour, or write to info@turtlebox.studio.');
         } else {
@@ -230,7 +236,7 @@
 </script>
 <footer class="site-footer">
   <div class="wrap">
-    <p class="bk-privacy"><strong>Privacy.</strong> Backer sends nothing anywhere except update checks to our server and the purchase page. There is no telemetry. This website uses Google Analytics and Google Ads to count visits and measure our ads; see the <a href="/privacy.html#website">privacy notice</a> and &ldquo;Cookie choices&rdquo; below.</p>
+    <p class="bk-privacy"><strong>Privacy.</strong> Backer never sends your files, folder names or backups anywhere. It checks for updates, confirms your license key, and sends anonymous daily usage counts that never identify you or your computer (<a href="/privacy.html">details</a>). This website uses Google Analytics and Google Ads to count visits and measure our ads; see the <a href="/privacy.html#website">privacy notice</a> and &ldquo;Cookie choices&rdquo; below.</p>
     <div class="foot" style="margin-top:var(--space-sm)">
       <p><a href="/backer/releases.html">Releases</a> &middot; <a href="/backer/notes.html">Release notes</a> &middot; <a href="/backer/report.html">Report an issue</a> &middot; <a href="/apps/">Apps</a> &middot; <a href="https://highturtle.com">High Turtle</a></p>
       <!-- legal:footer -->

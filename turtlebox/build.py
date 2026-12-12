@@ -131,7 +131,7 @@ def buy_plate(a, hid, compact=False):
     plats = f'<p class="plats">{e(a["platforms"])}</p>'
     if a.get("on_sale"):
         action = (f'<a class="btn btn-buy" href="{e(a["url"])}#buy" data-paddle-price="{e(a["price_id"])}" data-success="{e(a["success_url"])}">Buy {e(a["name"])}</a>'
-                  f'<p class="fine">14-day free trial in the app.</p>')
+                  f'<p class="fine"><a href="{e(a.get("try_url", a["url"] + "#try"))}">Try it free for 14 days</a>, with every feature.</p>')
     else:
         action = f'<p class="soon">Not on sale yet</p>' + (
             f'<a class="btn btn-small btn-quiet" href="{e(a["url"])}#buy">Get notified</a>' if compact else notify_form(a, hid))
@@ -191,14 +191,14 @@ HOW_TO_BUY = """  <section class="section" aria-labelledby="buying-h">
     <div class="wrap">
       <h2 id="buying-h">How buying works</h2>
       <ul class="points">
-        <li><h3>Pay once</h3><p>Each app has a one-time price. Golden also has an optional Turtle AI add-on, $9.97 a month or $99.97 a year. It is not part of the one-time price, and you pay for it on top of Golden.</p></li>
+        <li><h3>Try free, then pay once</h3><p>Every app is free for 14 days with every feature. After that, each app has a one-time price. Golden also has an optional Turtle AI add-on, $9.97 a month or $99.97 a year. It is not part of the one-time price, and you pay for it on top of Golden.</p></li>
         <li><h3>Key by email</h3><p>Your license key arrives by email a few minutes after checkout. It is also in <a href="/account/">your account</a> when you sign in with Google.</p></li>
         <li><h3>14 days to change your mind</h3><p>Paddle, our Merchant of Record, takes payment and adds any tax. Ask for a refund within 14 days. <a href="/refund.html">Refund policy</a></p></li>
       </ul>
     </div>
   </section>"""
 
-home = motion.scenes("home", [("See the apps", "#c1", ""), ("Buy an app", "#store", "")],
+home = motion.scenes("home", [("See the apps", "#c1", ""), ("Try an app free", "#store", "")],
                      [("See Backer", "/backer/", ""), ("See CeeVee", "/ceevee/", ""), ("See Golden", "/golden/", "")], "#store") + f"""  <section class="hero store-hero" id="store">
     <div class="wrap">
       <h2 class="display">Desktop apps that keep your files on your computer.</h2>
@@ -283,13 +283,15 @@ APP_PAGES = {
             ("Computers", "Windows 11 (64-bit) or a Mac with Apple silicon running macOS 13 or newer."),
             ("AI model", "A one-time download of about 2.5 GB that runs on your computer. You need about 3 GB of free space."),
             ("What goes over the internet", "License and update checks, the one-time model download, and the mailbox and job sites you choose to connect. If you turn on Turtle AI, only what a request needs, usually your resume and the job listing. Once a day, one anonymous summary of which features were used (counts only, no text and no identifier)."),
+            ("What it installs", "The CeeVee app and nothing else. It opens at login and stays in the menu bar or system tray; you can turn that off in Settings."),
+            ("Uninstall", "Mac: quit CeeVee from the menu bar and drag it from Applications to the Trash; to remove your data too, delete ~/Library/Application Support/studio.turtlebox.ceevee. Windows: quit it from the system tray, then Settings, Apps, Installed apps, CeeVee, Uninstall, and tick Delete the application data to remove your data too."),
         ],
         "help": "/ceevee/help/",
-        # No CeeVee release is published yet. Its release workflow puts stable copies at these addresses; set
-        # "ready" to True after the first stable release.
-        "trial": {"ready": False, "macos": "macOS 13 or newer, Apple silicon", "windows": "Windows 11, 64-bit",
+        # The CeeVee release workflow puts the stable copies at these addresses (live since 2026-12-09).
+        "trial": {"ready": True, "macos": "macOS 13 or newer, Apple silicon", "windows": "Windows 11, 64-bit",
                   "mac_url": "https://dl.turtlebox.studio/ceevee/latest/CeeVee.dmg", "win_url": "https://dl.turtlebox.studio/ceevee/latest/CeeVee-setup.exe",
-                  "mac_file": "CeeVee.dmg", "win_file": "CeeVee-setup.exe", "github": "", "note": ""},
+                  "mac_file": "CeeVee.dmg", "win_file": "CeeVee-setup.exe", "github": "", "note": "",
+                  "win_note": "Windows may warn you about an unrecognized app. If it does, choose More info, then Run anyway. CeeVee 0.2.1 and later are code-signed; earlier versions are not."},
     },
     "golden": {
         "title": "Golden household finance and retirement app",
@@ -373,16 +375,17 @@ APP_PAGES = {
             ("Computers", "A Mac with Apple silicon running macOS 13 or newer, or Windows 10 or 11 (64-bit)."),
             ("Where it works", "United States households. Five states' income tax (AR, MD, MN, NY and VT) is approximate for now."),
             ("What goes over the internet", "Update and license checks, and anonymous counts of which features are used (never amounts, names, files or anything you type). Anything more, such as Turtle AI or a backup folder in cloud storage, only after you turn it on. Your statements and plan never leave your computer on their own."),
+            ("What it installs", "The Golden app and nothing else. It runs only while it is open and does not start at login."),
+            ("Uninstall", "Mac: quit Golden and drag it from Applications to the Trash; to remove your data too, delete ~/Library/Application Support/com.highturtle.golden. Windows: Settings, Apps, Installed apps, Golden, Uninstall, and tick Delete the application data to remove your data too. Back up your plan first if you want to keep it."),
             ("Before you rely on it", "Golden is an educational planning tool, not tax, legal or investment advice. You accept its terms when you first open it."),
         ],
         "help": "",
-        # Golden's installers are the latest stable release on GitHub (the one marked Latest, never the nightly).
-        # Their names carry the version, so the page looks up the current files when it loads, and falls back to
-        # the release page.
+        # Golden's installers are served from our own domain (Google Ads wants software downloadable from the
+        # advertiser's site). Golden's version-release job copies the latest stable release (never the nightly)
+        # to these fixed names at dl.turtlebox.studio/golden/latest/.
         "trial": {"ready": True, "macos": "macOS 13 or newer, Apple silicon", "windows": "Windows 10 or 11, 64-bit",
-                  "mac_url": "https://github.com/howardcrow3/golden/releases/latest", "win_url": "https://github.com/howardcrow3/golden/releases/latest",
+                  "mac_url": "https://dl.turtlebox.studio/golden/latest/Golden-macOS-arm64.dmg", "win_url": "https://dl.turtlebox.studio/golden/latest/Golden-Windows-x64-setup.exe",
                   "mac_file": "Golden for Mac (.dmg)", "win_file": "Golden for Windows (setup .exe)",
-                  "github": "howardcrow3/golden@latest",
                   "note": "This is the latest release of Golden. Once it's installed, Golden offers each new release from inside the app."},
     },
 }
@@ -433,7 +436,7 @@ def trial_section(a, t):
           <p class="req">{e(t["windows"])}</p>
           <a class="btn" data-dl="win" href="{e(dl_url(a["slug"], "win", t["win_url"]))}">Download for Windows</a>
           <p class="file" data-file="win">{e(t["win_file"])}</p>
-          <p class="fine">The installer isn't code-signed yet, so Windows may warn you. Choose More info, then Run anyway.</p>
+          <p class="fine">{e(t["win_note"]) if t.get("win_note") else "The installer isn't code-signed yet, so Windows may warn you. Choose More info, then Run anyway."}</p>
         </div>
       </div>
       {note}
@@ -521,6 +524,9 @@ ceevee_help = f"""  <div class="wrap page-head">
       <p><strong>Windows 11:</strong> run <code>CeeVee-setup.exe</code>. It installs for your user account and needs no administrator password. The installer is code-signed.</p>
       <p><strong>Mac (Apple silicon):</strong> open <code>CeeVee.dmg</code> and drag CeeVee to Applications.</p>
       <p>CeeVee updates itself. To check now, open Settings, then About CeeVee, and choose Check for updates.</p>
+      <h2>Uninstall</h2>
+      <p><strong>Mac:</strong> quit CeeVee from the menu bar, then drag it from Applications to the Trash. To remove your data too, delete <code>~/Library/Application Support/studio.turtlebox.ceevee</code>.</p>
+      <p><strong>Windows:</strong> quit CeeVee from the system tray, then open Settings, Apps, Installed apps, find CeeVee and choose Uninstall. Tick Delete the application data to remove your data too.</p>
       <h2>First steps</h2>
       <ol>
         <li>Open CeeVee. Your 14-day trial starts automatically.</li>

@@ -1,14 +1,19 @@
 AWSTemplateFormatVersion: '2010-09-09'
 Description: >
-  CeeVee download and update hosting: a private S3 bucket behind CloudFront at dl.turtlebox.studio, a certificate,
-  the DNS record, and the role CeeVee's release job assumes (GitHub OIDC, no AWS keys). Deploy in us-east-1 so the
-  CloudFront certificate can live in the same stack. Nothing here deletes anything on re-run.
+  Turtlebox app downloads at dl.turtlebox.studio (the stack is still named ceevee-updates because CeeVee came first):
+  a private S3 bucket behind CloudFront, a certificate, the DNS records, and one publish role per app that the app's
+  release job assumes (GitHub OIDC, no AWS keys). Each role may write only its own folder: ceevee/, backer/, golden/.
+  Deploy in us-east-1 so the CloudFront certificate can live in the same stack. Nothing here deletes anything on re-run.
 
 Parameters:
   DomainName: { Type: String, Default: dl.turtlebox.studio }
   HostedZoneId: { Type: String, Default: Z10129731J68Q270CHC29 }
   GitHubRepo: { Type: String, Default: howardcrow3/CeeVee }
   GitHubRepoWithIds: { Type: String, Default: 'howardcrow3@154955899/CeeVee@1453295305' }
+  BackerRepo: { Type: String, Default: howardcrow3/Backer }
+  BackerRepoWithIds: { Type: String, Default: 'howardcrow3@154955899/Backer@1418274162' }
+  GoldenRepo: { Type: String, Default: howardcrow3/golden }
+  GoldenRepoWithIds: { Type: String, Default: 'howardcrow3@154955899/golden@1458479176' }
   CreateGitHubOidcProvider: { Type: String, Default: 'true', AllowedValues: ['true', 'false'] }
   ExistingOidcProviderArn: { Type: String, Default: '' }
 
@@ -75,6 +80,20 @@ Resources:
           Compress: true
           # Managed CachingOptimized; per-object Cache-Control still applies within its min/max TTL.
           CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6
+          # Lets turtlebox.studio pages read <app>/latest.json to show the current version.
+          ResponseHeadersPolicyId: !Ref CorsPolicy
+
+  CorsPolicy:
+    Type: AWS::CloudFront::ResponseHeadersPolicy
+    Properties:
+      ResponseHeadersPolicyConfig:
+        Name: !Sub '${AWS::StackName}-cors'
+        CorsConfig:
+          AccessControlAllowOrigins: { Items: ['https://turtlebox.studio', 'https://backer.live', 'https://ceevee.jobs'] }
+          AccessControlAllowMethods: { Items: [GET, HEAD] }
+          AccessControlAllowHeaders: { Items: ['*'] }
+          AccessControlAllowCredentials: false
+          OriginOverride: true
 
   Record:
     Type: AWS::Route53::RecordSet
@@ -126,8 +145,64 @@ Resources:
               - { Effect: Allow, Action: [s3:PutObject, s3:GetObject], Resource: !Sub '${Bucket.Arn}/ceevee/*' }
               - { Effect: Allow, Action: [cloudfront:CreateInvalidation], Resource: !Sub 'arn:aws:cloudfront::${AWS::AccountId}:distribution/${Distribution}' }
 
+  # Backer and Golden publish their installers here too, so every download button on turtlebox.studio is served from
+  # our own domain (Google Ads asks for software to be downloadable from the advertiser's site). Their in-app update
+  # feeds stay where they are (stacks backer-updates and golden-updates), so installed copies are not affected.
+  BackerPublishRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: turtlebox-downloads-backer
+      AssumeRolePolicyDocument:
+        Statement:
+          - Effect: Allow
+            Principal: { Federated: !If [MakeProvider, !Ref OidcProvider, !Ref ExistingOidcProviderArn] }
+            Action: sts:AssumeRoleWithWebIdentity
+            Condition:
+              StringEquals: { 'token.actions.githubusercontent.com:aud': sts.amazonaws.com }
+              StringLike:
+                # Release tags, and manual release runs started from main. By name and by ID (immutable subjects).
+                'token.actions.githubusercontent.com:sub':
+                  - !Sub 'repo:${BackerRepo}:ref:refs/tags/v*'
+                  - !Sub 'repo:${BackerRepo}:ref:refs/heads/main'
+                  - !Sub 'repo:${BackerRepoWithIds}:ref:refs/tags/v*'
+                  - !Sub 'repo:${BackerRepoWithIds}:ref:refs/heads/main'
+      Policies:
+        - PolicyName: publish
+          PolicyDocument:
+            Statement:
+              - { Effect: Allow, Action: [s3:ListBucket], Resource: !GetAtt Bucket.Arn, Condition: { StringLike: { 's3:prefix': ['backer/*'] } } }
+              - { Effect: Allow, Action: [s3:PutObject, s3:GetObject], Resource: !Sub '${Bucket.Arn}/backer/*' }
+              - { Effect: Allow, Action: [cloudfront:CreateInvalidation], Resource: !Sub 'arn:aws:cloudfront::${AWS::AccountId}:distribution/${Distribution}' }
+
+  GoldenPublishRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: turtlebox-downloads-golden
+      AssumeRolePolicyDocument:
+        Statement:
+          - Effect: Allow
+            Principal: { Federated: !If [MakeProvider, !Ref OidcProvider, !Ref ExistingOidcProviderArn] }
+            Action: sts:AssumeRoleWithWebIdentity
+            Condition:
+              StringEquals: { 'token.actions.githubusercontent.com:aud': sts.amazonaws.com }
+              StringLike:
+                'token.actions.githubusercontent.com:sub':
+                  - !Sub 'repo:${GoldenRepo}:ref:refs/tags/v*'
+                  - !Sub 'repo:${GoldenRepo}:ref:refs/heads/main'
+                  - !Sub 'repo:${GoldenRepoWithIds}:ref:refs/tags/v*'
+                  - !Sub 'repo:${GoldenRepoWithIds}:ref:refs/heads/main'
+      Policies:
+        - PolicyName: publish
+          PolicyDocument:
+            Statement:
+              - { Effect: Allow, Action: [s3:ListBucket], Resource: !GetAtt Bucket.Arn, Condition: { StringLike: { 's3:prefix': ['golden/*'] } } }
+              - { Effect: Allow, Action: [s3:PutObject, s3:GetObject], Resource: !Sub '${Bucket.Arn}/golden/*' }
+              - { Effect: Allow, Action: [cloudfront:CreateInvalidation], Resource: !Sub 'arn:aws:cloudfront::${AWS::AccountId}:distribution/${Distribution}' }
+
 Outputs:
   BucketName: { Value: !Ref Bucket }
   BaseUrl: { Value: !Sub 'https://${DomainName}' }
   RoleArn: { Value: !GetAtt ReleaseRole.Arn }
   DistributionId: { Value: !Ref Distribution }
+  BackerRoleArn: { Value: !GetAtt BackerPublishRole.Arn }
+  GoldenRoleArn: { Value: !GetAtt GoldenPublishRole.Arn }

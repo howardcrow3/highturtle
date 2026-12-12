@@ -6,14 +6,15 @@
 import { gzipSync, gunzipSync } from 'node:zlib';
 import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
 import { DynamoDBDocumentClient, GetCommand, PutCommand, DeleteCommand, ScanCommand, BatchGetCommand, QueryCommand } from '@aws-sdk/lib-dynamodb';
-import { SecretsManagerClient, GetSecretValueCommand } from '@aws-sdk/client-secrets-manager';
+import { SecretsManagerClient, GetSecretValueCommand, PutSecretValueCommand } from '@aws-sdk/client-secrets-manager';
 import { SESv2Client, SendEmailCommand, ListContactsCommand, GetContactCommand } from '@aws-sdk/client-sesv2';
 import { LambdaClient, InvokeCommand } from '@aws-sdk/client-lambda';
 import * as auth from './auth.mjs';
-import { buildSnapshot, paddleClient, loadCatalog } from './collect.mjs';
+import { buildSnapshot, paddleClient, loadCatalog, perfKey } from './collect.mjs';
 import { ga4SiteRows, ga4AttrRows } from './ga4.mjs';
 import { newsletterRows } from './newsletter.mjs';
 import { authUrl, exchangeCode } from './google.mjs';
+import * as reddit from './reddit.mjs';
 import { dashboardFile, pageResponse } from './pages.mjs';
 
 const env = process.env;
@@ -48,16 +49,16 @@ async function batchGet(table, keys) {
   return out;
 }
 
-// Only these feedback fields are read: never the message, email or install key.
+// Only these feedback fields are read: never the message, email or install key. Items marked spam are not counted.
 async function feedbackRows(app, since) {
   const out = []; let start;
   do {
     const r = await db.send(new QueryCommand({
       TableName: env.FEEDBACK_TABLE, IndexName: 'app-createdAt',
       KeyConditionExpression: 'app = :a AND createdAt >= :s', ExpressionAttributeValues: { ':a': app, ':s': since },
-      ProjectionExpression: 'app, createdAt, rating, category', ExclusiveStartKey: start,
+      ProjectionExpression: 'app, createdAt, rating, category, #st', ExpressionAttributeNames: { '#st': 'status' }, ExclusiveStartKey: start,
     }));
-    out.push(...r.Items); start = r.LastEvaluatedKey;
+    out.push(...r.Items.filter((i) => i.status !== 'spam').map(({ status, ...rest }) => rest)); start = r.LastEvaluatedKey;
   } while (start);
   return out;
 }
@@ -112,6 +113,7 @@ async function secret(id) {
   return JSON.parse(s.SecretString);
 }
 const paddleKey = async () => (await secret(env.BILLING_SECRET)).PADDLE_API_KEY;
+const REDDIT_STATE_COOKIE = 'ht_dash_reddit';
 const GOOGLE_REDIRECT = () => `${env.SITE}/api/dashboard/google/callback`;
 let googleCache;
 async function googleCfg() {
@@ -136,7 +138,37 @@ async function ga4Reader(slugs) {
   }
 }
 
+// Reddit Ads: Secrets Manager highturtle/reddit-ads holds { client_id, client_secret } (from the deploy workflow),
+// plus refresh_token once an owner connects it on the dashboard, and optional ad_account_id, app, user_agent.
+const REDDIT_REDIRECT = () => `${env.SITE}/api/dashboard/reddit/callback`;
+async function redditCfg() {
+  try { return await secret(env.REDDIT_SECRET); } catch (e) { if (e.name === 'ResourceNotFoundException') return {}; throw e; }
+}
+async function saveRedditCfg(cfg) {
+  await new SecretsManagerClient({}).send(new PutSecretValueCommand({ SecretId: env.REDDIT_SECRET, SecretString: JSON.stringify(cfg) }));
+}
+
+// Reads the last two weeks from Reddit into ads#perf#reddit#<day> items. Returns the status line (never numbers
+// that matter: logs are private, but the status shows on the dashboard only).
+export async function redditPull(experiments) {
+  let cfg;
+  try { cfg = await redditCfg(); } catch (e) { return 'error: ' + e.message; }
+  if (!cfg.client_id || !cfg.client_secret) return 'not connected: add the Reddit app secrets (see funnel/README.md, Reddit Ads)';
+  if (!cfg.refresh_token) return 'not connected: an owner clicks "Connect Reddit Ads" on the Experiments tab';
+  try {
+    const { items, refreshToken, accountId } = await reddit.pull(cfg, experiments);
+    if (refreshToken || (!cfg.ad_account_id && accountId)) await saveRedditCfg({ ...cfg, ...(refreshToken ? { refresh_token: refreshToken } : {}), ad_account_id: cfg.ad_account_id || accountId });
+    for (const item of items) await store.put({ pk: perfKey('reddit', item.date), json: JSON.stringify(item) });
+    const served = items.reduce((n, it) => n + it.rows.length, 0);
+    return served ? `ok: ${items.length} days read` : 'ok: connected, nothing served in the last two weeks';
+  } catch (e) {
+    console.log(JSON.stringify({ reddit: e.message }));
+    return 'error: ' + e.message;
+  }
+}
+
 export async function collect() {
+  const redditStatus = await redditPull(loadCatalog().experiments || { tests: [] });
   let paddle = null;
   try { const k = await paddleKey(); if (k) paddle = paddleClient(k); } catch (e) { console.log(JSON.stringify({ paddleKey: e.message })); }
   const ga4 = await ga4Reader(loadCatalog().apps.map((a) => a.slug));
@@ -148,6 +180,7 @@ export async function collect() {
     siteRows: ga4?.site || null,
     attrVisitRows: ga4?.tags || null,
     adPerfItems: (keys) => batchGet(T, keys),
+    redditStatus,
   });
   const data = gzipSync(JSON.stringify(snap));
   await store.put({ pk: 'snapshot#latest', data, generatedAt: snap.generatedAt });
@@ -245,6 +278,37 @@ export async function http(event) {
     const next = auth.nextFromCookie(event.headers, event.cookies);
     if (s === 'denied') return redirect(loginPage({ denied: '1' }, next));
     return s ? signedIn(next, s) : redirect(loginPage({ link: 'expired' }, next));
+  }
+  // Connect Reddit Ads (owners and admins only): Reddit's consent page, then back here with a code that becomes the
+  // read-only (adsread) refresh token kept in Secrets Manager. The state is one-time and tied to this browser.
+  if (path === '/reddit/start' || path === '/reddit/callback') {
+    const who = await auth.sessionFrom(event.headers, event.cookies, ctx);
+    if (!who) return redirect(loginPage(null, '/dashboard/#experiments'));
+    if (who.role !== 'owner' && who.role !== 'admin') return redirect('/dashboard/?reddit=denied#experiments');
+    const cfg = await redditCfg().catch(() => ({}));
+    if (!cfg.client_id || !cfg.client_secret) return redirect('/dashboard/?reddit=no-app#experiments');
+    if (path === '/reddit/start') {
+      const state = reddit.newState();
+      await store.put({ pk: 'oauth#reddit#' + auth.sha(state), email: who.email, expiresAt: Math.floor(Date.now() / 1000) + 600 });
+      return { ...redirect(reddit.authorizeUrl({ clientId: cfg.client_id, redirectUri: REDDIT_REDIRECT(), state })),
+        cookies: [`${REDDIT_STATE_COOKIE}=${state}; Path=/api/dashboard/reddit; Max-Age=600; Secure; HttpOnly; SameSite=Lax`] };
+    }
+    const q = event.queryStringParameters || {};
+    const clear = `${REDDIT_STATE_COOKIE}=; Path=/api/dashboard/reddit; Max-Age=0; Secure; HttpOnly; SameSite=Lax`;
+    const cookieState = auth.cookieNamed(REDDIT_STATE_COOKIE, event.headers, event.cookies);
+    const item = q.state && q.state === cookieState && q.state.length < 100 ? await store.del('oauth#reddit#' + auth.sha(q.state)) : null;
+    if (!item || item.expiresAt * 1000 < Date.now() || item.email !== who.email) return { ...redirect('/dashboard/?reddit=expired#experiments'), cookies: [clear] };
+    if (q.error || !q.code) return { ...redirect('/dashboard/?reddit=declined#experiments'), cookies: [clear] };
+    try {
+      const t = await reddit.exchangeCode(cfg, { code: q.code, redirectUri: REDDIT_REDIRECT() });
+      await saveRedditCfg({ ...cfg, refresh_token: t.refresh_token, connected_by: who.email, connected_at: new Date().toISOString() });
+    } catch (e) {
+      console.log(JSON.stringify({ redditConnect: e.message }));
+      return { ...redirect('/dashboard/?reddit=failed#experiments'), cookies: [clear] };
+    }
+    // Pull right away so the Experiments tab shows Reddit on the next load.
+    await new LambdaClient({}).send(new InvokeCommand({ FunctionName: env.AWS_LAMBDA_FUNCTION_NAME, InvocationType: 'Event', Payload: JSON.stringify({ job: 'collect' }) }));
+    return { ...redirect('/dashboard/?reddit=connected#experiments'), cookies: [clear] };
   }
   // GET only shows a button: mail scanners that open links must not use up the one-time token.
   if (path === '/verify' && method === 'GET') return verifyPage(event.queryStringParameters?.t || '', event.queryStringParameters?.next);

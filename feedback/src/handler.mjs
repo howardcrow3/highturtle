@@ -1,6 +1,6 @@
 // Lambda entry point (Node 26; the AWS SDK v3 ships with the runtime, so nothing is bundled).
-import { DynamoDBClient, PutItemCommand, UpdateItemCommand } from '@aws-sdk/client-dynamodb';
-import { makeApp, DEFAULT_ORIGINS } from './core.mjs';
+import { DynamoDBClient, GetItemCommand, PutItemCommand, UpdateItemCommand } from '@aws-sdk/client-dynamodb';
+import { makeApp, makeTurnstile, DEFAULT_ORIGINS } from './core.mjs';
 
 const ddb = new DynamoDBClient({});
 
@@ -50,6 +50,12 @@ const store = {
       }));
     }
   },
+  // True when a limits row exists and has not expired (DynamoDB's TTL removes rows late, so check expiresAt too).
+  async get(key) {
+    const out = await ddb.send(new GetItemCommand({ TableName: LIMITS_TABLE, Key: { pk: { S: key } }, ConsistentRead: true }));
+    const exp = Number(out.Item?.expiresAt?.N || 0);
+    return Boolean(out.Item) && (!exp || exp > Date.now() / 1000);
+  },
   async claim(key, ttlSec) {
     try {
       await ddb.send(new PutItemCommand({
@@ -68,7 +74,10 @@ const store = {
 const origins = process.env.ALLOWED_ORIGINS ? process.env.ALLOWED_ORIGINS.split(',').map((s) => s.trim()).filter(Boolean) : DEFAULT_ORIGINS;
 // Abuse switch: BLOCKED_INSTALLS is a comma-separated list of install ids (public keys) to refuse.
 const blockedInstalls = new Set((process.env.BLOCKED_INSTALLS || '').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean));
-const app = makeApp({ store, origins, blockedInstalls });
+// Cloudflare Turnstile for the website forms: on when TURNSTILE_SECRET is set (GitHub secret, passed by the deploy).
+const TURNSTILE_SECRET = (process.env.TURNSTILE_SECRET || '').trim();
+const verifyHuman = TURNSTILE_SECRET && TURNSTILE_SECRET !== 'off' ? makeTurnstile(TURNSTILE_SECRET) : undefined;
+const app = makeApp({ store, origins, blockedInstalls, verifyHuman });
 
 export const handler = async (event) => {
   try {

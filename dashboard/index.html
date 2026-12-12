@@ -118,6 +118,8 @@
         </label>
       </div>
 
+      <p class="dash-note ex-connect" id="ex-reddit" hidden></p>
+
       <div class="dash-tiles" id="ex-tiles"></div>
 
       <section class="dash-card">
@@ -127,7 +129,7 @@
           <button class="dash-btn ghost small" id="ex-csv" type="button">Download CSV</button>
         </div>
         <div id="ex-table" class="fbx-wrap"></div>
-        <p class="dash-note">A row is the link's tags: channel (utm_source, or the site or ad platform the visit came from), test (utm_campaign, such as B3) and variant (utm_content). Google ads are matched to their test and copy angle through the ads autopilot. Each stage is counted on its own as a daily total, so rates compare stages, not the same people. Trials and installs can't be split by test: the app never learns which link it was downloaded from. Read trial-to-paid on the Funnel tab by install week.</p>
+        <p class="dash-note">A row is the link's tags: channel (utm_source, or the site or ad platform the visit came from), test (utm_campaign, such as B3) and variant (utm_content). Google ads are matched to their test and copy angle through the ads autopilot; Reddit ads through their link's utm_campaign and utm_content (or a test id such as B3 in the campaign or ad group name), read from the Reddit Ads API every 3 hours. Each stage is counted on its own as a daily total, so rates compare stages, not the same people. Trials and installs can't be split by test: the app never learns which link it was downloaded from. Read trial-to-paid on the Funnel tab by install week.</p>
       </section>
 
       <section class="dash-card">
@@ -178,6 +180,7 @@
           <label>To <input type="date" id="fb-to"></label>
         </span>
         <label class="fbx-check"><input type="checkbox" id="fb-email"> Has reply email</label>
+        <label class="fbx-check"><input type="checkbox" id="fb-spam"> Show spam</label>
         <label class="fbx-search">Search <input type="search" id="fb-q" placeholder="Words in subject, message or email"></label>
       </div>
       <section class="dash-card">
@@ -247,6 +250,6 @@
 
     <div class="dash-tip" id="tip" role="tooltip" hidden></div>
   </main>
-  <script src="/dashboard/dashboard.js?v=8" defer></script>
+  <script src="/dashboard/dashboard.js?v=9" defer></script>
 </body>
 </html>

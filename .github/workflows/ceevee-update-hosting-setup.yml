@@ -1,13 +1,20 @@
-name: CeeVee update hosting setup (AWS, run by hand)
+name: Download hosting setup, dl.turtlebox.studio for every app (AWS, run by hand)
 
-# Creates (or updates) what serves CeeVee installers and update feeds at dl.turtlebox.studio: a private S3 bucket
-# behind CloudFront, the certificate, the DNS record and the role CeeVee's release job assumes (GitHub OIDC).
-# Safe to re-run; the bucket is retained if the stack is ever deleted. Template: infra/ceevee-updates/template.yaml.
+# Creates (or updates) what serves every app's installers at dl.turtlebox.studio: a private S3 bucket behind
+# CloudFront, the certificate, the DNS records, and one publish role per app (GitHub OIDC): CeeVee writes ceevee/,
+# Backer backer/, Golden golden/. Safe to re-run; the bucket is retained if the stack is ever deleted.
+# Template: infra/ceevee-updates/template.yaml (the stack keeps its first name, ceevee-updates).
+#
+# It also copies the current Backer and Golden installers into the bucket, so the download buttons work before
+# either app ships its next release: Backer's from its update bucket (stack backer-updates, us-east-2), Golden's
+# from its latest stable GitHub release. After that, each app's release job uploads its own.
 #
 # Secrets used: AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY (the same setup keys the other workflows here use).
 # Optional: CEEVEE_ADMIN_TOKEN, a fine-grained token on howardcrow3/CeeVee with Variables read/write. With it the workflow
 # sets CeeVee's repository variables AWS_ROLE_ARN, AWS_REGION and DOWNLOAD_BUCKET itself (the release and release-beta
 # environments see repository variables); without it the values are printed in the run summary for you to paste.
+# Optional the same way: BACKER_ADMIN_TOKEN and GOLDEN_ADMIN_TOKEN set DOWNLOAD_ROLE_ARN, DOWNLOAD_BUCKET and
+# DOWNLOAD_DISTRIBUTION_ID on howardcrow3/Backer and howardcrow3/golden, which their release jobs read.
 
 on:
   workflow_dispatch:
@@ -22,6 +29,7 @@ jobs:
     env:
       REGION: us-east-1
       STACK: ceevee-updates
+      BASE: https://dl.turtlebox.studio
     steps:
       - uses: actions/checkout@v4
       - uses: aws-actions/configure-aws-credentials@v4
@@ -41,34 +49,108 @@ jobs:
           fi
           aws cloudformation deploy --stack-name "$STACK" --template-file infra/ceevee-updates/template.yaml \
             --capabilities CAPABILITY_NAMED_IAM --no-fail-on-empty-changeset ${PARAMS:+--parameter-overrides "${PARAMS[@]}"}
-      - name: Summary and smoke test
-        env:
-          CEEVEE_ADMIN_TOKEN: ${{ secrets.CEEVEE_ADMIN_TOKEN }}
+      - name: Read the outputs
+        id: out
         run: |
           set -euo pipefail
           get() { aws cloudformation describe-stacks --stack-name "$STACK" --query "Stacks[0].Outputs[?OutputKey=='$1'].OutputValue" --output text; }
-          bucket=$(get BucketName); role=$(get RoleArn)
-          code=$(curl -s -o /dev/null -w '%{http_code}' "https://dl.turtlebox.studio/ceevee/updates/v1/stable.json" || true)
-          echo "stable.json -> HTTP $code (403/404 is normal until the first release uploads it)"
-          direct=$(curl -s -o /dev/null -w '%{http_code}' "https://$bucket.s3.$REGION.amazonaws.com/ceevee/updates/v1/stable.json" || true)
+          for k in BucketName RoleArn DistributionId BackerRoleArn GoldenRoleArn; do echo "$k=$(get $k)" >> "$GITHUB_OUTPUT"; done
+      - name: Copy Backer's current installers (from its update bucket)
+        env:
+          DL: ${{ steps.out.outputs.BucketName }}
+        run: |
+          set -euo pipefail
+          src=$(aws cloudformation describe-stacks --region us-east-2 --stack-name backer-updates --query "Stacks[0].Outputs[?OutputKey=='BucketName'].OutputValue" --output text)
+          aws s3 cp "s3://$src/backer/latest.json" latest.json --source-region us-east-2 --region us-east-2
+          v=$(jq -r .version latest.json); echo "Backer $v"
+          [[ "$v" =~ ^[0-9][0-9A-Za-z.+-]*$ ]] || { echo "::error::Unexpected Backer version '$v'"; exit 1; }
+          copy() { aws s3 cp "s3://$src/$1" "s3://$DL/$2" --source-region us-east-2 --no-progress --content-type "$3" --metadata-directive REPLACE --cache-control "$4"; }
+          for f in $(aws s3 ls "s3://$src/backer/$v/" --region us-east-2 | awk '{print $4}' | grep -E '\.(dmg|msi|exe)$'); do
+            case "$f" in *.dmg) t=application/x-apple-diskimage;; *) t=application/octet-stream;; esac
+            copy "backer/$v/$f" "backer/releases/$v/$f" "$t" "public, max-age=31536000, immutable"
+          done
+          copy backer/download/Backer-macOS-arm64.dmg backer/latest/Backer-macOS-arm64.dmg application/x-apple-diskimage "public, max-age=300"
+          copy backer/download/Backer-Windows-x64.msi backer/latest/Backer-Windows-x64.msi application/octet-stream "public, max-age=300"
+          aws s3 cp latest.json "s3://$DL/backer/latest.json" --content-type application/json --cache-control "no-cache, max-age=60"
+      - name: Copy Golden's current installers (latest stable GitHub release)
+        env:
+          DL: ${{ steps.out.outputs.BucketName }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag=$(gh api repos/howardcrow3/golden/releases/latest --jq .tag_name); v="${tag#v}"; echo "Golden $v"
+          mkdir golden && gh release download "$tag" --repo howardcrow3/golden --dir golden --pattern '*_aarch64.dmg' --pattern '*-setup.exe' --pattern '*.msi'
+          ls -l golden
+          dmg=$(ls golden/*_aarch64.dmg); exe=$(ls golden/*-setup.exe)
+          for f in golden/*; do
+            case "$f" in *.dmg) t=application/x-apple-diskimage;; *) t=application/octet-stream;; esac
+            aws s3 cp "$f" "s3://$DL/golden/releases/$v/$(basename "$f")" --no-progress --content-type "$t" --cache-control "public, max-age=31536000, immutable"
+          done
+          aws s3 cp "$dmg" "s3://$DL/golden/latest/Golden-macOS-arm64.dmg" --no-progress --content-type application/x-apple-diskimage --cache-control "public, max-age=300"
+          aws s3 cp "$exe" "s3://$DL/golden/latest/Golden-Windows-x64-setup.exe" --no-progress --content-type application/octet-stream --cache-control "public, max-age=300"
+          jq -n --arg v "$v" '{version:$v}' > golden.json
+          aws s3 cp golden.json "s3://$DL/golden/latest.json" --content-type application/json --cache-control "no-cache, max-age=60"
+          aws cloudfront create-invalidation --distribution-id "${{ steps.out.outputs.DistributionId }}" --paths '/backer/latest*' '/golden/latest*' >/dev/null
+      - name: Summary and smoke test
+        env:
+          CEEVEE_ADMIN_TOKEN: ${{ secrets.CEEVEE_ADMIN_TOKEN }}
+          BACKER_ADMIN_TOKEN: ${{ secrets.BACKER_ADMIN_TOKEN }}
+          GOLDEN_ADMIN_TOKEN: ${{ secrets.GOLDEN_ADMIN_TOKEN }}
+          BUCKET: ${{ steps.out.outputs.BucketName }}
+          ROLE: ${{ steps.out.outputs.RoleArn }}
+          DIST: ${{ steps.out.outputs.DistributionId }}
+          BACKER_ROLE: ${{ steps.out.outputs.BackerRoleArn }}
+          GOLDEN_ROLE: ${{ steps.out.outputs.GoldenRoleArn }}
+        run: |
+          set -euo pipefail
+          sleep 20  # let the invalidation start
+          code() { curl -s -o /dev/null -w '%{http_code}' -I "$1" || true; }
+          direct=$(code "https://$BUCKET.s3.$REGION.amazonaws.com/backer/latest/Backer-macOS-arm64.dmg")
           echo "bucket direct -> HTTP $direct (must not be 200)"
+          cors=$(curl -s -o /dev/null -D - -H 'Origin: https://turtlebox.studio' "$BASE/backer/latest.json?cors-check" | tr -d '\r' | awk -F': ' 'tolower($1)=="access-control-allow-origin"{print $2}')
+          echo "CORS for turtlebox.studio -> '${cors}' (the page needs it to show the version)"
+          rows=""; bad=0
+          for p in backer/latest/Backer-macOS-arm64.dmg backer/latest/Backer-Windows-x64.msi backer/latest.json \
+                   golden/latest/Golden-macOS-arm64.dmg golden/latest/Golden-Windows-x64-setup.exe ceevee/latest/CeeVee.dmg; do
+            c=$(code "$BASE/$p"); rows+="| \`$BASE/$p\` | $c |"$'\n'
+            case "$p" in ceevee/*) ;; *) [ "$c" = 200 ] || bad=1;; esac
+          done
+          setvars() { # token repo role
+            [ -n "$1" ] || return 1
+            GH_TOKEN="$1" gh variable set DOWNLOAD_ROLE_ARN --repo "$2" --body "$3"
+            GH_TOKEN="$1" gh variable set DOWNLOAD_BUCKET --repo "$2" --body "$BUCKET"
+            GH_TOKEN="$1" gh variable set DOWNLOAD_DISTRIBUTION_ID --repo "$2" --body "$DIST"
+          }
+          setvars "${BACKER_ADMIN_TOKEN:-}" howardcrow3/Backer "$BACKER_ROLE" && BACKER_SET=1 || BACKER_SET=0
+          setvars "${GOLDEN_ADMIN_TOKEN:-}" howardcrow3/golden "$GOLDEN_ROLE" && GOLDEN_SET=1 || GOLDEN_SET=0
           if [ -n "${CEEVEE_ADMIN_TOKEN:-}" ]; then
-            GH_TOKEN="$CEEVEE_ADMIN_TOKEN" gh variable set AWS_ROLE_ARN --repo howardcrow3/CeeVee --body "$role"
+            GH_TOKEN="$CEEVEE_ADMIN_TOKEN" gh variable set AWS_ROLE_ARN --repo howardcrow3/CeeVee --body "$ROLE"
             GH_TOKEN="$CEEVEE_ADMIN_TOKEN" gh variable set AWS_REGION --repo howardcrow3/CeeVee --body "$REGION"
-            GH_TOKEN="$CEEVEE_ADMIN_TOKEN" gh variable set DOWNLOAD_BUCKET --repo howardcrow3/CeeVee --body "$bucket"
-            SET=1
+            GH_TOKEN="$CEEVEE_ADMIN_TOKEN" gh variable set DOWNLOAD_BUCKET --repo howardcrow3/CeeVee --body "$BUCKET"
+            CEEVEE_SET=1
           else
-            echo "CEEVEE_ADMIN_TOKEN not set; paste the values from the summary into CeeVee's variables."
+            CEEVEE_SET=0
           fi
+          said() { [ "$1" = 1 ] && echo "set for you" || echo "**add these yourself** (Settings, Secrets and variables, Actions, Variables)"; }
           {
-            echo "## CeeVee update hosting is ready"
+            echo "## Downloads at dl.turtlebox.studio"
             echo
-            if [ "${SET:-0}" = "1" ]; then echo "These were set on howardcrow3/CeeVee for you:"; else echo "Add these as variables on howardcrow3/CeeVee (Settings, Secrets and variables, Actions, Variables):"; fi
-            echo
-            echo "| Variable | Value |"
+            echo "| File | HTTP |"
             echo "|---|---|"
-            echo "| \`AWS_ROLE_ARN\` | \`$role\` |"
-            echo "| \`AWS_REGION\` | \`$REGION\` |"
-            echo "| \`DOWNLOAD_BUCKET\` | \`$bucket\` |"
+            printf '%s' "$rows"
+            echo
+            echo "Bucket direct: HTTP $direct (must not be 200). CeeVee's files appear after its first stable release."
+            echo
+            echo "### howardcrow3/Backer: $(said $BACKER_SET)"
+            echo "| Variable | Value |"; echo "|---|---|"
+            echo "| \`DOWNLOAD_ROLE_ARN\` | \`$BACKER_ROLE\` |"; echo "| \`DOWNLOAD_BUCKET\` | \`$BUCKET\` |"; echo "| \`DOWNLOAD_DISTRIBUTION_ID\` | \`$DIST\` |"
+            echo
+            echo "### howardcrow3/golden: $(said $GOLDEN_SET)"
+            echo "| Variable | Value |"; echo "|---|---|"
+            echo "| \`DOWNLOAD_ROLE_ARN\` | \`$GOLDEN_ROLE\` |"; echo "| \`DOWNLOAD_BUCKET\` | \`$BUCKET\` |"; echo "| \`DOWNLOAD_DISTRIBUTION_ID\` | \`$DIST\` |"
+            echo
+            echo "### howardcrow3/CeeVee: $(said $CEEVEE_SET)"
+            echo "| Variable | Value |"; echo "|---|---|"
+            echo "| \`AWS_ROLE_ARN\` | \`$ROLE\` |"; echo "| \`AWS_REGION\` | \`$REGION\` |"; echo "| \`DOWNLOAD_BUCKET\` | \`$BUCKET\` |"
           } >> "$GITHUB_STEP_SUMMARY"
-          [ "$direct" != "200" ]
+          [ "$direct" != "200" ] && [ "$bad" = 0 ]

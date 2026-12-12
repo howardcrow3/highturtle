@@ -110,7 +110,7 @@ def header(current=""):
 def footer():
     return f'''<footer class="site-footer">
   <div class="wrap">
-    <p class="bk-privacy"><strong>Privacy.</strong> Backer sends nothing anywhere except update checks to our server and the purchase page. There is no telemetry. This website uses Google Analytics to count visits and see which of our ads work; in the EEA, the UK and Switzerland only if you accept. <a href="/privacy.html#website">Privacy notice</a></p>
+    <p class="bk-privacy"><strong>Privacy.</strong> Backer never sends your files, folder names or backups anywhere. It checks for updates, confirms your license key, and sends anonymous daily usage counts that never identify you or your computer (<a href="https://turtlebox.studio/privacy.html">details</a>). This website uses Google Analytics to count visits and see which of our ads work; in the EEA, the UK and Switzerland only if you accept. <a href="/privacy.html#website">Privacy notice</a></p>
     {PADDLE_FOOTNOTE}
     <div class="foot" style="margin-top:var(--space-sm)">
       <p><a href="/#download">Download</a> &middot; <a href="/releases.html">Releases</a> &middot; <a href="/notes.html">Release notes</a> &middot; <a href="/support.html">Support</a> &middot; <a href="/report.html">Report an issue</a> &middot; <a href="{ACCOUNT}">Your orders and keys</a> &middot; <a href="https://turtlebox.studio">Turtlebox</a></p>
@@ -176,7 +176,7 @@ def localize(s):
 
 
 def fill(s):
-    cfg = dict(CFG, checkout_url=BUY, paddle_client_token="")  # checkout happens on turtlebox.studio, not here
+    cfg = dict(CFG, checkout_url=BUY, paddle_client_token="", turnstile_theme="dark")  # checkout happens on turtlebox.studio, not here
     s = bp.fill(s, cfg)
     if LATEST:  # show the current version without a request
         s = s.replace('<span id="version-wrap" hidden>Version <span id="version"></span></span>',
@@ -388,6 +388,10 @@ SUPPORT_BODY = f'''
       <p>Backer needs macOS 13 or newer on Apple silicon. Open the DMG and drag <strong>Backer</strong> to <strong>Applications</strong>. The app is signed and notarized by Apple. It lives in the menu bar.</p>
       <h3>Windows</h3>
       <p>Backer needs Windows 10 or 11, 64-bit. Run the installer and follow its steps. The installer is code-signed. Backer lives in the system tray.</p>
+      <p>Backer installs one app. It also runs a small background helper that carries out your scheduled backups and starts when you log in, and it shows an icon in the menu bar or system tray. You can turn off opening at login in Settings. Backer installs no other software.</p>
+      <h3 id="uninstall">Uninstall</h3>
+      <p><strong>macOS:</strong> choose <span class="kbd">Quit Backer and stop backups</span> from the menu bar icon, then drag Backer from Applications to the Trash. To remove its settings and background helper as well, delete <code>~/Library/Application Support/Backer</code>, <code>~/Library/LaunchAgents/com.backer.agent.plist</code> and <code>~/Library/LaunchAgents/studio.turtlebox.backer.login.plist</code>. Your backups on the NAS stay where they are.</p>
+      <p><strong>Windows:</strong> choose <span class="kbd">Quit Backer and stop backups</span> from the tray icon, then open <span class="kbd">Settings</span>, <span class="kbd">Apps</span>, <span class="kbd">Installed apps</span>, find Backer and choose <span class="kbd">Uninstall</span>. To remove its settings and background helper as well, delete the folder <code>%LOCALAPPDATA%\Backer</code> and the task <code>BackerAgent</code> in Task Scheduler. Your backups on the NAS stay where they are.</p>
       <p><a href="/#download">Download Backer</a> &middot; <a href="/releases.html">Every release</a> &middot; <a href="/notes.html">What changed</a></p>
       <p>Backer updates itself: when a new 1.x version is out, the app offers it.</p>
     </section>

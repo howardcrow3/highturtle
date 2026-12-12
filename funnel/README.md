@@ -42,7 +42,8 @@ customer id, transaction id or email). Feedback is read with a projection that n
 
 | Stage | Source | Tags come from |
 |---|---|---|
-| Ad impressions, clicks, cost | `ads#perf#<day>` items in `highturtle-funnel`, written daily by `ads/run.py` (`ads/perf.py`) | Google campaign id and ad id, mapped to the ad group's experiment and copy angle |
+| Ad impressions, clicks, cost (Google) | `ads#perf#<day>` items in `highturtle-funnel`, written daily by `ads/run.py` (`ads/perf.py`) | Google campaign id and ad id, mapped to the ad group's experiment and copy angle |
+| Ad impressions, clicks, cost (Reddit) | `ads#perf#reddit#<day>` items, written every 3 hours by `src/reddit.mjs` (Reddit Ads API v3, last 14 days) | each ad's own link (`utm_campaign`, `utm_content`), else a test id such as `B3` in the campaign or ad group name; variant falls back to the ad's name |
 | Visits | GA4 Data API (`ga4AttrRows`) | session source, campaign and manual ad content |
 | Downloads | `/api/dl` counters `x:<channel>\|<test>\|<variant>` (`lambda/downloads.py`) | the page's own utm tags, added at click time by `tbAttr()` in `turtlebox/dlcount.py` |
 | Checkouts, paid, net | Paddle transactions' `custom_data` `{source, channel, test, variant}` | the same tags, passed by the Buy buttons and the shared checkout page (`turtlebox/build.py`, `backer/build.py`) |
@@ -55,8 +56,26 @@ Trials started (installs on their first trial day) and paid installs come from a
 by test, because the app never learns which link it was downloaded from; read those by install week on the Funnel tab.
 
 **Adding a test, or another app's tests (CeeVee, Golden):** add an entry to `src/experiments.json` (id, app, name,
-optional aliases, channel, metric, cap, weeks, decide) and push; the deploy picks it up. Another ad platform (Reddit,
-Apple) joins by writing `ads#perf#<day>` items of the same shape with its own `channel`.
+optional aliases, channel, metric, cap, weeks, decide) and push; the deploy picks it up. Another ad platform (Apple,
+Meta) joins by writing `ads#perf#<channel>#<day>` items of the same shape and adding its name to `AD_CHANNELS` in
+`src/collect.mjs`.
+
+### Reddit Ads
+
+Read-only (OAuth scope `adsread`): the function can't change campaigns, budgets or billing. One-time setup, owner only:
+
+1. In Reddit Ads Manager (ads.reddit.com), open **Developer Applications** (left menu, under the business) and
+   **Create App**: any name (e.g. `highturtle-dashboard`), About URL `https://highturtle.com`, Redirect URI exactly
+   `https://highturtle.com/api/dashboard/reddit/callback`, your email as the contact. Copy the **App ID** and **Secret**.
+2. GitHub repository secrets: `REDDIT_ADS_CLIENT_ID` (App ID) and `REDDIT_ADS_CLIENT_SECRET` (Secret). Optional:
+   `REDDIT_ADS_ACCOUNT_ID` (the `a2_...` id at the top right of ads.reddit.com) if the Reddit user sees more than one
+   ad account. Then run the "Funnel dashboard deploy" workflow; it stores them in Secrets Manager `highturtle/reddit-ads`.
+3. On the dashboard's Experiments tab, click **Connect Reddit Ads** and approve on Reddit. The permanent refresh token
+   goes into the same secret (and is replaced there if Reddit rotates it). Reddit shows up within a minute.
+
+The status line "Reddit Ads" on the Funnel tab says if it is connected, has nothing served, or failed (for example a
+revoked app: connect again). Tag Reddit ad links `utm_source=reddit&utm_campaign=<test>&utm_content=<variant>` so
+downloads and sales line up with the spend.
 
 ## Read-only access for scripts and Claude sessions
 

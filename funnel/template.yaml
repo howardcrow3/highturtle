@@ -2,7 +2,8 @@ AWSTemplateFormatVersion: '2010-09-09'
 Transform: AWS::Serverless-2016-10-31
 Description: >
   High Turtle private funnel dashboard (https://highturtle.com/dashboard/). One arm64 Lambda builds a snapshot of
-  per-app daily TOTALS from Paddle, the anonymous usage counters, feedback and download counters every 3 hours,
+  per-app daily TOTALS from Paddle, the anonymous usage counters, feedback and download counters (and Reddit Ads
+  spend, read-only) every 3 hours,
   and serves it at /api/dashboard/* (through CloudFront) to people signed in by emailed link.
   No person-level data is stored in the snapshot. Deployed by .github/workflows/funnel-deploy.yml.
 
@@ -65,6 +66,7 @@ Resources:
           CONTACT_LIST: highturtle-subscribers
           BILLING_SECRET: highturtle/billing
           GA4_SECRET: highturtle/ga4
+          REDDIT_SECRET: highturtle/reddit-ads
           FROM_ADDR: High Turtle <dashboard@turtlebox.studio>
           SITE: https://highturtle.com
           SITE_ORIGINS: https://highturtle.com,https://www.highturtle.com
@@ -92,6 +94,11 @@ Resources:
               Resource:
                 - !Sub arn:aws:secretsmanager:${AWS::Region}:${AWS::AccountId}:secret:highturtle/billing-*
                 - !Sub arn:aws:secretsmanager:${AWS::Region}:${AWS::AccountId}:secret:highturtle/ga4-*
+                - !Sub arn:aws:secretsmanager:${AWS::Region}:${AWS::AccountId}:secret:highturtle/reddit-ads-*
+            # Keeps the Reddit Ads refresh token after an owner connects it (and when Reddit rotates it).
+            - Effect: Allow
+              Action: secretsmanager:PutSecretValue
+              Resource: !Sub arn:aws:secretsmanager:${AWS::Region}:${AWS::AccountId}:secret:highturtle/reddit-ads-*
             - Effect: Allow
               Action: ses:SendEmail
               Resource: !Sub arn:aws:ses:${AWS::Region}:${AWS::AccountId}:identity/turtlebox.studio

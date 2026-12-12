@@ -16,6 +16,12 @@ Parameters:
     Type: CommaDelimitedList
     Default: https://highturtle.com,https://www.highturtle.com,https://highturtle.ai,https://www.highturtle.ai,https://turtlebox.studio,https://www.turtlebox.studio,https://backer.live,https://www.backer.live,https://ceevee.jobs,https://www.ceevee.jobs
 
+  TurnstileSecret:
+    Type: String
+    NoEcho: true
+    Default: 'off'
+    Description: Cloudflare Turnstile secret key. When set, website submissions must carry a Turnstile token. "off" (or empty) turns the check off.
+
 Resources:
   FeedbackTable:
     Type: AWS::DynamoDB::Table
@@ -91,13 +97,14 @@ Resources:
           USAGE_TABLE: !Ref UsageTable
           BLOCKED_INSTALLS: ''
           ALLOWED_ORIGINS: !Join [',', !Ref AllowedOrigins]
+          TURNSTILE_SECRET: !Ref TurnstileSecret
       Policies:
         - Statement:
             - Effect: Allow
               Action: dynamodb:PutItem
               Resource: !GetAtt FeedbackTable.Arn
             - Effect: Allow
-              Action: [dynamodb:PutItem, dynamodb:UpdateItem]
+              Action: [dynamodb:PutItem, dynamodb:UpdateItem, dynamodb:GetItem]
               Resource: !GetAtt LimitsTable.Arn
             - Effect: Allow
               Action: dynamodb:UpdateItem

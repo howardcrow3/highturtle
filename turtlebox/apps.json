@@ -2,7 +2,7 @@
   {
     "slug": "backer",
     "name": "Backer",
-    "status": "On sale",
+    "status": "Available now",
     "kind": "Photo and video backup",
     "tagline": "Back up your photos and videos to a NAS you own.",
     "description": "Backer copies your photo and video folders from a Mac or PC to a network drive at home (a NAS, such as a Synology), on a schedule or when you ask. It never deletes anything on the drive without asking.",
@@ -12,12 +12,13 @@
     "url": "/backer/",
     "on_sale": true,
     "price_id": "pri_01m7esmmmhtvqh0518kmb0xqdq",
-    "success_url": "https://turtlebox.studio/backer/thanks.html"
+    "success_url": "https://turtlebox.studio/backer/thanks.html",
+    "try_url": "/backer/#download"
   },
   {
     "slug": "ceevee",
     "name": "CeeVee",
-    "status": "On sale",
+    "status": "Available now",
     "kind": "Job search",
     "tagline": "Run your whole job search from your own computer.",
     "description": "CeeVee keeps your resume, the jobs you are tracking and your applications on your computer. It finds and scores jobs, drafts a tailored resume and cover letter for each, fills in application forms and stops for you to check them, tracks replies from employers in your email and shows who you know at each company. Its AI runs on your computer.",
@@ -51,7 +52,7 @@
   {
     "slug": "golden",
     "name": "Golden",
-    "status": "On sale",
+    "status": "Available now",
     "kind": "Household finance and retirement",
     "tagline": "See when your household can retire, from your own statements.",
     "description": "Golden imports the statement files your bank and card companies provide, keeps your household's books, and runs a retirement plan that shows when you can retire and what would move the date. Your statements and plan stay on your computer, in an encrypted database.",

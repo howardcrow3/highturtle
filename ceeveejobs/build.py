@@ -95,7 +95,7 @@ def header(current=""):
 def footer():
     return f'''<footer class="site-footer">
   <div class="wrap">
-    <p class="bk-privacy"><strong>Privacy.</strong> CeeVee runs on your computer: your resume, jobs, documents and mail stay there and are not sent to us. This website uses Google Analytics to count visits and see which of our ads work; in the EEA, the UK and Switzerland only if you accept. <a href="/app-privacy.html">CeeVee privacy notice</a> &middot; <a href="/privacy.html#website">Website privacy</a></p>
+    <p class="bk-privacy"><strong>Privacy.</strong> CeeVee runs on your computer: your resume, jobs, documents and mail stay there and are not sent to us. CeeVee checks its license and updates, and sends one anonymous daily count of which features were used (no text and no identifier). This website uses Google Analytics to count visits and see which of our ads work; in the EEA, the UK and Switzerland only if you accept. <a href="/app-privacy.html">CeeVee privacy notice</a> &middot; <a href="/privacy.html#website">Website privacy</a></p>
     {PADDLE_FOOTNOTE}
     <div class="foot" style="margin-top:var(--space-sm)">
       <p><a href="/#download">Download</a> &middot; <a href="/support.html">Support</a> &middot; <a href="/report.html">Report an issue</a> &middot; <a href="/app-terms.html">CeeVee terms of use</a> &middot; <a href="{ACCOUNT}">Your orders and keys</a> &middot; <a href="https://turtlebox.studio">Turtlebox</a></p>
@@ -177,7 +177,7 @@ def downloads():
         <div class="dl dl-win">
           <h2>Windows <span class="rec">For this computer</span></h2>
           <p class="req">{e(TRIAL["windows"])}</p>
-          <p class="note">The installer is code-signed. It installs for your user account, with no administrator password.</p>
+          <p class="note">{e(TRIAL["win_note"])} It installs for your user account, with no administrator password.</p>
           <a class="btn" data-dl="win" href="{e(dl_url("ceevee", "win", TRIAL["win_url"]))}">Download for Windows</a>
           <p class="file">{e(TRIAL["win_file"])}</p>
         </div>
@@ -219,7 +219,7 @@ INDEX = f'''
           <a class="btn btn-buy" href="{BUY}">Buy CeeVee &middot; {e(PRICE)}</a>
           <a class="btn btn-quiet btn-lg" href="{TRY[1]}">{TRY[0]}</a>
         </div>
-        <p class="bl-note">One-time purchase. Two computers, Mac or Windows. Every 1.x update included.</p>
+        <p class="bl-note"><strong>14-day free trial</strong>, every feature, no card. Then {e(PRICE)} once: two computers, Mac or Windows, every 1.x update included.</p>
       </div>
       <figure class="bl-hero-shot">{shot(P["collage"]["center"][0], P["collage"]["center"][1], eager=True)}</figure>
     </div></section>
@@ -327,9 +327,13 @@ SUPPORT_BODY = f'''
       <h3>macOS</h3>
       <p>CeeVee needs macOS 13 or newer on Apple silicon. Open <code>CeeVee.dmg</code> and drag <strong>CeeVee</strong> to <strong>Applications</strong>.</p>
       <h3>Windows</h3>
-      <p>CeeVee needs Windows 11, 64-bit. Run <code>CeeVee-setup.exe</code>. It installs for your user account and needs no administrator password. The installer is code-signed.</p>
+      <p>CeeVee needs Windows 11, 64-bit. Run <code>CeeVee-setup.exe</code>. It installs for your user account and needs no administrator password. {e(TRIAL["win_note"])}</p>
       <p><a href="/#download">Download CeeVee</a></p>
       <p>CeeVee updates itself. To check now, open <span class="kbd">Settings</span>, then <span class="kbd">About CeeVee</span>, and choose <span class="kbd">Check for updates</span>. It keeps running in the menu bar (Mac) or system tray (Windows) when you close the window; quit from there.</p>
+      <h3 id="uninstall">What it installs, and uninstalling</h3>
+      <p>CeeVee installs one app. It opens at login and stays in the menu bar or system tray; you can turn that off in <span class="kbd">Settings</span>. It installs no other software.</p>
+      <p><strong>Mac:</strong> quit CeeVee from the menu bar, then drag it from Applications to the Trash. To remove your data too, delete <code>~/Library/Application Support/studio.turtlebox.ceevee</code>.</p>
+      <p><strong>Windows:</strong> quit CeeVee from the system tray, then open <span class="kbd">Settings</span>, <span class="kbd">Apps</span>, <span class="kbd">Installed apps</span>, find CeeVee and choose <span class="kbd">Uninstall</span>. Tick <span class="kbd">Delete the application data</span> to remove your data too.</p>
     </section>
 
     <section id="start" class="prose">
@@ -444,6 +448,7 @@ def report():
         assert a in s, a
         s = s.replace(a, b)
     assert "nas" not in s.lower() and "backer" not in s.lower()
+    s = bl.bp.turnstile(s, bl.CFG, "dark")
     return s.replace("{{SUPPORT_EMAIL}}", SUPPORT)
 
 

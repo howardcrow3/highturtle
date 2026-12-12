@@ -100,6 +100,28 @@ jobs:
           else
             aws secretsmanager create-secret --name highturtle/ga4 --secret-string "$VALUE" >/dev/null
           fi
+      - name: Reddit Ads app (optional) -> Secrets Manager highturtle/reddit-ads
+        env:
+          REDDIT_ADS_CLIENT_ID: ${{ secrets.REDDIT_ADS_CLIENT_ID }}
+          REDDIT_ADS_CLIENT_SECRET: ${{ secrets.REDDIT_ADS_CLIENT_SECRET }}
+          REDDIT_ADS_ACCOUNT_ID: ${{ secrets.REDDIT_ADS_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          # Merges the app's id and secret (and an optional ad account id) into the stored value, keeping the
+          # refresh token that the dashboard's "Connect Reddit Ads" button saved there. Prints no values.
+          if [ -z "${REDDIT_ADS_CLIENT_ID:-}" ] || [ -z "${REDDIT_ADS_CLIENT_SECRET:-}" ]; then
+            echo "::notice title=Reddit Ads::Not set up. Add REDDIT_ADS_CLIENT_ID and REDDIT_ADS_CLIENT_SECRET secrets (see funnel/README.md, Reddit Ads)."
+            exit 0
+          fi
+          if OLD=$(aws secretsmanager get-secret-value --secret-id highturtle/reddit-ads --query SecretString --output text 2>/dev/null); then :; else OLD='{}'; fi
+          NEW=$(jq -c --arg id "$REDDIT_ADS_CLIENT_ID" --arg s "$REDDIT_ADS_CLIENT_SECRET" --arg a "${REDDIT_ADS_ACCOUNT_ID:-}" \
+            '(if .client_id != $id then del(.refresh_token) else . end) | .client_id=$id | .client_secret=$s | (if $a != "" then .ad_account_id=$a else . end) | .app = (.app // "backer")' <<<"$OLD")
+          if aws secretsmanager describe-secret --secret-id highturtle/reddit-ads >/dev/null 2>&1; then
+            if [ "$NEW" != "$OLD" ]; then aws secretsmanager put-secret-value --secret-id highturtle/reddit-ads --secret-string "$NEW" >/dev/null; fi
+          else
+            aws secretsmanager create-secret --name highturtle/reddit-ads --secret-string "$NEW" >/dev/null
+          fi
+          if jq -e '.refresh_token' <<<"$NEW" >/dev/null; then echo "Reddit Ads connected"; else echo "::notice title=Reddit Ads::App saved. Now open the dashboard's Experiments tab and click Connect Reddit Ads."; fi
       - name: Function URL may be called publicly (the function does its own sign-in check)
         run: |
           aws lambda add-permission --function-name highturtle-funnel --statement-id url-invoke-fn --action lambda:InvokeFunction \

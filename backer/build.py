@@ -5,7 +5,9 @@
   python3 backer/build.py --artifact DIR  write review copies into DIR (placeholders left visible, Google Fonts, inline CSS)
 
 Config values:
-  base_url        update hosting address, ending in /backer, for example https://dxxxx.cloudfront.net/backer
+  base_url        where the installers and latest.json are served, https://dl.turtlebox.studio/backer (our own domain:
+                  Google Ads wants software downloadable from the advertiser's site). Backer's release job uploads
+                  latest/Backer-macOS-arm64.dmg, latest/Backer-Windows-x64.msi and latest.json there.
   checkout_url    Paddle checkout link for "Buy now" (the old key fastspring_url is still read)
   price           Backer's price as shown on the page, for example $29
   support_email   support address shown on the pages
@@ -70,7 +72,7 @@ HEADER = f'''<header class="site-header">
 def footer(extra=""):
     return f'''<footer class="site-footer">
   <div class="wrap">
-    <p class="bk-privacy"><strong>Privacy.</strong> Backer sends nothing anywhere except update checks to our server and the purchase page. There is no telemetry. This website uses Google Analytics and Google Ads to count visits and measure our ads; see the <a href="/privacy.html#website">privacy notice</a> and &ldquo;Cookie choices&rdquo; below.</p>
+    <p class="bk-privacy"><strong>Privacy.</strong> Backer never sends your files, folder names or backups anywhere. It checks for updates, confirms your license key, and sends anonymous daily usage counts that never identify you or your computer (<a href="/privacy.html">details</a>). This website uses Google Analytics and Google Ads to count visits and measure our ads; see the <a href="/privacy.html#website">privacy notice</a> and &ldquo;Cookie choices&rdquo; below.</p>
     {PADDLE_FOOTNOTE}
     <div class="foot" style="margin-top:var(--space-sm)">
       <p><a href="/backer/releases.html">Releases</a> &middot; <a href="/backer/notes.html">Release notes</a> &middot; <a href="/backer/report.html">Report an issue</a> &middot; <a href="/apps/">Apps</a> &middot; <a href="https://highturtle.com">High Turtle</a></p>
@@ -138,7 +140,7 @@ INDEX = '''
       <h2 class="app-title">Backer</h2>
       <p class="app-headline">Back up your photos and videos.</p>
       <p class="lede">Backer copies your photo, video and other folders from a Mac or PC to a Synology or other NAS you own, on a schedule, as files change or on demand. It checks every copy and lets you know if something goes wrong. <strong>It never deletes anything on the NAS without asking.</strong> No cloud, no subscription.</p>
-      <div class="app-row-meta"><p class="status status-live">On sale</p><p class="app-kind">Photo and video backup &middot; a Turtlebox app</p></div>
+      <div class="app-row-meta"><p class="status status-live">Available now</p><p class="app-kind">Photo and video backup &middot; a Turtlebox app</p></div>
 
       <div class="buy">
         <a class="btn btn-buy" href="{{CHECKOUT_URL}}" data-paddle-buy>Buy Backer &middot; {{PRICE}}</a>
@@ -151,15 +153,15 @@ INDEX = '''
           <h2>macOS <span class="rec">For this computer</span></h2>
           <p class="req">macOS 13 or newer · Apple silicon</p>
           <p class="note">Signed and notarized by Apple. Not available for Intel Macs.</p>
-          <a class="btn" href="{{BASE_URL}}/download/Backer-macOS-arm64.dmg">Download for macOS</a>
+          <a class="btn" href="{{BASE_URL}}/latest/Backer-macOS-arm64.dmg">Download for macOS</a>
           <p class="file">Backer-macOS-arm64.dmg</p>
         </div>
         <div class="dl dl-win">
           <h2>Windows <span class="rec">For this computer</span></h2>
           <p class="req">Windows 10 or 11 · 64-bit</p>
           <p class="note">The installer is code-signed.</p>
-          <a class="btn" href="{{BASE_URL}}/download/Backer-Windows-x64-setup.exe">Download for Windows</a>
-          <p class="file">Backer-Windows-x64-setup.exe</p>
+          <a class="btn" href="{{BASE_URL}}/latest/Backer-Windows-x64.msi">Download for Windows</a>
+          <p class="file">Backer-Windows-x64.msi</p>
         </div>
       </div>
       <div class="meta">
@@ -229,12 +231,15 @@ INDEX = '''
         <div>
           <h3>macOS</h3>
           <p>Open the DMG and drag <strong>Backer</strong> to <strong>Applications</strong>. The app is signed and notarized.</p>
+          <p><strong>Uninstall:</strong> choose <span class="kbd">Quit Backer and stop backups</span> from the menu bar icon, then drag Backer from Applications to the Trash. To remove its settings and background helper as well, delete <code>~/Library/Application Support/Backer</code>, <code>~/Library/LaunchAgents/com.backer.agent.plist</code> and <code>~/Library/LaunchAgents/studio.turtlebox.backer.login.plist</code>. Your backups on the NAS stay where they are.</p>
         </div>
         <div>
           <h3>Windows</h3>
           <p>Run the installer and follow its steps. The installer is code-signed.</p>
+          <p><strong>Uninstall:</strong> choose <span class="kbd">Quit Backer and stop backups</span> from the tray icon, then open <span class="kbd">Settings</span>, <span class="kbd">Apps</span>, <span class="kbd">Installed apps</span>, find Backer and choose <span class="kbd">Uninstall</span>. To remove its settings and background helper as well, delete the folder <code>%LOCALAPPDATA%\Backer</code> and the task <code>BackerAgent</code> in Task Scheduler. Your backups on the NAS stay where they are.</p>
         </div>
       </div>
+      <div class="prose"><p>Backer installs one app. It also runs a small background helper that carries out your scheduled backups and starts when you log in, and it shows an icon in the menu bar or system tray. You can turn off opening at login in Settings. Backer installs no other software.</p></div>
     </div></section>
 
     <section class="section" id="help" aria-labelledby="help-h"><div class="wrap">
@@ -267,13 +272,13 @@ THANKS = '''
         <h2>macOS</h2>
         <p class="req">macOS 13 or newer · Apple silicon</p>
         <p class="note">Open the DMG and drag Backer to Applications.</p>
-        <a class="btn" href="{{BASE_URL}}/download/Backer-macOS-arm64.dmg">Download for macOS</a>
+        <a class="btn" href="{{BASE_URL}}/latest/Backer-macOS-arm64.dmg">Download for macOS</a>
       </div>
       <div class="dl dl-win">
         <h2>Windows</h2>
         <p class="req">Windows 64-bit</p>
         <p class="note">Run the installer and follow its steps.</p>
-        <a class="btn" href="{{BASE_URL}}/download/Backer-Windows-x64-setup.exe">Download for Windows</a>
+        <a class="btn" href="{{BASE_URL}}/latest/Backer-Windows-x64.msi">Download for Windows</a>
       </div>
     </div>
     <p>Need help? <a href="/backer/report.html">Report an issue</a> or write to <a class="support-mail" href="mailto:{{SUPPORT_EMAIL}}">{{SUPPORT_EMAIL}}</a>.</p>
@@ -332,6 +337,7 @@ REPORT = '''
       </div>
       <p class="hp" aria-hidden="true"><label>Leave this empty <input type="text" name="website" tabindex="-1" autocomplete="off"></label></p>
       <p class="notice">Please do not include passwords or license keys. Reports are stored privately by Turtlebox and read only by the people who make Backer.</p>
+      {{TURNSTILE}}
       <div><button class="btn" type="submit" id="send">Send report</button></div>
       <p class="form-msg" id="status" role="status"></p>
     </form>
@@ -374,17 +380,21 @@ REPORT = '''
     if (!d.details) { setErr('details', 'Describe what happened.'); first = first || 'details'; }
     if (d.email && !/^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/.test(d.email)) { setErr('email', 'That email address does not look right.'); first = first || 'email'; }
     if (first) { document.getElementById(first).focus(); return; }
+    var human = form.elements['cf-turnstile-response'];   // Cloudflare Turnstile token, when the check is on
+    if (human && !human.value) { fail('One moment: the check that you are a person is still running. Try again in a few seconds.'); return; }
     var msg = 'What happened:\\n' + d.details;
     if (d.steps) msg += '\\n\\nSteps to reproduce:\\n' + d.steps;
     if (d.nas) msg += '\\n\\nNAS: ' + d.nas;
     var body = { app: 'backer', category: 'issue', subject: d.summary, message: msg, platform: d.platform, hp: form.elements.website.value };
     if (d.version) body.appVersion = d.version;
     if (d.email) body.email = d.email;
+    if (human) body.turnstile = human.value;
     send.disabled = true; status.textContent = 'Sending…';
     fetch(form.action, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { s: r.status, j: j }; }); })
       .then(function (x) {
         send.disabled = false;
+        if (x.s !== 201 && window.turnstile) { try { window.turnstile.reset(); } catch (e) {} }   // each token works once
         if (x.s === 201) {
           form.hidden = true; document.getElementById('done').hidden = false;
           if (x.j.id) { document.getElementById('ref').textContent = String(x.j.id).slice(0, 8).toUpperCase(); document.getElementById('ref-wrap').hidden = false; }
@@ -392,6 +402,8 @@ REPORT = '''
         } else if (x.s === 400 && x.j.error) {
           if (/email/.test(x.j.error)) { setErr('email', 'That email address does not look right.'); document.getElementById('email').focus(); }
           else fail('That did not go through: ' + x.j.error + '. Check the form, or write to {{SUPPORT_EMAIL}}.');
+        } else if (x.s === 403 && /human check/.test(x.j.error || '')) {
+          fail('We could not confirm you are a person. Reload the page and try again, or write to {{SUPPORT_EMAIL}}.');
         } else if (x.s === 429) {
           fail('Too many reports from your network right now. Try again in an hour, or write to {{SUPPORT_EMAIL}}.');
         } else {
@@ -541,11 +553,35 @@ def render(cfg, artifact):
         out[fname] = page
     return out
 
+TURNSTILE_JS = '<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>'
+
+def turnstile(s, cfg, theme="light"):
+    """The report form's Cloudflare Turnstile widget (spam check), when backer/config.json has turnstile_site_key.
+    The key is public; its secret half is the TURNSTILE_SECRET GitHub secret the feedback service checks tokens with.
+    Without a key the placeholder is dropped and the form works as before."""
+    key = (cfg.get("turnstile_site_key") or "").strip()
+    if "{{TURNSTILE}}" not in s:
+        return s
+    if not key:
+        return s.replace("      {{TURNSTILE}}\n", "").replace("{{TURNSTILE}}", "")
+    assert re.fullmatch(r"[0-9A-Za-z_-]{10,64}", key), "turnstile_site_key looks wrong"
+    widget = (f'<div class="cf-turnstile" data-sitekey="{key}" data-theme="{theme}" data-size="flexible" data-action="report"></div>\n'
+              f'      {TURNSTILE_JS}')
+    return s.replace("{{TURNSTILE}}", widget)
+
 def fill(s, cfg):
     """Fill placeholders. Anything not configured yet is shown honestly as "Coming soon" instead of a dead link."""
+    s = turnstile(s, cfg, cfg.get("turnstile_theme", "light"))
     soon = '<span class="btn" aria-disabled="true">Coming soon</span>'
-    if not cfg["base_url"].strip():
-        # No update host yet: link the installers from the newest published GitHub release instead.
+    if cfg["base_url"].strip():
+        # Installers on our download host; every button goes through /api/dl so downloads are counted.
+        base = cfg["base_url"].strip().rstrip("/")
+        def dl(m):
+            os_name = "mac" if "macOS" in m.group(0) else "win"
+            return m.group(0).replace(m.group(1), _html.escape(dl_url("backer", os_name, m.group(1).replace("{{BASE_URL}}", base))))
+        s = re.sub(r'<a class="btn" href="(\{\{BASE_URL\}\}/latest/[^"]*)">.*?</a>', dl, s)
+    else:
+        # No download host: link the installers from the newest published GitHub release instead.
         latest = {}
         for rel in load_releases()[:1]:
             for a in rel.get("assets", []):
@@ -556,7 +592,7 @@ def fill(s, cfg):
             os_name = "mac" if "macOS" in m.group(1) else "win"
             url = latest.get(os_name)
             return m.group(0).replace(m.group(1), _html.escape(dl_url("backer", os_name, url))) if url else soon
-        s = re.sub(r'<a class="btn" href="(\{\{BASE_URL\}\}/download/[^"]*)">.*?</a>', dl, s)
+        s = re.sub(r'<a class="btn" href="(\{\{BASE_URL\}\}/latest/[^"]*)">.*?</a>', dl, s)
         s = re.sub(r'<p class="file">Backer-[^<]*</p>', "", s)
     paddle = bool(cfg.get("paddle_client_token", "").strip() and cfg.get("paddle_price_id", "").strip())
     checkout = (cfg.get("checkout_url") or cfg.get("fastspring_url") or "").strip()

@@ -28,13 +28,14 @@ app / website ──HTTPS──> API Gateway HTTP API ──> Lambda highturtle-
   "anonymous": false,           // optional; true = the email is dropped and never stored
   "appVersion": "1.2.0",        // optional
   "platform": "macos",          // optional
-  "locale": "en-US"             // optional
+  "locale": "en-US",            // optional
+  "turnstile": "<token>"        // websites only, when Turnstile is on: the Cloudflare Turnstile widget's token
 }
 ```
 
 Response `201 {"id": "<uuid>", "createdAt": "2026-11-26T12:00:00.000Z"}`.
-Errors are `{"error": "..."}` with 400 (bad input), 401 (bad signature), 403 (origin or app not allowed),
-409 (replayed request), 413 (body over 16 KB), 429 (over the per-IP limit of 20 an hour, or per-install 5 an hour / 20 a day).
+Errors are `{"error": "..."}` with 400 (bad input), 401 (bad signature), 403 (origin or app not allowed, or the
+website human check failed), 409 (replayed request), 413 (body over 16 KB), 429 (over a limit: see "Spam protection").
 
 ## Stored record
 
@@ -46,7 +47,7 @@ Errors are `{"error": "..."}` with 400 (bad input), 401 (bad signature), 403 (or
 | `rating`, `message`, `category`, `appVersion`, `platform`, `locale` | as sent |
 | `email` | as sent, unless `anonymous` was true (then no email is stored at all) |
 | `source` | `app` (signed) or `web` (website origin) |
-| `status` | `new`; free for triage later |
+| `status` | `new`, or `spam` for a link-heavy website message (see "Spam protection") |
 
 Index `app-createdAt` lists one app's feedback newest first. IP addresses are not stored; the rate limiter
 keeps a one-way hash of the IP for two hours only. The table has deletion protection and point-in-time recovery.
@@ -88,8 +89,29 @@ key leaks or the origin check is spoofed:
   from a build works for anyone else;
 - a hidden honeypot field (`hp`) on web forms silently drops simple bots.
 
-Stronger options cost money or friction, so they are not on by default: AWS WAF (about $6/month+),
-a CAPTCHA such as Cloudflare Turnstile on the web form, or requiring a signed-in license key per submission.
+### Spam protection (2026-12-12)
+
+| Check | Applies to | Limit |
+|---|---|---|
+| Cloudflare Turnstile token, verified server-side, hostname must match the page's origin | websites, when `TURNSTILE_SECRET` is set | every submission |
+| Per-IP | websites | 5 an hour |
+| Per-IP | signed apps | 20 an hour |
+| New install keys (never accepted before) per IP | signed apps | 3 a day |
+| Per install | signed apps | 5 an hour, 20 a day |
+| Daily ceiling across all IPs | websites / apps, counted separately | 200 / 1000 a day |
+| Three or more links in subject + message | websites | stored with `status: "spam"` (dashboard hides it, triage skips it) |
+
+An install key counts as "seen" for 90 days after one of its submissions is accepted, so keys refused by the new-install
+limit cannot be registered from one IP and used from another. A website flood fills only the website ceiling, so in-app
+feedback keeps working. AWS WAF is not used: it can't attach to an HTTP API without putting CloudFront in front.
+
+**Turning Turnstile on.** It is off until both halves exist, and the order matters (a secret without the widget on
+the pages would refuse every website report):
+1. In Cloudflare, Turnstile, add a widget (Managed mode) for hostnames `turtlebox.studio`, `backer.live`, `ceevee.jobs`.
+2. Put its **site key** (public) in `backer/config.json` as `turnstile_site_key` and let the sites deploy. The report
+   forms on turtlebox.studio/backer, backer.live and ceevee.jobs then show the widget, and the privacy notice mentions it.
+3. Add its **secret key** as the GitHub Actions secret `TURNSTILE_SECRET` and re-run "Feedback service deploy".
+To turn it off, delete the secret and re-run the deploy.
 
 ## Client code
 
