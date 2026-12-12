@@ -19,8 +19,8 @@ Parameters:
   TurnstileSecret:
     Type: String
     NoEcho: true
-    Default: ''
-    Description: Cloudflare Turnstile secret key. When set, website submissions must carry a Turnstile token. Empty turns the check off.
+    Default: 'off'
+    Description: Cloudflare Turnstile secret key. When set, website submissions must carry a Turnstile token. "off" (or empty) turns the check off.
 
 Resources:
   FeedbackTable:

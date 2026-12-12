@@ -75,7 +75,8 @@ const origins = process.env.ALLOWED_ORIGINS ? process.env.ALLOWED_ORIGINS.split(
 // Abuse switch: BLOCKED_INSTALLS is a comma-separated list of install ids (public keys) to refuse.
 const blockedInstalls = new Set((process.env.BLOCKED_INSTALLS || '').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean));
 // Cloudflare Turnstile for the website forms: on when TURNSTILE_SECRET is set (GitHub secret, passed by the deploy).
-const verifyHuman = process.env.TURNSTILE_SECRET ? makeTurnstile(process.env.TURNSTILE_SECRET) : undefined;
+const TURNSTILE_SECRET = (process.env.TURNSTILE_SECRET || '').trim();
+const verifyHuman = TURNSTILE_SECRET && TURNSTILE_SECRET !== 'off' ? makeTurnstile(TURNSTILE_SECRET) : undefined;
 const app = makeApp({ store, origins, blockedInstalls, verifyHuman });
 
 export const handler = async (event) => {
