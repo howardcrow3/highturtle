@@ -514,9 +514,10 @@
     const max = Math.max(1, ...steps.map((s) => s.v || 0));
     let html = ''; let prev = null;
     for (const s of steps) {
-      if (prev && prev.v && s.v != null && !s.fresh) html += `<div class="fn-conv">↓ ${pct(s.v, prev.v)} of ${esc(prev.label.toLowerCase())}</div>`;
       const off = s.v == null;
       html += `<div class="fn-step"><span class="fn-label">${esc(s.label)}</span><div class="fn-track"><div class="fn-bar${off ? ' off' : ''}" style="width:${off ? 100 : Math.max(0.4, (100 * s.v) / max)}%"></div></div><span class="fn-val">${off ? 'not connected' : num(s.v)}</span></div>`;
+      // The rate sits under the step it describes: "Downloads 79" then "29.2% of site visits".
+      if (prev && prev.v && s.v != null && !s.fresh) html += `<div class="fn-conv">${pct(s.v, prev.v)} of ${esc(prev.label.toLowerCase())}</div>`;
       if (!off) prev = s;
     }
     $('funnel').innerHTML = html;
