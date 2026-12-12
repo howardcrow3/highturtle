@@ -40,7 +40,11 @@ export function paddleClient(key, base = 'https://api.paddle.com', fetchImpl = f
 }
 
 // deps: { paddle (fetchJson) | null, usageItems(keys), feedbackRows(app, sinceIso), downloadItems(keys), siteRows(days) | null,
-//         adPerfItems(keys) | undefined, attrVisitRows(days) | null, now }
+//         adPerfItems(keys) | undefined, attrVisitRows(days) | null, redditStatus (string) | undefined, now }
+// Ad platforms with daily ads#perf items: Google (ads/run.py) keeps the original key, others add their name.
+export const AD_CHANNELS = ['google', 'reddit'];
+export const perfKey = (channel, day) => (channel === 'google' ? `ads#perf#${day}` : `ads#perf#${channel}#${day}`);
+
 export async function buildSnapshot(deps, catalog = loadCatalog()) {
   const now = deps.now || new Date();
   const days = lastDays(DAYS, now);
@@ -109,12 +113,18 @@ export async function buildSnapshot(deps, catalog = loadCatalog()) {
   let perf = [];
   try {
     if (!deps.adPerfItems) throw new Error('not connected');
-    const got = await deps.adPerfItems(days.map((d) => `ads#perf#${d}`));
+    const got = await deps.adPerfItems(days.flatMap((d) => AD_CHANNELS.map((c) => perfKey(c, d))));
     perf = got.map((it) => (typeof it.json === 'string' ? JSON.parse(it.json) : it)).filter((it) => it && it.date);
-    const served = perf.reduce((n, it) => n + (it.rows || []).length, 0);
-    status.ads = !perf.length ? 'not connected: no ad performance yet (the Google Ads job writes it daily once connected)'
-      : served ? `ok: ${perf.length} ad-days` : `ok: connected, no impressions yet (campaigns paused or not started)`;
+    const parts = [];
+    for (const ch of AD_CHANNELS) {
+      const mine = perf.filter((it) => (it.channel || 'google') === ch);
+      if (!mine.length) continue;
+      const served = mine.reduce((n, it) => n + (it.rows || []).length, 0);
+      parts.push(`${ch} ${served ? `${served} ad-days` : 'connected, nothing served yet'}`);
+    }
+    status.ads = parts.length ? `ok: ${parts.join(', ')}` : 'not connected: no ad performance yet (Google: the ads job writes it daily; Reddit: connect it on the Experiments tab)';
   } catch (e) { status.ads = e.message === 'not connected' ? 'not connected' : 'error: ' + e.message; }
+  if (deps.redditStatus) status.reddit = deps.redditStatus;
   const experiments = catalog.experiments || { tests: [] };
   const table = new AttrTable(makeResolver(experiments, perf));
   addAdPerf(table, perf, days);
