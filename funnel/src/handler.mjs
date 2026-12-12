@@ -48,16 +48,16 @@ async function batchGet(table, keys) {
   return out;
 }
 
-// Only these feedback fields are read: never the message, email or install key.
+// Only these feedback fields are read: never the message, email or install key. Items marked spam are not counted.
 async function feedbackRows(app, since) {
   const out = []; let start;
   do {
     const r = await db.send(new QueryCommand({
       TableName: env.FEEDBACK_TABLE, IndexName: 'app-createdAt',
       KeyConditionExpression: 'app = :a AND createdAt >= :s', ExpressionAttributeValues: { ':a': app, ':s': since },
-      ProjectionExpression: 'app, createdAt, rating, category', ExclusiveStartKey: start,
+      ProjectionExpression: 'app, createdAt, rating, category, #st', ExpressionAttributeNames: { '#st': 'status' }, ExclusiveStartKey: start,
     }));
-    out.push(...r.Items); start = r.LastEvaluatedKey;
+    out.push(...r.Items.filter((i) => i.status !== 'spam').map(({ status, ...rest }) => rest)); start = r.LastEvaluatedKey;
   } while (start);
   return out;
 }
