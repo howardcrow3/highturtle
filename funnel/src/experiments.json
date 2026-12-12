@@ -176,6 +176,16 @@
       "cap": 0,
       "weeks": "1-8",
       "decide": "Keep the 2 networks with any downloads; drop the rest"
+    },
+    {
+      "id": "B17",
+      "app": "backer",
+      "name": "Buy now vs free trial",
+      "channel": "reddit",
+      "metric": "sales",
+      "cap": 0,
+      "weeks": "After B3, budget waits for Howard",
+      "decide": "Variants trial and buy (utm_content). Judged on net sales per ad dollar 31 days after the last click; the trial arm adds its share of in-app sales. Buy wins at 3+ sales and 2x the trial arm; trial wins at 2+ more sales; otherwise keep Try it free"
     }
   ]
 }
