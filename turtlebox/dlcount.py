@@ -72,15 +72,21 @@ SRC_JS = ATTR_JS + """
     keep.forEach(function (p) { u.searchParams.set(p[0], p[1]); });
     a.setAttribute('href', u.pathname + u.search + u.hash);
   }, true);
-  document.addEventListener('click', function (e) {
-    var a = e.target.closest && e.target.closest('a[href^="https://turtlebox.studio/api/dl?"], a[href^="https://turtlebox.studio/checkout/?buy="]');
+  var SEL = 'a[href^="https://turtlebox.studio/api/dl?"], a[href^="https://turtlebox.studio/checkout/?buy="]';
+  /* Tags on the links from the start too, so a middle click, "open in new tab" or a copied link keeps them. */
+  var tagAll = function () { document.querySelectorAll(SEL).forEach(function (a) { if (a.href.indexOf('&src=') < 0) a.href += window.tbAttrQuery(); }); };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', tagAll); else tagAll();
+  var onClick = function (e) {
+    var a = e.target.closest && e.target.closest(SEL);
     if (!a) return;
     if (a.href.indexOf('&src=') < 0) a.href += window.tbAttrQuery();
     if (a.href.indexOf('/api/dl?') < 0) return;
     /* trial_download straight to GA4 (key event, imported into Google Ads). Sent as a beacon so it survives the download. */
     var q = function (k) { return (a.href.match(new RegExp('[?&]' + k + '=([^&]*)')) || [])[1] || ''; };
     if (window.gtag) gtag('event', 'trial_download', { app: q('app'), os: q('os'), test: decodeURIComponent(q('t')), variant: decodeURIComponent(q('v')), transport_type: 'beacon' });
-  }, true);
+  };
+  document.addEventListener('click', onClick, true);
+  document.addEventListener('auxclick', onClick, true);
 })();
 </script>"""
 

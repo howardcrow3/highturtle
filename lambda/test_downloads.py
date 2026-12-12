@@ -4,6 +4,8 @@ import sys
 import types
 import unittest
 
+BROWSER = {"User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Safari/605.1.15"}
+
 # downloads.py talks to AWS at import time; stub boto3 and its settings so the pure helpers can be tested.
 for k, v in {"AWS_REGION": "us-east-2", "TABLE": "t", "BUCKET": "b", "CONTACT_LIST": "l", "FROM_ADDR": "a@b.c",
              "SITE": "https://turtlebox.studio", "LIST_SITE": "https://highturtle.com", "SECRET": "x"}.items():
@@ -43,7 +45,7 @@ class AttrTests(unittest.TestCase):
 
     def test_counted_redirect_adds_the_tag_counter(self):
         calls.clear()
-        r = downloads.counted_redirect({"queryStringParameters": {
+        r = downloads.counted_redirect({"headers": BROWSER, "queryStringParameters": {
             "app": "backer", "os": "mac", "src": "ad", "ch": "google", "t": "123", "v": "456",
             "to": "https://github.com/howardcrow3/backer/releases/download/v1/Backer.dmg"}})
         self.assertEqual(r["statusCode"], 302)
@@ -52,10 +54,25 @@ class AttrTests(unittest.TestCase):
         self.assertEqual(names["#s"], "src:ad")
         self.assertTrue(calls[0]["Key"]["pk"]["S"].startswith("dl#backer#"))
 
-    def test_untagged_link_still_counts(self):
+    def test_untagged_link_counts_apart_from_clicks(self):
         calls.clear()
-        downloads.counted_redirect({"queryStringParameters": {"app": "backer", "os": "win", "to": "https://dl.turtlebox.studio/backer/x.exe"}})
+        r = downloads.counted_redirect({"headers": BROWSER, "queryStringParameters": {"app": "backer", "os": "win", "to": "https://dl.turtlebox.studio/backer/x.exe"}})
+        self.assertEqual(r["statusCode"], 302)
+        self.assertEqual(calls[0]["ExpressionAttributeNames"]["#f"], "untagged")
         self.assertNotIn("#x", calls[0]["ExpressionAttributeNames"])
+
+    def test_bots_and_head_requests_are_not_downloads(self):
+        q = {"app": "backer", "os": "mac", "src": "ad", "ch": "reddit", "t": "b3", "v": "x", "to": "https://dl.turtlebox.studio/backer/x.dmg"}
+        calls.clear()
+        downloads.counted_redirect({"headers": {"User-Agent": "Mozilla/5.0 (compatible; Googlebot/2.1)"}, "queryStringParameters": q})
+        self.assertEqual(calls[0]["ExpressionAttributeNames"], {"#f": "bot"})
+        calls.clear()
+        downloads.counted_redirect({"queryStringParameters": q})  # no user agent: a script
+        self.assertEqual(calls[0]["ExpressionAttributeNames"], {"#f": "bot"})
+        calls.clear()
+        r = downloads.counted_redirect({"headers": BROWSER, "requestContext": {"http": {"method": "HEAD"}}, "queryStringParameters": q})
+        self.assertEqual(r["statusCode"], 302)
+        self.assertEqual(calls, [])
 
 
 if __name__ == "__main__":

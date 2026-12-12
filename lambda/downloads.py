@@ -46,6 +46,8 @@ SOURCES = ("ad", "community", "direct", "other")
 
 
 TAG_RE = re.compile(r"[^a-z0-9._-]+")
+# Crawlers, link previews and scripts: never counted as a download.
+BOT_RE = re.compile(r"bot|crawl|spider|slurp|preview|facebookexternalhit|embedly|curl|wget|python|go-http|java/|headless|scan|monitor|^$", re.I)
 
 
 def attr_tag(value):
@@ -252,8 +254,18 @@ def counted_redirect(event):
         u.hostname == "dl.turtlebox.studio" or (u.hostname == "github.com" and u.path.startswith("/howardcrow3/")))
     if not ours or not SLUG_RE.match(slug) or len(to) > 600:
         return redirect(SITE + "/")
-    count_download(slug, "clicked", (q.get("src") or "").strip().lower(), (q.get("os") or "").strip().lower(),
-                   attr_key(q.get("ch"), q.get("t"), q.get("v")))
+    # Only a real click on one of our pages has src (added by SRC_JS in turtlebox/dlcount.py at click time). Hits
+    # without it (link previews, ad-review and other bots, copied links) are counted apart, so "clicked" is people.
+    method = event.get("requestContext", {}).get("http", {}).get("method", "GET")
+    if method == "GET":
+        src = (q.get("src") or "").strip().lower()
+        if BOT_RE.search(headers_of(event).get("user-agent", "")):
+            count_download(slug, "bot")
+        elif src not in SOURCES:
+            count_download(slug, "untagged", None, (q.get("os") or "").strip().lower())
+        else:
+            count_download(slug, "clicked", src, (q.get("os") or "").strip().lower(),
+                           attr_key(q.get("ch"), q.get("t"), q.get("v")))
     return {"statusCode": 302, "headers": {"Location": to, "Cache-Control": "no-store", "Referrer-Policy": "no-referrer"}, "body": ""}
 
 
