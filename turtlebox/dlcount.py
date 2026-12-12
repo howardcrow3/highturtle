@@ -55,6 +55,23 @@ ATTR_JS = """<script>
 SRC_JS = ATTR_JS + """
 <script>
 (function () {
+  /* Keeps the visit's tags across links within the site, so a Download click on another page still knows its ad.
+     "/#download" on the page you are on becomes "#download" (a full load of "/" would drop ?utm_...), and a link to
+     another page of this site carries the utm_* and click-id parameters the visit arrived with. Nothing is stored. */
+  var CARRY = /^(utm_(source|medium|campaign|content|term)|gclid|gbraid|wbraid|msclkid|fbclid|rdt_cid)$/;
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href]');
+    if (!a || a.target === '_blank' || e.defaultPrevented) return;
+    var u; try { u = new URL(a.href); } catch (x) { return; }
+    if (u.origin !== location.origin || !location.search) return;
+    if (u.pathname === location.pathname && u.search === '' && u.hash) { a.setAttribute('href', u.hash); return; }
+    if (/[?&]utm_/.test(u.search)) return;
+    var cur = new URLSearchParams(location.search), keep = [];
+    cur.forEach(function (v, k) { if (CARRY.test(k)) keep.push([k, v]); });
+    if (!keep.length) return;
+    keep.forEach(function (p) { u.searchParams.set(p[0], p[1]); });
+    a.setAttribute('href', u.pathname + u.search + u.hash);
+  }, true);
   document.addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('a[href^="https://turtlebox.studio/api/dl?"], a[href^="https://turtlebox.studio/checkout/?buy="]');
     if (!a) return;
