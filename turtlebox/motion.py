@@ -244,7 +244,7 @@ PAGES = {
         "collage": {"head": "Quiet when it works. Loud when it doesn't.", "center": ("full-jobs", "The whole Backer window: the Jobs screen with five backup jobs and a notice about deleted files."),
                     "corners": ["skipped-why", "integrity", "failed-nights", "nas-down"],
                     "line": "Lives in the menu bar or system tray · <b>Free for 14 days, then $4.99 once</b> · Two computers, Mac or Windows"},
-        "finale": "Don't find out the day you need the file. One-time purchase, two computers, every 1.x update. Try every feature free for 14 days.",
+        "finale": "One-time purchase. One license key covers every 1.x version on two computers. Try every feature free for 14 days.",
     },
     "ceevee": {
         "name": "CeeVee", "word": "ceevee",
