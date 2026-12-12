@@ -176,7 +176,7 @@ def localize(s):
 
 
 def fill(s):
-    cfg = dict(CFG, checkout_url=BUY, paddle_client_token="")  # checkout happens on turtlebox.studio, not here
+    cfg = dict(CFG, checkout_url=BUY, paddle_client_token="", turnstile_theme="dark")  # checkout happens on turtlebox.studio, not here
     s = bp.fill(s, cfg)
     if LATEST:  # show the current version without a request
         s = s.replace('<span id="version-wrap" hidden>Version <span id="version"></span></span>',

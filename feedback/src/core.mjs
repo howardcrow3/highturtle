@@ -22,7 +22,13 @@ export const LIMITS = {
   short: 64, // appVersion, platform, locale
   email: 254,
   clockSkewSec: 300,
-  perIpPerHour: 20,
+  perIpPerHour: 20, // signed app submissions
+  webPerIpPerHour: 5, // website submissions: a person rarely sends more than one or two
+  newInstallsPerIpPerDay: 3, // first submissions from install keys never seen before, per IP
+  installSeenSec: 90 * 86400, // how long an install key counts as "seen" after an accepted submission
+  webPerDay: 200, // ceiling on accepted website submissions per UTC day, across all IPs
+  appPerDay: 1000, // ceiling on accepted signed app submissions per UTC day
+  spamLinks: 3, // a website message with this many links or more is stored as status "spam"
   installBodyBytes: 10 * 1024,
   perInstallPerHour: 5,
   perInstallPerDay: 20,
@@ -78,6 +84,29 @@ export function isEmail(v) {
 
 const cleanShort = (v) => (typeof v === 'string' ? v.trim().slice(0, LIMITS.short) : undefined) || undefined;
 
+// Links in a website message: people reporting an issue rarely paste more than one; link spam pastes many.
+const LINK_RE = /\bhttps?:\/\/|\bwww\.[a-z0-9-]+\.[a-z]/gi;
+export function countLinks(...texts) {
+  return texts.reduce((n, t) => n + ((typeof t === 'string' && t.match(LINK_RE)) || []).length, 0);
+}
+
+// Cloudflare Turnstile check for website forms. The token comes from the widget on the page; Cloudflare says whether
+// a person (not a script) produced it, for which hostname. Returns { success, hostname }.
+export const TURNSTILE_URL = 'https://challenges.cloudflare.com/turnstile/v0/siteverify';
+export function makeTurnstile(secret, fetchFn = globalThis.fetch) {
+  return async function verifyHuman(token, ip) {
+    const form = new URLSearchParams({ secret, response: token });
+    if (ip && ip !== 'unknown') form.set('remoteip', ip);
+    try {
+      const res = await fetchFn(TURNSTILE_URL, { method: 'POST', body: form, signal: AbortSignal.timeout(3000) });
+      const out = await res.json();
+      return { success: out.success === true, hostname: out.hostname };
+    } catch {
+      return { success: false };
+    }
+  };
+}
+
 // Returns { ok: true, item } or { ok: false, error }.
 export function validate(input) {
   if (!input || typeof input !== 'object' || Array.isArray(input)) return { ok: false, error: 'body must be a JSON object' };
@@ -119,9 +148,10 @@ export function validate(input) {
   return { ok: true, item };
 }
 
-// deps: { store: { put(item), hit(key, ttlSec) -> count, claim(key, ttlSec) -> bool },
+// deps: { store: { put(item), hit(key, ttlSec) -> count, claim(key, ttlSec) -> bool, get(key) -> bool (row exists) },
 //                  addCounters(pk, { name: amount }) (usage only) },
-//         now: () => ms, newId: () => string, origins: string[] }
+//         now: () => ms, newId: () => string, origins: string[],
+//         verifyHuman: (token, ip) -> { success, hostname }  (optional; when set, website submissions need a Turnstile token) }
 export function makeApp(deps) {
   const now = deps.now || (() => Date.now());
   const newId = deps.newId || (() => randomUUID());
@@ -129,6 +159,10 @@ export function makeApp(deps) {
   const perIp = deps.perIpPerHour ?? LIMITS.perIpPerHour;
   const perInstallHour = deps.perInstallPerHour ?? LIMITS.perInstallPerHour;
   const perInstallDay = deps.perInstallPerDay ?? LIMITS.perInstallPerDay;
+  const webPerIp = deps.webPerIpPerHour ?? LIMITS.webPerIpPerHour;
+  const newInstallsPerIp = deps.newInstallsPerIpPerDay ?? LIMITS.newInstallsPerIpPerDay;
+  const webPerDay = deps.webPerDay ?? LIMITS.webPerDay;
+  const appPerDay = deps.appPerDay ?? LIMITS.appPerDay;
 
   // CORS for our websites: the browser may read the answer only when the page's origin is on the allowlist.
   // (Handled here rather than by the HTTP API, so the allowlist lives in one place.)
@@ -199,25 +233,50 @@ export function makeApp(deps) {
     if (!v.ok) return json(400, { error: v.error });
     if (source === 'app' && v.item.app !== sigApp) return json(403, { error: 'app does not match the signing key' });
 
-    // ---- Per-IP rate limit (hashed IP, hourly bucket, expires on its own) ----
     const ip = event.requestContext?.http?.sourceIp || 'unknown';
     const hour = Math.floor(now() / 3_600_000);
+    const day = Math.floor(now() / 86_400_000);
     const ipHash = createHash('sha256').update(`feedback:${ip}`).digest('hex').slice(0, 32);
-    const count = await deps.store.hit(`ip#${ipHash}#${hour}`, 2 * 3600);
-    if (count > perIp) return json(429, { error: 'too many submissions, try again later' });
+    const busy = () => json(429, { error: 'too many submissions, try again later' });
+
+    // ---- Website: prove a person sent it (Cloudflare Turnstile), since any script can fake an Origin header ----
+    if (source === 'web' && deps.verifyHuman) {
+      const token = input.turnstile;
+      if (typeof token !== 'string' || !token || token.length > 2048) return json(403, { error: 'human check missing, reload the page and try again' });
+      const check = await deps.verifyHuman(token, ip);
+      const pageHost = new URL(header(event, 'origin')).hostname;
+      if (!check.success || (check.hostname && check.hostname !== pageHost)) {
+        return json(403, { error: 'human check failed, reload the page and try again' });
+      }
+    }
+
+    // ---- Per-IP rate limit (hashed IP, hourly bucket, expires on its own); stricter for websites ----
+    if (source === 'web') {
+      if ((await deps.store.hit(`wip#${ipHash}#${hour}`, 2 * 3600)) > webPerIp) return busy();
+    } else if ((await deps.store.hit(`ip#${ipHash}#${hour}`, 2 * 3600)) > perIp) return busy();
 
     // ---- Per-install rate limit (hour and day buckets) ----
+    let newInstall = false;
     if (installId) {
-      const day = Math.floor(now() / 86_400_000);
+      // Anyone can make a fresh key, so a key we have not seen before also counts against its IP's daily allowance of
+      // new installs. A key becomes "seen" only once a submission from it is accepted, so refused keys stay new.
+      newInstall = !(await deps.store.get(`iseen#${installId}`));
+      if (newInstall && (await deps.store.hit(`inew#${ipHash}#d${day}`, 2 * 86400)) > newInstallsPerIp) return busy();
       const hourCount = await deps.store.hit(`inst#${installId}#h${hour}`, 2 * 3600);
       if (hourCount > perInstallHour) return json(429, { error: 'too many submissions, try again later' });
       const dayCount = await deps.store.hit(`inst#${installId}#d${day}`, 2 * 86400);
       if (dayCount > perInstallDay) return json(429, { error: 'too many submissions, try again later' });
     }
 
+    // ---- Daily ceiling, so a flood from many IPs can't fill the table or the triage ----
+    if ((await deps.store.hit(`day#${source}#${day}`, 2 * 86400)) > (source === 'web' ? webPerDay : appPerDay)) return busy();
+
+    // Link-heavy website messages are kept (in case one is real) but marked spam, so the triage and dashboard skip them.
+    const spam = source === 'web' && countLinks(v.item.subject, v.item.message) >= LIMITS.spamLinks;
     const createdAt = new Date(now()).toISOString();
-    const item = { id: newId(), createdAt, ...v.item, ...(installId ? { installId } : {}), source, status: 'new' };
+    const item = { id: newId(), createdAt, ...v.item, ...(installId ? { installId } : {}), source, status: spam ? 'spam' : 'new' };
     await deps.store.put(item);
+    if (newInstall) await deps.store.hit(`iseen#${installId}`, LIMITS.installSeenSec);
     return json(201, { id: item.id, createdAt });
   }
 

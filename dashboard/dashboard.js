@@ -162,10 +162,12 @@
   function fbFiltered() {
     const app = $('fb-app').value; const version = $('fb-version').value; const type = $('fb-type').value; const rating = $('fb-rating').value;
     const range = $('fb-range').value; const q = $('fb-q').value.trim().toLowerCase(); const needEmail = $('fb-email').checked;
+    const showSpam = $('fb-spam').checked;
     let from = ''; let to = '';
     if (range === 'custom') { from = $('fb-from').value; to = $('fb-to').value; }
     else if (range !== 'all') from = dayOf(new Date(Date.now() - (Number(range) - 1) * 86400000).toISOString());
     return fbItems.filter((f) => {
+      if (!showSpam && f.status === 'spam') return false; // link-heavy website messages the service marked as spam
       if (app !== 'all' && f.app !== app) return false;
       if (version !== 'all' && (version === 'none' ? f.appVersion : f.appVersion !== version)) return false;
       if (type !== 'all' && fbType(f) !== type) return false;
@@ -243,12 +245,12 @@
     $('fb-rating').value = $('fb-rating').value === b.dataset.rating ? 'all' : b.dataset.rating; renderFeedback();
   });
   $('fb-app').addEventListener('change', fillVersions);
-  for (const id of ['fb-app', 'fb-version', 'fb-type', 'fb-rating', 'fb-email', 'fb-from', 'fb-to']) $(id).addEventListener('change', renderFeedback);
+  for (const id of ['fb-app', 'fb-version', 'fb-type', 'fb-rating', 'fb-email', 'fb-spam', 'fb-from', 'fb-to']) $(id).addEventListener('change', renderFeedback);
   $('fb-q').addEventListener('input', renderFeedback);
   $('fb-range').addEventListener('change', () => { $('fb-custom').hidden = $('fb-range').value !== 'custom'; renderFeedback(); });
   $('fb-reset').addEventListener('click', () => {
     $('fb-app').value = 'all'; fillVersions(); $('fb-version').value = 'all'; $('fb-type').value = 'all'; $('fb-rating').value = 'all'; $('fb-range').value = 'all';
-    $('fb-from').value = ''; $('fb-to').value = ''; $('fb-q').value = ''; $('fb-email').checked = false; $('fb-custom').hidden = true;
+    $('fb-from').value = ''; $('fb-to').value = ''; $('fb-q').value = ''; $('fb-email').checked = false; $('fb-spam').checked = false; $('fb-custom').hidden = true;
     renderFeedback();
   });
   $('fb-reload').addEventListener('click', () => loadFeedback(true));

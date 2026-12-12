@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { sign as edSign, createPrivateKey, createPublicKey } from 'node:crypto';
-import { makeApp, validate, verifyInstall } from '../src/core.mjs';
+import { makeApp, makeTurnstile, validate, verifyInstall, countLinks } from '../src/core.mjs';
 
 const NOW = Date.UTC(2026, 10, 26, 12, 0, 0);
 
@@ -14,6 +14,7 @@ function setup(opts = {}) {
     async put(item) { items.push(item); },
     async hit(key) { const c = (counters.get(key) || 0) + 1; counters.set(key, c); return c; },
     async claim(key) { if (claimed.has(key)) return false; claimed.add(key); return true; },
+    async get(key) { return counters.has(key) || claimed.has(key); },
   };
   const app = makeApp({ store, now: () => NOW, newId: () => `id-${++n}`, ...opts });
   return { app, items };
@@ -95,7 +96,7 @@ test('unsigned requests from other origins, or with no origin, are refused', asy
 });
 
 test('per-IP rate limit returns 429 after the hourly allowance', async () => {
-  const { app } = setup({ perIpPerHour: 2 });
+  const { app } = setup({ webPerIpPerHour: 2 });
   const web = () => app(post({ app: 'highturtle-site', rating: 5 }, { origin: 'https://highturtle.com' }));
   assert.equal((await web()).statusCode, 201);
   assert.equal((await web()).statusCode, 201);
@@ -262,7 +263,7 @@ test('per-install daily cap applies across hours', async () => {
 });
 
 test('per-IP limit also applies to install-signed requests', async () => {
-  const { app } = setup({ perInstallPerHour: 1000, perInstallPerDay: 1000 });
+  const { app } = setup({ perInstallPerHour: 1000, perInstallPerDay: 1000, newInstallsPerIpPerDay: 1000 });
   for (let i = 0; i < 20; i++) assert.equal((await app(installSigned('ceevee', { app: 'ceevee', message: `m${i}` }, { k: installKey(i + 10) }))).statusCode, 201);
   assert.equal((await app(installSigned('ceevee', { app: 'ceevee', message: 'over' }, { k: installKey(99) }))).statusCode, 429);
 });
@@ -290,4 +291,85 @@ test('shared-key (HMAC) requests are retired: no install header means 401', asyn
 test('small-order install keys are refused (an all-zero key and signature would otherwise pass)', () => {
   const z64 = '0'.repeat(64); const z128 = '0'.repeat(128);
   assert.equal(verifyInstall('golden', z64, '1764379000', '{"licence":"x"}', z128), false);
+});
+
+// ---- Spam protections (2026-12-12) ----
+
+const webPost = (body, ip = '1.2.3.4', origin = 'https://turtlebox.studio') => post(body, { origin }, ip);
+
+test('websites get 5 submissions per IP per hour by default; apps keep 20', async () => {
+  const { app } = setup();
+  for (let i = 0; i < 5; i++) assert.equal((await app(webPost({ app: 'turtlebox-site', rating: 5, message: `m${i}` }))).statusCode, 201);
+  assert.equal((await app(webPost({ app: 'turtlebox-site', rating: 5 }))).statusCode, 429);
+  assert.equal((await app(webPost({ app: 'turtlebox-site', rating: 5 }, '5.6.7.8'))).statusCode, 201);
+  // The website count does not eat into a signed app's allowance from the same IP.
+  assert.equal((await app(signed('backer', { app: 'backer', rating: 5 }))).statusCode, 201);
+});
+
+test('with Turnstile on, a website submission needs a valid token for the page it came from', async () => {
+  const seen = [];
+  const verifyHuman = async (token, ip) => { seen.push([token, ip]); return token === 'good' ? { success: true, hostname: 'turtlebox.studio' } : { success: false }; };
+  const { app, items } = setup({ verifyHuman });
+  assert.equal((await app(webPost({ app: 'backer', message: 'no token' }))).statusCode, 403);
+  assert.equal((await app(webPost({ app: 'backer', message: 'bad', turnstile: 'bad' }))).statusCode, 403);
+  const ok = await app(webPost({ app: 'backer', message: 'real person', turnstile: 'good' }));
+  assert.equal(ok.statusCode, 201);
+  assert.deepEqual(seen.at(-1), ['good', '1.2.3.4']);
+  assert.equal(items.length, 1);
+  assert.equal(items[0].turnstile, undefined); // the token is never stored
+  // A token solved on one of our sites can't be replayed from another allowed origin.
+  assert.equal((await app(webPost({ app: 'backer', message: 'x', turnstile: 'good' }, '1.2.3.4', 'https://backer.live'))).statusCode, 403);
+});
+
+test('Turnstile never applies to signed app submissions, and the honeypot still answers first', async () => {
+  const { app, items } = setup({ verifyHuman: async () => ({ success: false }) });
+  assert.equal((await app(signed('ceevee', { app: 'ceevee', rating: 4 }))).statusCode, 201);
+  assert.equal((await app(webPost({ app: 'turtlebox-site', rating: 5, hp: 'bot' }))).statusCode, 201);
+  assert.equal(items.length, 1);
+});
+
+test('makeTurnstile posts the secret, token and IP to Cloudflare and fails closed', async () => {
+  let sent;
+  const ok = makeTurnstile('sek', async (url, opts) => { sent = [url, String(opts.body)]; return { json: async () => ({ success: true, hostname: 'backer.live' }) }; });
+  assert.deepEqual(await ok('tok', '9.9.9.9'), { success: true, hostname: 'backer.live' });
+  assert.equal(sent[0], 'https://challenges.cloudflare.com/turnstile/v0/siteverify');
+  assert.equal(sent[1], 'secret=sek&response=tok&remoteip=9.9.9.9');
+  const down = makeTurnstile('sek', async () => { throw new Error('network'); });
+  assert.deepEqual(await down('tok', '9.9.9.9'), { success: false });
+});
+
+test('one IP can introduce at most 3 new install keys a day; known installs are not limited by it', async () => {
+  const { app } = setup({ perIpPerHour: 1000 });
+  for (let i = 0; i < 3; i++) assert.equal((await app(installSigned('golden', { app: 'golden', rating: 5 }, { k: installKey(40 + i), name: 'golden' }))).statusCode, 201);
+  assert.equal((await app(installSigned('golden', { app: 'golden', rating: 5 }, { k: installKey(50), name: 'golden' }))).statusCode, 429);
+  // An install that already sent feedback keeps working from the same IP.
+  assert.equal((await app(installSigned('golden', { app: 'golden', message: 'again' }, { k: installKey(40), name: 'golden' }))).statusCode, 201);
+  // Another IP can still bring in a new install.
+  assert.equal((await app({ ...installSigned('golden', { app: 'golden', rating: 5 }, { k: installKey(51), name: 'golden' }), requestContext: { http: { method: 'POST', sourceIp: '8.8.4.4' } } })).statusCode, 201);
+});
+
+test('a refused new install stays new, so it cannot be pre-registered from one IP and used elsewhere', async () => {
+  const { app } = setup({ perIpPerHour: 1000, newInstallsPerIpPerDay: 0 });
+  const k = installKey(60);
+  assert.equal((await app(installSigned('golden', { app: 'golden', rating: 5 }, { k, name: 'golden' }))).statusCode, 429);
+  const elsewhere = { ...installSigned('golden', { app: 'golden', rating: 4 }, { k, name: 'golden' }), requestContext: { http: { method: 'POST', sourceIp: '7.7.7.7' } } };
+  assert.equal((await app(elsewhere)).statusCode, 429);
+});
+
+test('a daily ceiling stops a flood from many IPs', async () => {
+  const { app, items } = setup({ webPerDay: 3 });
+  for (let i = 0; i < 3; i++) assert.equal((await app(webPost({ app: 'turtlebox-site', rating: 5 }, `10.0.0.${i}`))).statusCode, 201);
+  assert.equal((await app(webPost({ app: 'turtlebox-site', rating: 5 }, '10.0.0.99'))).statusCode, 429);
+  assert.equal(items.length, 3);
+  // Apps have their own ceiling, so a website flood doesn't block in-app feedback.
+  assert.equal((await app(signed('backer', { app: 'backer', rating: 5 }))).statusCode, 201);
+});
+
+test('link-heavy website messages are stored as spam; apps and normal messages stay new', async () => {
+  const { app, items } = setup();
+  await app(webPost({ app: 'backer', subject: 'cheap pills', message: 'http://a.example http://b.example www.c.example' }));
+  await app(webPost({ app: 'backer', subject: 'Backup stops', message: 'See https://example.com/log for my log' }, '2.2.2.2'));
+  await app(signed('ceevee', { app: 'ceevee', message: 'https://a.x https://b.x https://c.x' }));
+  assert.deepEqual(items.map((i) => i.status), ['spam', 'new', 'new']);
+  assert.equal(countLinks('one http://x.y', 'www.z.com and HTTPS://q'), 3);
 });

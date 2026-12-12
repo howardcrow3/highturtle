@@ -448,6 +448,7 @@ def report():
         assert a in s, a
         s = s.replace(a, b)
     assert "nas" not in s.lower() and "backer" not in s.lower()
+    s = bl.bp.turnstile(s, bl.CFG, "dark")
     return s.replace("{{SUPPORT_EMAIL}}", SUPPORT)
 
 

@@ -337,6 +337,7 @@ REPORT = '''
       </div>
       <p class="hp" aria-hidden="true"><label>Leave this empty <input type="text" name="website" tabindex="-1" autocomplete="off"></label></p>
       <p class="notice">Please do not include passwords or license keys. Reports are stored privately by Turtlebox and read only by the people who make Backer.</p>
+      {{TURNSTILE}}
       <div><button class="btn" type="submit" id="send">Send report</button></div>
       <p class="form-msg" id="status" role="status"></p>
     </form>
@@ -379,17 +380,21 @@ REPORT = '''
     if (!d.details) { setErr('details', 'Describe what happened.'); first = first || 'details'; }
     if (d.email && !/^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/.test(d.email)) { setErr('email', 'That email address does not look right.'); first = first || 'email'; }
     if (first) { document.getElementById(first).focus(); return; }
+    var human = form.elements['cf-turnstile-response'];   // Cloudflare Turnstile token, when the check is on
+    if (human && !human.value) { fail('One moment: the check that you are a person is still running. Try again in a few seconds.'); return; }
     var msg = 'What happened:\\n' + d.details;
     if (d.steps) msg += '\\n\\nSteps to reproduce:\\n' + d.steps;
     if (d.nas) msg += '\\n\\nNAS: ' + d.nas;
     var body = { app: 'backer', category: 'issue', subject: d.summary, message: msg, platform: d.platform, hp: form.elements.website.value };
     if (d.version) body.appVersion = d.version;
     if (d.email) body.email = d.email;
+    if (human) body.turnstile = human.value;
     send.disabled = true; status.textContent = 'Sending…';
     fetch(form.action, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { s: r.status, j: j }; }); })
       .then(function (x) {
         send.disabled = false;
+        if (x.s !== 201 && window.turnstile) { try { window.turnstile.reset(); } catch (e) {} }   // each token works once
         if (x.s === 201) {
           form.hidden = true; document.getElementById('done').hidden = false;
           if (x.j.id) { document.getElementById('ref').textContent = String(x.j.id).slice(0, 8).toUpperCase(); document.getElementById('ref-wrap').hidden = false; }
@@ -397,6 +402,8 @@ REPORT = '''
         } else if (x.s === 400 && x.j.error) {
           if (/email/.test(x.j.error)) { setErr('email', 'That email address does not look right.'); document.getElementById('email').focus(); }
           else fail('That did not go through: ' + x.j.error + '. Check the form, or write to {{SUPPORT_EMAIL}}.');
+        } else if (x.s === 403 && /human check/.test(x.j.error || '')) {
+          fail('We could not confirm you are a person. Reload the page and try again, or write to {{SUPPORT_EMAIL}}.');
         } else if (x.s === 429) {
           fail('Too many reports from your network right now. Try again in an hour, or write to {{SUPPORT_EMAIL}}.');
         } else {
@@ -546,8 +553,25 @@ def render(cfg, artifact):
         out[fname] = page
     return out
 
+TURNSTILE_JS = '<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>'
+
+def turnstile(s, cfg, theme="light"):
+    """The report form's Cloudflare Turnstile widget (spam check), when backer/config.json has turnstile_site_key.
+    The key is public; its secret half is the TURNSTILE_SECRET GitHub secret the feedback service checks tokens with.
+    Without a key the placeholder is dropped and the form works as before."""
+    key = (cfg.get("turnstile_site_key") or "").strip()
+    if "{{TURNSTILE}}" not in s:
+        return s
+    if not key:
+        return s.replace("      {{TURNSTILE}}\n", "").replace("{{TURNSTILE}}", "")
+    assert re.fullmatch(r"[0-9A-Za-z_-]{10,64}", key), "turnstile_site_key looks wrong"
+    widget = (f'<div class="cf-turnstile" data-sitekey="{key}" data-theme="{theme}" data-size="flexible" data-action="report"></div>\n'
+              f'      {TURNSTILE_JS}')
+    return s.replace("{{TURNSTILE}}", widget)
+
 def fill(s, cfg):
     """Fill placeholders. Anything not configured yet is shown honestly as "Coming soon" instead of a dead link."""
+    s = turnstile(s, cfg, cfg.get("turnstile_theme", "light"))
     soon = '<span class="btn" aria-disabled="true">Coming soon</span>'
     if cfg["base_url"].strip():
         # Installers on our download host; every button goes through /api/dl so downloads are counted.
