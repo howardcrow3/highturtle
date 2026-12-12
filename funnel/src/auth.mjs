@@ -2,7 +2,7 @@
 // Who may sign in: OWNER_EMAILS (from the DASHBOARD_ADMINS GitHub secret, never in this public repo) are always
 // admins; admins add or remove more people from the dashboard's Access panel (stored as "user#<email>" items).
 // Tokens are random 32-byte values; only their SHA-256 is stored, so a table read can't be replayed as a login.
-import { createHash, randomBytes } from 'node:crypto';
+import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 
 export const LINK_MINUTES = 15;
 export const SESSION_DAYS = 30;
@@ -151,4 +151,19 @@ export async function setPerson(email, role, by, { store, env, now = Date.now() 
   if (role !== 'admin' && role !== 'viewer') return { ok: false, error: 'invalid_role' };
   await store.put({ pk: 'user#' + e, role, addedBy: by, addedAt: new Date(now).toISOString() });
   return { ok: true };
+}
+
+// Read-only access for scripts (Claude sessions reporting results): GET /api/dashboard/data with the header
+// "x-ht-read-token: <token>". Only the token's SHA-256 is deployed (READ_TOKEN_SHA256, from the DASHBOARD_READ_TOKEN
+// GitHub secret); no token set means the header opens nothing. It reads the snapshot (daily totals, no person-level
+// data) and nothing else: not feedback, newsletter, people or refresh. A custom header, not Authorization, because
+// CloudFront's AllViewerExceptHostHeader policy forwards custom headers to the function but not Authorization.
+export const READ_HEADER = 'x-ht-read-token';
+export function readTokenOk(headers, env) {
+  const want = String(env.READ_TOKEN_SHA256 || '').toLowerCase();
+  if (!/^[0-9a-f]{64}$/.test(want)) return false;
+  const h = Object.fromEntries(Object.entries(headers || {}).map(([k, v]) => [k.toLowerCase(), v]));
+  const got = String(h[READ_HEADER] || '').trim();
+  if (got.length < 32 || got.length > 200) return false;
+  return timingSafeEqual(Buffer.from(sha(got), 'hex'), Buffer.from(want, 'hex'));
 }

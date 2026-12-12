@@ -228,6 +228,12 @@ const loginPage = (why, next) => {
 };
 const signedIn = (to, s) => ({ ...redirect(to), cookies: [...auth.signInCookies(s), auth.hintCookie()] });
 
+async function snapshotResponse() {
+  const item = await store.get('snapshot#latest');
+  if (!item) return json(200, { empty: true });
+  return { statusCode: 200, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' }, body: gunzipSync(Buffer.from(item.data)).toString() };
+}
+
 export async function http(event) {
   const method = event.requestContext?.http?.method || 'GET';
   // The dashboard pages themselves (/dashboard, /dashboard/, /dashboard/*): the page and its script only for people
@@ -313,6 +319,9 @@ export async function http(event) {
     return s ? signedIn(next, s) : redirect(loginPage({ link: 'expired' }, next));
   }
 
+  // Read-only token (scripts): the snapshot only, see auth.readTokenOk.
+  if (path === '/data' && method === 'GET' && auth.readTokenOk(event.headers, env)) return snapshotResponse();
+
   const who = await auth.sessionFrom(event.headers, event.cookies, ctx);
   // Keeps the readable hint in step with the real session (see auth.HINT).
   if (path === '/me') return { ...json(200, who ? { signedIn: true, ...who } : { signedIn: false }), cookies: [who ? auth.hintCookie() : auth.clearHint()] };
@@ -324,11 +333,7 @@ export async function http(event) {
     // Clears the cookie at both paths it has been set at (/api/dashboard before the pages moved behind sign-in).
     return { ...json(200, { ok: true }), cookies: [...auth.clearCookies(), auth.clearHint()] };
   }
-  if (path === '/data' && method === 'GET') {
-    const item = await store.get('snapshot#latest');
-    if (!item) return json(200, { empty: true });
-    return { statusCode: 200, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' }, body: gunzipSync(Buffer.from(item.data)).toString() };
-  }
+  if (path === '/data' && method === 'GET') return snapshotResponse();
   if (path === '/refresh' && method === 'POST') {
     await new LambdaClient({}).send(new InvokeCommand({ FunctionName: env.AWS_LAMBDA_FUNCTION_NAME, InvocationType: 'Event', Payload: JSON.stringify({ job: 'collect' }) }));
     return json(202, { ok: true });

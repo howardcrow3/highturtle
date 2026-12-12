@@ -77,6 +77,20 @@ The status line "Reddit Ads" on the Funnel tab says if it is connected, has noth
 revoked app: connect again). Tag Reddit ad links `utm_source=reddit&utm_campaign=<test>&utm_content=<variant>` so
 downloads and sales line up with the spend.
 
+## Read-only access for scripts and Claude sessions
+
+`GET https://highturtle.com/api/dashboard/data` with the header `x-ht-read-token: <token>` returns the same snapshot
+the dashboard shows (daily totals only). The token opens nothing else: not feedback, the newsletter list, Access or
+Refresh, and it doesn't create a session. The sign-in and allow-list above are unchanged.
+
+- Turn it on: make a token with `openssl rand -hex 32`, add it as the repository secret `DASHBOARD_READ_TOKEN`, and
+  run "Funnel dashboard deploy". Only its SHA-256 reaches AWS (stack parameter `ReadTokenHash`, NoEcho).
+- Rotate: change the secret and re-run the deploy; the old token stops working. Delete the secret and re-run to turn it off.
+- Read it: `HT_DASHBOARD_READ_TOKEN=<token> node funnel/tools/report.mjs --app backer --since 2026-12-08`
+  prints totals, the per test / channel / variant table and the daily funnel (`--json` for JSON, `--save file` keeps
+  the raw snapshot). Claude cloud sessions need `highturtle.com` in the environment's allowed domains and the token as
+  the environment variable `HT_DASHBOARD_READ_TOKEN`.
+
 ## Access
 
 **What is protected, and where.** The dashboard pages are not on S3. CloudFront sends `/dashboard`, `/dashboard/*` and
