@@ -144,7 +144,7 @@ Golden's weekly recap is worked out on the person's computer. If they turn on "E
 service to send a plain "your weekly recap is ready" email. The email never carries a figure or any app data
 (`src/notice.mjs`, table `highturtle-notices`, sent with SES from account@turtlebox.studio, config set `highturtle`).
 
-- `POST /v1/notice`, signed with the install key like feedback: `{"app":"golden","email":"...","action":"subscribe"|"send"|"stop"}`.
+- `POST /v1/notice`, signed with the install key like feedback: `{"app":"golden","email":"...","action":"subscribe"|"send"|"stop","week":"YYYY-MM-DD"}` (week: the app's local Monday, optional).
   Answers `{"status": "pending" | "confirmed" | "unconfirmed" | "sent" | "already" | "stopped"}`.
 - Double opt-in: `subscribe` sends one confirmation email (at most one per address per day); `send` only reaches confirmed
   addresses, at most once per address per week. Unconfirmed rows expire after 7 days.

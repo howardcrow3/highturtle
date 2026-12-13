@@ -86,7 +86,7 @@ export function makeNotice(deps) {
     return `${base}/v1/notice/stop?t=${t}`;
   }
 
-  // A signed request from an app (the caller has checked the signature): { app, email, action, kind? }.
+  // A signed request from an app (the caller has checked the signature): { app, email, action, kind?, week? }.
   async function request(input, installId) {
     if (!input || typeof input !== 'object') return json(400, { error: 'body must be a JSON object' });
     const { app, email, action } = input;
@@ -115,7 +115,11 @@ export function makeNotice(deps) {
       if (!NOTICE_KINDS.includes(kind)) return json(400, { error: `kind must be one of ${NOTICE_KINDS.join(', ')}` });
       if (!sub?.confirmed) return json(200, { status: 'unconfirmed' });
       if ((await deps.store.hit(`nsendi#${installId}#d${day()}`, 2 * 86400)) > NOTICE_LIMITS.sendsPerInstallPerDay) return busy();
-      if (!(await deps.store.claim(`nsent#${pk}#${kind}#${weekKey(now())}`, 8 * 86400))) return json(200, { status: 'already' });
+      // The app names its own local week (time zones differ from UTC); any Monday within a week of now is accepted.
+      const own = typeof input.week === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(input.week) ? Date.parse(`${input.week}T00:00:00Z`) : NaN;
+      const week = own && new Date(own).getUTCDay() === 1 && Math.abs(own - Date.parse(`${weekKey(now())}T00:00:00Z`)) <= 7 * 86_400_000
+        ? input.week : weekKey(now());
+      if (!(await deps.store.claim(`nsent#${pk}#${kind}#${week}`, 8 * 86400))) return json(200, { status: 'already' });
       if ((await deps.store.hit(`nday#${day()}`, 2 * 86400)) > NOTICE_LIMITS.sentPerDay) return busy();
       const m = readyEmail(name, await stopLinkFor(pk, sub));
       await deps.sendEmail({ to: sub.email, ...m });
