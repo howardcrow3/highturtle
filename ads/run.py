@@ -3,7 +3,7 @@
 
   python3 ads/run.py daily      pull results, decide (rules.py), apply if live, email the report   (GitHub Actions, daily)
   python3 ads/run.py sync       create any missing campaigns, ad groups, keywords and first ads, all PAUSED; link the plan's images
-  python3 ads/run.py check      connection and prerequisite check only
+  python3 ads/run.py check      connection and prerequisite check, policy limits and why each campaign/ad/keyword is or is not serving
 
 Hard guardrails (also see README):
   * Spends nothing unless repository variables ADS_DAILY_CAP and ADS_TOTAL_CAP are set (Howard sets them; Claude cannot).
@@ -636,7 +636,55 @@ def cmd_check(client, cfg):
     log("live: " + ("on" if cfg["live"] else "off"))
     for line in policy_lines(client, cid):
         log(line)
+    for line in serving_lines(client, cid):
+        log(line)
     return tracking_ready(acts)
+
+
+def _names(values):
+    return ", ".join(sorted({getattr(v, "name", str(v)).lower() for v in values})) or "none"
+
+
+def serving_lines(client, cid):
+    """Why managed campaigns, ad groups, ads and keywords are or are not serving: Google's status names only, plus how
+    many keywords share each keyword status (no ids, money or traffic numbers, since the log is public)."""
+    pre = PLAN["managed_prefix"].replace("'", "")
+    where = f"WHERE campaign.name LIKE '{pre}%' AND campaign.status = 'ENABLED'"
+    checks = [
+        ("account", "SELECT customer.status FROM customer",
+         lambda r: f"account: {r.customer.status.name.lower()}"),
+        ("campaign", f"SELECT campaign.name, campaign.serving_status, campaign.primary_status, campaign.primary_status_reasons, "
+                     f"campaign.bidding_strategy_type, campaign.bidding_strategy_system_status FROM campaign {where}",
+         lambda r: f"campaign {r.campaign.name}: serving {r.campaign.serving_status.name.lower()}, "
+                   f"status {r.campaign.primary_status.name.lower()} ({_names(r.campaign.primary_status_reasons)}), "
+                   f"bidding {r.campaign.bidding_strategy_type.name.lower()} {r.campaign.bidding_strategy_system_status.name.lower()}"),
+        ("ad group", f"SELECT ad_group.name, ad_group.primary_status, ad_group.primary_status_reasons FROM ad_group "
+                     f"{where} AND ad_group.status = 'ENABLED'",
+         lambda r: f"ad group {r.ad_group.name}: {r.ad_group.primary_status.name.lower()} ({_names(r.ad_group.primary_status_reasons)})"),
+        ("ad", f"SELECT ad_group.name, ad_group_ad.primary_status, ad_group_ad.primary_status_reasons FROM ad_group_ad "
+               f"{where} AND ad_group_ad.status = 'ENABLED'",
+         lambda r: f"ad in {r.ad_group.name}: {r.ad_group_ad.primary_status.name.lower()} ({_names(r.ad_group_ad.primary_status_reasons)})"),
+    ]
+    out = []
+    for label, gaql, fmt in checks:
+        try:
+            out += sorted({fmt(r) for r in query(client, cid, gaql)}) or [f"{label}: none enabled"]
+        except Exception as e:
+            out.append(f"{label}: could not read ({type(e).__name__})")
+    try:
+        counts = {}
+        for r in query(client, cid, "SELECT ad_group_criterion.system_serving_status, ad_group_criterion.approval_status, "
+                                    "ad_group_criterion.primary_status, ad_group_criterion.primary_status_reasons "
+                                    f"FROM ad_group_criterion {where} AND ad_group_criterion.type = 'KEYWORD' "
+                                    "AND ad_group_criterion.negative = FALSE AND ad_group_criterion.status = 'ENABLED'"):
+            c = r.ad_group_criterion
+            key = (f"{c.system_serving_status.name.lower()}, {c.approval_status.name.lower()}, "
+                   f"{c.primary_status.name.lower()} ({_names(c.primary_status_reasons)})")
+            counts[key] = counts.get(key, 0) + 1
+        out += [f"keywords: {n} x {k}" for k, n in sorted(counts.items())] or ["keywords: none enabled"]
+    except Exception as e:
+        out.append(f"keywords: could not read ({type(e).__name__})")
+    return out
 
 
 def policy_lines(client, cid):
