@@ -138,8 +138,8 @@ INDEX = '''
     <section class="bk-hero" id="download"><div class="wrap">
       <img class="app-icon app-icon-lg" src="/assets/icons/backer.svg" width="88" height="88" alt="">
       <h2 class="app-title">Backer</h2>
-      <p class="app-headline">Back up your photos and videos.</p>
-      <p class="lede">Backer copies your photo, video and other folders from a Mac or PC to a Synology or other NAS you own, on a schedule, as files change or on demand. It checks every copy and lets you know if something goes wrong. <strong>It never deletes anything on the NAS without asking.</strong> No cloud, no subscription.</p>
+      <p class="app-headline">Your backup says it worked. Did it?</p>
+      <p class="lede">Backups fail quietly, and you find out the day you need the file. Backer copies your photos, videos and other folders from a Mac or PC to a Synology or other NAS you own, shows you after every run what it copied and what it skipped, and alerts you when a backup fails. <strong>It never deletes anything on the NAS without asking.</strong> No cloud, no subscription.</p>
       <div class="app-row-meta"><p class="status status-live">Available now</p><p class="app-kind">Photo and video backup &middot; a Turtlebox app</p></div>
 
       <div class="buy">
@@ -147,7 +147,7 @@ INDEX = '''
         <p class="buy-note">One-time purchase. One license key covers every 1.x version on two computers, Mac or Windows. <a href="#pricing">What you get</a></p>
       </div>
 
-      <h2 class="try-h">Not sure yet? Try it free for 14 days.</h2>
+      <h2 class="try-h">Find out what your backup is missing. Try it free for 14 days.</h2>
       <div class="downloads downloads-trial">
         <div class="dl dl-mac">
           <h2>macOS <span class="rec">For this computer</span></h2>
@@ -497,7 +497,7 @@ def notes_body(rels):
             + "".join(rows) + '<a class="btn" href="/backer/">Back to Backer</a></main>')
 
 PAGES = [  # file, title, description, body, extra script, noindex
-    ("index.html", "Backer photo and video backup", "Backer backs up your photos, videos and other folders from a Mac or PC to a NAS over SMB, SFTP or NFS, on a schedule, as files change or on demand. It never deletes anything on the NAS without asking. No cloud, no subscription.", INDEX, VERSION_JS, False),
+    ("index.html", "Backer: backups that tell you when they fail", "Backups fail quietly. Backer backs up your photos, videos and other folders from a Mac or PC to a NAS you own, shows what every run copied and skipped, and alerts you when a backup fails. It never deletes anything on the NAS without asking. No cloud, no subscription.", INDEX, VERSION_JS, False),
     ("thanks.html", "Thanks for buying Backer", "", THANKS, "", True),
     ("releases.html", "Backer releases and downloads", "Every Backer release with download links for macOS and Windows.", None, "", False),
     ("notes.html", "Backer release notes", "What changed in each version of Backer.", None, "", False),

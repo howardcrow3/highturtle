@@ -167,6 +167,18 @@ def feature_groups(groups, indent="      "):
 
 
 BACKER_FEATURES = [
+    ("Speaks up when something's wrong", [
+        ("Tells you when a backup fails", "If the NAS can't be reached, Backer tries 3 more times over 15 minutes, then sends a notification that says why."),
+        ("Never quietly falls behind", "New jobs alert you after 3 days without a successful backup. Every failed night stays in the run history."),
+        ("Every skipped file, and why", "Each run lists every file and folder it couldn't copy, grouped by cause, with the fix. Search the file log or export it as a CSV file."),
+    ]),
+    ("Keeping copies safe", [
+        ("Checked as it copies", "Each file is written to a temporary name, checked against your original, and only then given its real name, so a half-copied file never counts as backed up."),
+        ("Plain files", "Your backup is ordinary folders on your NAS, each file with its own checksum, not one archive that a single damaged block can ruin."),
+        ("Catches damage the NAS doesn't report", "Weekly, monthly or whenever you ask, Backer reads every copy back from the NAS and compares it with the checksum saved at backup time. It only reads, so nothing on the NAS changes."),
+        ("Never deletes without asking", "When you delete something on your computer, it stays on the NAS and appears under Deleted files. Nothing is removed until you pick it and confirm."),
+        ("The right place every time", "Backer marks the backup folder on the NAS, so it won't write into the wrong place if a share isn't connected."),
+    ]),
     ("Backing up", [
         ("To a NAS you own", "Connects straight to a Synology or any other NAS over SMB, SFTP or NFS, or uses a share you've already mounted. No cloud and no account."),
         ("On your schedule", "Every few minutes or hours, daily, on the weekdays you pick, or monthly. If your computer was asleep, Backer catches up when it wakes."),
@@ -174,15 +186,7 @@ BACKER_FEATURES = [
         ("Big libraries", "Handles 100,000+ files and copies only what is new or changed, so later runs are quick."),
         ("Only what you want", "Leave out files with patterns such as *.tmp or node_modules/, and skip files over a size limit. System junk such as .DS_Store and Thumbs.db is left out for you."),
     ]),
-    ("Keeping copies safe", [
-        ("Checked as it copies", "Each file is written to a temporary name, checked against your original, and only then given its real name."),
-        ("Never deletes without asking", "When you delete something on your computer, it stays on the NAS and appears under Deleted files. Nothing is removed until you pick it and confirm."),
-        ("The right place every time", "Backer marks the backup folder on the NAS, so it won't write into the wrong place if a share isn't connected."),
-        ("Regular integrity checks", "Weekly, monthly or whenever you ask, Backer reads every copy back from the NAS and compares it with the checksum saved at backup time. It only reads, so nothing on the NAS changes."),
-    ]),
     ("Day to day", [
-        ("Tells you when something's wrong", "If the NAS can't be reached, Backer tries again and then lets you know. It can also alert you when a job has gone a set number of days without a good backup."),
-        ("Clear run summaries", "See what was copied, what was skipped and why, for each folder. Search the file log or export it as a CSV file."),
         ("Browse and restore", "Find files in your backup and copy them back to where they came from or to another folder. Backer asks before replacing anything, and restore keeps working after the trial ends."),
         ("A calm, clear app", "A fresh Turtlebox design with light and dark themes, status you can read at a glance, and an About page in Settings with the details support needs."),
         ("Stays out of the way", "Lives in the menu bar on a Mac and in the system tray on Windows. Closing the window keeps backups running."),

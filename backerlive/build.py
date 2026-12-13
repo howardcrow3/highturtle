@@ -226,7 +226,7 @@ INDEX = f'''
     <section class="bl-hero" aria-labelledby="bl-h1"><div class="wrap">
       <div class="bl-hero-copy">
         <p class="bl-app"><img src="/assets/icons/backer.svg" width="56" height="56" alt=""><span>Backer</span></p>
-        <h1 id="bl-h1">Back up your photos and videos to your own NAS.</h1>
+        <h1 id="bl-h1">Your backup says it worked. Did it?</h1>
         <p class="lede">{e(P["intro"])}</p>
         <div class="bl-cta">
           <a class="btn btn-buy" href="{BUY}">Buy Backer &middot; {e(PRICE)}</a>
@@ -240,10 +240,10 @@ INDEX = f'''
 
     <section class="bl-facts" aria-label="At a glance"><div class="wrap">
       <ul>
-        <li><b>100,000+ files</b><span>Built for big photo and video libraries</span></li>
-        <li><b>Every copy checked</b><span>Read back and compared with your original</span></li>
+        <li><b>Alerts when a backup fails</b><span>Tries again, then tells you why</span></li>
+        <li><b>Every skipped file listed</b><span>Grouped by cause, with the fix</span></li>
+        <li><b>Every copy checked</b><span>Against your original, before it counts</span></li>
         <li><b>Nothing deleted</b><span>Never removes files on the NAS without asking</span></li>
-        <li><b>{e(PRICE)} once</b><span>No cloud, no subscription</span></li>
       </ul>
     </div></section>
 
@@ -267,7 +267,7 @@ INDEX = f'''
 
     <section class="bl-end" aria-labelledby="end-h"><div class="wrap">
       <img src="/assets/icons/backer.svg" width="72" height="72" alt="">
-      <h2 id="end-h">Your photos, safely on your NAS.</h2>
+      <h2 id="end-h">Don&rsquo;t find out the day you need the file.</h2>
       <p>{e(P["finale"])}</p>
       <div class="bl-cta"><a class="btn btn-buy" href="{BUY}">Buy Backer &middot; {e(PRICE)}</a><a class="btn btn-quiet btn-lg" href="#download">Download the free trial</a></div>
     </div></section>
@@ -452,8 +452,8 @@ def legal(fname):
 
 
 PAGES = [  # path, file, title, description, body, current nav, noindex
-    ("/", "index.html", "Backer: photo and video backup to your NAS",
-     "Backer backs up your photos, videos and other folders from a Mac or PC to a NAS you own, on a schedule or as files change. It checks every copy and never deletes anything on the NAS without asking. One-time $4.99, no subscription.",
+    ("/", "index.html", "Backer: backups that tell you when they fail",
+     "Backups fail quietly. Backer backs up your photos and videos to a NAS you own, shows what every run copied and skipped, and alerts you when a backup fails. Never deletes without asking. One-time $4.99, no subscription.",
      INDEX, "", False),
     ("/support.html", "support.html", "Backer support", "Install Backer, activate your license key, connect your NAS, connect Claude or ChatGPT, and get help.", SUPPORT_BODY, "support", False),
     ("/releases.html", "releases.html", "Backer releases and downloads", "Every Backer release with download links for macOS and Windows.", bp.releases_body(RELEASES), "download", False),
