@@ -3,6 +3,20 @@
  "name": "CeeVee",
  "versions": [
   {
+   "version": "0.2.1", "date": "2026-12-13",
+   "summary": "Automatic update checks, plus deadlines, follow-ups and a CSV export for your applications.",
+   "groups": [
+    {"h": "New", "items": [
+     "CeeVee now checks for updates on its own, even while it sits in the tray or menu bar, and shows a banner with Install and restart when a new version is ready.",
+     "Applications: give each application a deadline, a follow-up date and 1 to 5 stars for how excited you are. A follow-up that has come is highlighted, and the board card shows them.",
+     "Applications: press Export CSV to save every application as a spreadsheet file. The file imports back into CeeVee and into other trackers."
+    ]},
+    {"h": "Improved", "items": [
+     "When CeeVee finds an update, Settings, About shows what's new in that version before you install it."
+    ]}
+   ]
+  },
+  {
    "version": "0.2.0", "date": "2026-12-09",
    "summary": "The first public release of CeeVee. It also includes everything built for version 0.1.0, which was not released on its own.",
    "groups": [
