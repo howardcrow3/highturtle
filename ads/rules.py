@@ -212,3 +212,43 @@ def decide(plan, state, today=None):
     actions += schedule_rules(plan, state["campaigns"], today, state["start"])
     actions += budget_rules(plan, state["campaigns"], state["daily_cap"], today, state["last_shift"])
     return cap_check(actions, state["campaigns"], state["daily_cap"])
+
+
+def image_verdicts(plan, images):
+    """Which images, and which kinds of image (by tag), get clicked more than the rest.
+
+    images: [{"name", "impressions", "clicks"}]. Each image and each tag is compared with all the other images
+    pooled together, by click-through rate, using the same confidence as the ad copy tests. Below the plan's
+    min_impressions an image or tag is "too early". Report only: nothing is paused on this."""
+    cfg = plan.get("image_assets", {})
+    min_n = cfg.get("min_impressions", 200)
+    conf = plan["ab_rules"]["confidence"]
+    tags = {f["name"]: f.get("tags", []) for f in cfg.get("files", [])}
+    tot_n = sum(i["impressions"] for i in images)
+    tot_c = sum(i["clicks"] for i in images)
+
+    def verdict(n, c):
+        rest_n, rest_c = tot_n - n, tot_c - c
+        if n < min_n or rest_n < min_n:
+            return "too early"
+        p = _p_better(rest_c, rest_n, c, n)
+        if p >= conf:
+            return "working"
+        if 1 - p >= conf:
+            return "not working"
+        return "no clear difference yet"
+
+    def row(label, n, c):
+        return {"label": label, "impressions": n, "clicks": c,
+                "ctr": c / n if n else None, "verdict": verdict(n, c)}
+
+    by_image = sorted((row(i["name"], i["impressions"], i["clicks"]) for i in images),
+                      key=lambda r: -(r["ctr"] or 0))
+    groups = {}
+    for i in images:
+        for t in tags.get(i["name"], []):
+            g = groups.setdefault(t, [0, 0])
+            g[0] += i["impressions"]
+            g[1] += i["clicks"]
+    by_tag = sorted((row(t, n, c) for t, (n, c) in groups.items()), key=lambda r: -(r["ctr"] or 0))
+    return by_image, by_tag

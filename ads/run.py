@@ -508,6 +508,48 @@ def sync_images(client, cfg, tmp):
             log(f"images: not added yet (Google needs a 60+ day account with Search spend): {' '.join(codes)[:200]}")
 
 
+def read_images(client, cid, st, today):
+    """Per-image impressions and clicks across managed campaigns since the test start, or None if Google refuses."""
+    since = st.get("start") or (today - timedelta(days=30)).isoformat()
+    pre = PLAN["managed_prefix"].replace("'", "")
+    try:
+        out = {f["name"]: {"name": f["name"], "impressions": 0, "clicks": 0, "linked": False}
+               for f in PLAN.get("image_assets", {}).get("files", [])}
+        for r in query(client, cid, f"SELECT asset.name FROM campaign_asset WHERE campaign.name LIKE '{pre}%' "
+                                    f"AND campaign_asset.field_type = 'AD_IMAGE' AND campaign_asset.status != 'REMOVED'"):
+            if r.asset.name in out:
+                out[r.asset.name]["linked"] = True
+        for r in query(client, cid, f"SELECT asset.name, metrics.impressions, metrics.clicks FROM campaign_asset "
+                                    f"WHERE campaign.name LIKE '{pre}%' AND campaign_asset.field_type = 'AD_IMAGE' "
+                                    f"AND segments.date BETWEEN '{since}' AND '{today.isoformat()}'"):
+            if r.asset.name in out:
+                out[r.asset.name]["impressions"] += r.metrics.impressions
+                out[r.asset.name]["clicks"] += r.metrics.clicks
+        return list(out.values())
+    except Exception:
+        log("images: error reading results")
+        return None
+
+
+def image_report(images):
+    if images is None:
+        return ["", "Images", "  Could not read image results today."]
+    if not any(i["linked"] for i in images):
+        return ["", "Images", "  Not added yet: Google only accepts Search image assets once the account is 60+ days old "
+                "with Search spend. The daily run keeps trying."]
+    by_image, by_tag = rules.image_verdicts(PLAN, images)
+    short = lambda n: n[len(PLAN["managed_prefix"]):] if n.startswith(PLAN["managed_prefix"]) else n
+    fmt = lambda r: (f"{r['impressions']} impr, {r['clicks']} clicks, CTR "
+                     + (f"{100 * r['ctr']:.1f}%" if r["ctr"] is not None else "-") + f": {r['verdict']}")
+    L = ["", "Images: what works (CTR vs all other images)"]
+    L += [f"  {short(r['label'])}: {fmt(r)}" for r in by_image]
+    L += ["  By kind:"] + [f"    {r['label']}: {fmt(r)}" for r in by_tag]
+    missing = [short(i["name"]) for i in images if not i["linked"]]
+    if missing:
+        L.append("  Not linked yet: " + ", ".join(missing))
+    return L
+
+
 def mutate(client, cid, ops, validate_only):
     svc = client.get_service("GoogleAdsService")
     req = client.get_type("MutateGoogleAdsRequest")
@@ -523,7 +565,7 @@ def money(x):
     return f"${x:,.2f}"
 
 
-def report(today, cfg, camps, groups, kws, ads, terms, total_spend, purchases, trials, actions, dropped, applied, notes):
+def report(today, cfg, camps, groups, kws, ads, terms, total_spend, purchases, trials, actions, dropped, applied, notes, images=None):
     L = [f"Backer Google Ads, {today.isoformat()}", ""]
     if applied:
         mode = "LIVE: changes below were made."
@@ -552,6 +594,8 @@ def report(today, cfg, camps, groups, kws, ads, terms, total_spend, purchases, t
         for a in live:
             ctr = f"{100 * a['clicks'] / a['impressions']:.1f}%" if a["impressions"] else "-"
             L.append(f"    {a['variant']} ({a['status'].lower()}): {a['impressions']} impr, CTR {ctr}, {a['trials']:g} trials")
+    if PLAN.get("image_assets", {}).get("files"):
+        L += image_report(images)
     L += ["", "Decisions" + ("" if applied else " (not applied)")]
     L += [f"  {a['op']}: {a['reason']}" for a in actions] or ["  none"]
     if dropped:
@@ -731,7 +775,8 @@ def cmd_daily(client, cfg):
         if not st.get("start") and launch:
             st["start"] = today.isoformat()
             st.setdefault("ever_enabled", []).extend(a["id"] for a in launch)
-    body = report(today, cfg, camps, groups, kws, ads, terms, total_spend, purchases, trials, actions, dropped, applied, notes)
+    images = read_images(client, cid, st, today) if PLAN.get("image_assets", {}).get("files") else []
+    body = report(today, cfg, camps, groups, kws, ads, terms, total_spend, purchases, trials, actions, dropped, applied, notes, images)
     subject = f"Backer ads {today.isoformat()}: {money(total_spend)} spent, {trials:g} trials, {purchases:g} sales" + ("" if cfg["live"] else " (dry run)")
     save_state(st, {"date": today.isoformat(), "spend": total_spend, "trials": trials, "purchases": purchases,
                     "actions": [a["op"] for a in actions], "applied": applied})

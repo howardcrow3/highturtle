@@ -62,6 +62,36 @@ class Plan(unittest.TestCase):
         with self.assertRaises(ValueError):
             run.image_size(b"GIF89a")
 
+    def test_image_verdicts(self):
+        names = [f["name"] for f in PLAN["image_assets"]["files"]]
+        imgs = [{"name": n, "impressions": 2000, "clicks": 20} for n in names]
+        imgs[0]["clicks"] = 80
+        imgs[1]["clicks"] = 0
+        by_image, by_tag = rules.image_verdicts(PLAN, imgs)
+        v = {r["label"]: r["verdict"] for r in by_image}
+        self.assertEqual(v[names[0]], "working")
+        self.assertEqual(v[names[1]], "not working")
+        self.assertEqual(v[names[2]], "no clear difference yet")
+        self.assertEqual(by_image[0]["label"], names[0])
+        self.assertIn("man", {r["label"] for r in by_tag})
+        early = rules.image_verdicts(PLAN, [{"name": n, "impressions": 10, "clicks": 1} for n in names])[0]
+        self.assertTrue(all(r["verdict"] == "too early" for r in early))
+
+    def test_image_report(self):
+        import run
+        names = [f["name"] for f in PLAN["image_assets"]["files"]]
+        none_linked = [{"name": n, "impressions": 0, "clicks": 0, "linked": False} for n in names]
+        self.assertIn("Not added yet", "\n".join(run.image_report(none_linked)))
+        self.assertIn("Could not read", "\n".join(run.image_report(None)))
+        linked = [dict(i, linked=True, impressions=500, clicks=5) for i in none_linked]
+        text = "\n".join(run.image_report(linked))
+        self.assertIn("By kind", text)
+        self.assertIn("CTR 1.0%", text)
+
+    def test_every_image_has_tags(self):
+        for f in PLAN["image_assets"]["files"]:
+            self.assertTrue(f.get("tags"), f["file"])
+
     def test_no_billing_or_account_services(self):
         src = open(os.path.join(HERE, "run.py")).read() + open(os.path.join(HERE, "rules.py")).read()
         code = "\n".join(l for l in src.splitlines() if not l.strip().startswith(("#", '"""', "*")))

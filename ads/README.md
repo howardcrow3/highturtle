@@ -44,6 +44,11 @@ plain scene renders, not the Reddit ad cards. Google only accepts image assets o
 spend in the last 30 days; until then `sync` logs "images: not added yet" and carries on. Images can't carry their own
 `utm_content`: clicks on them use the ad's final URL.
 
+The daily email has an "Images: what works" section: impressions, clicks and CTR per image, and per tag (each file's
+`tags` in `plan.json`, such as who is in it and which scene). Each image or tag is compared with all the other images
+pooled, with the same confidence as the ad copy tests, and marked working, not working, no clear difference yet, or too
+early (under `min_impressions`). It only reports; it never pauses an image.
+
 ## What it will and won't do
 
 Will: create the plan's campaigns (paused), link the plan's images to them with search-only, US-presence, no-mobile targeting; launch them once caps, tracking
