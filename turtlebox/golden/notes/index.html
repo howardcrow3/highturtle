@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<!-- gtag -->
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('consent', 'default', {ad_storage: 'denied', analytics_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', region: ['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE','IS','LI','NO','GB','CH'], wait_for_update: 500});
+  gtag('consent', 'default', {ad_storage: 'granted', analytics_storage: 'granted', ad_user_data: 'granted', ad_personalization: 'denied'});
+  (function () { var c = null; try { c = localStorage.getItem('tb_consent'); } catch (e) {}
+    if (c === 'granted' || c === 'denied') gtag('consent', 'update', {ad_storage: c, analytics_storage: c, ad_user_data: c}); })();
+  gtag('set', 'ads_data_redaction', true);
+  gtag('js', new Date());
+  gtag('config', 'G-CGE32J3G3E');
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-CGE32J3G3E"></script>
+<script>
+/* Cookie banner for the EEA, UK and Switzerland (guessed from the time zone; Google's own region check backs it up),
+   and a "Cookie choices" link in the footer for everyone. */
+(function () {
+  var KEY = 'tb_consent';
+  function stored() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
+  function inRegion() {
+    try { var z = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+      return /^Europe\//.test(z) || /^(Atlantic\/(Canary|Madeira|Azores|Reykjavik|Faroe)|Arctic\/Longyearbyen)$/.test(z);
+    } catch (e) { return false; }
+  }
+  function choose(c) {
+    try { localStorage.setItem(KEY, c); } catch (e) {}
+    gtag('consent', 'update', {ad_storage: c, analytics_storage: c, ad_user_data: c});
+    var b = document.getElementById('tb-consent'); if (b) b.remove();
+  }
+  function banner() {
+    if (document.getElementById('tb-consent')) return;
+    var b = document.createElement('div');
+    b.id = 'tb-consent'; b.setAttribute('role', 'dialog'); b.setAttribute('aria-label', 'Cookie choices');
+    b.style.cssText = 'position:fixed;left:1rem;right:1rem;bottom:1rem;max-width:34rem;margin:0 auto;z-index:1000;padding:1rem 1.25rem;'
+      + 'background:var(--surface,#fff);color:var(--ink,#111);border:1px solid var(--line,#ccc);border-radius:12px;'
+      + 'box-shadow:0 8px 30px rgba(0,0,0,.12);font:inherit;font-size:.9375rem;line-height:1.5';
+    b.innerHTML = '<p style="margin:0">We use Google Analytics and Google Ads cookies to count visits and see which of our ads work. '
+      + 'Nothing is set unless you accept. <a href="/privacy.html#website">Privacy notice</a></p>'
+      + '<p style="margin:.75rem 0 0;display:flex;gap:.5rem;flex-wrap:wrap">'
+      + '<button type="button" class="btn" data-c="granted">Accept</button>'
+      + '<button type="button" class="btn" data-c="denied">Reject</button></p>';
+    b.addEventListener('click', function (e) { var c = e.target && e.target.getAttribute('data-c'); if (c) choose(c); });
+    document.body.appendChild(b);
+  }
+  function ready() {
+    var links = document.querySelector('.legal-links');
+    if (links && !document.getElementById('tb-cookie-link')) {
+      var a = document.createElement('a'); a.id = 'tb-cookie-link'; a.href = '#'; a.textContent = 'Cookie choices';
+      a.addEventListener('click', function (e) { e.preventDefault(); banner(); });
+      links.appendChild(document.createTextNode(' \u00b7 ')); links.appendChild(a);
+    }
+    if (!stored() && inRegion()) banner();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ready); else ready();
+})();
+</script>
+<!-- /gtag -->
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#F7F3EA">
+  
+  <title>Golden release notes | Turtlebox</title>
+  <meta name="description" content="Every version of Golden and what is new, better or fixed in each.">
+  <link rel="canonical" href="https://turtlebox.studio/golden/notes/">
+  <meta property="og:title" content="Golden release notes | Turtlebox">
+  <meta property="og:description" content="Every version of Golden and what is new, better or fixed in each.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://turtlebox.studio/golden/notes/">
+  <meta property="og:image" content="https://turtlebox.studio/assets/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="preload" href="/assets/fonts/Inter-Regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/assets/styles.css?v=tb18">
+  <link rel="stylesheet" href="/assets/store.css?v=tb18">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><symbol id="mark" viewBox="0 0 426 225"><path fill="currentColor" fill-rule="evenodd" d="M142.00,220.34C101.09,216.42 67.75,206.09 30.50,185.80C6.63,172.79 2.47,169.10 4.95,163.13C7.49,156.99 11.61,156.96 20.50,163.02C28.72,168.62 55.82,182.43 68.90,187.68C118.82,207.71 167.14,211.28 207.33,197.92C242.90,186.09 269.36,162.06 293.12,120.00C313.97,83.11 320.31,74.35 332.18,66.01C363.31,44.15 407.38,60.36 419.06,97.95C433.09,143.15 392.87,178.82 323.12,183.02C301.92,184.30 298.00,183.16 298.00,175.74C298.00,170.51 301.18,169.32 317.00,168.63C342.18,167.54 358.11,164.04 374.50,156.01C383.12,151.79 396.84,142.47 395.84,141.52C395.65,141.34 393.03,141.60 390.00,142.08C372.94,144.81 348.73,133.48 355.54,125.96C357.93,123.31 358.93,123.45 366.22,127.45C377.07,133.41 391.49,133.83 400.66,128.46C406.60,124.98 407.36,123.13 406.73,113.57C405.09,88.34 387.68,71.61 363.00,71.53C342.00,71.47 333.11,79.37 312.08,116.80C293.51,149.84 286.88,159.23 270.56,175.57C237.71,208.46 190.30,224.97 142.00,220.34ZM122.50,181.89C85.05,178.40 39.76,160.98 10.25,138.72C4.10,134.08 4.11,134.17 7.51,120.14C25.07,47.65 100.16,0.35 190.00,5.17C230.58,7.35 262.76,21.63 291.13,50.03C298.08,56.99 304.09,63.69 304.48,64.93C305.37,67.74 298.90,81.45 290.01,95.58C250.80,157.87 191.67,188.34 122.50,181.89ZM169.93,155.02C211.72,146.50 244.03,120.31 259.39,82.50L261.02,78.50L257.29,83.00C217.33,131.21 163.60,150.75 91.01,143.47C82.60,142.63 75.55,142.11 75.34,142.33C75.13,142.54 79.35,144.41 84.73,146.47C99.70,152.22 111.86,155.03 132.00,157.41C139.39,158.28 160.41,156.95 169.93,155.02ZM348.00,102.97C348.00,95.14 353.87,89.01 361.38,89.00C368.76,89.00 375.00,95.36 375.00,102.90C375.00,106.53 374.03,106.80 371.41,103.90C366.17,98.11 359.36,97.77 352.90,102.96C348.22,106.72 348.00,106.72 348.00,102.97Z"/></symbol></svg>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap bar">
+    <a class="brand" href="/" aria-label="Turtlebox home">
+      <svg class="brand-mark" viewBox="0 0 426 225" aria-hidden="true"><use href="#mark"/></svg>
+      <span class="brand-name">Turtlebox</span>
+    </a>
+    <nav aria-label="Main">
+      <a href="/apps/">Apps</a>
+      <a class="nav-app" href="/backer/">Backer</a>
+      <a class="nav-app" href="/ceevee/">CeeVee</a>
+      <a class="nav-app" href="/golden/" aria-current="page">Golden</a>
+      <a class="acct" href="/account/" data-acct><svg class="acct-icon" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="8" cy="5.5" r="2.75"/><path d="M2.5 14c.6-2.9 2.8-4.5 5.5-4.5s4.9 1.6 5.5 4.5"/></svg><span class="acct-label">Sign in</span></a>
+      <script src="/assets/account.js?v=tb18" defer></script>
+    </nav>
+  </div>
+</header>
+<main id="main">
+  <div class="rn-page wrap">
+<header class="rn-head"><h1>Golden release notes</h1><p class="lede">Every version of Golden we have shipped, newest first, and what is new, better or fixed in each.</p></header>
+<article class="rn" id="v0.2.0"><h2>Golden 0.2.0 <span class="rn-latest">Latest</span></h2><p class="rn-meta">December 9, 2026 &middot; <a href="/golden/#try">Download</a></p><p class="rn-sum">Automatic updates, scheduled backups, smart rules and a much more guided retirement plan.</p><p class="rn-note">Coming from 0.1.0? Install this version by hand once. From then on Golden updates itself: it checks in the background and installs only when you press Install.</p><h3>New</h3><ul><li>Automatic updates, with a banner when a new version is ready. Turn checks off in Settings, About.</li><li>Scheduled backups: encrypted copies of your data every Sunday at 2 AM by default. Choose the folder, how often and how many to keep, or press Back up now.</li><li>Smart rules: a Rules screen with conditions and actions, and a preview of what a rule would change before you apply it.</li><li>Guided setup and a “Refine your plan” list, contribution limits, undo, budget groups, needs and wants, and budgets filled in from your average spending.</li><li>A fuller retirement plan: planned events, plan health and “Is my plan complete?”, bad-luck tests, retiring when savings reach a target, holding accounts until an age, moving state, rental checks, care costs and Marketplace health cover estimates.</li><li>Household: mine, yours and ours owners on accounts and transactions, and a household Excel workbook.</li><li>Assistants (optional): let an AI assistant on your computer read your Golden data and suggest changes that you approve in Golden. Off until you turn it on, and every use is logged.</li><li>Matching for CSV columns, bank connection health, signing in to your bank again when needed, and search in your tax plan.</li></ul><h3>Fixed</h3><ul><li>Many fixes from a full review: self-employment tax, quarterly payment dates, the QBI deduction, head of household, state rules, damaged PDF statements and the trial clock.</li></ul></article>
+<article class="rn" id="v0.1.0"><h2>Golden 0.1.0</h2><p class="rn-meta">December 1, 2026</p><p class="rn-sum">The first release of Golden: a private desktop app for household finances and retirement planning in the US.</p><h3>What’s in it</h3><ul><li>Import bank and card statements (CSV, OFX and PDF, including scanned PDFs and photos), filed and named in a statement library for you.</li><li>Transactions with categories, remembered rules, and transfer and receipt matching so nothing is counted twice, plus an optional personal and business split.</li><li>Cash flow, budgets, subscriptions and net worth, by week, month, quarter or year.</li><li>A retirement plan with Monte Carlo simulation, assumptions that can hold several options with likelihoods, and a what-if chat to try changes before you keep them.</li><li>Federal and state income tax estimates, including quarterly estimated payments with safe harbor.</li><li>Private mode keeps everything on your computer. Your data is encrypted, with its key in your computer’s keychain.</li><li>A 14-day free trial. A license key unlocks Golden for good.</li></ul></article>
+<p class="fine rn-foot">Golden is educational and is not financial, tax or legal advice.</p>
+<p class="rn-back"><a class="btn" href="/golden/">Back to Golden</a></p>
+  </div>
+</main>
+<footer class="site-footer">
+  <div class="wrap foot">
+    <p>Turtlebox makes Backer, CeeVee and Golden. Also from us: <a href="https://highturtle.com">High Turtle</a>.</p>
+      <!-- legal:footer -->
+      <p class="legal-links"><a href="/terms.html">Terms</a> &middot; <a href="/refund.html">Refunds</a> &middot; <a href="/privacy.html">Privacy</a> &middot; <a href="/contact.html">Contact</a></p>
+      <p>&copy; 2026 High Turtle LLC. Turtlebox is a trading name of High Turtle LLC.</p>
+      <!-- /legal:footer -->
+  </div>
+</footer>
+  <script src="/assets/site.js?v=tb18" defer></script>
+
+</body>
+</html>

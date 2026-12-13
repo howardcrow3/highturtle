@@ -171,3 +171,24 @@ html[data-os="mac"] .trial-dl-win .btn, html[data-os="win"] .trial-dl-mac .btn {
 /* Paddle footnote at the foot of pages with a Buy button */
 .paddle-note { margin: 0 0 var(--space-sm); max-width: 72ch; }
 .bk-privacy + .paddle-note { margin-top: var(--space-sm); }
+
+/* Release notes pages (turtlebox/release_notes.py), light and dark sites alike */
+.rn-page { padding-block: var(--space-3xl); max-width: 46rem; }
+.rn-head h1 { font-size: clamp(2.25rem, 4.5vw, 3rem); font-weight: 600; letter-spacing: -0.03em; line-height: 1.05; }
+.rn-head .lede { margin-top: var(--space-sm); color: var(--body); }
+.rn-jump { display: flex; flex-wrap: wrap; gap: var(--space-xs) var(--space-sm); margin-top: var(--space-md); font-size: 0.875rem; color: var(--body); }
+.rn-jump span { color: var(--ink); font-weight: 500; }
+.rn { margin-top: var(--space-xl); padding-top: var(--space-lg); border-top: 1px solid var(--line); scroll-margin-top: 5rem; }
+.rn h2 { font-size: 1.5rem; font-weight: 600; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-sm); }
+.rn-latest { display: inline-flex; align-items: center; gap: 8px; font: 500 0.8125rem/1.4 var(--font-sans); color: var(--ink); }
+.rn-latest::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+.rn-meta { margin-top: var(--space-2xs, 4px); font-size: 0.9375rem; color: var(--body); }
+.rn-sum { margin-top: var(--space-sm); color: var(--ink); }
+.rn-note { margin-top: var(--space-sm); padding: var(--space-sm) var(--space-md); border-radius: var(--r-sm, 8px); background: var(--surface); border: 1px solid var(--line); color: var(--body); font-size: 0.9375rem; }
+.rn h3 { margin-top: var(--space-md); font-size: 1rem; font-weight: 600; color: var(--ink); }
+.rn ul { margin-top: var(--space-xs); padding-left: 1.25rem; list-style: disc; color: var(--body); }
+.rn li { line-height: 1.6; }
+.rn li + li { margin-top: var(--space-xs); }
+.rn-foot { margin-top: var(--space-xl); }
+.rn-back { margin-top: var(--space-xl); }
+@media (max-width: 860px) { .rn-page { padding-block: var(--space-2xl); } }

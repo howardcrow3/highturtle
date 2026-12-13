@@ -1,0 +1,210 @@
+{
+ "app": "backer",
+ "name": "Backer",
+ "versions": [
+  {
+   "version": "1.1.1", "date": "2026-12-13",
+   "summary": "A small update to make good news easier to see.",
+   "groups": [
+    {"h": "Improved", "items": [
+     "Backups that are healthy now show in green instead of gold, so you can tell at a glance that everything is fine."
+    ]}
+   ]
+  },
+  {
+   "version": "1.1.0", "date": "2026-12-13",
+   "summary": "Backer now checks that your backups can really be restored, and tells you every week how they are doing.",
+   "groups": [
+    {"h": "New", "items": [
+     "Weekly backup checks, on by default (Sundays at 3 AM). Backer reads back the copies on your NAS to make sure none are damaged. If you chose Never for a job, it stays that way.",
+     "A Backup health panel on the Jobs page and on each job shows the latest check, the last 12 checks and a Review button when something needs a look.",
+     "A monthly restore test: Backer restores a sample of up to 50 files into a temporary folder, compares each with the original, then deletes the sample. Nothing on your NAS or in your folders is changed.",
+     "A weekly health report every Sunday at 10 AM, such as “All 4 jobs protected. Last checked Sunday. Nothing skipped.” Jobs that are paused, failing or a week behind are named. It is also on the Jobs page and at the top of the tray menu, and you can turn it off in Settings.",
+     "Backer backs up its own settings and history every week (Settings, Database backups), so a damaged disk never loses your jobs.",
+     "On a Mac, Backer warns you when Photos keeps some originals only in iCloud, and explains how to download them so they are backed up too.",
+     "AI assistants you have allowed can ask Backer “am I backed up?” and get the same health report."
+    ]},
+    {"h": "Fixed", "items": [
+     "A backup that stops making progress for 15 minutes is now ended instead of waiting forever. Backer tells you which file it stopped on, and your other jobs can carry on."
+    ]}
+   ]
+  },
+  {
+   "version": "1.0.0", "date": "2026-12-07",
+   "summary": "Backer 1.0.",
+   "groups": [
+    {"h": "New", "items": [
+     "Anonymous usage statistics, so we can see which features people use. Once a day Backer sends a summary of counts (app version, system and which screens and features were used). It never includes names, file paths, your email, your license key or any ID. You are told the first time Backer opens, and you can turn it off in Settings."
+    ]}
+   ]
+  },
+  {
+   "version": "0.9.7", "date": "2026-12-05",
+   "summary": "Fixes from a full review before 1.0.",
+   "groups": [
+    {"h": "Fixed", "items": [
+     "Backer no longer lets two jobs use the same NAS folder, where they would overwrite each other’s copies.",
+     "Rows you tick on the Deleted files page stay ticked while the page refreshes.",
+     "A network problem is no longer mistaken for your license being refused. Backups never stop because the license service can’t be reached.",
+     "A computer clock set wrong can no longer leave the trial stuck in the future."
+    ]}
+   ]
+  },
+  {
+   "version": "0.9.6", "date": "2026-12-05",
+   "summary": "You can now always see that Backer is running.",
+   "groups": [
+    {"h": "Improved", "items": [
+     "Backer’s tray icon now starts when you log in, not only the background service. Turn it off with Start at login in Settings."
+    ]}
+   ]
+  },
+  {
+   "version": "0.9.5", "date": "2026-12-04",
+   "summary": "A smoother install on Windows.",
+   "groups": [
+    {"h": "Improved", "items": [
+     "The Windows installer is now code-signed."
+    ]}
+   ]
+  },
+  {
+   "version": "0.9.4", "date": "2026-11-29",
+   "groups": [
+    {"h": "Fixed", "items": [
+     "The Settings menu no longer shows every row as selected."
+    ]}
+   ]
+  },
+  {
+   "version": "0.9.3", "date": "2026-11-29",
+   "groups": [
+    {"h": "New", "items": [
+     "An About section in Settings shows your version, your license or trial status and links to the release notes and support. Copy details copies it all for a support email."
+    ]},
+    {"h": "Fixed", "items": [
+     "A pasted license key now stays in the box until you click Activate."
+    ]}
+   ]
+  },
+  {
+   "version": "0.9.2", "date": "2026-11-28",
+   "summary": "Backups that start when files change, checks that your copies are intact, and alerts when a backup is overdue.",
+   "groups": [
+    {"h": "New", "items": [
+     "Back up when files change: Backer watches a job’s folders and backs up shortly after things go quiet, with a full scan at least once a day.",
+     "Integrity checks re-read the copies on your NAS and compare them with the originals, weekly, monthly or whenever you ask. You are only notified when there is a problem.",
+     "Missed backup alerts tell you when a job has had no successful backup for a number of days (3 for new jobs).",
+     "Send feedback from inside the app, with your email filled in for a reply, or anonymously."
+    ]},
+    {"h": "Improved", "items": [
+     "A refreshed look, matching the other Turtlebox apps.",
+     "The account button shows your trial countdown and opens every section of Settings."
+    ]},
+    {"h": "Fixed", "items": [
+     "The missed backup alert starts counting again when you resume a paused job.",
+     "After an update, Backer opens the newly installed version, and an older background service left from a previous install is restarted."
+    ]}
+   ]
+  },
+  {
+   "version": "0.9.0", "date": "2026-11-24",
+   "groups": [
+    {"h": "New", "items": [
+     "Activate your license by clicking the link in your purchase email. Pasting the key in Settings, License still works."
+    ]}
+   ]
+  },
+  {
+   "version": "0.8.1", "date": "2026-11-23",
+   "groups": [
+    {"h": "Fixed", "items": [
+     "Fixed a problem that kept new versions from reaching Backer’s automatic updates."
+    ]}
+   ]
+  },
+  {
+   "version": "0.8.0", "date": "2026-11-23",
+   "groups": [
+    {"h": "New", "items": [
+     "One license key works on 2 computers. Backer activates the key online once, then checks it offline, so backups keep running without an internet connection. Keys bought earlier keep working.",
+     "Deactivate in Settings frees a computer’s place so you can move your key to another one."
+    ]},
+    {"h": "Improved", "items": [
+     "Backer keeps a log of what its background service did, to help when you ask for support."
+    ]}
+   ]
+  },
+  {
+   "version": "0.7.0", "date": "2026-11-22",
+   "groups": [
+    {"h": "Improved", "items": [
+     "Only one copy of Backer runs at a time on Mac and Windows.",
+     "On Windows, Backer installs to Program Files for everyone on the computer."
+    ]}
+   ]
+  },
+  {
+   "version": "0.6.0", "date": "2026-11-14",
+   "summary": "Restore, more ways to reach your NAS and more ways to schedule.",
+   "groups": [
+    {"h": "New", "items": [
+     "Browse what is on your NAS and restore files from it.",
+     "Back up straight to your NAS over SFTP, SMB or NFS.",
+     "Schedules every few minutes and once a month, alongside daily and weekly.",
+     "Leave out files you don’t want backed up with patterns such as *.tmp, for each job.",
+     "If your NAS can’t be reached, Backer tries again, then tells you."
+    ]}
+   ]
+  },
+  {
+   "version": "0.5.0", "date": "2026-11-13",
+   "groups": [
+    {"h": "Improved", "items": [
+     "A new look in the Turtlebox style: warm colours, clearer type and a refreshed icon."
+    ]}
+   ]
+  },
+  {
+   "version": "0.4.0", "date": "2026-10-28",
+   "groups": [
+    {"h": "New", "items": [
+     "A summary for every backup run, and fuller logs that show what was copied and what was skipped."
+    ]}
+   ]
+  },
+  {
+   "version": "0.3.0", "date": "2026-10-27",
+   "groups": [
+    {"h": "New", "items": [
+     "Delete a job from its details screen. Backer forgets the job and its history and never touches the files on your NAS.",
+     "AI assistants you have allowed can ask Backer to set up a new job (you still choose the folders, NAS and times) or delete one.",
+     "A new app icon."
+    ]},
+    {"h": "Improved", "items": [
+     "The NAS subfolder is now optional when you set up a job."
+    ]}
+   ]
+  },
+  {
+   "version": "0.2.0", "date": "2026-10-21",
+   "groups": [
+    {"h": "Improved", "items": [
+     "Backer keeps running in the tray when you close its window. From the tray you can open Backer or stop it."
+    ]}
+   ]
+  },
+  {
+   "version": "0.1.0", "date": "2026-10-18",
+   "summary": "The first release of Backer.",
+   "groups": [
+    {"h": "What’s in it", "items": [
+     "Back up folders from a Mac or Windows PC to a NAS you own, on a schedule.",
+     "A tray icon with a coloured dot: green after a good backup, amber with warnings, red after a failure.",
+     "Test your NAS connection while you set up a job.",
+     "Works with AI assistants on your computer, only after you allow them."
+    ]}
+   ]
+  }
+ ]
+}

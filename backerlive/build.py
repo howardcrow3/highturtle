@@ -20,7 +20,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 OUT = os.path.join(HERE, "site")
 TB = os.path.join(ROOT, "turtlebox")
-V = "bl5"  # cache tag for this site's CSS and JS
+V = "bl6"  # cache tag for this site's CSS and JS
 
 DOMAIN = "https://backer.live"
 BUY = "https://turtlebox.studio/checkout/?buy=backer"
@@ -457,7 +457,7 @@ PAGES = [  # path, file, title, description, body, current nav, noindex
      INDEX, "", False),
     ("/support.html", "support.html", "Backer support", "Install Backer, activate your license key, connect your NAS, connect Claude or ChatGPT, and get help.", SUPPORT_BODY, "support", False),
     ("/releases.html", "releases.html", "Backer releases and downloads", "Every Backer release with download links for macOS and Windows.", bp.releases_body(RELEASES), "download", False),
-    ("/notes.html", "notes.html", "Backer release notes", "What changed in each version of Backer.", bp.notes_body(RELEASES), "", False),
+    ("/notes.html", "notes.html", "Backer release notes", "Every version of Backer and what is new, better or fixed in each.", bp.notes_body(RELEASES), "", False),
     ("/report.html", "report.html", "Report an issue with Backer", "Tell us what went wrong with Backer.", bp.REPORT, "support", False),
     ("/report-sent.html", "report-sent.html", "Report received", "", bp.SENT, "", True),
     ("/thanks.html", "thanks.html", "Thanks for buying Backer", "", bp.THANKS, "", True),

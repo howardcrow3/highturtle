@@ -27,6 +27,7 @@ from nav import nav_links  # same menu as the other Turtlebox pages
 from gtag import add_tag  # Google tag on every Turtlebox page
 from dlcount import dl_url, SRC_JS, ATTR_JS, PADDLE_CUSTOM_DATA, PURCHASE_JS  # counted downloads and checkout attribution for the funnel dashboard
 from showcase import gallery, feature_groups, BACKER_FEATURES  # screenshots and feature list, shared with the other app pages
+import release_notes  # plain-language release notes, shared by every site
 import motion  # scroll scenes at the top of the page, shared with the other app pages
 TB_V = re.search(r'V = "(\w+)"', open(os.path.join(OUT, "build.py")).read()).group(1)  # same cache tag as the Turtlebox pages
 
@@ -556,23 +557,20 @@ def releases_body(rels):
             + "".join(rows) + '<a class="btn" href="/backer/">Back to Backer</a></main>')
 
 def notes_body(rels):
-    if not rels:
-        return '<main id="main" class="bk-simple wrap"><h1>Release notes</h1><p class="lede">No releases are published yet.</p><a class="btn" href="/backer/">Back to Backer</a></main>'
-    rows = []
-    for r in rels:
-        body = re.sub(r"\*\*Full Changelog\*\*:.*", "", r["body"]).strip()
-        rows.append(f'<article class="rel" id="{_html.escape(r["tag"])}"><h2>{_html.escape(r["name"])}</h2>'
-                    f'<p class="req">{_date(r["date"])} · <a href="/backer/releases.html#{_html.escape(r["tag"])}">Download</a></p>'
-                    f'<div class="prose">{md(body) or "<p>No notes for this release.</p>"}</div></article>')
-    return ('<main id="main" class="bk-simple wrap"><h1>Release notes</h1>'
-            '<p class="lede">What changed in each version of Backer, newest first.</p>'
-            + "".join(rows) + '<a class="btn" href="/backer/">Back to Backer</a></main>')
+    """Plain-language notes from turtlebox/release-notes/backer.json (shared with backer.live). A release published on
+    GitHub before its notes are written still gets a row, so no version is missing."""
+    tags = {r["tag"].lstrip("v") for r in rels}
+    inner = release_notes.body(
+        "backer", published=[(r["tag"], r["date"]) for r in rels if not r.get("prerelease")],
+        download=lambda v: f"/backer/releases.html#v{v}" if v in tags else "/backer/#download",
+        back=("/backer/", "Back to Backer"))
+    return f'<main id="main" class="rn-page wrap">{inner}</main>'
 
 PAGES = [  # file, title, description, body, extra script, noindex
     ("index.html", "Backer: backups that tell you when they fail", "Backups fail quietly. Backer backs up your photos, videos and other folders from a Mac or PC to a NAS you own, shows what every run copied and skipped, and alerts you when a backup fails. It never deletes anything on the NAS without asking. No cloud, no subscription.", INDEX, VERSION_JS, False),
     ("thanks.html", "Thanks for buying Backer", "", THANKS, "", True),
     ("releases.html", "Backer releases and downloads", "Every Backer release with download links for macOS and Windows.", None, "", False),
-    ("notes.html", "Backer release notes", "What changed in each version of Backer.", None, "", False),
+    ("notes.html", "Backer release notes", "Every version of Backer and what is new, better or fixed in each.", None, "", False),
     ("report.html", "Report an issue with Backer", "Tell us what went wrong with Backer.", REPORT, "", False),
     ("report-sent.html", "Report received", "", SENT, "", True),
 ]

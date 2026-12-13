@@ -24,7 +24,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 OUT = os.path.join(HERE, "site")
 TB = os.path.join(ROOT, "turtlebox")
-V = "cv1"  # cache tag for this site's CSS
+V = "cv2"  # cache tag for this site's CSS
 
 DOMAIN = "https://ceevee.jobs"
 CHECKOUT = "https://turtlebox.studio/checkout/?buy="
@@ -98,7 +98,7 @@ def footer():
     <p class="bk-privacy"><strong>Privacy.</strong> CeeVee runs on your computer: your resume, jobs, documents and mail stay there and are not sent to us. CeeVee checks its license and updates, and sends one anonymous daily count of which features were used (no text and no identifier). This website uses Google Analytics to count visits and see which of our ads work; in the EEA, the UK and Switzerland only if you accept. <a href="/app-privacy.html">CeeVee privacy notice</a> &middot; <a href="/privacy.html#website">Website privacy</a></p>
     {PADDLE_FOOTNOTE}
     <div class="foot" style="margin-top:var(--space-sm)">
-      <p><a href="/#download">Download</a> &middot; <a href="/support.html">Support</a> &middot; <a href="/report.html">Report an issue</a> &middot; <a href="/app-terms.html">CeeVee terms of use</a> &middot; <a href="{ACCOUNT}">Your orders and keys</a> &middot; <a href="https://turtlebox.studio">Turtlebox</a></p>
+      <p><a href="/#download">Download</a> &middot; <a href="/support.html">Support</a> &middot; <a href="/notes.html">Release notes</a> &middot; <a href="/report.html">Report an issue</a> &middot; <a href="/app-terms.html">CeeVee terms of use</a> &middot; <a href="{ACCOUNT}">Your orders and keys</a> &middot; <a href="https://turtlebox.studio">Turtlebox</a></p>
       {footer_block("ceevee")}
     </div>
   </div>
@@ -182,7 +182,7 @@ def downloads():
           <p class="file">{e(TRIAL["win_file"])}</p>
         </div>
       </div>
-      <div class="meta"><span>The trial has every feature. After 14 days CeeVee turns read-only until you add a key; you can still view and export everything.</span></div>
+      <div class="meta"><span>The trial has every feature. After 14 days CeeVee turns read-only until you add a key; you can still view and export everything. <a href="/notes.html">What&rsquo;s new</a></span></div>
 {SRC_JS}'''
     return f'''      <div class="cv-soon">
         <div>
@@ -507,12 +507,21 @@ def legal(fname):
     return f'{lp.STYLE}\n<main id="main" class="legal wrap">\n{fn("ceevee")}\n</main>'
 
 
+def notes():
+    """Every shipped CeeVee version and what changed, from turtlebox/release-notes/ceevee.json (shared with turtlebox.studio)."""
+    import release_notes
+    latest = release_notes.versions("ceevee")[0]["version"]
+    inner = release_notes.body("ceevee", download=lambda v: "/#download" if READY and v == latest else None, back=("/", "Back to CeeVee"))
+    return f'<main id="main" class="rn-page wrap">{inner}</main>'
+
+
 DESC = ("CeeVee runs your whole job search from your own computer. It finds and scores jobs, writes a tailored resume and "
         f"cover letter for each, fills in applications for you to check and tracks replies. {PRICE} once, no subscription.")
 
 PAGES = [  # path, file, title, description, body, current nav, noindex
     ("/", "index.html", "CeeVee: the job search app that runs on your computer", DESC, INDEX, "", False),
     ("/support.html", "support.html", "CeeVee support", "Install CeeVee, activate your license key, Turtle AI, email, connecting Claude, your data and getting help.", SUPPORT_BODY, "support", False),
+    ("/notes.html", "notes.html", "CeeVee release notes", "Every version of CeeVee and what is new, better or fixed in each.", notes(), "support", False),
     ("/report.html", "report.html", "Report an issue with CeeVee", "Tell us what went wrong with CeeVee.", report(), "support", False),
     ("/report-sent.html", "report-sent.html", "Report received", "", SENT, "", True),
     ("/thanks.html", "thanks.html", "Thanks for buying CeeVee", "", THANKS, "", True),

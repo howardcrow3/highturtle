@@ -1,0 +1,54 @@
+{
+ "app": "ceevee",
+ "name": "CeeVee",
+ "versions": [
+  {
+   "version": "0.2.0", "date": "2026-12-09",
+   "summary": "The first public release of CeeVee. It also includes everything built for version 0.1.0, which was not released on its own.",
+   "groups": [
+    {"h": "New in 0.2.0", "items": [
+     "AI apps on your computer (optional, off until you turn it on): in Settings, AI apps, let Claude Desktop, Claude Code or another AI app read your jobs, applications, companies, documents, job types and profile. The connection needs a secret and never leaves your computer.",
+     "Settings, AI apps shows exactly what to paste into Claude Desktop to connect it.",
+     "An AI app can ask CeeVee to add a job from a link, run a search or change an application’s status. Every request waits in Waiting on you until you approve it."
+    ]},
+    {"h": "Finding jobs", "items": [
+     "Job types are saved searches in the sidebar, each with a switch. Describe what you want in a chat (“product manager jobs in Denver or remote, at least 120k”) and CeeVee fills in the form.",
+     "A Companies page for the companies you care about. Add one by name or careers link, or just say “watch Stripe and Figma”, and CeeVee finds its job board on Greenhouse, Lever, Ashby or Workday.",
+     "Every job says Strong, Possible or Skip with one plain sentence why. Job types can require remote work or a lowest yearly pay.",
+     "Add any job from a link: CeeVee reads the posting and fills in the company, title, place and pay for you to check.",
+     "Jobs show when CeeVee found them, with filters for today, the past 7 days or the past 30 days.",
+     "A compact job list with a detail panel, keyboard shortcuts and dismissing several jobs at once."
+    ]},
+    {"h": "Applying", "items": [
+     "Add job and apply writes a cover letter and a tailored resume, then opens the application form filled in for you to check and submit.",
+     "Tailored resumes open in a one-screen review that highlights what changed and marks anything the fact check could not find in your profile or the posting.",
+     "Resume check shows which skills a posting asks for and whether your resume shows them. Skills you don’t have are asked about, never added for you.",
+     "Before you submit, CeeVee lists every field it filled, any required field it could not answer and anything to double check. It keeps a record of every form it filled in.",
+     "Interview practice: five likely questions for a job, with short coaching on your answers.",
+     "A companion browser extension (Chrome, Edge, Brave and Firefox) fills application forms in your own browser from your CeeVee profile. It never submits for you."
+    ]},
+    {"h": "Applications and email", "items": [
+     "Applications is a board with a column for each stage, plus a table view. Drag a card to change its status.",
+     "Connect Gmail, Outlook, Yahoo, iCloud or any mailbox. CeeVee notices replies from employers and recruiters, updates your applications and drafts a reply for you to edit. Mail that is not about a job is not stored.",
+     "Interview invitations show on the application with the time and an Add to calendar button.",
+     "Import your list from another tracker or a spreadsheet (CSV) in one step, without doubling up what is already there."
+    ]},
+    {"h": "Your network", "items": [
+     "A people list you can sort into close, warm and weak, imported from LinkedIn, vCard or contacts CSV files.",
+     "Find an introduction lists the people you know at a job’s company and writes a short message to start from.",
+     "Reminders to get back in touch, a weekly goal, meeting plans with a short prep note, and a list of people who just changed jobs."
+    ]},
+    {"h": "Chat and AI", "items": [
+     "CeeVee opens to a chat about your jobs and applications, answered by the AI model on your computer. Ask CeeVee also opens beside Jobs and Applications.",
+     "Turtle AI cloud (optional add-on): writes stronger resumes and cover letters in seconds. You choose which features use it, see what is sent before anything goes, and CeeVee falls back to your computer when the cloud is busy or out of credits."
+    ]},
+    {"h": "The app", "items": [
+     "A clean look with Inter, rounded corners and matching light and dark themes.",
+     "Settings in one window with tabs, opened from the account button at the bottom left, which also shows your license or trial.",
+     "A Downloads panel with progress, pause and cancel, used for the AI model download.",
+     "A 14-day free trial. After the trial CeeVee is read-only until you activate a license."
+    ]}
+   ]
+  }
+ ]
+}

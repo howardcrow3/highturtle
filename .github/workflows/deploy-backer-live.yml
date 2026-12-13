@@ -17,6 +17,8 @@ on:
       - "turtlebox/showcase.py"
       - "turtlebox/brandmarks.py"
       - "turtlebox/gtag.py"
+      - "turtlebox/release_notes.py"
+      - "turtlebox/release-notes/**"
       - "turtlebox/dlcount.py"
       - "turtlebox/assets/**"
       - "turtlebox/design-system/ui/**"

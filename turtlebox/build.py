@@ -19,11 +19,12 @@ from nav import nav_links
 from gtag import add_tag  # Google tag on every page
 from showcase import gallery, feature_groups
 import motion  # scroll scenes at the top of the home page and the app pages
+import release_notes  # plain-language release notes (turtlebox/release-notes/*.json)
 from dlcount import dl_url, SRC_JS, ATTR_JS, PADDLE_CUSTOM_DATA, PURCHASE_JS  # counted downloads and checkout attribution for the funnel dashboard
 mark = open(os.path.join(HERE, "..", "assets", "mark.svg")).read()
 mark_path = re.search(r'<path[^>]*/>', mark).group(0)
 mark_vb = re.search(r'viewBox="([^"]+)"', mark).group(1)
-V = "tb17"
+V = "tb18"
 e = html.escape
 
 
@@ -440,6 +441,7 @@ def trial_section(a, t):
         </div>
       </div>
       {note}
+      <p class="fine trial-note"><a href="/{e(a["slug"])}/notes/">What&rsquo;s new in each version</a></p>
     </div>
   </section>
 {TRIAL_JS}
@@ -451,6 +453,7 @@ def app_page(slug):
     a, p = by_slug[slug], APP_PAGES[slug]
     facts = "\n".join(f'        <div><dt>{e(k)}</dt><dd>{e(v)}</dd></div>' for k, v in p["facts"])
     help_link = f' &middot; <a href="{p["help"]}">Help</a>' if p["help"] else ""
+    help_link += f' &middot; <a href="/{slug}/notes/">Release notes</a>'
     trial = p.get("trial") or {}
     paddle = f' data-paddle-price="{e(a["price_id"])}" data-success="{e(a["success_url"])}"' if a.get("on_sale") else ""
     buy = (f"Buy {a['name']}", a["url"] + "#buy", paddle) if a.get("on_sale") else (f"Get notified when {a['name']} is on sale", "#buy", "")
@@ -489,6 +492,15 @@ def app_page(slug):
       <p class="fine facts-fine"><a href="/refund.html">Refund policy</a> &middot; <a href="/terms.html">Terms</a> &middot; <a href="/privacy.html">Privacy</a>{help_link}</p>
     </div>
   </section>"""
+
+
+def notes_page(slug):
+    """Every shipped version of CeeVee or Golden and what changed (Backer's is /backer/notes.html, from backer/build.py)."""
+    latest = release_notes.versions(slug)[0]["version"]
+    dl = f"/{slug}/#try" if (APP_PAGES[slug].get("trial") or {}).get("ready") else None
+    inner = release_notes.body(slug, download=lambda v: dl if v == latest else None,
+                               back=(f"/{slug}/", f"Back to {by_slug[slug]['name']}"))
+    return f'  <div class="rn-page wrap">\n{inner}\n  </div>'
 
 
 def ceevee_simple(h1, body_html):
@@ -718,6 +730,8 @@ w("index.html", page("Turtlebox | Backer, CeeVee and Golden", desc_home, home, "
 w("apps/index.html", page("Apps | Turtlebox", "Backer, CeeVee and Golden: desktop apps for Mac and Windows from Turtlebox.", apps_page, "/apps/", nav_current="apps"))
 w("ceevee/index.html", page("CeeVee job search app | Turtlebox", by_slug["ceevee"]["tagline"] + " " + by_slug["ceevee"]["description"], app_page("ceevee"), "/ceevee/", nav_current="ceevee"))
 w("golden/index.html", page("Golden retirement planning app | Turtlebox", by_slug["golden"]["tagline"] + " " + by_slug["golden"]["description"], app_page("golden"), "/golden/", nav_current="golden"))
+w("ceevee/notes/index.html", page("CeeVee release notes | Turtlebox", "Every version of CeeVee and what is new, better or fixed in each.", notes_page("ceevee"), "/ceevee/notes/", nav_current="ceevee"))
+w("golden/notes/index.html", page("Golden release notes | Turtlebox", "Every version of Golden and what is new, better or fixed in each.", notes_page("golden"), "/golden/notes/", nav_current="golden"))
 w("ceevee/buy/index.html", page("Buy CeeVee | Turtlebox", "Buy CeeVee: $19.99 once for 2 computers.", ceevee_buy, "/ceevee/buy/", robots=False, nav_current="ceevee"))
 w("ceevee/turtle-ai/index.html", page("Turtle AI for CeeVee | Turtlebox", "Turtle AI for CeeVee: optional cloud AI for stronger resumes and cover letters, $4.97 a month or $49.97 a year on top of the CeeVee purchase.", ceevee_turtle_ai, "/ceevee/turtle-ai/", nav_current="ceevee"))
 w("ceevee/license/index.html", page("Your CeeVee license | Turtlebox", "Find your CeeVee license key and move it to another computer.", ceevee_license, "/ceevee/license/", robots=False, nav_current="ceevee"))
@@ -729,7 +743,7 @@ w("download-sent.html", page("Check your inbox | Turtlebox", "Download link sent
 w("download-problem.html", page("Download problem | Turtlebox", "Download problem.", prob, "/download-problem.html", robots=False))
 w("404.html", page("Page not found | Turtlebox", "Page not found.", nf, "/404.html", robots=False))
 w("robots.txt", "User-agent: *\nAllow: /\n\nSitemap: https://turtlebox.studio/sitemap.xml\n")
-urls = ["/", "/apps/", "/backer/", "/backer/releases.html", "/backer/notes.html", "/ceevee/", "/ceevee/turtle-ai/", "/ceevee/help/", "/ceevee/privacy/", "/ceevee/terms/", "/golden/",
+urls = ["/", "/apps/", "/backer/", "/backer/releases.html", "/backer/notes.html", "/ceevee/", "/ceevee/notes/", "/golden/notes/", "/ceevee/turtle-ai/", "/ceevee/help/", "/ceevee/privacy/", "/ceevee/terms/", "/golden/",
         "/terms.html", "/refund.html", "/privacy.html", "/contact.html"]
 w("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
   + "".join(f"  <url><loc>https://turtlebox.studio{u}</loc></url>\n" for u in urls) + "</urlset>\n")
