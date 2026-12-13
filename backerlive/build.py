@@ -202,7 +202,7 @@ def section(sid):
 def shot(name, alt, eager=False):
     w, h = motion.SIZES[name]
     lazy = "" if eager else ' loading="lazy" decoding="async"'
-    return f'<img src="/assets/motion/{name}.webp" width="{w}" height="{h}" alt="{e(alt)}"{lazy}>'
+    return f'<img src="{motion.url(name)}" width="{w}" height="{h}" alt="{e(alt)}"{lazy}>'
 
 
 def feature_rows():
@@ -242,7 +242,7 @@ INDEX = f'''
       <ul>
         <li><b>Alerts when a backup fails</b><span>Tries again, then tells you why</span></li>
         <li><b>Every skipped file listed</b><span>Grouped by cause, with the fix</span></li>
-        <li><b>Every copy checked</b><span>Against your original, before it counts</span></li>
+        <li><b>Every copy checked twice</b><span>As it&rsquo;s copied, and again every week</span></li>
         <li><b>Nothing deleted</b><span>Never removes files on the NAS without asking</span></li>
       </ul>
     </div></section>
