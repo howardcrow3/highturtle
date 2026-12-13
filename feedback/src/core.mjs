@@ -222,6 +222,13 @@ export function makeApp(deps) {
       return json(200, makeChallenge(deps.powKey, now()));
     }
     if (method === 'POST' && path.endsWith('/v1/usage')) return usage(event);
+    if (deps.notice) {
+      const t = event.queryStringParameters?.t;
+      if (method === 'POST' && path.endsWith('/v1/notice')) return notice(event);
+      if (method === 'GET' && path.endsWith('/v1/notice/confirm')) return deps.notice.confirm(t);
+      // GET from the link in the email; POST from a mail app's one-click unsubscribe (RFC 8058).
+      if ((method === 'GET' || method === 'POST') && path.endsWith('/v1/notice/stop')) return deps.notice.stop(t);
+    }
     if (method !== 'POST' || !path.endsWith('/v1/feedback')) return json(404, { error: 'not found' });
 
     let raw = event.body || '';
@@ -317,6 +324,33 @@ export function makeApp(deps) {
     await deps.store.put(item);
     if (newInstall) await deps.store.hit(`iseen#${installId}`, LIMITS.installSeenSec);
     return json(201, { id: item.id, createdAt });
+  }
+
+  // Email notice request from a desktop app (see notice.mjs): signed with the install's key, like feedback.
+  async function notice(event) {
+    let raw = event.body || '';
+    if (event.isBase64Encoded) raw = Buffer.from(raw, 'base64').toString('utf8');
+    if (Buffer.byteLength(raw) > 2048) return json(413, { error: 'request is too large' });
+    const sigApp = header(event, 'x-ht-app');
+    const sig = header(event, 'x-ht-signature');
+    const ts = header(event, 'x-ht-timestamp');
+    const install = header(event, 'x-ht-install');
+    const tsNum = Number(ts);
+    if (!install || !INSTALL_APPS.includes(sigApp) || !sig || !Number.isInteger(tsNum)) return json(401, { error: 'unknown app or missing signature' });
+    if (Math.abs(now() / 1000 - tsNum) > LIMITS.clockSkewSec) return json(401, { error: 'timestamp is too far from server time' });
+    if (!verifyInstall(sigApp, install, ts, raw, sig)) return json(401, { error: 'bad signature' });
+    if (!(await deps.store.claim(`sig#${sig.toLowerCase()}`, 2 * LIMITS.clockSkewSec))) return json(409, { error: 'duplicate request' });
+    const installId = install.toLowerCase();
+    if (deps.blockedInstalls?.has?.(installId)) return json(403, { error: 'install is blocked' });
+    let input;
+    try { input = JSON.parse(raw); } catch { return json(400, { error: 'body is not valid JSON' }); }
+    if (input?.app !== sigApp) return json(403, { error: 'app does not match the signing key' });
+    const ip = event.requestContext?.http?.sourceIp || 'unknown';
+    const ipHash = createHash('sha256').update(`notice:${ip}`).digest('hex').slice(0, 32);
+    if ((await deps.store.hit(`nip#${ipHash}#${Math.floor(now() / 3_600_000)}`, 2 * 3600)) > perIp) {
+      return json(429, { error: 'too many requests, try again later' });
+    }
+    return deps.notice.request(input, installId);
   }
 
   // Anonymous usage summary from a desktop app (see usage.mjs). No signature and no install id on purpose: either
