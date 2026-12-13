@@ -27,6 +27,11 @@ class Plan(unittest.TestCase):
                 self.assertLessEqual(len(d), 90, d)
             self.assertEqual(len(set(c["headlines"])), len(c["headlines"]))
 
+    def test_every_ad_names_the_software(self):
+        # Google's Free desktop software policy: every ad must name the software. run.py pins this headline first.
+        for name, c in PLAN["copy"].items():
+            self.assertEqual(sum(h.startswith(PLAN["software_name"] + ":") for h in c["headlines"]), 1, name)
+
     def test_experiments_and_names(self):
         for c in PLAN["campaigns"]:
             self.assertTrue(c["name"].startswith(PLAN["managed_prefix"]))
@@ -205,6 +210,9 @@ class Operations(unittest.TestCase):
         for spec in PLAN["campaigns"]:
             ops, ads = run.create_campaign_ops(client, "123", spec, ["US"], 10, tmp)
             self.assertTrue(ops)
+        rsa = run.rsa_op(client, "customers/1/adGroups/1", "safety").ad_group_ad_operation.create.ad.responsive_search_ad
+        pinned = [h.text for h in rsa.headlines if h.pinned_field == client.enums.ServedAssetFieldTypeEnum.HEADLINE_1]
+        self.assertEqual(pinned, ["Backer: Photo Backup to NAS"])
         run.status_op(client, "keyword", "customers/1/adGroupCriteria/1~2", "PAUSED")
         run.status_op(client, "campaign", "customers/1/campaigns/1", "ENABLED")
         op = run.budget_op(client, "customers/1/campaignBudgets/1", 3.333)

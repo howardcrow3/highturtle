@@ -3,7 +3,7 @@
 
   python3 ads/run.py daily      pull results, decide (rules.py), apply if live, email the report   (GitHub Actions, daily)
   python3 ads/run.py sync       create any missing campaigns, ad groups, keywords and first ads, all PAUSED; link the plan's images
-  python3 ads/run.py check      connection and prerequisite check only
+  python3 ads/run.py check      connection and prerequisite check, policy limits and why each campaign/ad/keyword is or is not serving
 
 Hard guardrails (also see README):
   * Spends nothing unless repository variables ADS_DAILY_CAP and ADS_TOTAL_CAP are set (Howard sets them; Claude cannot).
@@ -294,10 +294,7 @@ def rsa_op(client, ad_group_rn, variant):
     aga.ad_group = ad_group_rn
     aga.status = client.enums.AdGroupAdStatusEnum.ENABLED
     aga.ad.final_urls.append(PLAN["landing"]["default"])
-    for h in copy["headlines"]:
-        a = client.get_type("AdTextAsset")
-        a.text = h
-        aga.ad.responsive_search_ad.headlines.append(a)
+    aga.ad.responsive_search_ad.headlines.extend(headline_assets(client, copy["headlines"]))
     for d in copy["descriptions"]:
         a = client.get_type("AdTextAsset")
         a.text = d
@@ -305,6 +302,52 @@ def rsa_op(client, ad_group_rn, variant):
     aga.ad.responsive_search_ad.path1 = "backer"
     aga.ad.responsive_search_ad.path2 = "nas-backup"
     return op
+
+
+def name_headline(headlines):
+    """The headline that names the software. Google's Free desktop software policy needs every ad to name it, so it is
+    pinned to headline 1 and shows in every combination Google builds."""
+    return next((h for h in headlines if h.startswith(PLAN["software_name"] + ":")), None)
+
+
+def headline_assets(client, headlines):
+    pin = name_headline(headlines)
+    out = []
+    for h in headlines:
+        a = client.get_type("AdTextAsset")
+        a.text = h
+        if h == pin:
+            a.pinned_field = client.enums.ServedAssetFieldTypeEnum.HEADLINE_1
+        out.append(a)
+    return out
+
+
+def sync_name_pins(client, cfg):
+    """Pin the software-name headline on managed ads made before pinning existed. Editing an ad sends it back to
+    Google's review, which is what a Free desktop software certification needs once granted."""
+    cid = cfg["customer_id"]
+    pre = PLAN["managed_prefix"].replace("'", "")
+    ops = []
+    for r in query(client, cid, "SELECT ad_group_ad.ad.resource_name, ad_group_ad.ad.responsive_search_ad.headlines "
+                                f"FROM ad_group_ad WHERE campaign.name LIKE '{pre}%' AND ad_group_ad.status != 'REMOVED' "
+                                "AND ad_group_ad.ad.type = 'RESPONSIVE_SEARCH_AD'"):
+        hs = r.ad_group_ad.ad.responsive_search_ad.headlines
+        texts = [h.text for h in hs]
+        pin = name_headline(texts)
+        h1 = client.enums.ServedAssetFieldTypeEnum.HEADLINE_1
+        if not pin or any(h.text == pin and h.pinned_field == h1 for h in hs):
+            continue
+        op = client.get_type("MutateOperation")
+        ad = op.ad_operation.update
+        ad.resource_name = r.ad_group_ad.ad.resource_name
+        ad.responsive_search_ad.headlines.extend(headline_assets(client, texts))
+        op.ad_operation.update_mask.paths.append("responsive_search_ad.headlines")
+        ops.append(op)
+    if not ops:
+        log("name pin: all ads pinned")
+        return
+    mutate(client, cid, ops, validate_only=not cfg["live"])
+    log("name pin: ads updated, back in review" if cfg["live"] else "name pin: validated (dry run)")
 
 
 def status_op(client, kind, rn, status):
@@ -636,7 +679,61 @@ def cmd_check(client, cfg):
     log("live: " + ("on" if cfg["live"] else "off"))
     for line in policy_lines(client, cid):
         log(line)
+    for line in serving_lines(client, cid):
+        log(line)
+    try:
+        sync_name_pins(client, {**cfg, "live": False})  # validate only: check never changes the account
+    except Exception as e:
+        failure = getattr(e, "failure", None)
+        codes = [str(err.error_code).split("\n")[0] for err in failure.errors] if failure else [type(e).__name__]
+        log(f"name pin: validation failed: {' '.join(codes)[:200]}")
     return tracking_ready(acts)
+
+
+def _names(values):
+    return ", ".join(sorted({getattr(v, "name", str(v)).lower() for v in values})) or "none"
+
+
+def serving_lines(client, cid):
+    """Why managed campaigns, ad groups, ads and keywords are or are not serving: Google's status names only, plus how
+    many keywords share each keyword status (no ids, money or traffic numbers, since the log is public)."""
+    pre = PLAN["managed_prefix"].replace("'", "")
+    where = f"WHERE campaign.name LIKE '{pre}%' AND campaign.status = 'ENABLED'"
+    checks = [
+        ("account", "SELECT customer.status FROM customer",
+         lambda r: f"account: {r.customer.status.name.lower()}"),
+        ("campaign", f"SELECT campaign.name, campaign.serving_status, campaign.primary_status, campaign.primary_status_reasons, "
+                     f"campaign.bidding_strategy_type, campaign.bidding_strategy_system_status FROM campaign {where}",
+         lambda r: f"campaign {r.campaign.name}: serving {r.campaign.serving_status.name.lower()}, "
+                   f"status {r.campaign.primary_status.name.lower()} ({_names(r.campaign.primary_status_reasons)}), "
+                   f"bidding {r.campaign.bidding_strategy_type.name.lower()} {r.campaign.bidding_strategy_system_status.name.lower()}"),
+        ("ad group", f"SELECT ad_group.name, ad_group.primary_status, ad_group.primary_status_reasons FROM ad_group "
+                     f"{where} AND ad_group.status = 'ENABLED'",
+         lambda r: f"ad group {r.ad_group.name}: {r.ad_group.primary_status.name.lower()} ({_names(r.ad_group.primary_status_reasons)})"),
+        ("ad", f"SELECT ad_group.name, ad_group_ad.primary_status, ad_group_ad.primary_status_reasons FROM ad_group_ad "
+               f"{where} AND ad_group_ad.status = 'ENABLED'",
+         lambda r: f"ad in {r.ad_group.name}: {r.ad_group_ad.primary_status.name.lower()} ({_names(r.ad_group_ad.primary_status_reasons)})"),
+    ]
+    out = []
+    for label, gaql, fmt in checks:
+        try:
+            out += sorted({fmt(r) for r in query(client, cid, gaql)}) or [f"{label}: none enabled"]
+        except Exception as e:
+            out.append(f"{label}: could not read ({type(e).__name__})")
+    try:
+        counts = {}
+        for r in query(client, cid, "SELECT ad_group_criterion.system_serving_status, ad_group_criterion.approval_status, "
+                                    "ad_group_criterion.primary_status, ad_group_criterion.primary_status_reasons "
+                                    f"FROM ad_group_criterion {where} AND ad_group_criterion.type = 'KEYWORD' "
+                                    "AND ad_group_criterion.negative = FALSE AND ad_group_criterion.status = 'ENABLED'"):
+            c = r.ad_group_criterion
+            key = (f"{c.system_serving_status.name.lower()}, {c.approval_status.name.lower()}, "
+                   f"{c.primary_status.name.lower()} ({_names(c.primary_status_reasons)})")
+            counts[key] = counts.get(key, 0) + 1
+        out += [f"keywords: {n} x {k}" for k, n in sorted(counts.items())] or ["keywords: none enabled"]
+    except Exception as e:
+        out.append(f"keywords: could not read ({type(e).__name__})")
+    return out
 
 
 def policy_lines(client, cid):
@@ -685,6 +782,7 @@ def cmd_sync(client, cfg):
             log("sync: campaign validated (dry run)")
         counter[0] = 0
     save_state(st)
+    sync_name_pins(client, cfg)
     sync_images(client, cfg, tmp)
 
 

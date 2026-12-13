@@ -1,5 +1,6 @@
 {
   "_about": "Google Ads plan for Backer, read by ads/run.py. Public repo: no account ids, money totals or results here. Spend caps are NOT here: they come from repository variables ADS_DAILY_CAP / ADS_TOTAL_CAP that only Howard sets, and the job spends nothing without them.",
+  "software_name": "Backer",
   "managed_prefix": "Backer | ",
   "app": "backer",
   "start_date": null,
