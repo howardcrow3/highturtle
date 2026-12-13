@@ -2,7 +2,7 @@
 """Runs the Backer Google Ads experiments described in ads/plan.json. See ads/README.md.
 
   python3 ads/run.py daily      pull results, decide (rules.py), apply if live, email the report   (GitHub Actions, daily)
-  python3 ads/run.py sync       create any missing campaigns, ad groups, keywords and first ads, all PAUSED
+  python3 ads/run.py sync       create any missing campaigns, ad groups, keywords and first ads, all PAUSED; link the plan's images
   python3 ads/run.py check      connection and prerequisite check only
 
 Hard guardrails (also see README):
@@ -416,6 +416,98 @@ def create_campaign_ops(client, cid, spec, countries, daily_cap, tmp):
     return ops, new_ads
 
 
+# ---------- image assets (Search) ----------
+
+IMAGE_MAX_BYTES = 5120 * 1024
+
+
+def image_size(data):
+    """(width, height) of a JPEG or PNG from its bytes, without an image library."""
+    if data[:8] == b"\x89PNG\r\n\x1a\n":
+        return int.from_bytes(data[16:20], "big"), int.from_bytes(data[20:24], "big")
+    if data[:2] == b"\xff\xd8":
+        i = 2
+        while i < len(data) - 9:
+            if data[i] != 0xFF:
+                i += 1
+                continue
+            marker = data[i + 1]
+            if marker in (0xC0, 0xC1, 0xC2, 0xC3, 0xC5, 0xC6, 0xC7, 0xC9, 0xCA, 0xCB, 0xCD, 0xCE, 0xCF):
+                return int.from_bytes(data[i + 7:i + 9], "big"), int.from_bytes(data[i + 5:i + 7], "big")
+            i += 2 + int.from_bytes(data[i + 2:i + 4], "big")
+    raise ValueError("not a JPEG or PNG")
+
+
+def image_kind(w, h):
+    """'square' or 'landscape' if the size meets Google's Search image rules (1:1 from 300px, 1.91:1 from 600x314), else None."""
+    if w == h and w >= 300:
+        return "square"
+    if w >= 600 and h >= 314 and abs(w / h - 1.91) <= 0.02:
+        return "landscape"
+    return None
+
+
+def plan_images():
+    """[(name, bytes)] for the plan's image files, refusing any that break Google's size or ratio rules."""
+    out = []
+    for f in PLAN.get("image_assets", {}).get("files", []):
+        data = open(os.path.join(HERE, f["file"]), "rb").read()
+        if len(data) > IMAGE_MAX_BYTES or not image_kind(*image_size(data)):
+            raise SystemExit("refused: an image in the plan breaks Google's size or ratio rules")
+        out.append((f["name"], data))
+    return out
+
+
+def image_ops(client, cid, camp_rn, images, tmp):
+    """Operations that upload each image as an asset and link it to one campaign as an ad image."""
+    E = client.enums
+    ops = []
+    for name, data in images:
+        asset_rn = f"customers/{cid}/assets/{tmp()}"
+        op = client.get_type("MutateOperation")
+        a = op.asset_operation.create
+        a.resource_name = asset_rn
+        a.name = name
+        a.type_ = E.AssetTypeEnum.IMAGE
+        a.image_asset.data = data
+        ops.append(op)
+        op = client.get_type("MutateOperation")
+        ca = op.campaign_asset_operation.create
+        ca.campaign = camp_rn
+        ca.asset = asset_rn
+        ca.field_type = E.AssetFieldTypeEnum.AD_IMAGE
+        ops.append(op)
+    return ops
+
+
+def sync_images(client, cfg, tmp):
+    """Link the plan's images to each managed campaign that lacks them. Never fails the run: Google refuses image
+    assets until the account qualifies, and that is logged, not raised."""
+    cid = cfg["customer_id"]
+    images = plan_images()
+    if not images:
+        return
+    pre = PLAN["managed_prefix"].replace("'", "")
+    camps = {r.campaign.name: r.campaign.resource_name for r in query(
+        client, cid, f"SELECT campaign.name, campaign.resource_name FROM campaign WHERE campaign.name LIKE '{pre}%' AND campaign.status != 'REMOVED'")}
+    linked = {}
+    for r in query(client, cid, f"SELECT campaign.name, asset.name FROM campaign_asset WHERE campaign.name LIKE '{pre}%' "
+                                f"AND campaign_asset.field_type = 'AD_IMAGE' AND campaign_asset.status != 'REMOVED'"):
+        linked.setdefault(r.campaign.name, set()).add(r.asset.name)
+    for name, rn in camps.items():
+        missing = [(n, d) for n, d in images if n not in linked.get(name, set())]
+        if not missing:
+            log("images: campaign has them all")
+            continue
+        try:
+            mutate(client, cid, image_ops(client, cid, rn, missing, tmp), validate_only=not cfg["live"])
+            log("images: linked to campaign" if cfg["live"] else "images: validated (dry run)")
+        except Exception as e:
+            failure = getattr(e, "failure", None)
+            codes = [str(err.error_code).split("\n")[0] for err in failure.errors] if failure else [type(e).__name__]
+            log(f"images: not added yet (Google needs a 60+ day account with Search spend): {' '.join(codes)[:200]}")
+
+
 def mutate(client, cid, ops, validate_only):
     svc = client.get_service("GoogleAdsService")
     req = client.get_type("MutateGoogleAdsRequest")
@@ -549,6 +641,7 @@ def cmd_sync(client, cfg):
             log("sync: campaign validated (dry run)")
         counter[0] = 0
     save_state(st)
+    sync_images(client, cfg, tmp)
 
 
 def apply(client, cid, actions, camps, groups, ads, st, today):

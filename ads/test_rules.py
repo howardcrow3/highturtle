@@ -40,6 +40,28 @@ class Plan(unittest.TestCase):
     def test_start_budgets_fit_ten_a_day(self):
         self.assertLessEqual(sum(c["start_daily"] for c in PLAN["campaigns"]), 10)
 
+    def test_images_meet_google_rules(self):
+        import run
+        imgs = run.plan_images()
+        kinds = [run.image_kind(*run.image_size(d)) for _, d in imgs]
+        self.assertIn("square", kinds)
+        self.assertIn("landscape", kinds)
+        self.assertLessEqual(len(imgs), 20)
+        self.assertEqual(len({n for n, _ in imgs}), len(imgs))
+        for n, _ in imgs:
+            self.assertTrue(n.startswith(PLAN["managed_prefix"]), n)
+
+    def test_image_kind(self):
+        import run
+        self.assertEqual(run.image_kind(1200, 1200), "square")
+        self.assertEqual(run.image_kind(1200, 628), "landscape")
+        self.assertIsNone(run.image_kind(200, 200))
+        self.assertIsNone(run.image_kind(1200, 900))
+        png = b"\x89PNG\r\n\x1a\n" + b"\x00\x00\x00\rIHDR" + (640).to_bytes(4, "big") + (335).to_bytes(4, "big")
+        self.assertEqual(run.image_size(png), (640, 335))
+        with self.assertRaises(ValueError):
+            run.image_size(b"GIF89a")
+
     def test_no_billing_or_account_services(self):
         src = open(os.path.join(HERE, "run.py")).read() + open(os.path.join(HERE, "rules.py")).read()
         code = "\n".join(l for l in src.splitlines() if not l.strip().startswith(("#", '"""', "*")))
@@ -157,6 +179,9 @@ class Operations(unittest.TestCase):
         run.status_op(client, "campaign", "customers/1/campaigns/1", "ENABLED")
         op = run.budget_op(client, "customers/1/campaignBudgets/1", 3.333)
         self.assertEqual(op.campaign_budget_operation.update.amount_micros, 3330000)
+        img = run.image_ops(client, "123", "customers/123/campaigns/-1", run.plan_images(), tmp)
+        self.assertEqual(len(img), 2 * len(PLAN["image_assets"]["files"]))
+        self.assertEqual(img[1].campaign_asset_operation.create.asset, img[0].asset_operation.create.resource_name)
         with self.assertRaises(SystemExit):
             run.create_campaign_ops(client, "123", PLAN["campaigns"][0], ["CA"], 10, tmp)
         with self.assertRaises(SystemExit):
