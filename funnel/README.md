@@ -21,6 +21,13 @@ customer id, transaction id or email). Feedback is read with a projection that n
   `https://turtlebox.studio/api/dl?app=&os=&to=` (`lambda/downloads.py`), which adds one to `dl#<app>#<day>` and
   redirects to the installer. A coarse source (ad, community, direct, other) and the channel, test and variant tags are
   worked out in the page at click time (`turtlebox/dlcount.py`).
+- Phone or computer (Dec 13): the downloads function counts `dev:<clicked|requested|delivered>:<mobile|desktop>` from
+  the user agent (nothing stored per person), and GA4 visits come by `deviceCategory` (phones and tablets = mobile)
+  with `engagedSessions`, so the dashboard shows visits on phones, engaged visits and downloads from phones. Phone
+  visitors to the Backer page get an "email me the link" form (`remind=1` on `/api/download`); its requests are
+  "Links emailed" (`requested`, and `e:<channel>|<test>|<variant>` per test), counted apart from downloads. The
+  emailed link opens the Backer page with the same utm tags, so the later Download click on the computer still
+  counts for the ad.
 - Checkouts: Paddle.js creates a transaction when a checkout opens; it gets a customer when the buyer enters an
   email and is completed when paid. Every website checkout passes `custom_data` `{source, channel, test, variant}`;
   the By source table groups by `source`, the Experiments tab by the rest.

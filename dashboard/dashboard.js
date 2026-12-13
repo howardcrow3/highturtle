@@ -69,7 +69,9 @@
 
   const METRICS = [
     { key: 'visits', label: 'Site visits' },
+    { key: 'visits_mobile', label: 'Site visits on phones' },
     { key: 'downloads_requested', label: 'Downloads' },
+    { key: 'link_requests', label: 'Links emailed (phones)' },
     { key: 'checkout_opened', label: 'Checkouts opened' },
     { key: 'paid_new', label: 'Paid orders' },
     { key: 'net_cents', label: 'Net revenue', money: true },
@@ -82,7 +84,7 @@
 
   const apps = () => { const a = $('f-app').value; return a === 'all' ? snap.apps.map((x) => x.slug) : [a]; };
   const days = () => snap.days.slice(-Number($('f-range').value));
-  const SNAPSHOT_FIELDS = ['visits', 'ad_clicks', 'active_installs', 'trials', 'paid_installs', 'errors'];
+  const SNAPSHOT_FIELDS = ['visits', 'ad_clicks', 'visits_mobile', 'visits_engaged', 'active_installs', 'trials', 'paid_installs', 'errors'];
 
   // Sum a field over apps and days. null means "no data at all" (source not connected yet).
   function total(field, appList = apps(), dayList = days()) {
@@ -347,7 +349,7 @@
   }
 
   // ---------- experiments: funnel by channel, test and variant ----------
-  const AF = ['impressions', 'clicks', 'cost_cents', 'visits', 'downloads', 'checkouts', 'paid', 'net_cents'];
+  const AF = ['impressions', 'clicks', 'cost_cents', 'visits', 'visits_mobile', 'visits_engaged', 'downloads', 'links', 'checkouts', 'paid', 'net_cents'];
   // Sum attribution rows for the given apps and days (and an optional row filter) into groups by key(row).
   function attrGroups(appList, dayList, key, keep = () => true) {
     const ds = new Set(dayList); const as = new Set(appList); const out = new Map();
@@ -401,20 +403,20 @@
     const rt = tot ? rates(tot) : {};
     $('ex-tiles').innerHTML = [
       tile('Ad spend', money(tot?.cost_cents ?? null), `${num(tot?.impressions ?? null)} impressions · ${num(tot?.clicks ?? null)} clicks`, !tot?.impressions),
-      tile('Tagged visits', snap.visitTags ? num(tot?.visits ?? 0) : 'Not connected', snap.visitTags ? 'Google Analytics sessions' : 'Waiting on Google Analytics', !snap.visitTags),
-      tile('Downloads', num(tot?.downloads ?? 0), `${rate(rt.download_rate)} of ${tot?.visits ? 'visits' : 'ad clicks'} · ${money(rt.cost_per_download == null ? null : Math.round(rt.cost_per_download))} each`),
+      tile('Tagged visits', snap.visitTags ? num(tot?.visits ?? 0) : 'Not connected', snap.visitTags ? `${pct(tot?.visits_mobile || 0, tot?.visits)} on phones · ${pct(tot?.visits_engaged || 0, tot?.visits)} engaged` : 'Waiting on Google Analytics', !snap.visitTags),
+      tile('Downloads', num(tot?.downloads ?? 0), `${rate(rt.download_rate)} of ${tot?.visits ? 'visits' : 'ad clicks'} · ${money(rt.cost_per_download == null ? null : Math.round(rt.cost_per_download))} each · ${num(tot?.links ?? 0)} links emailed from phones`),
       tile('Sales', num(tot?.paid ?? 0), `${num(tot?.checkouts ?? 0)} checkouts · ${money(tot?.net_cents ?? 0)} net · ${money(rt.cost_per_sale == null ? null : Math.round(rt.cost_per_sale))} ad cost each`),
     ].join('');
     $('ex-note').textContent = `${exDays()[0]} to ${exDays().slice(-1)[0]} (UTC)`;
     const head = (group === 'test' ? ['Test', 'Variant'] : group === 'channel' ? ['Channel'] : group === 'channel-test' ? ['Channel', 'Test'] : ['Channel', 'Test', 'Variant']);
-    const cols = ['Impr.', 'Clicks', 'CTR', 'Cost', 'Visits', 'Downloads', 'Dl rate', 'Cost / dl', 'Checkouts', 'Paid', 'Paid / dl', 'Net', 'Cost / sale'];
+    const cols = ['Impr.', 'Clicks', 'CTR', 'Cost', 'Visits', 'On phones', 'Engaged', 'Downloads', 'Links emailed', 'Dl rate', 'Cost / dl', 'Checkouts', 'Paid', 'Paid / dl', 'Net', 'Cost / sale'];
     if (!exRows.length) {
       $('ex-table').innerHTML = '<p class="dash-empty">No tagged traffic in this range yet. Links need utm_source, utm_campaign (the test, such as B3) and utm_content (the variant).</p>';
     } else {
       $('ex-table').innerHTML = `<table class="dash-table ex-table"><thead><tr>${head.map((h) => `<th>${h}</th>`).join('')}${cols.map((c) => `<th class="n">${c}</th>`).join('')}</tr></thead><tbody>${exRows.map((g) => {
         const r = rates(g);
         const names = (group === 'test' ? [label(g.test, 'no test'), label(g.variant, '–')] : group === 'channel' ? [label(g.channel, 'direct')] : group === 'channel-test' ? [label(g.channel, 'direct'), label(g.test, 'no test')] : [label(g.channel, 'direct'), label(g.test, 'no test'), label(g.variant, '–')]);
-        return `<tr>${names.map((n) => `<td>${n}</td>`).join('')}<td class="n">${num(g.impressions)}</td><td class="n">${num(g.clicks)}</td><td class="n">${rate(r.ctr, 2)}</td><td class="n">${money(g.cost_cents)}</td><td class="n">${num(g.visits)}</td><td class="n"><b>${num(g.downloads)}</b></td><td class="n">${rate(r.download_rate)}</td><td class="n">${money(r.cost_per_download == null ? null : Math.round(r.cost_per_download))}</td><td class="n">${num(g.checkouts)}</td><td class="n"><b>${num(g.paid)}</b></td><td class="n">${rate(r.sale_rate)}</td><td class="n">${money(g.net_cents)}</td><td class="n">${money(r.cost_per_sale == null ? null : Math.round(r.cost_per_sale))}</td></tr>`;
+        return `<tr>${names.map((n) => `<td>${n}</td>`).join('')}<td class="n">${num(g.impressions)}</td><td class="n">${num(g.clicks)}</td><td class="n">${rate(r.ctr, 2)}</td><td class="n">${money(g.cost_cents)}</td><td class="n">${num(g.visits)}</td><td class="n">${pct(g.visits_mobile, g.visits)}</td><td class="n">${pct(g.visits_engaged, g.visits)}</td><td class="n"><b>${num(g.downloads)}</b></td><td class="n">${num(g.links)}</td><td class="n">${rate(r.download_rate)}</td><td class="n">${money(r.cost_per_download == null ? null : Math.round(r.cost_per_download))}</td><td class="n">${num(g.checkouts)}</td><td class="n"><b>${num(g.paid)}</b></td><td class="n">${rate(r.sale_rate)}</td><td class="n">${money(g.net_cents)}</td><td class="n">${money(r.cost_per_sale == null ? null : Math.round(r.cost_per_sale))}</td></tr>`;
       }).join('')}</tbody></table>`;
     }
     renderExperimentCards();
@@ -484,8 +486,10 @@
     const ratingN = total('rating_n'); const ratingSum = total('rating_sum');
     const net = total('net_cents'); const refundC = total('refund_cents');
     $('tiles').innerHTML = [
-      visits == null ? tile('Site visits', 'Not connected', 'Waiting on Google Analytics', true) : tile('Site visits', num(visits)),
-      tile('Downloads', num(total('downloads_requested')), total('downloads_untagged') ? `Download button clicks · ${num(total('downloads_untagged'))} link hits without page tags not counted` : 'Download button clicks'),
+      visits == null ? tile('Site visits', 'Not connected', 'Waiting on Google Analytics', true)
+        : tile('Site visits', num(visits), total('visits_mobile') == null ? '' : `${pct(total('visits_mobile'), visits)} on phones · ${pct(total('visits_engaged') || 0, visits)} engaged`),
+      tile('Downloads', num(total('downloads_requested')), `Download button clicks · ${num(total('downloads_mobile'))} from phones` + (total('downloads_untagged') ? ` · ${num(total('downloads_untagged'))} link hits without page tags not counted` : '')),
+      tile('Links emailed', num(total('link_requests')), `Visitors on a phone who asked for a link to open on their computer · ${num(total('downloads_delivered'))} opened`),
       tile('Checkouts opened', num(total('checkout_opened'))),
       tile('Paid orders', num(total('paid_new')), `${num(total('renewals'))} renewals`),
       tile('Net revenue', money(net), `after Paddle fees, ${money(refundC)} refunded`),

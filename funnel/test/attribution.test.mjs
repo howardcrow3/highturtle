@@ -43,17 +43,18 @@ test('snapshot lines up ad, visit, download and checkout totals by channel, test
     paddle: async (path) => ({ data: path.startsWith('/transactions') ? txns : [], meta: { pagination: { has_more: false } } }),
     usageItems: async () => [{ pk: 'backer#2026-12-14', n: 5, 'lic:trial': 5, 'trial_day:0': 3 }],
     feedbackRows: async () => [],
-    downloadItems: async () => [{ pk: 'dl#backer#2026-12-14', clicked: 6, 'x:google|111|901': 4, 'x:reddit|b3|nas-safety': 2 }],
+    downloadItems: async () => [{ pk: 'dl#backer#2026-12-14', clicked: 6, requested: 1, 'x:google|111|901': 4, 'x:reddit|b3|nas-safety': 2, 'e:reddit|b3|nas-safety': 1 }],
     siteRows: async () => [],
     attrVisitRows: async () => [{ app: 'backer', date: '2026-12-14', source: 'google', campaign: '111', content: '901', sessions: 11 }],
     adPerfItems: async (keys) => perf.filter((p) => keys.includes(`ads#perf#${p.date}`)).map((p) => ({ pk: `ads#perf#${p.date}`, json: JSON.stringify(p) })),
   }, catalog);
   const find = (ch, t, v) => snap.attribution.find((r) => r.channel === ch && r.test === t && r.variant === v);
   assert.deepEqual(find('google', 'B1', 'safety'), { app: 'backer', date: '2026-12-14', channel: 'google', test: 'B1', variant: 'safety',
-    impressions: 400, clicks: 12, cost_cents: 1500, visits: 11, downloads: 4, checkouts: 1, paid: 1, net_cents: 424 });
+    impressions: 400, clicks: 12, cost_cents: 1500, visits: 11, visits_mobile: 0, visits_engaged: 0, downloads: 4, links: 0, checkouts: 1, paid: 1, net_cents: 424 });
   assert.equal(find('google', 'B1', 'ownership').impressions, 380);
   assert.equal(find('reddit', 'B3', 'nas-safety').downloads, 2);
   assert.equal(find('reddit', 'B3', 'nas-safety').checkouts, 1);
+  assert.equal(find('reddit', 'B3', 'nas-safety').links, 1); // phone "email me a link" requests, apart from downloads
   assert.equal(find('untagged', '', '').checkouts, 1);
   assert.equal(snap.series.backer['2026-12-14'].trials_started, 3);
   assert.match(snap.status.ads, /^ok/);
@@ -63,12 +64,13 @@ test('snapshot lines up ad, visit, download and checkout totals by channel, test
 });
 
 test('GA4 tag rows group sessions by app, day, source, campaign and content', () => {
-  const row = (vals, n) => ({ dimensionValues: vals.map((value) => ({ value })), metricValues: [{ value: String(n) }] });
+  const row = (vals, n, engaged = 0) => ({ dimensionValues: vals.map((value) => ({ value })), metricValues: [{ value: String(n) }, { value: String(engaged) }] });
   const rows = toAttrRows({ rows: [
-    row(['20261214', 'backer.live', '/', 'reddit', 'B3', 'nas-safety'], 2),
-    row(['20261214', 'backer.live', '/support.html', 'reddit', 'B3', 'nas-safety'], 1),
-    row(['20261214', 'turtlebox.studio', '/golden/', 'google', '(organic)', '(not set)'], 4),
+    row(['20261214', 'backer.live', '/', 'reddit', 'B3', 'nas-safety', 'mobile'], 2, 1),
+    row(['20261214', 'backer.live', '/support.html', 'reddit', 'B3', 'nas-safety', 'desktop'], 1, 1),
+    row(['20261214', 'turtlebox.studio', '/golden/', 'google', '(organic)', '(not set)', 'tablet'], 4),
   ] }, ['backer', 'golden']);
-  assert.deepEqual(rows[0], { app: 'backer', date: '2026-12-14', source: 'reddit', campaign: 'B3', content: 'nas-safety', sessions: 3 });
+  assert.deepEqual(rows[0], { app: 'backer', date: '2026-12-14', source: 'reddit', campaign: 'B3', content: 'nas-safety', sessions: 3, mobile: 2, engaged: 2 });
+  assert.equal(rows[1].mobile, 4); // tablets count with phones
   assert.equal(rows[1].app, 'golden');
 });

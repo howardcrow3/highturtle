@@ -1,7 +1,10 @@
 """Turtlebox app downloads: email gate, emailed link, short-lived download URL, add to the shared list.
 
   POST /api/download   body: email, app. Sends an email with a download link.
-  GET  /api/get?t=...  checks the link, adds the address to the High Turtle list, redirects to a 5-minute S3 URL.
+                       With remind=1 (the "on your phone?" form on an app page; also ch, t, v campaign tags) the email
+                       instead links back to the app's page, tags kept, to download it there on a computer.
+  GET  /api/get?t=...  checks the link, adds the address to the High Turtle list, redirects to a 5-minute S3 URL
+                       (or, for a reminder, to the app's page).
 
 Apps live in a private S3 bucket as <app-slug>/<file>. The newest file under a slug is the one served.
 Uses the same SES contact list as highturtle.com. Someone who unsubscribed earlier is not re-subscribed.
@@ -43,11 +46,20 @@ THROTTLE_SECONDS = 600
 URL_SECONDS = 300
 FUNNEL_TABLE = os.environ.get("FUNNEL_TABLE", "highturtle-funnel")
 SOURCES = ("ad", "community", "direct", "other")
+# Apps whose page has the "on your phone? email me a link" form, and the name the email uses.
+REMIND_APPS = {"backer": "Backer"}
 
 
 TAG_RE = re.compile(r"[^a-z0-9._-]+")
 # Crawlers, link previews and scripts: never counted as a download.
 BOT_RE = re.compile(r"bot|crawl|spider|slurp|preview|facebookexternalhit|embedly|curl|wget|python|go-http|java/|headless|scan|monitor|^$", re.I)
+# Phones and tablets, from the user agent only (nothing stored). iPads that ask for the desktop site count as desktop.
+MOBILE_RE = re.compile(r"iPhone|iPod|iPad|Android|Mobile|Silk/|Kindle|BlackBerry|IEMobile|Opera Mini", re.I)
+
+
+def device_of(event):
+    """"mobile" or "desktop", for the dashboard's phone / computer split."""
+    return "mobile" if MOBILE_RE.search(headers_of(event).get("user-agent", "")) else "desktop"
 
 
 def attr_tag(value):
@@ -56,16 +68,16 @@ def attr_tag(value):
     return TAG_RE.sub("-", str(value or "").strip().lower()).strip("-")[:40]
 
 
-def attr_key(channel, test, variant):
-    """Counter name for one channel / test / variant combination: "x:<channel>|<test>|<variant>", or None when the
-    link carried no tags at all (older pages)."""
+def attr_key(channel, test, variant, prefix="x"):
+    """Counter name for one channel / test / variant combination: "x:<channel>|<test>|<variant>" for a download click
+    ("e:..." for a reminder email asked for on a phone), or None when the link carried no tags at all (older pages)."""
     ch, t, v = attr_tag(channel), attr_tag(test), attr_tag(variant)
     if not (ch or t or v):
         return None
-    return f"x:{ch or 'direct'}|{t}|{v}"
+    return f"{prefix}:{ch or 'direct'}|{t}|{v}"
 
 
-def count_download(slug, field, source=None, os_name=None, attr=None):
+def count_download(slug, field, source=None, os_name=None, attr=None, device=None):
     """Adds one to the anonymous per-app, per-UTC-day download counters the funnel dashboard reads
     (pk "dl#<app>#<YYYY-MM-DD>"). No email, token or IP is stored, only campaign tags from the page's own link.
     Never breaks a download if it fails."""
@@ -81,6 +93,9 @@ def count_download(slug, field, source=None, os_name=None, attr=None):
         if attr:
             names["#x"] = attr
             expr += ", #x :one"
+        if device in ("mobile", "desktop"):
+            names["#d"] = f"dev:{field}:{device}"
+            expr += ", #d :one"
         ddb.update_item(
             TableName=FUNNEL_TABLE,
             Key={"pk": {"S": f"dl#{slug}#{time.strftime('%Y-%m-%d', time.gmtime())}"}},
@@ -145,8 +160,10 @@ def title_for(obj, slug):
     return slug.replace("-", " ").capitalize()
 
 
-def send_link(email, title, link):
+def send_link(email, title, link, remind=False):
     unsub = f"{LIST_SITE}/api/unsubscribe?e={quote(email)}&s={sign(email)}"
+    if remind:
+        return send_reminder(email, title, link, unsub)
     text = (
         f"Here is your download: {title}\n\n{link}\n\n"
         "The link works for 7 days.\n\n"
@@ -170,11 +187,55 @@ def send_link(email, title, link):
             ],
         }},
     )
+    send(args)
+
+
+def send(args):
     if REPLY_TO:
         args["ReplyToAddresses"] = [REPLY_TO]
     if CONFIG_SET:
         args["ConfigurationSetName"] = CONFIG_SET
     ses.send_email(**args)
+
+
+def send_reminder(email, title, link, unsub):
+    """The "on your phone?" email: a link back to the app's page, to open on the computer the app runs on."""
+    text = (
+        f"You asked us to send {title} to your computer.\n\n"
+        f"Open this link on your Mac or Windows PC to download it and start the free trial:\n{link}\n\n"
+        "The link works for 7 days.\n\n"
+        "You'll also get occasional news from High Turtle about new releases. "
+        f"Unsubscribe any time: {unsub}\n\nTurtlebox\nhttps://turtlebox.studio\n"
+    )
+    body = f"""<div style="font-family:system-ui,-apple-system,'Segoe UI',sans-serif;font-size:16px;line-height:1.6;color:#2e3033;max-width:32rem">
+<p>You asked us to send <strong>{html.escape(title)}</strong> to your computer.</p>
+<p>Open this on your Mac or Windows PC to download it and start the free trial.</p>
+<p><a href="{link}" style="display:inline-block;background:#17181a;color:#f6f6f5;text-decoration:none;font-weight:600;padding:12px 20px;border-radius:3px">Get {html.escape(title)}</a></p>
+<p style="color:#66686b;font-size:14px">The link works for 7 days. If the button does not work, paste this into your browser:<br>{link}</p>
+<p style="color:#66686b;font-size:14px">You'll also get occasional news from High Turtle about new releases. <a href="{unsub}" style="color:#2f5c8f">Unsubscribe</a> any time.</p></div>"""
+    send(dict(
+        FromEmailAddress=FROM_ADDR,
+        Destination={"ToAddresses": [email]},
+        Content={"Simple": {
+            "Subject": {"Data": f"{title}: open this on your computer", "Charset": "UTF-8"},
+            "Body": {"Text": {"Data": text, "Charset": "UTF-8"}, "Html": {"Data": body, "Charset": "UTF-8"}},
+            "Headers": [
+                {"Name": "List-Unsubscribe", "Value": f"<{unsub}>"},
+                {"Name": "List-Unsubscribe-Post", "Value": "List-Unsubscribe=One-Click"},
+            ],
+        }},
+    ))
+
+
+def page_link(slug, data):
+    """The app's own page with the visit's campaign tags, so a download from the reminder email still counts for
+    the ad or post that brought the visitor. Only our own site and short tag ids, so it can't point anywhere else."""
+    q = [("utm_source", attr_tag(data.get("ch")) or "direct"), ("utm_medium", "reminder")]
+    if attr_tag(data.get("t")):
+        q.append(("utm_campaign", attr_tag(data.get("t"))))
+    if attr_tag(data.get("v")):
+        q.append(("utm_content", attr_tag(data.get("v"))))
+    return f"{SITE}/{slug}/?" + "&".join(f"{k}={quote(v)}" for k, v in q) + "#download"
 
 
 def request_download(event):
@@ -190,9 +251,16 @@ def request_download(event):
         return bad("invalid_email")
     if not SLUG_RE.match(slug):
         return bad("unknown_app")
-    obj = newest_object(slug)
-    if not obj:
-        return bad("unknown_app")
+    remind = (data.get("remind") or "").strip() in ("1", "true")
+    if remind:
+        if slug not in REMIND_APPS:
+            return bad("unknown_app")
+        obj, title = None, REMIND_APPS[slug]
+    else:
+        obj = newest_object(slug)
+        if not obj:
+            return bad("unknown_app")
+        title = None
     now = int(time.time())
     try:
         ddb.put_item(
@@ -207,11 +275,13 @@ def request_download(event):
             return ok()
         raise
     token = secrets.token_urlsafe(24)
-    ddb.put_item(TableName=TABLE, Item={
-        "pk": {"S": "d#" + token}, "email": {"S": email}, "app": {"S": slug}, "ttl": {"N": str(now + LINK_TTL)},
-    })
-    send_link(email, title_for(obj, slug), f"{SITE}/api/get?t={token}")
-    count_download(slug, "requested", (data.get("source") or "").strip().lower())
+    item = {"pk": {"S": "d#" + token}, "email": {"S": email}, "app": {"S": slug}, "ttl": {"N": str(now + LINK_TTL)}}
+    if remind:
+        item["page"] = {"S": page_link(slug, data)}
+    ddb.put_item(TableName=TABLE, Item=item)
+    send_link(email, title or title_for(obj, slug), f"{SITE}/api/get?t={token}", remind)
+    count_download(slug, "requested", (data.get("source") or "").strip().lower(), None,
+                   attr_key(data.get("ch"), data.get("t"), data.get("v"), "e") if remind else None, device_of(event))
     return ok()
 
 
@@ -223,8 +293,9 @@ def get_download(event):
     if not item or int(item["ttl"]["N"]) < int(time.time()):
         return redirect(SITE + "/download-problem.html")
     email, slug = item["email"]["S"], item["app"]["S"]
-    obj = newest_object(slug)
-    if not obj:
+    page = item.get("page", {}).get("S", "")
+    obj = None if page else newest_object(slug)
+    if not page and not obj:
         return redirect(SITE + "/download-problem.html")
     attrs = json.dumps({"source": "turtlebox:" + slug, "joinedAt": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())})
     try:
@@ -232,7 +303,9 @@ def get_download(event):
     except ClientError as e:
         if e.response["Error"]["Code"] != "AlreadyExistsException":
             raise
-    count_download(slug, "delivered")
+    count_download(slug, "delivered", None, None, None, device_of(event))
+    if page:
+        return redirect(page)  # the reminder: the app's page, where the visit's Download click is counted as usual
     filename = obj["Key"].split("/")[-1]
     url = s3.generate_presigned_url(
         "get_object",
@@ -265,7 +338,7 @@ def counted_redirect(event):
             count_download(slug, "untagged", None, (q.get("os") or "").strip().lower())
         else:
             count_download(slug, "clicked", src, (q.get("os") or "").strip().lower(),
-                           attr_key(q.get("ch"), q.get("t"), q.get("v")))
+                           attr_key(q.get("ch"), q.get("t"), q.get("v")), device_of(event))
     return {"statusCode": 302, "headers": {"Location": to, "Cache-Control": "no-store", "Referrer-Policy": "no-referrer"}, "body": ""}
 
 

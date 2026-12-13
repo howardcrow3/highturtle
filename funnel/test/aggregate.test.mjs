@@ -51,7 +51,7 @@ test('snapshot joins every source into per-app daily totals, with no person-leve
       { pk: 'backer#2026-12-05', n: 10, 'lic:trial': 7, 'lic:paid': 3, 'f:backer.job.create:used': 4, 'r30:backer.job.create': 5, 'cohort:2026-W48|trial': 6, 'e:E_X': 2 },
     ],
     feedbackRows: async (app) => (app === 'backer' ? [{ app: 'backer', createdAt: '2026-12-05T04:00:00Z', rating: 4, category: 'issue' }] : []),
-    downloadItems: async () => [{ pk: 'dl#backer#2026-12-04', clicked: 3, requested: 2, delivered: 4, 'src:ad': 2, 'os:mac': 3 }],
+    downloadItems: async () => [{ pk: 'dl#backer#2026-12-04', clicked: 3, requested: 2, delivered: 4, 'src:ad': 2, 'os:mac': 3, 'dev:clicked:mobile': 1, 'dev:requested:mobile': 2 }],
     siteRows: null,
   }, catalog);
 
@@ -61,7 +61,10 @@ test('snapshot joins every source into per-app daily totals, with no person-leve
   assert.equal(b4.paid_new, 1);
   assert.equal(b4.gross_cents, 499);
   assert.equal(b4.net_cents, 424);
-  assert.equal(b4.downloads_requested, 5);
+  assert.equal(b4.downloads_requested, 3); // Download clicks only
+  assert.equal(b4.link_requests, 2); // "email me a link" requests count apart
+  assert.equal(b4.downloads_mobile, 1);
+  assert.equal(b4.link_requests_mobile, 2);
   assert.equal(b4.downloads_delivered, 4);
   const b5 = snap.series.backer['2026-12-05'];
   assert.equal(b5.refunds, 1);
