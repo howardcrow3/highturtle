@@ -294,10 +294,7 @@ def rsa_op(client, ad_group_rn, variant):
     aga.ad_group = ad_group_rn
     aga.status = client.enums.AdGroupAdStatusEnum.ENABLED
     aga.ad.final_urls.append(PLAN["landing"]["default"])
-    for h in copy["headlines"]:
-        a = client.get_type("AdTextAsset")
-        a.text = h
-        aga.ad.responsive_search_ad.headlines.append(a)
+    aga.ad.responsive_search_ad.headlines.extend(headline_assets(client, copy["headlines"]))
     for d in copy["descriptions"]:
         a = client.get_type("AdTextAsset")
         a.text = d
@@ -305,6 +302,52 @@ def rsa_op(client, ad_group_rn, variant):
     aga.ad.responsive_search_ad.path1 = "backer"
     aga.ad.responsive_search_ad.path2 = "nas-backup"
     return op
+
+
+def name_headline(headlines):
+    """The headline that names the software. Google's Free desktop software policy needs every ad to name it, so it is
+    pinned to headline 1 and shows in every combination Google builds."""
+    return next((h for h in headlines if h.startswith(PLAN["software_name"] + ":")), None)
+
+
+def headline_assets(client, headlines):
+    pin = name_headline(headlines)
+    out = []
+    for h in headlines:
+        a = client.get_type("AdTextAsset")
+        a.text = h
+        if h == pin:
+            a.pinned_field = client.enums.ServedAssetFieldTypeEnum.HEADLINE_1
+        out.append(a)
+    return out
+
+
+def sync_name_pins(client, cfg):
+    """Pin the software-name headline on managed ads made before pinning existed. Editing an ad sends it back to
+    Google's review, which is what a Free desktop software certification needs once granted."""
+    cid = cfg["customer_id"]
+    pre = PLAN["managed_prefix"].replace("'", "")
+    ops = []
+    for r in query(client, cid, "SELECT ad_group_ad.ad.resource_name, ad_group_ad.ad.responsive_search_ad.headlines "
+                                f"FROM ad_group_ad WHERE campaign.name LIKE '{pre}%' AND ad_group_ad.status != 'REMOVED' "
+                                "AND ad_group_ad.ad.type = 'RESPONSIVE_SEARCH_AD'"):
+        hs = r.ad_group_ad.ad.responsive_search_ad.headlines
+        texts = [h.text for h in hs]
+        pin = name_headline(texts)
+        h1 = client.enums.ServedAssetFieldTypeEnum.HEADLINE_1
+        if not pin or any(h.text == pin and h.pinned_field == h1 for h in hs):
+            continue
+        op = client.get_type("MutateOperation")
+        ad = op.ad_operation.update
+        ad.resource_name = r.ad_group_ad.ad.resource_name
+        ad.responsive_search_ad.headlines.extend(headline_assets(client, texts))
+        op.ad_operation.update_mask.paths.append("responsive_search_ad.headlines")
+        ops.append(op)
+    if not ops:
+        log("name pin: all ads pinned")
+        return
+    mutate(client, cid, ops, validate_only=not cfg["live"])
+    log("name pin: ads updated, back in review" if cfg["live"] else "name pin: validated (dry run)")
 
 
 def status_op(client, kind, rn, status):
@@ -638,6 +681,12 @@ def cmd_check(client, cfg):
         log(line)
     for line in serving_lines(client, cid):
         log(line)
+    try:
+        sync_name_pins(client, {**cfg, "live": False})  # validate only: check never changes the account
+    except Exception as e:
+        failure = getattr(e, "failure", None)
+        codes = [str(err.error_code).split("\n")[0] for err in failure.errors] if failure else [type(e).__name__]
+        log(f"name pin: validation failed: {' '.join(codes)[:200]}")
     return tracking_ready(acts)
 
 
@@ -733,6 +782,7 @@ def cmd_sync(client, cfg):
             log("sync: campaign validated (dry run)")
         counter[0] = 0
     save_state(st)
+    sync_name_pins(client, cfg)
     sync_images(client, cfg, tmp)
 
 
