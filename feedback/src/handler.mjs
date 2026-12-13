@@ -77,7 +77,10 @@ const blockedInstalls = new Set((process.env.BLOCKED_INSTALLS || '').split(',').
 // Cloudflare Turnstile for the website forms: on when TURNSTILE_SECRET is set (GitHub secret, passed by the deploy).
 const TURNSTILE_SECRET = (process.env.TURNSTILE_SECRET || '').trim();
 const verifyHuman = TURNSTILE_SECRET && TURNSTILE_SECRET !== 'off' ? makeTurnstile(TURNSTILE_SECRET) : undefined;
-const app = makeApp({ store, origins, blockedInstalls, verifyHuman });
+// Proof-of-work check for the website forms: on when POW_KEY is set (kept in SSM, passed by the deploy).
+const POW_KEY = (process.env.POW_KEY || '').trim();
+const powKey = POW_KEY && POW_KEY !== 'off' ? POW_KEY : undefined;
+const app = makeApp({ store, origins, blockedInstalls, verifyHuman, powKey });
 
 export const handler = async (event) => {
   try {

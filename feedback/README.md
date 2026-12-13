@@ -93,7 +93,8 @@ key leaks or the origin check is spoofed:
 
 | Check | Applies to | Limit |
 |---|---|---|
-| Cloudflare Turnstile token, verified server-side, hostname must match the page's origin | websites, when `TURNSTILE_SECRET` is set | every submission |
+| Proof of work: a signed challenge from `GET /v1/challenge` (SHA-256 puzzle, ~1 s in a browser, 30 min expiry, single use) solved by the page and sent as `pow` | websites, when `POW_KEY` is set (the deploy keeps it in SSM `/highturtle/feedback/pow-key`; on since 2026-12-13) | every submission |
+| Cloudflare Turnstile token, verified server-side, hostname must match the page's origin | websites, when `TURNSTILE_SECRET` is set | every submission (optional extra, off: needs a Cloudflare account) |
 | Per-IP | websites | 5 an hour |
 | Per-IP | signed apps | 20 an hour |
 | New install keys (never accepted before) per IP | signed apps | 3 a day |
@@ -105,7 +106,10 @@ An install key counts as "seen" for 90 days after one of its submissions is acce
 limit cannot be registered from one IP and used from another. A website flood fills only the website ceiling, so in-app
 feedback keeps working. AWS WAF is not used: it can't attach to an HTTP API without putting CloudFront in front.
 
-**Turning Turnstile on.** It is off until both halves exist, and the order matters (a secret without the widget on
+The report forms on turtlebox.studio/backer, backer.live and ceevee.jobs fetch and solve the challenge in the background
+(`backer/build.py` REPORT), so people see nothing. To turn proof of work off, set the SSM parameter to `off` and re-run the deploy.
+
+**Turning Turnstile on (optional).** It is off until both halves exist, and the order matters (a secret without the widget on
 the pages would refuse every website report):
 1. In Cloudflare, Turnstile, add a widget (Managed mode) for hostnames `turtlebox.studio`, `backer.live`, `ceevee.jobs`.
 2. Put its **site key** (public) in `backer/config.json` as `turnstile_site_key` and let the sites deploy. The report

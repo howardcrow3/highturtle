@@ -370,6 +370,31 @@ REPORT = '''
   function clearAll() { fields.forEach(function (n) { setErr(n, ''); }); status.textContent = ''; status.className = 'form-msg'; }
   function fail(msg) { status.className = 'form-msg bad'; status.textContent = msg; }
 
+  // Spam check: the feedback service hands out a small puzzle (find n where SHA-256(salt + n) matches), and the page
+  // solves it in the background while the form is filled in. People never see it; scripts must spend CPU per report.
+  var pow = null;
+  function hex(buf) { return Array.prototype.map.call(new Uint8Array(buf), function (b) { return ('0' + b.toString(16)).slice(-2); }).join(''); }
+  function solve() {
+    pow = fetch(form.action.replace(/feedback$/, 'challenge'), { cache: 'no-store' })
+      .then(function (r) { return r.status === 200 ? r.json() : null; })      // 404: the check is off
+      .then(function (c) {
+        if (!c || !window.crypto || !crypto.subtle || !window.TextEncoder) return null;
+        var enc = new TextEncoder(), n = 0;
+        function step() {
+          var batch = [];
+          for (var i = 0; i < 200 && n + i <= c.maxnumber; i++) batch.push(crypto.subtle.digest('SHA-256', enc.encode(c.salt + (n + i))));
+          return Promise.all(batch).then(function (hs) {
+            for (var j = 0; j < hs.length; j++) if (hex(hs[j]) === c.challenge) return { challenge: c.challenge, salt: c.salt, number: n + j, signature: c.signature };
+            n += hs.length;
+            return n > c.maxnumber ? null : step();
+          });
+        }
+        return step();
+      })
+      .catch(function () { return null; });
+  }
+  solve();
+
   form.addEventListener('submit', function (e) {
     e.preventDefault();                   // reports go to the Turtlebox feedback service (AWS) as JSON
     if (!window.fetch) { fail('Your browser cannot send this form. Write to {{SUPPORT_EMAIL}} instead.'); return; }
@@ -380,7 +405,8 @@ REPORT = '''
     if (!d.details) { setErr('details', 'Describe what happened.'); first = first || 'details'; }
     if (d.email && !/^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/.test(d.email)) { setErr('email', 'That email address does not look right.'); first = first || 'email'; }
     if (first) { document.getElementById(first).focus(); return; }
-    var human = form.elements['cf-turnstile-response'];   // Cloudflare Turnstile token, when the check is on
+    var human = form.elements['cf-turnstile-response'];
+    var work = pow;   // Cloudflare Turnstile token, when the check is on
     if (human && !human.value) { fail('One moment: the check that you are a person is still running. Try again in a few seconds.'); return; }
     var msg = 'What happened:\\n' + d.details;
     if (d.steps) msg += '\\n\\nSteps to reproduce:\\n' + d.steps;
@@ -390,11 +416,15 @@ REPORT = '''
     if (d.email) body.email = d.email;
     if (human) body.turnstile = human.value;
     send.disabled = true; status.textContent = 'Sending…';
-    fetch(form.action, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+    work.then(function (solved) {
+      if (solved) body.pow = solved;
+      return fetch(form.action, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { s: r.status, j: j }; }); })
       .then(function (x) {
         send.disabled = false;
         if (x.s !== 201 && window.turnstile) { try { window.turnstile.reset(); } catch (e) {} }   // each token works once
+        if (x.s !== 201) solve();                                                                 // so does each puzzle
         if (x.s === 201) {
           form.hidden = true; document.getElementById('done').hidden = false;
           if (x.j.id) { document.getElementById('ref').textContent = String(x.j.id).slice(0, 8).toUpperCase(); document.getElementById('ref-wrap').hidden = false; }

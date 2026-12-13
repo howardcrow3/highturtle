@@ -22,6 +22,12 @@ Parameters:
     Default: 'off'
     Description: Cloudflare Turnstile secret key. When set, website submissions must carry a Turnstile token. "off" (or empty) turns the check off.
 
+  PowKey:
+    Type: String
+    NoEcho: true
+    Default: 'off'
+    Description: HMAC key for the website proof-of-work check (the deploy keeps it in SSM /highturtle/feedback/pow-key). "off" turns the check off.
+
 Resources:
   FeedbackTable:
     Type: AWS::DynamoDB::Table
@@ -98,6 +104,7 @@ Resources:
           BLOCKED_INSTALLS: ''
           ALLOWED_ORIGINS: !Join [',', !Ref AllowedOrigins]
           TURNSTILE_SECRET: !Ref TurnstileSecret
+          POW_KEY: !Ref PowKey
       Policies:
         - Statement:
             - Effect: Allow
@@ -116,6 +123,9 @@ Resources:
         Usage:
           Type: HttpApi
           Properties: { ApiId: !Ref Api, Method: POST, Path: /v1/usage }
+        Challenge:  # proof-of-work challenge for the website forms (core.mjs makeChallenge)
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Method: GET, Path: /v1/challenge }
         Health:
           Type: HttpApi
           Properties: { ApiId: !Ref Api, Method: GET, Path: /v1/health }
