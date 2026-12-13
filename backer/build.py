@@ -128,9 +128,50 @@ PADDLE_JS = ATTR_JS + PURCHASE_JS + '''
 </script>'''
 
 MOTION = motion.scenes("backer",
-    [("Buy Backer", "{{CHECKOUT_URL}}", " data-paddle-buy"), ("Try free for 14 days", "#download", "")],
+    [("Buy Backer", "{{CHECKOUT_URL}}", " data-paddle-buy"), ("Try free for 14 days", "#try", "")],
     [("Buy Backer · {{PRICE}}", "{{CHECKOUT_URL}}", " data-paddle-buy"), ("Download for macOS", "#download", ""), ("Download for Windows", "#download", "")],
     "#download")
+
+# Shown only on phones and tablets (html[data-os="other"], set before first paint by the page's head script): Backer
+# can't be installed there, so the visitor asks for an email with a link back to this page, campaign tags kept, to
+# download it on their computer. Posts to the downloads function (lambda/downloads.py, remind=1), which counts the
+# request per test for the dashboard's "Links emailed". Works without JavaScript (then the confirmation page).
+PHONE_FORM = '''<form class="notify-form dl-phone" id="dl-phone" action="https://turtlebox.studio/api/download" method="POST">
+        <h3 class="dl-phone-h">On your phone? Get it on your computer.</h3>
+        <p>Backer runs on a Mac or Windows PC. We&rsquo;ll email you a link to open there, so you can download it and start the free trial.</p>
+        <input type="hidden" name="app" value="backer"><input type="hidden" name="remind" value="1">
+        <input type="hidden" name="source"><input type="hidden" name="ch"><input type="hidden" name="t"><input type="hidden" name="v">
+        <label for="dl-phone-email">Your email</label>
+        <div class="notify-row">
+          <input id="dl-phone-email" name="email" type="email" autocomplete="email" inputmode="email" required placeholder="you@example.com">
+          <button class="btn" type="submit">Email me the link</button>
+        </div>
+        <p class="hp" aria-hidden="true"><label>Leave this empty <input type="text" name="_gotcha" tabindex="-1" autocomplete="off"></label></p>
+        <p class="fine">You&rsquo;ll also join the High Turtle list for occasional release news. Unsubscribe any time. <a href="/privacy.html">Privacy</a></p>
+        <p class="dl-phone-done" role="status" hidden>Sent. Open the email on your computer to download Backer.</p>
+      </form>
+      <script>
+      (function () {
+        var f = document.getElementById('dl-phone');
+        if (!f) return;
+        f.addEventListener('submit', function (e) {
+          var a = window.tbAttr ? window.tbAttr() : {};
+          f.source.value = a.src || ''; f.ch.value = a.ch || ''; f.t.value = a.t || ''; f.v.value = a.v || '';
+          if (window.gtag) gtag('event', 'trial_link_request', { app: 'backer', test: a.t || '', variant: a.v || '' });
+          if (location.hostname !== 'turtlebox.studio' || !window.fetch) return; /* plain form post: confirmation page */
+          e.preventDefault();
+          var btn = f.querySelector('button'); btn.disabled = true;
+          fetch(f.action, { method: 'POST', headers: { accept: 'application/json' }, body: new URLSearchParams(new FormData(f)) })
+            .then(function (r) { return r.json(); })
+            .then(function (j) {
+              if (!j.ok) throw new Error(j.error || 'failed');
+              f.querySelector('.notify-row').hidden = true;
+              f.querySelector('.dl-phone-done').hidden = false;
+            })
+            .catch(function () { btn.disabled = false; f.submit(); });
+        });
+      })();
+      </script>'''
 
 INDEX = '''
   <main id="main">
@@ -147,7 +188,8 @@ INDEX = '''
         <p class="buy-note">One-time purchase. One license key covers every 1.x version on two computers, Mac or Windows. <a href="#pricing">What you get</a></p>
       </div>
 
-      <h2 class="try-h">Find out what your backup is missing. Try it free for 14 days.</h2>
+      <h2 class="try-h" id="try">Find out what your backup is missing. Try it free for 14 days.</h2>
+      ''' + PHONE_FORM + '''
       <div class="downloads downloads-trial">
         <div class="dl dl-mac">
           <h2>macOS <span class="rec">For this computer</span></h2>

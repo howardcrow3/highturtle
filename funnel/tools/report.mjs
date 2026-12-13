@@ -11,8 +11,8 @@ import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
 export const URL_DATA = 'https://highturtle.com/api/dashboard/data';
-const ATTR = ['impressions', 'clicks', 'cost_cents', 'visits', 'downloads', 'checkouts', 'paid', 'net_cents'];
-const DAILY = ['visits', 'ad_clicks', 'downloads_requested', 'checkout_opened', 'checkout_details', 'paid_new', 'net_cents', 'trials_started', 'active_installs', 'trials', 'paid_installs'];
+const ATTR = ['impressions', 'clicks', 'cost_cents', 'visits', 'visits_mobile', 'visits_engaged', 'downloads', 'links', 'checkouts', 'paid', 'net_cents'];
+const DAILY = ['visits', 'visits_mobile', 'visits_engaged', 'ad_clicks', 'downloads_requested', 'downloads_mobile', 'link_requests', 'link_requests_mobile', 'checkout_opened', 'checkout_details', 'paid_new', 'net_cents', 'trials_started', 'active_installs', 'trials', 'paid_installs'];
 const LATEST = new Set(['active_installs', 'trials', 'paid_installs']); // standing counts: the newest day, not a sum
 
 export function summarize(snap, { app = 'backer', since, until } = {}) {
@@ -44,10 +44,10 @@ export function asText(s) {
   L.push(`${s.app} ${s.since} to ${s.until} (UTC days), snapshot ${s.generatedAt}`);
   L.push('Sources: ' + Object.entries(s.status).map(([k, v]) => `${k}=${String(v).split(':')[0]}`).join(', '));
   const t = s.totals;
-  L.push(`Totals: visits ${t.visits ?? 'n/a'}, ad clicks ${t.ad_clicks ?? 'n/a'}, downloads ${t.downloads_requested}, trials started ${t.trials_started ?? 'n/a'}, checkouts ${t.checkout_opened}, paid ${t.paid_new}, net ${money(t.net_cents)}`);
-  L.push('', 'By test / channel / variant: impressions clicks cost visits downloads checkouts paid net');
+  L.push(`Totals: visits ${t.visits ?? 'n/a'} (${t.visits_mobile ?? 'n/a'} on phones, ${t.visits_engaged ?? 'n/a'} engaged), ad clicks ${t.ad_clicks ?? 'n/a'}, downloads ${t.downloads_requested} (${t.downloads_mobile ?? 0} on phones), links emailed ${t.link_requests ?? 0}, trials started ${t.trials_started ?? 'n/a'}, checkouts ${t.checkout_opened}, paid ${t.paid_new}, net ${money(t.net_cents)}`);
+  L.push('', 'By test / channel / variant: impressions clicks cost visits (phone/engaged) downloads links checkouts paid net');
   if (!s.byTest.length) L.push('  (no tagged rows in this range)');
-  for (const r of s.byTest) L.push(`  ${r.test || '-'} ${r.channel} ${r.variant || '-'}: ${r.impressions} ${r.clicks} ${money(r.cost_cents)} ${r.visits} ${r.downloads} ${r.checkouts} ${r.paid} ${money(r.net_cents)}`);
+  for (const r of s.byTest) L.push(`  ${r.test || '-'} ${r.channel} ${r.variant || '-'}: ${r.impressions} ${r.clicks} ${money(r.cost_cents)} ${r.visits} (${r.visits_mobile}/${r.visits_engaged}) ${r.downloads} ${r.links} ${r.checkouts} ${r.paid} ${money(r.net_cents)}`);
   L.push('', 'Daily: date visits downloads trials_started checkouts paid');
   for (const d of s.daily) L.push(`  ${d.date}: ${d.visits ?? '-'} ${d.downloads_requested} ${d.trials_started ?? '-'} ${d.checkout_opened} ${d.paid_new}`);
   return L.join('\n');

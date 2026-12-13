@@ -41,5 +41,5 @@ test('report sums tagged rows per test, channel and variant inside the date rang
   assert.equal(s.totals.visits, 6);
   assert.equal(s.totals.active_installs, 7); // newest day, not a sum
   assert.deepEqual(s.tests.map((t) => t.id), ['B1']);
-  assert.match(asText(s), /B3 reddit nas-safety: 0 0 \$0\.00 2 1/);
+  assert.match(asText(s), /B3 reddit nas-safety: 0 0 \$0\.00 2 \(0\/0\) 1 0/);
 });

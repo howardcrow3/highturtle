@@ -13,9 +13,24 @@ for k, v in {"AWS_REGION": "us-east-2", "TABLE": "t", "BUCKET": "b", "CONTACT_LI
 calls = []
 
 
-class _Ddb:
+sent, stored = [], {}
+
+
+class _Ddb:  # stands in for every boto3 client (DynamoDB, SES, S3)
     def update_item(self, **kw):
         calls.append(kw)
+
+    def put_item(self, **kw):
+        stored[kw["Item"]["pk"]["S"]] = kw["Item"]
+
+    def get_item(self, **kw):
+        return {"Item": stored.get(kw["Key"]["pk"]["S"])}
+
+    def send_email(self, **kw):
+        sent.append(kw)
+
+    def create_contact(self, **kw):
+        pass
 
 
 boto3 = types.ModuleType("boto3")
@@ -73,6 +88,54 @@ class AttrTests(unittest.TestCase):
         r = downloads.counted_redirect({"headers": BROWSER, "requestContext": {"http": {"method": "HEAD"}}, "queryStringParameters": q})
         self.assertEqual(r["statusCode"], 302)
         self.assertEqual(calls, [])
+
+
+PHONE = {"User-Agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 Safari/604.1"}
+
+
+class ReminderTests(unittest.TestCase):
+    def ask(self, body, headers=PHONE):
+        from urllib.parse import urlencode
+        return downloads.request_download({"headers": {**headers, "Accept": "application/json"}, "body": urlencode(body)})
+
+    def test_phone_reminder_emails_a_link_back_to_the_tagged_page(self):
+        calls.clear(); sent.clear(); stored.clear()
+        r = self.ask({"email": "a@example.com", "app": "backer", "remind": "1", "source": "ad", "ch": "reddit", "t": "B3", "v": "nas-safety"})
+        self.assertEqual(r["statusCode"], 200)
+        self.assertEqual(len(sent), 1)
+        self.assertIn("open this on your computer", sent[0]["Content"]["Simple"]["Subject"]["Data"])
+        names = calls[0]["ExpressionAttributeNames"]
+        self.assertEqual(names["#f"], "requested")
+        self.assertEqual(names["#x"], "e:reddit|b3|nas-safety")
+        self.assertEqual(names["#d"], "dev:requested:mobile")
+        self.assertEqual(names["#s"], "src:ad")
+        # The emailed link adds the address to the list (as the form says) and goes to the page with the tags.
+        token = next(k for k in stored if k.startswith("d#"))[2:]
+        calls.clear()
+        g = downloads.get_download({"headers": BROWSER, "queryStringParameters": {"t": token}})
+        self.assertEqual(g["statusCode"], 303)
+        self.assertEqual(g["headers"]["location"], "https://turtlebox.studio/backer/?utm_source=reddit&utm_medium=reminder&utm_campaign=b3&utm_content=nas-safety#download")
+        self.assertEqual(calls[0]["ExpressionAttributeNames"]["#d"], "dev:delivered:desktop")
+
+    def test_reminder_only_for_apps_with_the_form_and_valid_email(self):
+        calls.clear(); sent.clear()
+        self.assertEqual(self.ask({"email": "a@example.com", "app": "nope", "remind": "1"})["statusCode"], 400)
+        self.assertEqual(self.ask({"email": "not-an-email", "app": "backer", "remind": "1"})["statusCode"], 400)
+        self.assertEqual(sent, [])
+
+    def test_page_link_keeps_only_short_tags_on_our_site(self):
+        link = downloads.page_link("backer", {"ch": "https://evil.example/x", "t": "", "v": None})
+        self.assertTrue(link.startswith("https://turtlebox.studio/backer/?utm_source=https-evil.example-x&utm_medium=reminder"))
+        self.assertTrue(link.endswith("#download"))
+
+    def test_clicks_record_phone_or_computer(self):
+        q = {"app": "backer", "os": "mac", "src": "ad", "to": "https://dl.turtlebox.studio/backer/x.dmg"}
+        calls.clear()
+        downloads.counted_redirect({"headers": PHONE, "queryStringParameters": q})
+        self.assertEqual(calls[0]["ExpressionAttributeNames"]["#d"], "dev:clicked:mobile")
+        calls.clear()
+        downloads.counted_redirect({"headers": BROWSER, "queryStringParameters": q})
+        self.assertEqual(calls[0]["ExpressionAttributeNames"]["#d"], "dev:clicked:desktop")
 
 
 if __name__ == "__main__":

@@ -148,7 +148,7 @@ test('Reddit spend joins Reddit downloads and sales on the Experiments table', a
   }, catalog);
   const find = (t, v) => snap.attribution.find((r) => r.channel === 'reddit' && r.test === t && r.variant === v && r.date === '2026-12-14');
   assert.deepEqual(find('B3', 'nas-safety'), { app: 'backer', date: '2026-12-14', channel: 'reddit', test: 'B3', variant: 'nas-safety',
-    impressions: 1000, clicks: 9, cost_cents: 421, visits: 0, downloads: 3, checkouts: 0, paid: 0, net_cents: 0 });
+    impressions: 1000, clicks: 9, cost_cents: 421, visits: 0, visits_mobile: 0, visits_engaged: 0, downloads: 3, links: 0, checkouts: 0, paid: 0, net_cents: 0 });
   // utm_content={{AD_ID}} on the link: the download carries the ad id and still lands on that ad's row.
   assert.equal(find('B3', 'nas-ownership').downloads, 1);
   assert.equal(find('B17', 'buy-now').paid, 1);

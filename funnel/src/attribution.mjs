@@ -7,7 +7,7 @@
 // Every row is a daily total. Nothing links a click, a download and a purchase to one person: each stage is
 // counted on its own and only the tags they share (the link's utm_* values) line them up.
 
-export const ATTR_FIELDS = ['impressions', 'clicks', 'cost_cents', 'visits', 'downloads', 'checkouts', 'paid', 'net_cents'];
+export const ATTR_FIELDS = ['impressions', 'clicks', 'cost_cents', 'visits', 'visits_mobile', 'visits_engaged', 'downloads', 'links', 'checkouts', 'paid', 'net_cents'];
 
 // Same rule as tbAttr() in turtlebox/dlcount.py and attr_tag() in lambda/downloads.py.
 export const tag = (s) => String(s ?? '').trim().toLowerCase().replace(/[^a-z0-9._-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40);
@@ -86,13 +86,14 @@ export function addAdPerf(table, items, days) {
   return n;
 }
 
-// Download counter items: { pk: "dl#backer#2026-12-14", "x:google|123|456": 2, ... }.
+// Download counter items: { pk: "dl#backer#2026-12-14", "x:google|123|456": 2, "e:reddit|b3|nas-safety": 1, ... }.
+// x: = Download clicks, e: = "email me a link for my computer" requests from phones (links).
 export function addDownloadTags(table, items) {
   for (const it of items) {
     const [, app, d] = String(it.pk).split('#');
     for (const [k, v] of Object.entries(it)) {
-      const m = /^x:([^|]*)\|([^|]*)\|(.*)$/.exec(k);
-      if (m) table.add(app, d, { channel: m[1], test: m[2], variant: m[3] }, 'downloads', v);
+      const m = /^([xe]):([^|]*)\|([^|]*)\|(.*)$/.exec(k);
+      if (m) table.add(app, d, { channel: m[2], test: m[3], variant: m[4] }, m[1] === 'x' ? 'downloads' : 'links', v);
     }
   }
 }
@@ -114,10 +115,13 @@ export function addCheckoutTags(table, txns, appOf, day, netOf) {
   }
 }
 
-// GA4 visit rows: { app, date, source, campaign, content, sessions }.
+// GA4 visit rows: { app, date, source, campaign, content, sessions, mobile, engaged }.
 export function addVisitTags(table, rows) {
   for (const r of rows) {
     const none = (s) => (s === '(not set)' || s === '(none)' || s === '(direct)' || s === '(organic)' || s === '(referral)' ? '' : s);
-    table.add(r.app, r.date, { channel: none(r.source) || 'direct', test: none(r.campaign), variant: none(r.content) }, 'visits', r.sessions);
+    const raw = { channel: none(r.source) || 'direct', test: none(r.campaign), variant: none(r.content) };
+    table.add(r.app, r.date, raw, 'visits', r.sessions);
+    table.add(r.app, r.date, raw, 'visits_mobile', r.mobile);
+    table.add(r.app, r.date, raw, 'visits_engaged', r.engaged);
   }
 }
