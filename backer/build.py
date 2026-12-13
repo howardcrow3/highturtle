@@ -139,7 +139,7 @@ INDEX = '''
       <img class="app-icon app-icon-lg" src="/assets/icons/backer.svg" width="88" height="88" alt="">
       <h2 class="app-title">Backer</h2>
       <p class="app-headline">Your backup says it worked. Did it?</p>
-      <p class="lede">Backups fail quietly, and you find out the day you need the file. Backer copies your photos, videos and other folders from a Mac or PC to a Synology or other NAS you own, shows you after every run what it copied and what it skipped, and alerts you when a backup fails. <strong>It never deletes anything on the NAS without asking.</strong> No cloud, no subscription.</p>
+      <p class="lede">Backups fail quietly, and you find out the day you need the file. Backer copies your photos, videos and other folders from a Mac or PC to a Synology or other NAS you own, shows you after every run what it copied and what it skipped, and alerts you when a backup fails or stalls. Every file is checked as it's copied and again every week. <strong>It never deletes anything on the NAS without asking.</strong> No cloud, no subscription.</p>
       <div class="app-row-meta"><p class="status status-live">Available now</p><p class="app-kind">Photo and video backup &middot; a Turtlebox app</p></div>
 
       <div class="buy">

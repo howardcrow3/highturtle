@@ -12,7 +12,7 @@ requirements, legal links) follows below the scenes, unchanged.
 Styles are in assets/motion.css and the scroll script in assets/motion.js. Screenshots are in assets/motion/, cut from
 the full app screenshots in assets/screens/ (sample data with made-up names).
 """
-import html
+import hashlib, html, os
 from brandmarks import CLAUDE, OPENAI
 from moments import MOMENTS
 
@@ -32,7 +32,8 @@ SIZES = {'assistants': (1600, 370), 'by-folder': (1600, 249), 'ceevee-ask-change
          'golden-roth': (1058, 380), 'golden-safe-spend': (1058, 180), 'golden-sankey': (1058, 425), 'golden-schedule-c': (1041, 383), 'golden-ss': (1058, 460),
          'golden-transactions': (1060, 360), 'golden-whatif-ask': (1055, 90), 'golden-whatif-result': (1055, 304), 'integrity': (1600, 358), 'job-actions': (1600, 74),
          'jobs-table': (1600, 342), 'last-backup': (1600, 182), 'nas-dialog': (1192, 820), 'needs-attention': (1600, 336), 'run-stats': (1600, 487),
-         'nas-down': (1600, 539), 'skipped-why': (1600, 651), 'failed-nights': (1600, 705)}
+         'nas-down': (1600, 539), 'skipped-why': (1600, 651), 'failed-nights': (1600, 705),
+         'health-problems': (1600, 479), 'health-ok': (1600, 514), 'stalled': (1600, 410), 'icloud': (1600, 267)}
 
 
 def ar(name):
@@ -40,9 +41,19 @@ def ar(name):
     return w / h
 
 
+def url(name):
+    """URL of a cut screenshot with a short hash of its contents, so a replaced image is fetched again instead of served
+    from a browser or CDN cache."""
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets", "motion", name + ".webp")
+    try:
+        return f"/assets/motion/{name}.webp?v={hashlib.sha256(open(path, 'rb').read()).hexdigest()[:8]}"
+    except OSError:
+        return f"/assets/motion/{name}.webp"
+
+
 def img(name, alt, lazy=True):
     w, h = SIZES[name]
-    return f'<img src="/assets/motion/{name}.webp" width="{w}" height="{h}" alt="{e(alt)}"{" loading=lazy decoding=async" if lazy else ""}>'
+    return f'<img src="{url(name)}" width="{w}" height="{h}" alt="{e(alt)}"{" loading=lazy decoding=async" if lazy else ""}>'
 
 
 # ---------- icons: a tile, a static part, a moving glyph (#g-<app>) and the gold dot ----------
@@ -202,23 +213,28 @@ PAGES = {
         "float": ("nas-down", "A run that failed: Backup didn't run, your NAS wasn't reachable."),
         "hero_price": "<sup>$</sup>4.99",
         "works_with": "Backer works with Claude, OpenAI and any of your agents.",
-        "intro": "Backups fail quietly. The NAS falls asleep, macOS blocks a folder, a video is too big, and you find out the day you need the file. Backer shows you after every run exactly what it copied, what it skipped and why, and alerts you when a backup fails. Your photos and videos go to a NAS you own as plain files, each one checked. No cloud, no subscription.",
+        "intro": "Backups fail quietly. The NAS falls asleep, macOS blocks a folder, a video is too big, and you find out the day you need the file. Backer shows you after every run exactly what it copied, what it skipped and why, and alerts you when a backup fails. Your photos and videos go to a NAS you own as plain files, each one checked as it's copied and again every week. No cloud, no subscription.",
         "chapters": [
             {"eyebrow": "It speaks up", "word": "heads up",
              "benefits": [("When a backup fails, you hear about it", "The NAS is asleep, unplugged or off the network? Backer tries 3 more times over 15 minutes, then sends a notification that says why. A failed night never passes for a good one."),
+                          ("Stuck halfway? Stopped and reported", "If a backup makes no progress for 15 minutes, Backer stops it, tells you which file it was on, and tries again at the next scheduled time."),
                           ("Never quietly falls behind", "New jobs alert you after 3 days without a successful backup. Every failed night stays in the last 15 runs, in red.")],
              "a": ("nas-down", "Backup didn't run: your NAS wasn't reachable. Can't reach your NAS, with a Test NAS button."),
-             "b": ("failed-nights", "Run history with two failed nights marked NAS not reachable, then a run with 23 skipped.")},
+             "b": ("stalled", "Backup stalled, so Backer stopped it: no progress for 15 minutes while copying one video.")},
             {"eyebrow": "Nothing skipped in silence", "word": "and why",
              "benefits": [("Every skipped file, and why", "After each run Backer lists every file and folder it couldn't copy, grouped by cause: a folder macOS won't open, a video over the size limit, a file it can't read. Each one comes with the fix."),
-                          ("Clear run summaries", "See what was copied and what wasn't, for each folder. Search the file log or export it as a CSV file.")],
+                          ("Your full-size photos, not just the previews", "With iCloud Photos set to Optimize Mac Storage, the Mac keeps smaller copies and the originals stay in iCloud. Backer counts the originals that aren't on your Mac, warns you, and names the setting that fixes it.")],
              "a": ("skipped-why", "Needs attention: a folder macOS won't open, 19 files larger than the size limit, 3 files with permission denied."),
-             "b": ("by-folder", "By folder: scanned, copied, size, issues and time for each folder.")},
-            {"eyebrow": "Every copy checked", "word": "checked",
+             "b": ("icloud", "Needs attention: 21,406 originals are only in iCloud and weren't backed up, with how to fix it.")},
+            {"eyebrow": "Every copy checked twice", "word": "checked",
              "benefits": [("Checked as it copies", "Each file is written to a temporary name, checked against your original, and only then given its real name. A half-copied file never counts as backed up."),
-                          ("Plain files, each with its own checksum", "Your backup is ordinary folders on your NAS, not one big archive that a single damaged block can ruin. Open them in Finder or File Explorer, with or without Backer."),
-                          ("Catches damage the NAS doesn't report", "Weekly, monthly or whenever you ask, Backer reads every copy back from the NAS and compares it with the checksum it saved. It only reads.")],
-             "a": ("integrity", "Backup integrity: all intact, 148,196 files read back and matched.")},
+                          ("Checked again every week", "Every week, by default, Backer reads every copy back from your NAS and compares it with the checksum it saved. If a disk starts to rot, you hear about it.")],
+             "a": ("health-problems", "Backup health: 3 copies on your NAS have a problem, found in Video projects."),
+             "b": ("integrity", "Backup integrity: all intact, 148,196 files read back and matched.")},
+            {"eyebrow": "Restores that work", "word": "tested",
+             "benefits": [("A restore test every month", "Every month Backer restores a random sample of up to 50 files into a temporary folder and checks each one, so you know a restore works before you need it."),
+                          ("A weekly report", "Every Sunday, one line: whether every job is protected, how many files are backed up, when they were last checked, and anything skipped.")],
+             "a": ("health-ok", "Weekly report: all 3 jobs protected. Backup health: all 3 backups intact, restore test passed.")},
             {"eyebrow": "Nothing lost", "word": "still there",
              "benefits": [("Never deletes without asking", "When you delete something on your computer, it stays on the NAS and appears under Deleted files. Nothing is removed until you pick it and confirm.")],
              "a": ("deleted-banner", "Notice: 3 files were deleted from your Mac. They are still on the NAS. Review.")},
@@ -241,8 +257,8 @@ PAGES = {
              "benefits": [("AI assistants, only if you allow them", "Let an assistant such as Claude check on jobs or set one up for you. Nothing connects until you approve it, and it can never delete files from the NAS.")],
              "a": ("assistants", "AI assistants: Claude approved, Notes Helper waiting for approval.")},
         ],
-        "collage": {"head": "Quiet when it works. Loud when it doesn't.", "center": ("full-jobs", "The whole Backer window: the Jobs screen with five backup jobs and a notice about deleted files."),
-                    "corners": ["skipped-why", "integrity", "failed-nights", "nas-down"],
+        "collage": {"head": "Quiet when it works. Loud when it doesn't.", "center": ("full-jobs", "The whole Backer window: the Jobs screen with the weekly report, Backup health showing all 5 backups intact, and five backup jobs."),
+                    "corners": ["skipped-why", "health-ok", "failed-nights", "nas-down"],
                     "line": "Lives in the menu bar or system tray · <b>Free for 14 days, then $4.99 once</b> · Two computers, Mac or Windows"},
         "finale": "One-time purchase. One license key covers every 1.x version on two computers. Try every feature free for 14 days.",
     },
@@ -348,7 +364,7 @@ PAGES = {
         "intro": "Small, calm apps that run on your own computer: backups to a NAS you own, a job search that stays private, and a household plan that shows when you can retire. Each one is a one-time purchase.",
         "chapters": [
             {"eyebrow": "Backer", "icon": "backer", "word": "backer",
-             "benefits": [("Backups that tell you when they fail.", "Backer copies your photos and videos to a NAS you own, lists anything it skipped, checks every copy and never deletes anything without asking.")],
+             "benefits": [("Backups that tell you when they fail.", "Backer copies your photos and videos to a NAS you own, lists anything it skipped, checks every copy twice and never deletes anything without asking.")],
              "price": ("$4.99", "once · Mac and Windows"), "link": ("See Backer", "/backer/"), "try": "/backer/#download",
              "a": ("full-jobs", "The Backer window with five backup jobs."), "b": ("run-stats", "A Backer run summary.")},
             {"eyebrow": "CeeVee", "icon": "ceevee", "word": "ceevee",

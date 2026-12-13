@@ -11,7 +11,7 @@ def e(s):
 
 
 SIZES = {  # width, height of each file, so the browser can reserve space before the image loads
-    "backer-jobs": (1200, 760), "backer-run": (1200, 760), "backer-job": (1200, 760), "backer-nas": (1200, 760),
+    "backer-health": (1200, 760), "backer-jobs": (1200, 760), "backer-run": (1200, 760), "backer-job": (1200, 760), "backer-nas": (1200, 760),
     "backer-assistants": (1200, 760),
 }
 for _k in ["ceevee-chat", "ceevee-jobs", "ceevee-tailor", "ceevee-jobtypes", "ceevee-documents", "ceevee-inbox", "ceevee-applications", "ceevee-network", "ceevee-dark",
@@ -21,6 +21,8 @@ for _k in ["ceevee-chat", "ceevee-jobs", "ceevee-tailor", "ceevee-jobtypes", "ce
 
 SCREENS = {
     "backer": [
+        ("backer-health", "Backer's Jobs screen with the weekly report, all 5 jobs protected, and the Backup health panel: all 5 backups intact and the last restore test passed.",
+         "Backup health on the Jobs screen: every copy read back and checked, a restore test passed, and a weekly report."),
         ("backer-jobs", "Backer's Jobs screen listing five backup jobs with their status, schedule and next run, and a notice that three deleted files are waiting for review.",
          "Every backup job on one screen: what it copies, when it runs next, and whether it needs you."),
         ("backer-run", "A Backer run summary with counts of copied, unchanged, skipped, excluded and unreadable files, the items that need attention and per-folder numbers.",
@@ -169,13 +171,17 @@ def feature_groups(groups, indent="      "):
 BACKER_FEATURES = [
     ("Speaks up when something's wrong", [
         ("Tells you when a backup fails", "If the NAS can't be reached, Backer tries 3 more times over 15 minutes, then sends a notification that says why."),
+        ("Stops stalled backups", "If a backup makes no progress for 15 minutes, Backer stops it, says which file it was on, notifies you and tries again at the next scheduled time."),
         ("Never quietly falls behind", "New jobs alert you after 3 days without a successful backup. Every failed night stays in the run history."),
+        ("A weekly report", "Every Sunday: whether every job is protected, how many files are backed up, when they were last checked, and anything skipped."),
         ("Every skipped file, and why", "Each run lists every file and folder it couldn't copy, grouped by cause, with the fix. Search the file log or export it as a CSV file."),
+        ("Full-size photos, not just previews", "If iCloud Photos keeps your originals only in iCloud, Backer counts them, warns you and tells you how to download them so they get backed up."),
     ]),
     ("Keeping copies safe", [
         ("Checked as it copies", "Each file is written to a temporary name, checked against your original, and only then given its real name, so a half-copied file never counts as backed up."),
         ("Plain files", "Your backup is ordinary folders on your NAS, each file with its own checksum, not one archive that a single damaged block can ruin."),
-        ("Catches damage the NAS doesn't report", "Weekly, monthly or whenever you ask, Backer reads every copy back from the NAS and compares it with the checksum saved at backup time. It only reads, so nothing on the NAS changes."),
+        ("Checked again every week", "Every week by default, or monthly or whenever you ask, Backer reads every copy back from the NAS and compares it with the checksum saved at backup time, to catch damage the NAS didn't report. It only reads, so nothing on the NAS changes."),
+        ("A restore test every month", "Backer restores a random sample of up to 50 files into a temporary folder and checks each one, so you know a restore works before you need it."),
         ("Never deletes without asking", "When you delete something on your computer, it stays on the NAS and appears under Deleted files. Nothing is removed until you pick it and confirm."),
         ("The right place every time", "Backer marks the backup folder on the NAS, so it won't write into the wrong place if a share isn't connected."),
     ]),
