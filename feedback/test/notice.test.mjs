@@ -144,3 +144,14 @@ test('weekKey is the Monday of the UTC week', () => {
   assert.equal(weekKey(Date.UTC(2026, 11, 21)), '2026-12-21');
   assert.match(readyEmail('Golden', 'https://x/stop').text, /https:\/\/x\/stop/);
 });
+
+test('the app may name its own local week, but only a Monday within a week of now', async () => {
+  const s = setup();
+  await s.call({ app: 'golden', email: EMAIL, action: 'subscribe' });
+  await s.link('/v1/notice/confirm', s.tokenIn(s.sent[0]));
+  assert.equal(status(await s.call({ app: 'golden', email: EMAIL, action: 'send', week: '2026-12-14' })), 'sent');
+  assert.equal(status(await s.call({ app: 'golden', email: EMAIL, action: 'send', week: '2026-12-14' })), 'already');
+  // Far-off or non-Monday weeks fall back to the server's own week, which is already used.
+  assert.equal(status(await s.call({ app: 'golden', email: EMAIL, action: 'send', week: '2027-03-01' })), 'already');
+  assert.equal(status(await s.call({ app: 'golden', email: EMAIL, action: 'send', week: '2026-12-15' }, { k: installKey(5) })), 'already');
+});
