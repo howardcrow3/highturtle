@@ -4,6 +4,20 @@
  "footnote": "Golden is educational and is not financial, tax or legal advice.",
  "versions": [
   {
+   "version": "0.2.1", "date": "2026-12-13",
+   "summary": "A category editor, changes you can approve from Ask, and a Monday recap.",
+   "groups": [
+    {"h": "New", "items": [
+     "Category editor (Transactions, Categories): add, rename, merge, hide and group categories. A rename or merge follows the category into your budgets, rules and Schedule C lines.",
+     "Ask can now suggest changes: ask Golden to tidy up your categories and budgets and it offers one batch of rules, splits, categories and budgets. Tick the ones you want and approve them.",
+     "Monday recap on Overview: last week's spending, how your budgets are pacing, bills due soon and savings Golden found on this computer. You can also get an email on Mondays saying the recap is ready. The email never includes figures."
+    ]},
+    {"h": "Improved", "items": [
+     "Update checks are more reliable: if a check fails, for example while you're offline, Golden tries again after 15 minutes, and it checks soon after your computer wakes from sleep."
+    ]}
+   ]
+  },
+  {
    "version": "0.2.0", "date": "2026-12-09",
    "summary": "Automatic updates, scheduled backups, smart rules and a much more guided retirement plan.",
    "note": "Coming from 0.1.0? Install this version by hand once. From then on Golden updates itself: it checks in the background and installs only when you press Install.",
