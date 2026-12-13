@@ -4,6 +4,24 @@
  "footnote": "Golden is educational and is not financial, tax or legal advice.",
  "versions": [
   {
+   "version": "0.3.0", "date": "2026-12-13",
+   "summary": "History on every transaction, look-alike merchants, saved views, account groups and stock option grants.",
+   "groups": [
+    {"h": "New", "items": [
+     "History on each transaction: when it came in, every later change and who made it (you, a rule, bank sync, Ask or an assistant). Undo puts back the newest change.",
+     "Look-alike merchants: names that are the same shop, such as AMZN and Amazon, are grouped so you can merge them into one name. Future imports follow.",
+     "Saved views on Transactions: save a search, filters and dates under a name. A search word starting with a minus sign leaves lines out, for example coffee -starbucks.",
+     "Goals linked to accounts: fill a goal from an account's whole balance or a set amount, with each dollar counted toward one goal only.",
+     "Savings rate on Cash flow: how much of your income you kept in each period and over the whole range.",
+     "Account groups (Kids, Rental, Emergency and so on) with subtotals on the balance sheet.",
+     "Yearly returns beside the S&P 500 in Retirement, Investments.",
+     "Save the plan report and month close straight to PDF.",
+     "Receipts folder: pick a folder and Golden files new receipts from it every few minutes.",
+     "Stock option grants (ISO and NSO): vesting, exercisable shares and their spread, how much ISO spread you could exercise this year without AMT, and an option to add future vests to your plan."
+    ]}
+   ]
+  },
+  {
    "version": "0.2.1", "date": "2026-12-13",
    "summary": "A category editor, changes you can approve from Ask, and a Monday recap.",
    "groups": [
