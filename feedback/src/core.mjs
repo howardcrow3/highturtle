@@ -1,7 +1,7 @@
 // Feedback intake: validation, access control and rate limiting. No AWS imports here, so the logic
 // can be tested with in-memory stand-ins (see test/feedback.test.mjs). handler.mjs wires in DynamoDB.
 
-import { createHash, createPublicKey, verify, randomUUID } from 'node:crypto';
+import { createHash, createHmac, createPublicKey, verify, randomUUID, randomBytes, timingSafeEqual } from 'node:crypto';
 import { validateUsage, usageCounters, USAGE_LIMITS } from './usage.mjs';
 
 export const APPS = ['backer', 'ceevee', 'golden', 'highturtle-site', 'turtlebox-site'];
@@ -107,6 +107,33 @@ export function makeTurnstile(secret, fetchFn = globalThis.fetch) {
   };
 }
 
+// Proof of work for website forms (our own, no third party; same shape as the open ALTCHA format). The server hands
+// out a challenge: SHA-256(salt + n) for a secret random n below maxnumber, signed with our key. The page finds n by
+// trying numbers (about a second of work in a browser) and sends it back with the submission. The server checks the
+// signature, the hash and the expiry, and accepts each challenge once. A script can still solve it, but every
+// submission then costs it real CPU time, on top of the per-IP and daily limits.
+export const POW = { maxNumber: 60000, ttlSec: 30 * 60 };
+const sha256 = (t) => createHash('sha256').update(t).digest('hex');
+const hmac = (key, t) => createHmac('sha256', key).update(t).digest('hex');
+export function makeChallenge(key, nowMs, rand = () => randomBytes(12).toString('hex'), pick = (max) => Math.floor(Math.random() * max)) {
+  const salt = `${rand()}?expires=${Math.floor(nowMs / 1000) + POW.ttlSec}`;
+  const challenge = sha256(`${salt}${pick(POW.maxNumber)}`);
+  return { algorithm: 'SHA-256', challenge, maxnumber: POW.maxNumber, salt, signature: hmac(key, challenge) };
+}
+// Returns the challenge (for the single-use claim) when the solution is good, else null.
+export function checkSolution(key, sol, nowMs) {
+  if (!sol || typeof sol !== 'object') return null;
+  const { challenge, salt, number, signature } = sol;
+  if (typeof challenge !== 'string' || !/^[0-9a-f]{64}$/.test(challenge)) return null;
+  if (typeof signature !== 'string' || !/^[0-9a-f]{64}$/.test(signature)) return null;
+  if (typeof salt !== 'string' || salt.length > 100 || !Number.isInteger(number) || number < 0 || number > POW.maxNumber) return null;
+  const expires = Number((salt.match(/[?&]expires=(\d+)$/) || [])[1]);
+  if (!expires || expires < nowMs / 1000) return null;
+  if (!timingSafeEqual(Buffer.from(hmac(key, challenge), 'hex'), Buffer.from(signature, 'hex'))) return null;
+  if (sha256(`${salt}${number}`) !== challenge) return null;
+  return challenge;
+}
+
 // Returns { ok: true, item } or { ok: false, error }.
 export function validate(input) {
   if (!input || typeof input !== 'object' || Array.isArray(input)) return { ok: false, error: 'body must be a JSON object' };
@@ -151,7 +178,8 @@ export function validate(input) {
 // deps: { store: { put(item), hit(key, ttlSec) -> count, claim(key, ttlSec) -> bool, get(key) -> bool (row exists) },
 //                  addCounters(pk, { name: amount }) (usage only) },
 //         now: () => ms, newId: () => string, origins: string[],
-//         verifyHuman: (token, ip) -> { success, hostname }  (optional; when set, website submissions need a Turnstile token) }
+//         verifyHuman: (token, ip) -> { success, hostname }  (optional; when set, website submissions need a Turnstile token),
+//         powKey: string (optional; when set, website submissions need a solved proof-of-work challenge, see makeChallenge) }
 export function makeApp(deps) {
   const now = deps.now || (() => Date.now());
   const newId = deps.newId || (() => randomUUID());
@@ -189,6 +217,10 @@ export function makeApp(deps) {
     }
 
     if (method === 'GET' && path.endsWith('/health')) return json(200, { ok: true });
+    if (method === 'GET' && path.endsWith('/v1/challenge')) {
+      if (!deps.powKey) return json(404, { error: 'not found' });
+      return json(200, makeChallenge(deps.powKey, now()));
+    }
     if (method === 'POST' && path.endsWith('/v1/usage')) return usage(event);
     if (method !== 'POST' || !path.endsWith('/v1/feedback')) return json(404, { error: 'not found' });
 
@@ -248,6 +280,13 @@ export function makeApp(deps) {
       if (!check.success || (check.hostname && check.hostname !== pageHost)) {
         return json(403, { error: 'human check failed, reload the page and try again' });
       }
+    }
+
+    // ---- Website: a solved proof-of-work challenge, each usable once ----
+    if (source === 'web' && deps.powKey) {
+      const solved = checkSolution(deps.powKey, input.pow, now());
+      if (!solved) return json(403, { error: 'human check failed, reload the page and try again' });
+      if (!(await deps.store.claim(`pow#${solved}`, POW.ttlSec + 60))) return json(403, { error: 'human check failed, reload the page and try again' });
     }
 
     // ---- Per-IP rate limit (hashed IP, hourly bucket, expires on its own); stricter for websites ----

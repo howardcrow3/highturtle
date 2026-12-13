@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { sign as edSign, createPrivateKey, createPublicKey } from 'node:crypto';
-import { makeApp, makeTurnstile, validate, verifyInstall, countLinks } from '../src/core.mjs';
+import { createHash } from 'node:crypto';
+import { makeApp, makeTurnstile, validate, verifyInstall, countLinks, makeChallenge, checkSolution, POW } from '../src/core.mjs';
 
 const NOW = Date.UTC(2026, 10, 26, 12, 0, 0);
 
@@ -372,4 +373,54 @@ test('link-heavy website messages are stored as spam; apps and normal messages s
   await app(signed('ceevee', { app: 'ceevee', message: 'https://a.x https://b.x https://c.x' }));
   assert.deepEqual(items.map((i) => i.status), ['spam', 'new', 'new']);
   assert.equal(countLinks('one http://x.y', 'www.z.com and HTTPS://q'), 3);
+});
+
+// ---- Proof of work for website forms (2026-12-13) ----
+
+const solve = (c) => {
+  for (let n = 0; n <= c.maxnumber; n++) {
+    if (createHash('sha256').update(`${c.salt}${n}`).digest('hex') === c.challenge) return { challenge: c.challenge, salt: c.salt, number: n, signature: c.signature };
+  }
+  throw new Error('unsolvable');
+};
+const getChallenge = async (app) => {
+  const res = await app({ rawPath: '/v1/challenge', requestContext: { http: { method: 'GET', sourceIp: '1.2.3.4' } }, headers: { origin: 'https://backer.live' } });
+  assert.equal(res.statusCode, 200);
+  assert.equal(res.headers['access-control-allow-origin'], 'https://backer.live');
+  return JSON.parse(res.body);
+};
+
+test('with a proof-of-work key, a website submission needs a solved, unexpired, unused challenge', async () => {
+  let t = NOW;
+  const { app, items } = setup({ powKey: 'k'.repeat(64), now: () => t });
+  const c = await getChallenge(app);
+  assert.equal(c.algorithm, 'SHA-256');
+  assert.equal(c.maxnumber, POW.maxNumber);
+  assert.equal((await app(webPost({ app: 'backer', message: 'no pow' }))).statusCode, 403);
+  const pow = solve(c);
+  assert.equal((await app(webPost({ app: 'backer', message: 'wrong number', pow: { ...pow, number: (pow.number + 1) % POW.maxNumber } }))).statusCode, 403);
+  assert.equal((await app(webPost({ app: 'backer', message: 'forged', pow: { ...pow, signature: 'a'.repeat(64) } }))).statusCode, 403);
+  assert.equal((await app(webPost({ app: 'backer', message: 'real person', pow }))).statusCode, 201);
+  assert.equal(items[0].pow, undefined); // never stored
+  assert.equal((await app(webPost({ app: 'backer', message: 'replay', pow }, '2.2.2.2'))).statusCode, 403);
+  const late = solve(await getChallenge(app));
+  t = NOW + (POW.ttlSec + 1) * 1000;
+  assert.equal((await app(webPost({ app: 'backer', message: 'too late', pow: late }, '3.3.3.3'))).statusCode, 403);
+  assert.equal(items.length, 1);
+});
+
+test('proof of work never applies to signed apps; without a key the challenge route is off', async () => {
+  const { app } = setup({ powKey: 'k'.repeat(64) });
+  assert.equal((await app(signed('golden', { app: 'golden', rating: 5 }))).statusCode, 201);
+  const { app: off } = setup();
+  assert.equal((await off({ rawPath: '/v1/challenge', requestContext: { http: { method: 'GET' } }, headers: {} })).statusCode, 404);
+});
+
+test('checkSolution rejects a challenge signed with another key, and malformed input', () => {
+  const c = makeChallenge('a'.repeat(64), NOW);
+  const sol = solve(c);
+  assert.equal(checkSolution('a'.repeat(64), sol, NOW), c.challenge);
+  assert.equal(checkSolution('b'.repeat(64), sol, NOW), null);
+  assert.equal(checkSolution('a'.repeat(64), { ...sol, number: '5' }, NOW), null);
+  assert.equal(checkSolution('a'.repeat(64), null, NOW), null);
 });
