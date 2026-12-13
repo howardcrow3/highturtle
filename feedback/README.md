@@ -138,6 +138,20 @@ To turn it off, delete the secret and re-run the deploy.
 
 Website forms add a visually hidden `<input name="hp" tabindex="-1" autocomplete="off">` and send its value as `hp`.
 
+## Monday email notices (2026-12-13)
+
+Golden's weekly recap is worked out on the person's computer. If they turn on "Email me on Mondays", the app asks this
+service to send a plain "your weekly recap is ready" email. The email never carries a figure or any app data
+(`src/notice.mjs`, table `highturtle-notices`, sent with SES from account@turtlebox.studio, config set `highturtle`).
+
+- `POST /v1/notice`, signed with the install key like feedback: `{"app":"golden","email":"...","action":"subscribe"|"send"|"stop"}`.
+  Answers `{"status": "pending" | "confirmed" | "unconfirmed" | "sent" | "already" | "stopped"}`.
+- Double opt-in: `subscribe` sends one confirmation email (at most one per address per day); `send` only reaches confirmed
+  addresses, at most once per address per week. Unconfirmed rows expire after 7 days.
+- Every notice has a stop link (`GET /v1/notice/stop?t=`) and List-Unsubscribe one-click headers (`POST` to the same path).
+- Limits: 3 subscribes and 3 sends per install per day, the signed-request per-IP limit, 2000 emails a day overall.
+- The app never calls this in Private mode.
+
 ## Reading feedback
 
 AWS console > DynamoDB > Tables > `highturtle-feedback` > Explore items (query index `app-createdAt` for one app).

@@ -100,5 +100,8 @@ jobs:
           challenge=$(curl -s -o /dev/null -w '%{http_code}' "$url/challenge")
           nopow=$(curl -s -o /dev/null -w '%{http_code}' -X POST -H 'origin: https://turtlebox.studio' -d '{"app":"turtlebox-site","rating":5}' "$url/feedback")
           usage=$(curl -s -o /dev/null -w '%{http_code}' -X POST -H 'content-type: application/json' -d '{"app":"backer","version":"x"}' "$url/usage")
+          noticesig=$(curl -s -o /dev/null -w '%{http_code}' -X POST -H 'x-ht-app: golden' -H 'x-ht-install: 00' -H "x-ht-timestamp: $(date +%s)" -H 'x-ht-signature: 00' -d '{"app":"golden","email":"a@b.co","action":"send"}' "$url/notice")
+          stop=$(curl -s -o /dev/null -w '%{http_code}' "$url/notice/stop?t=ffffffffffffffff")
+          echo "::notice title=feedback smoke::notice-bad-signature=$noticesig (401) notice-stop-unknown=$stop (200)"
           echo "::notice title=feedback smoke::health=$h (200) no-origin=$noorigin (403) bad-signature=$badsig (401) honeypot=$honeypot (201, not stored) usage-invalid=$usage (400, not stored) challenge=$challenge (200) web-without-pow=$nopow (403)"
-          [ "$h" = 200 ] && [ "$noorigin" = 403 ] && [ "$badsig" = 401 ] && [ "$honeypot" = 201 ] && [ "$challenge" = 200 ] && [ "$nopow" = 403 ]
+          [ "$h" = 200 ] && [ "$noorigin" = 403 ] && [ "$badsig" = 401 ] && [ "$honeypot" = 201 ] && [ "$challenge" = 200 ] && [ "$nopow" = 403 ] && [ "$noticesig" = 401 ] && [ "$stop" = 200 ]

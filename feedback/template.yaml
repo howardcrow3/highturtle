@@ -79,6 +79,22 @@ Resources:
       KeySchema:
         - { AttributeName: pk, KeyType: HASH }
 
+  # Monday email notices (src/notice.mjs): one row per opted-in address plus its confirm/stop tokens.
+  # Unconfirmed rows expire after a week (TTL). Holds the address only, never any app data.
+  NoticesTable:
+    Type: AWS::DynamoDB::Table
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      TableName: highturtle-notices
+      BillingMode: PAY_PER_REQUEST
+      PointInTimeRecoverySpecification: { PointInTimeRecoveryEnabled: true }
+      AttributeDefinitions:
+        - { AttributeName: pk, AttributeType: S }
+      KeySchema:
+        - { AttributeName: pk, KeyType: HASH }
+      TimeToLiveSpecification: { AttributeName: expiresAt, Enabled: true }
+
   FunctionLogs:
     Type: AWS::Logs::LogGroup
     Properties:
@@ -101,6 +117,10 @@ Resources:
           FEEDBACK_TABLE: !Ref FeedbackTable
           LIMITS_TABLE: !Ref LimitsTable
           USAGE_TABLE: !Ref UsageTable
+          NOTICES_TABLE: !Ref NoticesTable
+          NOTICE_FROM: 'Turtlebox <account@turtlebox.studio>'
+          SES_CONFIG_SET: highturtle
+          DOMAIN_NAME: !Ref DomainName
           BLOCKED_INSTALLS: ''
           ALLOWED_ORIGINS: !Join [',', !Ref AllowedOrigins]
           TURNSTILE_SECRET: !Ref TurnstileSecret
@@ -116,6 +136,14 @@ Resources:
             - Effect: Allow
               Action: dynamodb:UpdateItem
               Resource: !GetAtt UsageTable.Arn
+            - Effect: Allow
+              Action: [dynamodb:PutItem, dynamodb:GetItem, dynamodb:DeleteItem]
+              Resource: !GetAtt NoticesTable.Arn
+            - Effect: Allow
+              Action: ses:SendEmail
+              Resource:
+                - !Sub arn:aws:ses:${AWS::Region}:${AWS::AccountId}:identity/turtlebox.studio
+                - !Sub arn:aws:ses:${AWS::Region}:${AWS::AccountId}:configuration-set/highturtle
       Events:
         Submit:
           Type: HttpApi
@@ -126,6 +154,18 @@ Resources:
         Challenge:  # proof-of-work challenge for the website forms (core.mjs makeChallenge)
           Type: HttpApi
           Properties: { ApiId: !Ref Api, Method: GET, Path: /v1/challenge }
+        Notice:  # signed request from an app: subscribe, send or stop (src/notice.mjs)
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Method: POST, Path: /v1/notice }
+        NoticeConfirm:
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Method: GET, Path: /v1/notice/confirm }
+        NoticeStop:
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Method: GET, Path: /v1/notice/stop }
+        NoticeStopOneClick:  # mail apps' one-click unsubscribe (RFC 8058)
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Method: POST, Path: /v1/notice/stop }
         Health:
           Type: HttpApi
           Properties: { ApiId: !Ref Api, Method: GET, Path: /v1/health }

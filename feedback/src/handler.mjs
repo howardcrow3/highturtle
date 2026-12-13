@@ -1,6 +1,8 @@
 // Lambda entry point (Node 26; the AWS SDK v3 ships with the runtime, so nothing is bundled).
-import { DynamoDBClient, GetItemCommand, PutItemCommand, UpdateItemCommand } from '@aws-sdk/client-dynamodb';
+import { DynamoDBClient, DeleteItemCommand, GetItemCommand, PutItemCommand, UpdateItemCommand } from '@aws-sdk/client-dynamodb';
+import { SESv2Client, SendEmailCommand } from '@aws-sdk/client-sesv2';
 import { makeApp, makeTurnstile, DEFAULT_ORIGINS } from './core.mjs';
+import { makeNotice } from './notice.mjs';
 
 const ddb = new DynamoDBClient({});
 
@@ -10,6 +12,8 @@ const marshall = (obj) => Object.fromEntries(Object.entries(obj).filter(([, v]) 
 const TABLE = process.env.FEEDBACK_TABLE;
 const LIMITS_TABLE = process.env.LIMITS_TABLE;
 const USAGE_TABLE = process.env.USAGE_TABLE;
+const NOTICES_TABLE = process.env.NOTICES_TABLE;
+const unmarshall = (item) => item && Object.fromEntries(Object.entries(item).map(([k, v]) => [k, v.N !== undefined ? Number(v.N) : v.S]));
 
 const store = {
   async put(item) {
@@ -80,7 +84,34 @@ const verifyHuman = TURNSTILE_SECRET && TURNSTILE_SECRET !== 'off' ? makeTurnsti
 // Proof-of-work check for the website forms: on when POW_KEY is set (kept in SSM, passed by the deploy).
 const POW_KEY = (process.env.POW_KEY || '').trim();
 const powKey = POW_KEY && POW_KEY !== 'off' ? POW_KEY : undefined;
-const app = makeApp({ store, origins, blockedInstalls, verifyHuman, powKey });
+
+// Monday email notices (notice.mjs): subscriptions in their own table, rate limits in the limits table, mail via SES.
+const ses = new SESv2Client({});
+const noticeStore = {
+  async get(pk) {
+    const out = await ddb.send(new GetItemCommand({ TableName: NOTICES_TABLE, Key: { pk: { S: pk } }, ConsistentRead: true }));
+    const item = unmarshall(out.Item);
+    if (item?.expiresAt && item.expiresAt < Date.now() / 1000) return undefined;
+    return item;
+  },
+  async put(item) { await ddb.send(new PutItemCommand({ TableName: NOTICES_TABLE, Item: marshall(item) })); },
+  async del(pk) { await ddb.send(new DeleteItemCommand({ TableName: NOTICES_TABLE, Key: { pk: { S: pk } } })); },
+  hit: store.hit,
+  claim: store.claim,
+};
+const sendEmail = async ({ to, subject, text, headers }) => {
+  await ses.send(new SendEmailCommand({
+    FromEmailAddress: process.env.NOTICE_FROM || 'Turtlebox <account@turtlebox.studio>',
+    Destination: { ToAddresses: [to] },
+    ConfigurationSetName: process.env.SES_CONFIG_SET || undefined,
+    Content: { Simple: { Subject: { Data: subject }, Body: { Text: { Data: text } }, ...(headers ? { Headers: headers } : {}) } },
+  }));
+};
+const isEmail = (s) => s.length <= 254 && /^[^@\s<>,;"]+@[^@\s<>,;"]+\.[a-z]{2,}$/i.test(s);
+const notice = NOTICES_TABLE
+  ? makeNotice({ store: noticeStore, sendEmail, isEmail, baseUrl: `https://${process.env.DOMAIN_NAME || 'feedback.turtlebox.studio'}` })
+  : undefined;
+const app = makeApp({ store, origins, blockedInstalls, verifyHuman, powKey, notice });
 
 export const handler = async (event) => {
   try {
