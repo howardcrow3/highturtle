@@ -3,6 +3,15 @@
  "name": "Backer",
  "versions": [
   {
+   "version": "1.1.2", "date": "2026-12-13",
+   "summary": "Backer now tells you about new versions on its own.",
+   "groups": [
+    {"h": "Fixed", "items": [
+     "Backer checks for new versions by itself again, even while its window is closed and it runs in the menu bar or tray. When one is ready, you see a banner as soon as you open Backer, and the menu bar or tray menu says a new version is available. Before, you had to press Check for updates."
+    ]}
+   ]
+  },
+  {
    "version": "1.1.1", "date": "2026-12-13",
    "summary": "A small update to make good news easier to see.",
    "groups": [
