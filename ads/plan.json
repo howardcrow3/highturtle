@@ -13,39 +13,80 @@
     "final_url_suffix": "utm_source=google&utm_medium=cpc&utm_campaign={campaignid}&utm_content={creative}&utm_term={keyword}"
   },
   "image_assets": {
-    "_about": "Image assets shown beside the Search ads (Google calls them image assets). Google allows no text, logos or graphic overlays on them, and only shows them once the account is 60+ days old with active Search spend. sync links each file to every managed campaign; until the account qualifies it logs 'not eligible yet' and moves on. Files live in ads/images/.",
+    "_about": "Image assets shown beside the Search ads (Google calls them image assets). Google allows no text, logos or graphic overlays on them, and only shows them once the account is 60+ days old with active Search spend. sync links each file to every managed campaign; until the account qualifies it logs 'not eligible yet' and moves on. Files live in ads/images/. Each file's tags (who is in it, which scene) let the daily report say which images and which kinds of image get clicked more than the rest; see image_verdicts in rules.py.",
+    "min_impressions": 200,
     "files": [
       {
         "file": "images/panic-burning-prints-square.jpg",
-        "name": "Backer | panic burning prints square"
+        "name": "Backer | panic burning prints square",
+        "tags": [
+          "man",
+          "burning prints",
+          "square"
+        ]
       },
       {
         "file": "images/panic-burning-prints-wide.jpg",
-        "name": "Backer | panic burning prints wide"
+        "name": "Backer | panic burning prints wide",
+        "tags": [
+          "man",
+          "burning prints",
+          "wide"
+        ]
       },
       {
         "file": "images/panic-shattered-laptop-square.jpg",
-        "name": "Backer | panic shattered laptop square"
+        "name": "Backer | panic shattered laptop square",
+        "tags": [
+          "man",
+          "shattered laptop",
+          "square"
+        ]
       },
       {
         "file": "images/panic-shattered-laptop-wide.jpg",
-        "name": "Backer | panic shattered laptop wide"
+        "name": "Backer | panic shattered laptop wide",
+        "tags": [
+          "man",
+          "shattered laptop",
+          "wide"
+        ]
       },
       {
         "file": "images/panic-storm-prints-square.jpg",
-        "name": "Backer | panic storm prints square"
+        "name": "Backer | panic storm prints square",
+        "tags": [
+          "man",
+          "storm prints",
+          "square"
+        ]
       },
       {
         "file": "images/panic-storm-prints-wide.jpg",
-        "name": "Backer | panic storm prints wide"
+        "name": "Backer | panic storm prints wide",
+        "tags": [
+          "man",
+          "storm prints",
+          "wide"
+        ]
       },
       {
         "file": "images/panic-night-desk-square.jpg",
-        "name": "Backer | panic night desk square"
+        "name": "Backer | panic night desk square",
+        "tags": [
+          "man",
+          "night desk",
+          "square"
+        ]
       },
       {
         "file": "images/panic-night-desk-wide.jpg",
-        "name": "Backer | panic night desk wide"
+        "name": "Backer | panic night desk wide",
+        "tags": [
+          "man",
+          "night desk",
+          "wide"
+        ]
       }
     ]
   },
