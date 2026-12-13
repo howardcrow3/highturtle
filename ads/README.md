@@ -36,9 +36,17 @@ The report goes to the `DASHBOARD_ADMINS` addresses through SES. State is the it
 plus one `ads#day#YYYY-MM-DD` item per day, and `ads#perf#YYYY-MM-DD` items with impressions, clicks and cost per ad for the
 last 7 days (`perf.py`), which the funnel dashboard's Experiments tab joins to downloads and sales by experiment and copy angle.
 
+## Images
+
+`plan.json` `image_assets` lists photos in `ads/images/` that `sync` links to every managed campaign as ad images
+(square 1:1 and landscape 1.91:1, checked by the tests). Google allows no text, logos or graphic overlays on them, so they are
+plain scene renders, not the Reddit ad cards. Google only accepts image assets once the account is 60+ days old with Search
+spend in the last 30 days; until then `sync` logs "images: not added yet" and carries on. Images can't carry their own
+`utm_content`: clicks on them use the ad's final URL.
+
 ## What it will and won't do
 
-Will: create the plan's campaigns (paused) with search-only, US-presence, no-mobile targeting; launch them once caps, tracking
+Will: create the plan's campaigns (paused), link the plan's images to them with search-only, US-presence, no-mobile targeting; launch them once caps, tracking
 and `ADS_LIVE=on` are all in place; pause keywords and ad groups that spend their allowance without a trial download; pause the
 losing ad in each A/B pair and start the next variant; move daily budget between campaigns (never over the cap); turn on the
 Alternatives campaign in week 2; pause everything at the total cap, after 21 days, at $100 spent with no sale, or when cost per
