@@ -1,0 +1,42 @@
+{
+ "app": "golden",
+ "name": "Golden",
+ "footnote": "Golden is educational and is not financial, tax or legal advice.",
+ "versions": [
+  {
+   "version": "0.2.0", "date": "2026-12-09",
+   "summary": "Automatic updates, scheduled backups, smart rules and a much more guided retirement plan.",
+   "note": "Coming from 0.1.0? Install this version by hand once. From then on Golden updates itself: it checks in the background and installs only when you press Install.",
+   "groups": [
+    {"h": "New", "items": [
+     "Automatic updates, with a banner when a new version is ready. Turn checks off in Settings, About.",
+     "Scheduled backups: encrypted copies of your data every Sunday at 2 AM by default. Choose the folder, how often and how many to keep, or press Back up now.",
+     "Smart rules: a Rules screen with conditions and actions, and a preview of what a rule would change before you apply it.",
+     "Guided setup and a “Refine your plan” list, contribution limits, undo, budget groups, needs and wants, and budgets filled in from your average spending.",
+     "A fuller retirement plan: planned events, plan health and “Is my plan complete?”, bad-luck tests, retiring when savings reach a target, holding accounts until an age, moving state, rental checks, care costs and Marketplace health cover estimates.",
+     "Household: mine, yours and ours owners on accounts and transactions, and a household Excel workbook.",
+     "Assistants (optional): let an AI assistant on your computer read your Golden data and suggest changes that you approve in Golden. Off until you turn it on, and every use is logged.",
+     "Matching for CSV columns, bank connection health, signing in to your bank again when needed, and search in your tax plan."
+    ]},
+    {"h": "Fixed", "items": [
+     "Many fixes from a full review: self-employment tax, quarterly payment dates, the QBI deduction, head of household, state rules, damaged PDF statements and the trial clock."
+    ]}
+   ]
+  },
+  {
+   "version": "0.1.0", "date": "2026-12-01",
+   "summary": "The first release of Golden: a private desktop app for household finances and retirement planning in the US.",
+   "groups": [
+    {"h": "What’s in it", "items": [
+     "Import bank and card statements (CSV, OFX and PDF, including scanned PDFs and photos), filed and named in a statement library for you.",
+     "Transactions with categories, remembered rules, and transfer and receipt matching so nothing is counted twice, plus an optional personal and business split.",
+     "Cash flow, budgets, subscriptions and net worth, by week, month, quarter or year.",
+     "A retirement plan with Monte Carlo simulation, assumptions that can hold several options with likelihoods, and a what-if chat to try changes before you keep them.",
+     "Federal and state income tax estimates, including quarterly estimated payments with safe harbor.",
+     "Private mode keeps everything on your computer. Your data is encrypted, with its key in your computer’s keychain.",
+     "A 14-day free trial. A license key unlocks Golden for good."
+    ]}
+   ]
+  }
+ ]
+}

@@ -20,6 +20,8 @@ on:
       - "turtlebox/motion.py"
       - "turtlebox/brandmarks.py"
       - "turtlebox/gtag.py"
+      - "turtlebox/release_notes.py"
+      - "turtlebox/release-notes/**"
       - "turtlebox/assets/**"
       - "turtlebox/design-system/ui/**"
       - "turtlebox/design-system/compat.css"
