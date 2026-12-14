@@ -328,6 +328,12 @@ test('pure helpers', () => {
   assert.equal(bucketFor('turtle-ai', 'c', NOW).key, 'c#2026-11');
   assert.equal(planFor('golden', [{ status: 'past_due', items: [{ price_id: 'g' }] }], { golden: new Set(['g']), ceevee: new Set() }), 'turtle-ai');
   assert.equal(planFor('golden', [{ status: 'paused', items: [{ price_id: 'g' }] }], { golden: new Set(['g']), ceevee: new Set() }), null);
+  // Each app has its own add-on: Golden's does not cover CeeVee, and each has its own credits.
+  const both = { golden: new Set(['g']), ceevee: new Set(['c']) };
+  assert.equal(planFor('ceevee', [{ status: 'active', items: [{ price_id: 'g' }] }], both), null);
+  assert.equal(planFor('ceevee', [{ status: 'active', items: [{ price_id: 'g' }] }, { status: 'active', items: [{ price_id: 'c' }] }], both), 'turtle-ai-ceevee');
+  assert.equal(planFor('golden', [{ status: 'active', items: [{ price_id: 'g' }] }, { status: 'active', items: [{ price_id: 'c' }] }], both), 'turtle-ai');
+  assert.equal(bucketFor('turtle-ai-ceevee', 'c', NOW).key, 'c#ceevee#2026-11');
   assert.equal(readGoldenLicence('nope', 'x'), null);
   assert.equal(readCeeveeLicence(goldenLicence(), raw32(ceeveeKeys.publicKey).toString('hex')), null);
 });

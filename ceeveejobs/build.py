@@ -368,7 +368,7 @@ SUPPORT_BODY = f'''
       <p>CeeVee&rsquo;s own AI model runs on your computer and needs no account. Turtle AI is an optional add-on that writes stronger resumes and cover letters in seconds: {" or ".join(f"{e(p['price'])} {e(p['per'])}" for p in PLANS)}, on top of the {e(PRICE)} purchase, with 1,000 credits a month. When credits run out, CeeVee switches back to the built-in model until the month resets.</p>
       <ul>
         <li>Try it first: choose <span class="kbd">Turtle AI cloud</span> in <span class="kbd">Settings</span>, <span class="kbd">AI</span> for 50 free credits.</li>
-        <li>Buy it with the same email you bought CeeVee with, so it reaches your license: <a href="{ADDON_BUY["Monthly"]}">monthly</a> or <a href="{ADDON_BUY["Yearly"]}">yearly</a>. Golden&rsquo;s Turtle AI add-on already covers CeeVee on the same account.</li>
+        <li>Buy it with the same email you bought CeeVee with, so it reaches your license: <a href="{ADDON_BUY["Monthly"]}">monthly</a> or <a href="{ADDON_BUY["Yearly"]}">yearly</a>. It is CeeVee&rsquo;s own add-on: Golden&rsquo;s Turtle AI add-on does not include CeeVee.</li>
         <li>You choose which features use it, see what is sent before it is, and can hide your phone number and home address. Nothing is kept after the reply or used to train AI models.</li>
         <li>To cancel, use the link in your Paddle receipt, or write to us. It runs to the end of the period you paid for.</li>
       </ul>
