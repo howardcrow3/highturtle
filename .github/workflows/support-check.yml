@@ -4,6 +4,9 @@ name: Support inbox check
 
 on:
   workflow_dispatch:
+  push:
+    branches: [claude/project-thread-kbsye1]
+    paths: [".github/workflows/support-check.yml"]
 
 permissions:
   contents: read
