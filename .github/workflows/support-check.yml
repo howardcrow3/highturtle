@@ -32,8 +32,9 @@ jobs:
           note "rule" "$(aws ses describe-receipt-rule --rule-set-name "$ACTIVE" --rule-name support-inbox --query 'Rule.[Enabled,ScanEnabled,Recipients]' --output json 2>&1 | tr -d '\n ' | head -c 300)"
           OBJ=$(aws s3api list-objects-v2 --bucket "$B" --prefix in/ --query '[length(Contents), max_by(Contents,&LastModified).LastModified]' --output json 2>&1 | tr -d '\n ' | head -c 200)
           note "raw messages in bucket (count,newest)" "$OBJ"
-          note "table by status" "$(aws dynamodb query --table-name highturtle-support --key-condition-expression 'pk = :p' --expression-attribute-values '{":p":{"S":"mail"}}' --projection-expression '#s' --expression-attribute-names '{"#s":"status"}' --query 'Items[].s.S' --output json 2>&1 | tr -d '\n ' | head -c 400)"
+          note "table by status" "$(aws dynamodb query --table-name highturtle-support --key-condition-expression 'pk = :p' --expression-attribute-values '{":p":{"S":"mail"}}' --projection-expression '#s' --expression-attribute-names '{"#s":"status"}' --query 'Items[].status.S' --output json 2>&1 | tr -d '\n ' | head -c 400)"
           note "lambda log events (last 3h, messages are counts only)" "$(aws logs filter-log-events --log-group-name /aws/lambda/highturtle-support-inbound --start-time $(( ($(date +%s) - 10800) * 1000 )) --query 'events[].message' --output json 2>&1 | tr -d '\n' | head -c 700)"
           note "lambda invocations/errors (3h)" "$(aws cloudwatch get-metric-statistics --namespace AWS/Lambda --metric-name Invocations --dimensions Name=FunctionName,Value=highturtle-support-inbound --start-time $(date -u -d '3 hours ago' +%FT%TZ) --end-time $(date -u +%FT%TZ) --period 10800 --statistics Sum --query 'Datapoints[].Sum' --output json 2>&1 | tr -d '\n ' | head -c 200)"
           note "bucket notification" "$(aws s3api get-bucket-notification-configuration --bucket "$B" --query 'LambdaFunctionConfigurations[].[Events,Filter.Key.FilterRules[0].Value]' --output json 2>&1 | tr -d '\n ' | head -c 300)"
 # check run 06:49
+# 06:50:48
