@@ -1,0 +1,28 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { buildItem } from '../src/ingest.mjs';
+
+const msg = (extra = '') => `From: Pat <pat@example.com>\nTo: support@in.turtlebox.studio\nSubject: Hi\nMessage-ID: <m1@x>\n${extra}\nBody here`;
+const opts = { receivedAt: '2026-12-14T07:00:00Z', s3Key: 'in/abc', allowedTo: ['support@in.turtlebox.studio'] };
+
+test('a normal message becomes a new item with a stable id (a retry writes the same item)', () => {
+  const a = buildItem(msg(), opts); const b = buildItem(msg(), opts);
+  assert.equal(a.item.status, 'new');
+  assert.equal(a.item.id, b.item.id);
+  assert.match(a.item.id, /^2026-12-14T07:00:00\.000Z#[0-9a-f]{12}$/);
+  assert.equal(a.item.expiresAt, undefined);
+  assert.equal(a.item.text, 'Body here');
+});
+
+test('SES virus FAIL is dropped; spam FAIL is kept as spam and expires; bounces count as spam', () => {
+  assert.deepEqual(buildItem(msg('X-SES-Virus-Verdict: FAIL\n'), opts), { drop: 'virus' });
+  const s = buildItem(msg('X-SES-Spam-Verdict: FAIL\n'), opts);
+  assert.equal(s.item.status, 'spam');
+  assert.ok(s.item.expiresAt > 1_700_000_000);
+  const bounce = buildItem('From: MAILER-DAEMON@amazonses.com\nTo: support@in.turtlebox.studio\nSubject: Undelivered\n\nx', opts);
+  assert.equal(bounce.item.status, 'spam');
+});
+
+test('mail for another address on the domain is ignored', () => {
+  assert.deepEqual(buildItem('From: a@b.co\nTo: other@in.turtlebox.studio\nSubject: x\n\ny', opts), { drop: 'not-for-support' });
+});
