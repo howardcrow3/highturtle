@@ -192,7 +192,7 @@ HOW_TO_BUY = """  <section class="section" aria-labelledby="buying-h">
     <div class="wrap">
       <h2 id="buying-h">How buying works</h2>
       <ul class="points">
-        <li><h3>Try free, then pay once</h3><p>Every app is free for 14 days with every feature. After that, each app has a one-time price. Golden also has an optional Turtle AI add-on, $9.97 a month or $99.97 a year. It is not part of the one-time price, and you pay for it on top of Golden.</p></li>
+        <li><h3>Try free, then pay once</h3><p>Every app is free for 14 days with every feature. After that, each app has a one-time price. CeeVee and Golden each have their own optional Turtle AI add-on (CeeVee $4.97 a month or $49.97 a year, Golden $9.97 a month or $99.97 a year). It is not part of the one-time price, and you pay for each app&rsquo;s add-on on top of that app.</p></li>
         <li><h3>Key by email</h3><p>Your license key arrives by email a few minutes after checkout. It is also in <a href="/account/">your account</a> when you sign in with Google.</p></li>
         <li><h3>14 days to change your mind</h3><p>Paddle, our Merchant of Record, takes payment and adds any tax. Ask for a refund within 14 days. <a href="/refund.html">Refund policy</a></p></li>
       </ul>
@@ -524,7 +524,7 @@ ceevee_buy = ceevee_simple("Buy CeeVee", f"""    <p>{e(ceevee["price"])} once. O
 ceevee_turtle_ai = ceevee_simple("Turtle AI for CeeVee", f"""    <p>Turtle AI is optional cloud AI for CeeVee. It writes stronger resumes and cover letters, in seconds, in place of the built-in model on your computer. You get 1,000 credits a month: tailoring a resume or writing a cover letter takes about 40, scoring a job about 1. When credits run out, CeeVee switches back to the built-in model until the month resets.</p>
     <p>It is an add-on to CeeVee, not included in the {e(ceevee["price"])} purchase, and renews until you cancel. Check out with the same email you bought CeeVee with, so the add-on reaches your license.</p>
     <div class="plans-row">{"".join(f'<a class="btn btn-buy btn-plan" href="/ceevee/turtle-ai/" data-paddle-price="{e(p["price_id"])}" data-success="{e(p["success_url"])}">{e(p["price"])} {e(p["per"])}</a>' for p in ceevee["plans"])}</div>
-    <p class="fine">Already have Golden&rsquo;s Turtle AI add-on? It covers CeeVee too, on the same account. New to Turtle AI? Choose Turtle AI cloud in CeeVee&rsquo;s Settings, AI, and you get 50 free credits to try it first.</p>
+    <p class="fine">Each Turtlebox app has its own Turtle AI add-on, so this one is for CeeVee only; Golden&rsquo;s add-on does not include CeeVee. New to Turtle AI? Choose Turtle AI cloud in CeeVee&rsquo;s Settings, AI, and you get 50 free credits to try it first.</p>
     <h2 style="margin-top:2.5rem">What is sent</h2>
     <p>Only what a request needs, usually your resume and the job listing, goes to ai.turtlebox.studio and Amazon Bedrock in the US. Nothing is kept after the reply, and nothing is used to train AI models. You can hide your phone number and home address from anything sent. See the <a href="/ceevee/privacy/">CeeVee privacy notice</a>.</p>""")
 ceevee_license = ceevee_simple("Your CeeVee license", """    <p>Sign in with Google using the email address you bought with. Your account page shows your license key and your orders.</p>

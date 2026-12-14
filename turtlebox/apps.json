@@ -31,7 +31,7 @@
     "success_url": "https://turtlebox.studio/checkout/?done=ceevee",
     "plans_title": "Add-on: Turtle AI for CeeVee",
     "plans_line": "Optional Turtle AI add-on",
-    "plans_note": "An optional add-on to the CeeVee purchase, not included in the $19.99 price. It adds Turtle AI, faster cloud AI for stronger resumes and cover letters, with 1,000 credits a month. CeeVee keeps working with its built-in model without it. Golden’s Turtle AI add-on already covers CeeVee, so you only need one.",
+    "plans_note": "An optional add-on to the CeeVee purchase, not included in the $19.99 price. It adds Turtle AI, faster cloud AI for stronger resumes and cover letters, with 1,000 credits a month. CeeVee keeps working with its built-in model without it. Each Turtlebox app has its own Turtle AI add-on, so this one is for CeeVee only.",
     "plans": [
       {
         "label": "Monthly",
@@ -65,7 +65,7 @@
     "success_url": "https://turtlebox.studio/checkout/?done=golden",
     "plans_title": "Add-on: Turtle AI",
     "plans_line": "Optional Turtle AI add-on",
-    "plans_note": "An optional add-on to the Golden purchase, not included in the $39.99 price. It adds Turtle AI, faster cloud AI that you can choose in place of the built-in model, with 1,000 credits a month shared by Golden and CeeVee. It also includes automatic bank and card updates through Plaid when they arrive; until then you import statements as usual.",
+    "plans_note": "An optional add-on to the Golden purchase, not included in the $39.99 price. It adds Turtle AI, faster cloud AI that you can choose in place of the built-in model, with 1,000 credits a month, for Golden only (CeeVee has its own Turtle AI add-on). It also includes automatic bank and card updates through Plaid when they arrive; until then you import statements as usual.",
     "plans": [
       {
         "label": "Monthly",
