@@ -1,0 +1,113 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: >
+  High Turtle support inbox. Mail to the support address (a member of the turtlebox@googlegroups.com group) is received by
+  Amazon SES, stored raw in a private S3 bucket, then read by one arm64 Lambda that keeps only text and attachment names
+  in DynamoDB. The private dashboard (funnel stack) reads that table. Deployed by .github/workflows/support-deploy.yml;
+  the SES receiving rule and DNS are made by infra/setup-support-mail.sh.
+
+Resources:
+  # One row per message: pk "mail", sk "<receivedAt>#<hash>", newest last (the dashboard queries newest first).
+  SupportTable:
+    Type: AWS::DynamoDB::Table
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      TableName: highturtle-support
+      BillingMode: PAY_PER_REQUEST
+      DeletionProtectionEnabled: true
+      PointInTimeRecoverySpecification: { PointInTimeRecoveryEnabled: true }
+      AttributeDefinitions:
+        - { AttributeName: pk, AttributeType: S }
+        - { AttributeName: sk, AttributeType: S }
+      KeySchema:
+        - { AttributeName: pk, KeyType: HASH }
+        - { AttributeName: sk, KeyType: RANGE }
+      TimeToLiveSpecification: { AttributeName: expiresAt, Enabled: true }
+
+  # Raw messages (including attachments). Private; nothing is public. Deleted after 90 days.
+  MailBucket:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      BucketName: !Sub highturtle-support-mail-${AWS::AccountId}
+      PublicAccessBlockConfiguration: { BlockPublicAcls: true, BlockPublicPolicy: true, IgnorePublicAcls: true, RestrictPublicBuckets: true }
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault: { SSEAlgorithm: AES256 }
+      LifecycleConfiguration:
+        Rules:
+          - { Id: expire-raw-mail, Status: Enabled, Prefix: in/, ExpirationInDays: 90 }
+      NotificationConfiguration:
+        LambdaConfigurations:
+          - Event: s3:ObjectCreated:*
+            Function: !GetAtt InboundFunction.Arn
+            Filter: { S3Key: { Rules: [{ Name: prefix, Value: in/ }] } }
+    DependsOn: InboundInvokePermission
+
+  MailBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref MailBucket
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Sid: SesMayPutMail
+            Effect: Allow
+            Principal: { Service: ses.amazonaws.com }
+            Action: s3:PutObject
+            Resource: !Sub arn:aws:s3:::highturtle-support-mail-${AWS::AccountId}/in/*
+            Condition: { StringEquals: { 'aws:SourceAccount': !Ref AWS::AccountId } }
+          - Sid: TlsOnly
+            Effect: Deny
+            Principal: '*'
+            Action: s3:*
+            Resource:
+              - !Sub arn:aws:s3:::highturtle-support-mail-${AWS::AccountId}
+              - !Sub arn:aws:s3:::highturtle-support-mail-${AWS::AccountId}/*
+            Condition: { Bool: { 'aws:SecureTransport': 'false' } }
+
+  FunctionLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: /aws/lambda/highturtle-support-inbound
+      RetentionInDays: 30
+
+  InboundFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: highturtle-support-inbound
+      CodeUri: src/
+      Handler: handler.handler
+      Runtime: nodejs26.x
+      Architectures: [arm64]
+      MemorySize: 256
+      Timeout: 30
+      LoggingConfig: { LogGroup: !Ref FunctionLogs }
+      Environment:
+        Variables:
+          SUPPORT_TABLE: !Ref SupportTable
+          # Only mail addressed to these is kept (the address the group delivers to).
+          ALLOWED_TO: support@in.turtlebox.studio
+      Policies:
+        - Statement:
+            - { Effect: Allow, Action: dynamodb:PutItem, Resource: !GetAtt SupportTable.Arn }
+            - Effect: Allow
+              Action: [s3:GetObject, s3:DeleteObject]
+              Resource: !Sub arn:aws:s3:::highturtle-support-mail-${AWS::AccountId}/in/*
+
+  InboundInvokePermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref InboundFunction
+      Action: lambda:InvokeFunction
+      Principal: s3.amazonaws.com
+      SourceAccount: !Ref AWS::AccountId
+      SourceArn: !Sub arn:aws:s3:::highturtle-support-mail-${AWS::AccountId}
+
+Outputs:
+  Bucket:
+    Value: !Ref MailBucket
+  Table:
+    Value: !Ref SupportTable

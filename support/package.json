@@ -1,0 +1,14 @@
+{
+  "name": "highturtle-support",
+  "version": "1.0.0",
+  "description": "Support inbox: mail from the turtlebox@googlegroups.com group lands here (SES -> S3 -> Lambda -> DynamoDB) and shows on the private dashboard",
+  "private": true,
+  "type": "module",
+  "main": "src/handler.mjs",
+  "scripts": {
+    "test": "node --test test/mime.test.mjs test/ingest.test.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
