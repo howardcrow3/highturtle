@@ -344,7 +344,7 @@
   });
 
   function render() {
-    renderTiles(); renderFunnel(); renderTrend(); renderByApp(); renderSources(); renderFeatures(); renderCohorts(); renderSubs(); renderStatus();
+    renderTiles(); renderFunnel(); renderTrend(); renderByApp(); renderSources(); renderFeatures(); renderBoards(); renderCohorts(); renderSubs(); renderStatus();
     if (!$('view-experiments').hidden) renderExperiments();
   }
 
@@ -609,6 +609,14 @@
     $('features-note').textContent = days ? `Reach = installs that used it in the last 30 days, as of ${days}. Counts are the last 7 days.` : '';
     if (!rows.length) { $('features').innerHTML = '<p class="dash-empty">No in-app usage yet. It appears once app builds with anonymous usage statistics ship.</p>'; return; }
     $('features').innerHTML = `<div class="dash-scroll"><table class="dash-table"><thead><tr><th>Feature</th><th>Reach (30 days)</th><th class="n">Opened</th><th class="n">Used</th><th class="n">Abandoned</th><th class="n">Abandon rate</th></tr></thead><tbody>${rows.map((f) => `<tr><td class="mono">${esc(f.id)}</td><td>${f.reach == null ? '–' : `<span class="reach" style="width:${Math.max(2, f.reach * 1.2)}px"></span>${f.reach}%`}</td><td class="n">${num(f.opened)}</td><td class="n">${num(f.used)}</td><td class="n">${num(f.abandoned)}</td><td class="n">${pct(f.abandoned, f.used + f.abandoned)}</td></tr>`).join('')}</tbody></table></div>`;
+  }
+
+  // Sites people pasted into "Add a job board", with how each was handled. Domains only; no addresses or searches.
+  function renderBoards() {
+    const rows = apps().flatMap((a) => (snap.boards?.[a] || []).map((b) => ({ ...b, app: a })));
+    $('boards-note').textContent = 'Last 30 days. Unsupported = CeeVee could not follow the site; these are what to build next.';
+    if (!rows.length) { $('boards').innerHTML = '<p class="dash-empty">No job board requests yet.</p>'; return; }
+    $('boards').innerHTML = `<div class="dash-scroll"><table class="dash-table"><thead><tr><th>Site</th><th class="n">Requests</th><th class="n">Read directly</th><th class="n">Open feed</th><th class="n">Email alert</th><th class="n">Browser capture</th><th class="n">Unsupported</th></tr></thead><tbody>${rows.map((b) => `<tr><td class="mono">${esc(b.domain)}</td><td class="n">${num(b.total)}</td><td class="n">${num(b.direct)}</td><td class="n">${num(b.feed)}</td><td class="n">${num(b.email_alert)}</td><td class="n">${num(b.extension)}</td><td class="n">${num(b.unsupported)}</td></tr>`).join('')}</tbody></table></div>`;
   }
 
   function renderCohorts() {
