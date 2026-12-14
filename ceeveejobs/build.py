@@ -95,7 +95,7 @@ def header(current=""):
 def footer():
     return f'''<footer class="site-footer">
   <div class="wrap">
-    <p class="bk-privacy"><strong>Privacy.</strong> CeeVee runs on your computer: your resume, jobs, documents and mail stay there and are not sent to us. CeeVee checks its license and updates, and sends one anonymous daily count of which features were used (no text and no identifier). This website uses Google Analytics to count visits and see which of our ads work; in the EEA, the UK and Switzerland only if you accept. <a href="/app-privacy.html">CeeVee privacy notice</a> &middot; <a href="/privacy.html#website">Website privacy</a></p>
+    <p class="bk-privacy"><strong>Privacy.</strong> CeeVee runs on your computer: your resume, jobs, documents and mail stay there and are not sent to us. CeeVee checks its license and updates, and sends one anonymous daily count of which features were used (no identifier, and no text apart from the name of a job site you ask CeeVee to follow, such as indeed.com). This website uses Google Analytics to count visits and see which of our ads work; in the EEA, the UK and Switzerland only if you accept. <a href="/app-privacy.html">CeeVee privacy notice</a> &middot; <a href="/privacy.html#website">Website privacy</a></p>
     {PADDLE_FOOTNOTE}
     <div class="foot" style="margin-top:var(--space-sm)">
       <p><a href="/#download">Download</a> &middot; <a href="/support.html">Support</a> &middot; <a href="/notes.html">Release notes</a> &middot; <a href="/report.html">Report an issue</a> &middot; <a href="/app-terms.html">CeeVee terms of use</a> &middot; <a href="{ACCOUNT}">Your orders and keys</a> &middot; <a href="https://turtlebox.studio">Turtlebox</a></p>
