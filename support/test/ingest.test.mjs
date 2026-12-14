@@ -32,3 +32,11 @@ test('mail the Google group forwards is not spam-flagged even when SES scores it
   assert.equal(buildItem(g('X-SES-Spam-Verdict: FAIL\n'), opts).item.status, 'new');
   assert.deepEqual(buildItem(g('X-SES-Virus-Verdict: FAIL\n'), opts), { drop: 'virus' });
 });
+
+test('the group page comes from List-Archive, and only a Google Groups address counts', () => {
+  const g = (arch) => `From: "Pat via Turtlebox" <turtlebox@googlegroups.com>\nX-Google-Group-Id: 1\nList-Archive: ${arch}\nTo: support@in.turtlebox.studio\nSubject: Hi\n\nBody`;
+  assert.equal(buildItem(g('<https://groups.google.com/group/turtlebox>'), opts).item.groupSlug, 'turtlebox');
+  assert.equal(buildItem(g('<https://groups.google.com/g/turtlebox>'), opts).item.groupSlug, 'turtlebox');
+  assert.equal(buildItem(g('<https://evil.example/group/turtlebox>'), opts).item.groupSlug, undefined);
+  assert.equal(buildItem(g('<https://groups.google.com.evil.example/g/x>'), opts).item.groupSlug, undefined);
+});

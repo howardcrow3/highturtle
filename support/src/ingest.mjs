@@ -20,6 +20,7 @@ export function buildItem(raw, { receivedAt, s3Key, allowedTo }) {
       subject: m.subject, fromName: m.fromName, fromEmail: m.fromEmail, replyTo: m.replyTo,
       text: m.text, truncated: m.truncated, attachments: m.attachments, sentAt: m.date,
       s3Key,
+      ...(m.groupSlug ? { groupSlug: m.groupSlug } : {}),
       ...(spam ? { expiresAt: Math.floor(new Date(at).getTime() / 1000) + SPAM_TTL_DAYS * 86400 } : {}),
     },
   };

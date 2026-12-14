@@ -1,6 +1,6 @@
 // Support inbox rows (written by the highturtle-support stack, see support/). Served only to signed-in people.
 export const STATUSES = ['new', 'handled', 'spam'];
-const FIELDS = ['id', 'receivedAt', 'status', 'subject', 'fromName', 'fromEmail', 'replyTo', 'text', 'truncated', 'attachments', 'sentAt', 'handledBy', 'handledAt'];
+const FIELDS = ['id', 'receivedAt', 'status', 'subject', 'fromName', 'fromEmail', 'replyTo', 'text', 'truncated', 'attachments', 'sentAt', 'groupSlug', 'handledBy', 'handledAt'];
 
 // What the browser gets: known fields only (never the S3 key or anything else on the row).
 export function publicRow(item) {
