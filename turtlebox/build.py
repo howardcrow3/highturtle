@@ -301,6 +301,7 @@ APP_PAGES = {
         "features": [
             ("Your books", [
                 ("Statements in, books out", "Import CSV, OFX or text PDF statements one at a time, a whole folder at once, or from a folder Golden watches. A CSV with unfamiliar columns shows its first rows so you can pick which column is which. Each import is checked against the closing balance the statement prints."),
+                ("Scan, name and file", "Scan a stack of bills and statements from your scanner or phone camera, or drop files in an Inbox folder. Golden splits the stack, names each one by company and date, files it in a Golden folder in Documents, brings in its transactions once, and matches each bill to its payment. A transaction you add by hand gives way to the bank's copy when it arrives."),
                 ("Counted once, never twice", "Import the same month as CSV and OFX, or a statement that overlaps the last one, and each line still counts once. Transfers between your accounts, card payments, refunds and trades inside an investment account are never counted as spending or income."),
                 ("Categories that learn", "Fix a category once and Golden remembers that merchant, with Undo if it guessed wrong. The built-in model suggests categories for lines it hasn't seen."),
                 ("Rules you can check first", "Build a rule from the merchant, amount, account or whose it is, then rename, file, tag, set personal or business, or hide the line. Golden shows every line a rule would change before it changes anything."),
