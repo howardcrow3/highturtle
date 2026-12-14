@@ -5,7 +5,7 @@
 //     snapshot for signed-in people, and the Access list for admins.
 import { gzipSync, gunzipSync } from 'node:zlib';
 import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
-import { DynamoDBDocumentClient, GetCommand, PutCommand, DeleteCommand, ScanCommand, BatchGetCommand, QueryCommand } from '@aws-sdk/lib-dynamodb';
+import { DynamoDBDocumentClient, GetCommand, PutCommand, DeleteCommand, ScanCommand, BatchGetCommand, QueryCommand, UpdateCommand } from '@aws-sdk/lib-dynamodb';
 import { SecretsManagerClient, GetSecretValueCommand, PutSecretValueCommand } from '@aws-sdk/client-secrets-manager';
 import { SESv2Client, SendEmailCommand, ListContactsCommand, GetContactCommand } from '@aws-sdk/client-sesv2';
 import { LambdaClient, InvokeCommand } from '@aws-sdk/client-lambda';
@@ -16,6 +16,7 @@ import { newsletterRows } from './newsletter.mjs';
 import { authUrl, exchangeCode } from './google.mjs';
 import * as reddit from './reddit.mjs';
 import { dashboardFile, pageResponse } from './pages.mjs';
+import { publicRow, statusUpdate } from './support.mjs';
 
 const env = process.env;
 const db = DynamoDBDocumentClient.from(new DynamoDBClient({}));
@@ -356,6 +357,27 @@ export async function http(event) {
       out.push(it);
     }
     return json(200, { items: out, truncated: out.length < items.length });
+  }
+  // Support inbox: mail from the support address, newest first. Message text is private to signed-in people.
+  if (path === '/support' && method === 'GET') {
+    const items = []; let start;
+    do {
+      const r = await db.send(new QueryCommand({ TableName: env.SUPPORT_TABLE, KeyConditionExpression: 'pk = :p', ExpressionAttributeValues: { ':p': 'mail' }, ScanIndexForward: false, ExclusiveStartKey: start }));
+      items.push(...r.Items); start = r.LastEvaluatedKey;
+    } while (start && items.length < 1000);
+    return json(200, { items: items.map(publicRow), truncated: !!start });
+  }
+  if (path === '/support/status' && method === 'POST') {
+    // Viewers read; owners and admins triage.
+    if (who.role !== 'owner' && who.role !== 'admin') return json(403, { ok: false });
+    const b = body(event);
+    const u = statusUpdate(b.id, b.status, who.email);
+    if (!u) return json(400, { ok: false, error: 'bad_request' });
+    try { await db.send(new UpdateCommand({ TableName: env.SUPPORT_TABLE, ...u })); } catch (e) {
+      if (e.name === 'ConditionalCheckFailedException') return json(404, { ok: false, error: 'not_found' });
+      throw e;
+    }
+    return json(200, { ok: true });
   }
   if (path === '/newsletter' && method === 'GET') return json(200, { items: await newsletter() });
   const admin = who.role === 'owner' || who.role === 'admin';

@@ -62,6 +62,7 @@ Resources:
           FUNNEL_TABLE: !Ref FunnelTable
           USAGE_TABLE: highturtle-usage
           FEEDBACK_TABLE: highturtle-feedback
+          SUPPORT_TABLE: highturtle-support
           SUBSCRIBE_TABLE: highturtle-pending
           CONTACT_LIST: highturtle-subscribers
           BILLING_SECRET: highturtle/billing
@@ -83,6 +84,10 @@ Resources:
             - Effect: Allow
               Action: dynamodb:Query
               Resource: !Sub arn:aws:dynamodb:${AWS::Region}:${AWS::AccountId}:table/highturtle-feedback/index/app-createdAt
+            # Support inbox (stack highturtle-support): read the messages and change their status.
+            - Effect: Allow
+              Action: [dynamodb:Query, dynamodb:UpdateItem]
+              Resource: !Sub arn:aws:dynamodb:${AWS::Region}:${AWS::AccountId}:table/highturtle-support
             - Effect: Allow
               Action: dynamodb:Scan
               Resource: !Sub arn:aws:dynamodb:${AWS::Region}:${AWS::AccountId}:table/highturtle-pending
