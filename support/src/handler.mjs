@@ -21,7 +21,6 @@ export async function handler(event) {
     // latin1 keeps the bytes intact for base64 and quoted-printable; text parts are decoded with their charset.
     const r = buildItem(raw, {
       receivedAt: obj.LastModified || new Date(), s3Key: key,
-      allowedTo: (process.env.ALLOWED_TO || '').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean),
     });
     if (r.drop) {
       if (r.drop === 'virus') await s3.send(new DeleteObjectCommand({ Bucket: bucket, Key: key }));

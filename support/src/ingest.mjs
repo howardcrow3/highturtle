@@ -5,11 +5,11 @@ import { parseMail } from './mime.mjs';
 const SPAM_TTL_DAYS = 30;
 
 // receivedAt: the object's stored time (stable if the event is delivered twice, so a retry writes the same item).
-export function buildItem(raw, { receivedAt, s3Key, allowedTo }) {
+export function buildItem(raw, { receivedAt, s3Key }) {
   const m = parseMail(raw);
   if (m.virusVerdict === 'FAIL') return { drop: 'virus' };
-  // Only mail for the support address(es) is kept; anything else the domain receives is ignored.
-  if (allowedTo?.length && m.toList && !allowedTo.includes(m.toList)) return { drop: 'not-for-support' };
+  // The SES receiving rule already keeps only mail for the support address. The To header is NOT checked: group mail is
+  // addressed to the group (turtlebox@googlegroups.com), not to this inbox address.
   const at = new Date(receivedAt).toISOString();
   const id = `${at}#${createHash('sha256').update(m.messageId || s3Key).digest('hex').slice(0, 12)}`;
   const spam = !m.viaGroup && (m.spamVerdict === 'FAIL' || m.isBounce);

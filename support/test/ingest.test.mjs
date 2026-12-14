@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { buildItem } from '../src/ingest.mjs';
 
 const msg = (extra = '') => `From: Pat <pat@example.com>\nTo: support@in.turtlebox.studio\nSubject: Hi\nMessage-ID: <m1@x>\n${extra}\nBody here`;
-const opts = { receivedAt: '2026-12-14T07:00:00Z', s3Key: 'in/abc', allowedTo: ['support@in.turtlebox.studio'] };
+const opts = { receivedAt: '2026-12-14T07:00:00Z', s3Key: 'in/abc' };
 
 test('a normal message becomes a new item with a stable id (a retry writes the same item)', () => {
   const a = buildItem(msg(), opts); const b = buildItem(msg(), opts);
@@ -23,8 +23,9 @@ test('SES virus FAIL is dropped; spam FAIL is kept as spam and expires; bounces 
   assert.equal(bounce.item.status, 'spam');
 });
 
-test('mail for another address on the domain is ignored', () => {
-  assert.deepEqual(buildItem('From: a@b.co\nTo: other@in.turtlebox.studio\nSubject: x\n\ny', opts), { drop: 'not-for-support' });
+test('mail addressed to the group (not to the inbox address) is kept: the To header is not checked', () => {
+  const m = buildItem('From: "Pat via Turtlebox" <turtlebox@googlegroups.com>\nX-Google-Group-Id: 1\nTo: turtlebox@googlegroups.com\nSubject: Hi\n\nBody', opts);
+  assert.equal(m.item.status, 'new');
 });
 
 test('mail the Google group forwards is not spam-flagged even when SES scores it down; the virus check still applies', () => {
