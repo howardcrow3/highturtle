@@ -12,7 +12,7 @@ export function buildItem(raw, { receivedAt, s3Key, allowedTo }) {
   if (allowedTo?.length && m.toList && !allowedTo.includes(m.toList)) return { drop: 'not-for-support' };
   const at = new Date(receivedAt).toISOString();
   const id = `${at}#${createHash('sha256').update(m.messageId || s3Key).digest('hex').slice(0, 12)}`;
-  const spam = m.spamVerdict === 'FAIL' || m.isBounce;
+  const spam = !m.viaGroup && (m.spamVerdict === 'FAIL' || m.isBounce);
   return {
     item: {
       pk: 'mail', sk: id, id, receivedAt: at,

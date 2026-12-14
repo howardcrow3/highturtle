@@ -4,9 +4,6 @@ name: Support inbox check
 
 on:
   workflow_dispatch:
-  push:
-    branches: [claude/project-thread-kbsye1]
-    paths: [".github/workflows/support-check.yml"]
 
 permissions:
   contents: read
@@ -37,4 +34,3 @@ jobs:
           note "lambda invocations/errors (3h)" "$(aws cloudwatch get-metric-statistics --namespace AWS/Lambda --metric-name Invocations --dimensions Name=FunctionName,Value=highturtle-support-inbound --start-time $(date -u -d '3 hours ago' +%FT%TZ) --end-time $(date -u +%FT%TZ) --period 10800 --statistics Sum --query 'Datapoints[].Sum' --output json 2>&1 | tr -d '\n ' | head -c 200)"
           note "bucket notification" "$(aws s3api get-bucket-notification-configuration --bucket "$B" --query 'LambdaFunctionConfigurations[].[Events,Filter.Key.FilterRules[0].Value]' --output json 2>&1 | tr -d '\n ' | head -c 300)"
 # check run 06:49
-# 06:50:48
