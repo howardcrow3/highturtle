@@ -282,6 +282,25 @@
     spItems = r.body.items || [];
     renderSupport();
   }
+  // Message text with web addresses made clickable. Only http and https, never an address with a user name or password in
+  // it (a phishing trick), always opened in a new tab without referrer, and the real host is shown next to the link.
+  function linkify(text) {
+    return String(text ?? '').split(/(https?:\/\/[^\s<>"'`]+)/gi).map((part, i) => {
+      if (i % 2 === 0) return esc(part);
+      const m = /^(.*?)([.,;:!?)\]}]*)$/.exec(part);
+      let u; try { u = new URL(m[1]); } catch { return esc(part); }
+      if (!/^https?:$/.test(u.protocol) || u.username || u.password) return esc(part);
+      const shown = m[1].length > 90 ? m[1].slice(0, 87) + '…' : m[1];
+      return `<a href="${esc(u.href)}" target="_blank" rel="noopener noreferrer nofollow">${esc(shown)}</a> <span class="sp-host">[${esc(u.hostname)}]</span>${esc(m[2])}`;
+    }).join('');
+  }
+  function groupLink(m) {
+    // Messages stored before the group name was recorded come from the one support group.
+    const slug = m.groupSlug || 'turtlebox';
+    if (!/^[A-Za-z0-9._-]{1,60}$/.test(slug)) return '';
+    const base = `https://groups.google.com/g/${slug}`;
+    return `<a class="dash-btn ghost small" href="${base}/search?q=${encodeURIComponent('"' + m.subject.replace(/^(re|fwd?):\s*/i, '').slice(0, 100) + '"')}" target="_blank" rel="noopener noreferrer">Find in the group</a>`;
+  }
   function spFiltered() {
     const st = $('sp-status').value; const q = $('sp-q').value.trim().toLowerCase();
     return spItems.filter((m) => (st === 'all' ? true : st === 'open' ? m.status === 'new' : m.status === st)
@@ -308,7 +327,7 @@
         const reply = to ? `<a class="dash-btn small" href="mailto:${encodeURIComponent(to).replace(/%40/g, '@')}?subject=${encodeURIComponent(/^re:/i.test(m.subject) ? m.subject : 'Re: ' + m.subject)}">Reply</a>` : '';
         const att = (m.attachments || []).length ? `<p class="dash-note">Attachments (not opened): ${m.attachments.map((a) => esc(a.name) + ' (' + Math.max(1, Math.round(a.size / 1024)) + ' KB)').join(', ')}</p>` : '';
         const btn = (st, label) => canEdit ? `<button class="dash-btn ghost small" type="button" data-set="${esc(m.id)}" data-status="${st}">${label}</button>` : '';
-        detail = `<tr class="sp-detail"><td colspan="4"><div class="dash-note">From ${esc(m.fromName)} &lt;${esc(m.fromEmail)}&gt;${m.sentAt ? ' · sent ' + esc(m.sentAt) : ''}${m.handledBy ? ' · handled by ' + esc(m.handledBy) : ''}</div><pre class="sp-text">${esc(m.text || '(no text)')}${m.truncated ? '\n… (cut)' : ''}</pre>${att}<div class="sp-actions">${reply}${m.status === 'handled' ? btn('new', 'Reopen') : btn('handled', 'Mark handled')}${m.status === 'spam' ? btn('new', 'Not spam') : btn('spam', 'Mark spam')}</div></td></tr>`;
+        detail = `<tr class="sp-detail"><td colspan="4"><div class="dash-note">From ${esc(m.fromName)} &lt;${esc(m.fromEmail)}&gt;${m.sentAt ? ' · sent ' + esc(m.sentAt) : ''}${m.handledBy ? ' · handled by ' + esc(m.handledBy) : ''}</div><pre class="sp-text">${m.text ? linkify(m.text) : '(no text)'}${m.truncated ? '\n… (cut)' : ''}</pre>${att}<div class="sp-actions">${reply}${groupLink(m)}${m.status === 'handled' ? btn('new', 'Reopen') : btn('handled', 'Mark handled')}${m.status === 'spam' ? btn('new', 'Not spam') : btn('spam', 'Mark spam')}</div></td></tr>`;
       }
       return `<tr class="sp-row${m.status === 'new' ? ' sp-new' : ''}" data-open="${esc(m.id)}" tabindex="0"><td class="fbx-date">${esc(d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }))}<div class="dash-note">${esc(d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }))}</div></td><td>${who}</td><td class="fbx-text"><div class="fb-subject">${esc(m.subject)}</div>${open ? '' : `<div class="fb-msg">${esc((m.text || '').slice(0, 160))}</div>`}</td><td><span class="fb-tag ${m.status === 'new' ? 'issue' : ''}">${esc(m.status)}</span></td></tr>${detail}`;
     }).join('');
