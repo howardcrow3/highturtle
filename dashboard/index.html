@@ -21,6 +21,7 @@
         <a href="#experiments" data-tab="experiments">Experiments</a>
         <a href="#feedback" data-tab="feedback">Feedback</a>
         <a href="#newsletter" data-tab="newsletter">Newsletter</a>
+        <a href="#support" data-tab="support">Support <span class="sp-badge" id="sp-badge" hidden></span></a>
       </nav>
       <span class="dash-spacer"></span>
       <span class="dash-who" id="who" hidden></span>
@@ -198,6 +199,29 @@
         </div>
         <div id="fb-summary" class="fbx-summary"></div>
         <div id="fb-table" class="fbx-wrap"></div>
+      </section>
+     </div>
+
+     <div id="view-support" hidden>
+      <div class="dash-filters fbx-filters" role="group" aria-label="Support filters">
+        <label>Status
+          <select id="sp-status">
+            <option value="open" selected>New</option>
+            <option value="handled">Handled</option>
+            <option value="spam">Spam</option>
+            <option value="all">All</option>
+          </select>
+        </label>
+        <label class="fbx-search">Search <input type="search" id="sp-q" placeholder="Words in subject, message or sender"></label>
+      </div>
+      <section class="dash-card">
+        <div class="dash-card-head">
+          <h2>Support mail</h2>
+          <span class="dash-note" id="sp-count"></span>
+          <button class="dash-btn ghost small" id="sp-reload" type="button">Reload</button>
+        </div>
+        <p class="dash-note">Mail sent to turtlebox@googlegroups.com. Shown as plain text only: links and attachments are never opened here. Attachments are named, not stored for download.</p>
+        <div id="sp-table" class="fbx-wrap"></div>
       </section>
      </div>
 

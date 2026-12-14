@@ -107,18 +107,20 @@
 
   // ---------- tabs ----------
   function showTab() {
-    const tab = { '#feedback': 'feedback', '#newsletter': 'newsletter', '#experiments': 'experiments' }[location.hash] || 'funnel';
+    const tab = { '#feedback': 'feedback', '#newsletter': 'newsletter', '#experiments': 'experiments', '#support': 'support' }[location.hash] || 'funnel';
     $('view-funnel').hidden = tab !== 'funnel';
     $('view-experiments').hidden = tab !== 'experiments';
     $('view-feedback').hidden = tab !== 'feedback';
     $('view-newsletter').hidden = tab !== 'newsletter';
+    $('view-support').hidden = tab !== 'support';
     for (const a of document.querySelectorAll('#tabs a')) {
       if (a.dataset.tab === tab) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     }
-    document.title = { feedback: 'Feedback', newsletter: 'Newsletter', funnel: 'Funnel', experiments: 'Experiments' }[tab] + ' dashboard · High Turtle';
+    document.title = { feedback: 'Feedback', support: 'Support', newsletter: 'Newsletter', funnel: 'Funnel', experiments: 'Experiments' }[tab] + ' dashboard · High Turtle';
     if (tab === 'experiments' && snap && !snap.empty) renderExperiments();
     if (tab === 'feedback') loadFeedback();
     if (tab === 'newsletter') loadNewsletter();
+    if (tab === 'support') loadSupport();
   }
   window.addEventListener('hashchange', showTab);
 
@@ -265,6 +267,65 @@
     const a = document.createElement('a'); a.href = url; a.download = `feedback-${dayOf(new Date().toISOString())}.csv`; a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   });
+
+  // ---------- support ----------
+  // Mail from the support address (see support/). Text is escaped everywhere it is shown; nothing in a message is opened.
+  let spItems = null; let spLoading = false; let spOpen = null;
+  async function loadSupport(force) {
+    if ((spItems && !force) || spLoading) return;
+    spLoading = true;
+    $('sp-table').innerHTML = '<p class="dash-empty">Loading…</p>';
+    const r = await api('/support');
+    spLoading = false;
+    if (r.status === 401) { location.replace('/dashboard/'); return; }
+    if (r.status !== 200) { $('sp-table').innerHTML = '<p class="dash-empty">Could not load support mail. Try Reload.</p>'; return; }
+    spItems = r.body.items || [];
+    renderSupport();
+  }
+  function spFiltered() {
+    const st = $('sp-status').value; const q = $('sp-q').value.trim().toLowerCase();
+    return spItems.filter((m) => (st === 'all' ? true : st === 'open' ? m.status === 'new' : m.status === st)
+      && (!q || [m.subject, m.text, m.fromName, m.fromEmail].join(' ').toLowerCase().includes(q)));
+  }
+  function renderSupport() {
+    if (!spItems) return;
+    const fresh = spItems.filter((m) => m.status === 'new').length;
+    $('sp-badge').hidden = !fresh; $('sp-badge').textContent = fresh;
+    const list = spFiltered();
+    $('sp-count').textContent = `${num(list.length)} of ${num(spItems.length)}`;
+    if (!list.length) { $('sp-table').innerHTML = `<p class="dash-empty">${spItems.length ? 'Nothing matches.' : 'No support mail yet.'}</p>`; return; }
+    const canEdit = me && (me.role === 'owner' || me.role === 'admin');
+    const rows = list.map((m) => {
+      const d = new Date(m.receivedAt); const open = spOpen === m.id;
+      const who = esc(m.fromName || m.fromEmail || '(unknown)');
+      let detail = '';
+      if (open) {
+        const to = m.replyTo || m.fromEmail;
+        const reply = to ? `<a class="dash-btn small" href="mailto:${encodeURIComponent(to).replace(/%40/g, '@')}?subject=${encodeURIComponent(/^re:/i.test(m.subject) ? m.subject : 'Re: ' + m.subject)}">Reply</a>` : '';
+        const att = (m.attachments || []).length ? `<p class="dash-note">Attachments (not opened): ${m.attachments.map((a) => esc(a.name) + ' (' + Math.max(1, Math.round(a.size / 1024)) + ' KB)').join(', ')}</p>` : '';
+        const btn = (st, label) => canEdit ? `<button class="dash-btn ghost small" type="button" data-set="${esc(m.id)}" data-status="${st}">${label}</button>` : '';
+        detail = `<tr class="sp-detail"><td colspan="4"><div class="dash-note">From ${esc(m.fromName)} &lt;${esc(m.fromEmail)}&gt;${m.sentAt ? ' · sent ' + esc(m.sentAt) : ''}${m.handledBy ? ' · handled by ' + esc(m.handledBy) : ''}</div><pre class="sp-text">${esc(m.text || '(no text)')}${m.truncated ? '\n… (cut)' : ''}</pre>${att}<div class="sp-actions">${reply}${m.status === 'handled' ? btn('new', 'Reopen') : btn('handled', 'Mark handled')}${m.status === 'spam' ? btn('new', 'Not spam') : btn('spam', 'Mark spam')}</div></td></tr>`;
+      }
+      return `<tr class="sp-row${m.status === 'new' ? ' sp-new' : ''}" data-open="${esc(m.id)}" tabindex="0"><td class="fbx-date">${esc(d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }))}<div class="dash-note">${esc(d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }))}</div></td><td>${who}</td><td class="fbx-text"><div class="fb-subject">${esc(m.subject)}</div>${open ? '' : `<div class="fb-msg">${esc((m.text || '').slice(0, 160))}</div>`}</td><td><span class="fb-tag ${m.status === 'new' ? 'issue' : ''}">${esc(m.status)}</span></td></tr>${detail}`;
+    }).join('');
+    $('sp-table').innerHTML = `<table class="dash-table fbx-table"><thead><tr><th>Received</th><th>From</th><th>Subject</th><th>Status</th></tr></thead><tbody>${rows}</tbody></table>`;
+  }
+  $('sp-table').addEventListener('click', async (e) => {
+    const set = e.target.closest('button[data-set]');
+    if (set) {
+      set.disabled = true;
+      const r = await api('/support/status', { method: 'POST', body: JSON.stringify({ id: set.dataset.set, status: set.dataset.status }) });
+      if (r.status === 200) { const m = spItems.find((x) => x.id === set.dataset.set); if (m) m.status = set.dataset.status; renderSupport(); } else { set.disabled = false; set.textContent = 'Failed, retry'; }
+      return;
+    }
+    if (e.target.closest('a,pre,.sp-detail')) return;
+    const row = e.target.closest('tr[data-open]'); if (!row) return;
+    spOpen = spOpen === row.dataset.open ? null : row.dataset.open; renderSupport();
+  });
+  $('sp-table').addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('tr[data-open]')) { e.preventDefault(); e.target.click(); } });
+  $('sp-status').addEventListener('change', renderSupport);
+  $('sp-q').addEventListener('input', renderSupport);
+  $('sp-reload').addEventListener('click', () => loadSupport(true));
 
   // ---------- newsletter ----------
   let nlItems = null; let nlLoading = false;
