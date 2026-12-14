@@ -88,8 +88,6 @@ Resources:
       Environment:
         Variables:
           SUPPORT_TABLE: !Ref SupportTable
-          # Only mail addressed to these is kept (the address the group delivers to).
-          ALLOWED_TO: support@in.turtlebox.studio
       Policies:
         - Statement:
             - { Effect: Allow, Action: dynamodb:PutItem, Resource: !GetAtt SupportTable.Arn }

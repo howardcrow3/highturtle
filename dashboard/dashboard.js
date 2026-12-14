@@ -303,7 +303,7 @@
   }
   function spFiltered() {
     const st = $('sp-status').value; const q = $('sp-q').value.trim().toLowerCase();
-    return spItems.filter((m) => (st === 'all' ? true : st === 'open' ? m.status === 'new' : m.status === st)
+    return spItems.filter((m) => (st === 'all' ? true : st === 'open' ? m.status !== 'handled' : m.status === st)
       && (!q || [m.subject, m.text, m.fromName, m.fromEmail].join(' ').toLowerCase().includes(q)));
   }
   function renderSupport() {
@@ -311,7 +311,7 @@
     const fresh = spItems.filter((m) => m.status === 'new').length;
     $('sp-badge').hidden = !fresh; $('sp-badge').textContent = fresh;
     const cnt = (st) => spItems.filter((m) => m.status === st).length;
-    for (const [v, label, n] of [['open', 'New', cnt('new')], ['handled', 'Handled', cnt('handled')], ['spam', 'Spam', cnt('spam')], ['all', 'All', spItems.length]]) {
+    for (const [v, label, n] of [['open', 'Needs attention', spItems.length - cnt('handled')], ['handled', 'Handled', cnt('handled')], ['spam', 'Spam', cnt('spam')], ['all', 'All', spItems.length]]) {
       const o = $('sp-status').querySelector(`option[value="${v}"]`); if (o) o.textContent = `${label} (${n})`;
     }
     const list = spFiltered();
