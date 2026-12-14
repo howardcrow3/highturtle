@@ -26,3 +26,9 @@ test('SES virus FAIL is dropped; spam FAIL is kept as spam and expires; bounces 
 test('mail for another address on the domain is ignored', () => {
   assert.deepEqual(buildItem('From: a@b.co\nTo: other@in.turtlebox.studio\nSubject: x\n\ny', opts), { drop: 'not-for-support' });
 });
+
+test('mail the Google group forwards is not spam-flagged even when SES scores it down; the virus check still applies', () => {
+  const g = (v) => `From: "Pat via Turtlebox" <turtlebox@googlegroups.com>\nX-Original-Sender: pat@example.com\nX-Google-Group-Id: 123\nList-Id: <turtlebox.googlegroups.com>\nAuto-Submitted: auto-generated\nTo: support@in.turtlebox.studio\nSubject: Hi\n${v}\nBody`;
+  assert.equal(buildItem(g('X-SES-Spam-Verdict: FAIL\n'), opts).item.status, 'new');
+  assert.deepEqual(buildItem(g('X-SES-Virus-Verdict: FAIL\n'), opts), { drop: 'virus' });
+});

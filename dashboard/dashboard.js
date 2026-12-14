@@ -291,6 +291,10 @@
     if (!spItems) return;
     const fresh = spItems.filter((m) => m.status === 'new').length;
     $('sp-badge').hidden = !fresh; $('sp-badge').textContent = fresh;
+    const cnt = (st) => spItems.filter((m) => m.status === st).length;
+    for (const [v, label, n] of [['open', 'New', cnt('new')], ['handled', 'Handled', cnt('handled')], ['spam', 'Spam', cnt('spam')], ['all', 'All', spItems.length]]) {
+      const o = $('sp-status').querySelector(`option[value="${v}"]`); if (o) o.textContent = `${label} (${n})`;
+    }
     const list = spFiltered();
     $('sp-count').textContent = `${num(list.length)} of ${num(spItems.length)}`;
     if (!list.length) { $('sp-table').innerHTML = `<p class="dash-empty">${spItems.length ? 'Nothing matches.' : 'No support mail yet.'}</p>`; return; }

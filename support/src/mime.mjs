@@ -124,6 +124,9 @@ export function parseMail(raw, { maxText = 20000 } = {}) {
     attachments: acc.attachments.slice(0, 20),
     spamVerdict: spam,
     virusVerdict: virus,
+    // Mail the group forwards (and Google's own group notices) carries Google Groups headers. SES's spam verdict often fails
+    // on such mail because the group re-sends it, and Google already filters the group, so only the virus scan applies.
+    viaGroup: !!h['x-google-group-id'] || /googlegroups\.com/i.test(h['list-id'] || '') || /googlegroups\.com/i.test(h['x-original-sender'] ? '' : (h['sender'] || '')) || /@googlegroups\.com$/.test(from.email),
     isBounce: /^(mailer-daemon|postmaster)@/.test(from.email) || /^auto-(generated|replied)/i.test(h['auto-submitted'] || ''),
   };
 }
