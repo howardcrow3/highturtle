@@ -1,0 +1,33 @@
+name: Support inbox check
+
+# Read-only health check for the support inbox. Prints counts and status only, never message content (this repo's logs are public).
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: us-east-2
+      - name: Check
+        run: |
+          set +e
+          note() { echo "::notice title=$1::$2"; }
+          ACCOUNT=$(aws sts get-caller-identity --query Account --output text)
+          B=highturtle-support-mail-$ACCOUNT
+          ACTIVE=$(aws ses describe-active-receipt-rule-set --query Metadata.Name --output text 2>&1 | head -c 200)
+          note "active rule set" "$ACTIVE"
+          note "rule" "$(aws ses describe-receipt-rule --rule-set-name "$ACTIVE" --rule-name support-inbox --query 'Rule.[Enabled,ScanEnabled,Recipients]' --output json 2>&1 | tr -d '\n ' | head -c 300)"
+          OBJ=$(aws s3api list-objects-v2 --bucket "$B" --prefix in/ --query '[length(Contents), max_by(Contents,&LastModified).LastModified]' --output json 2>&1 | tr -d '\n ' | head -c 200)
+          note "raw messages in bucket (count,newest)" "$OBJ"
+          note "table by status" "$(aws dynamodb query --table-name highturtle-support --key-condition-expression 'pk = :p' --expression-attribute-values '{":p":{"S":"mail"}}' --projection-expression '#s' --expression-attribute-names '{"#s":"status"}' --query 'Items[].s.S' --output json 2>&1 | tr -d '\n ' | head -c 400)"
+          note "lambda log events (last 3h, messages are counts only)" "$(aws logs filter-log-events --log-group-name /aws/lambda/highturtle-support-inbound --start-time $(( ($(date +%s) - 10800) * 1000 )) --query 'events[].message' --output json 2>&1 | grep -E 'stored|dropped|rror' | tr -d '\n' | head -c 600)"
