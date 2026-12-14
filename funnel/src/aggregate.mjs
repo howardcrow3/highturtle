@@ -152,6 +152,23 @@ export function addUsage(series, items) {
       features[app][m[1]][m[2]] += Number(v) || 0;
     }
   }
+  // Job boards people asked an app to follow (counters "b:<domain>|<method>"), over the last 30 days of data.
+  const boardDays = Object.keys(Object.values(series)[0] || {}).slice(-30);
+  const boardMap = {};
+  for (const it of items) {
+    const [app, d] = String(it.pk).split('#');
+    if (!boardDays.includes(d)) continue;
+    for (const [k, v] of Object.entries(it)) {
+      const m = /^b:([^|]+)\|(direct|feed|email_alert|extension|unsupported)$/.exec(k);
+      if (!m) continue;
+      boardMap[app] ??= {};
+      boardMap[app][m[1]] ??= { domain: m[1], direct: 0, feed: 0, email_alert: 0, extension: 0, unsupported: 0, total: 0 };
+      boardMap[app][m[1]][m[2]] += Number(v) || 0;
+      boardMap[app][m[1]].total += Number(v) || 0;
+    }
+  }
+  const boards = {};
+  for (const [app, b] of Object.entries(boardMap)) boards[app] = Object.values(b).sort((x, y) => y.total - x.total || x.domain.localeCompare(y.domain));
   const cohorts = {};
   for (const [app, { it }] of Object.entries(latest)) {
     const n = it.n || 0;
@@ -175,7 +192,7 @@ export function addUsage(series, items) {
     featureList[app] = Object.entries(f).map(([id, v]) => ({ id, ...v }))
       .sort((a, b) => (b.reach ?? -1) - (a.reach ?? -1) || b.used - a.used);
   }
-  return { features: featureList, cohorts, latestUsageDay: Object.fromEntries(Object.entries(latest).map(([a, v]) => [a, v.d])) };
+  return { features: featureList, boards, cohorts, latestUsageDay: Object.fromEntries(Object.entries(latest).map(([a, v]) => [a, v.d])) };
 }
 
 // Feedback rows, read with a projection that never includes the message or email: { app, createdAt, rating, category }.

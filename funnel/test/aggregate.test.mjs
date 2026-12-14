@@ -48,7 +48,7 @@ test('snapshot joins every source into per-app daily totals, with no person-leve
       '/subscriptions': [{ items: [{ price: { id: 'pri_gold_m' } }] }],
     }),
     usageItems: async () => [
-      { pk: 'backer#2026-12-05', n: 10, 'lic:trial': 7, 'lic:paid': 3, 'f:backer.job.create:used': 4, 'r30:backer.job.create': 5, 'cohort:2026-W48|trial': 6, 'e:E_X': 2 },
+      { pk: 'backer#2026-12-05', n: 10, 'lic:trial': 7, 'lic:paid': 3, 'f:backer.job.create:used': 4, 'r30:backer.job.create': 5, 'cohort:2026-W48|trial': 6, 'e:E_X': 2, 'b:indeed.com|email_alert': 3, 'b:indeed.com|extension': 1, 'b:acme.com|unsupported': 1 },
     ],
     feedbackRows: async (app) => (app === 'backer' ? [{ app: 'backer', createdAt: '2026-12-05T04:00:00Z', rating: 4, category: 'issue' }] : []),
     downloadItems: async () => [{ pk: 'dl#backer#2026-12-04', clicked: 3, requested: 2, delivered: 4, 'src:ad': 2, 'os:mac': 3, 'dev:clicked:mobile': 1, 'dev:requested:mobile': 2 }],
@@ -83,6 +83,7 @@ test('snapshot joins every source into per-app daily totals, with no person-leve
   assert.equal(snap.features.backer[0].id, 'backer.job.create');
   assert.equal(snap.features.backer[0].reach, 50);
   assert.deepEqual(snap.cohorts.backer['2026-W48'], { trial: 6 });
+  assert.deepEqual(snap.boards.backer.map((b) => [b.domain, b.total, b.email_alert, b.unsupported]), [['indeed.com', 4, 3, 0], ['acme.com', 1, 0, 1]]);
   assert.match(snap.status.site, /not connected/);
   const text = JSON.stringify(snap);
   for (const bad of ['ctm_', 'txn_', '@']) assert.ok(!text.includes(bad), `snapshot must not contain ${bad}`);
