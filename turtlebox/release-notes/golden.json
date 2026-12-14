@@ -4,6 +4,20 @@
  "footnote": "Golden is educational and is not financial, tax or legal advice.",
  "versions": [
   {
+   "version": "0.3.1", "date": "2026-12-14",
+   "summary": "Scan your bills and statements, and Golden names them, files them and brings them in once.",
+   "groups": [
+    {"h": "New", "items": [
+     "Scan and file (top of Documents): add scanned or downloaded files and Golden reads each one, names it by company and date, files it in a Golden folder in Documents and brings in its transactions, counted once. You can choose another folder.",
+     "Scan from your scanner: pick a network or USB scanner and use the feeder for a whole stack (both sides when it can) or the glass. A stack of bills is split into one document per bill or statement.",
+     "Scan with your camera, including an iPhone through Continuity Camera on a Mac, and save the pages as one PDF.",
+     "Inbox folder: drop files into Golden, Inbox, or save downloads to the watched folder, and they are filed within a minute.",
+     "Bills: Golden recognises bills from common US banks, card companies, utilities, phone and internet companies and insurers, reads the amount and due date, and matches each bill to its payment. Unpaid bills show on the Bills calendar. Fix a biller's name once and the other bills from it follow.",
+     "Add a transaction by hand. When the bank's copy arrives later, it takes the place of yours and keeps your category and note."
+    ]}
+   ]
+  },
+  {
    "version": "0.3.0", "date": "2026-12-13",
    "summary": "History on every transaction, look-alike merchants, saved views, account groups and stock option grants.",
    "groups": [
