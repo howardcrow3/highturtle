@@ -636,6 +636,7 @@ checkout_body = """  <div class="simple wrap">
   var tagged = qp('src') || qp('ch') || qp('t') || qp('v');
   var custom = tagged ? { source: qp('src'), channel: qp('ch'), test: qp('t'), variant: qp('v') }
                       : { source: own.src || '', channel: own.ch || '', test: own.t || '', variant: own.v || '' };
+  if (own.i) custom.internal = '1'; /* our own browser (turtlebox/gtag.py): the dashboard leaves this checkout out */
   if (buy) Paddle.Checkout.open({ items: [{ priceId: buy.price, quantity: 1 }], customData: custom });
 })();
 </script>""" % (json.dumps(CHECKOUT_BUY), json.dumps(PRICE_APP), PADDLE_TOKEN)

@@ -17,6 +17,7 @@ import { authUrl, exchangeCode } from './google.mjs';
 import * as reddit from './reddit.mjs';
 import { dashboardFile, pageResponse } from './pages.mjs';
 import { publicRow, statusUpdate } from './support.mjs';
+import { teamSet, isTeamFeedback } from './team.mjs';
 
 const env = process.env;
 const db = DynamoDBDocumentClient.from(new DynamoDBClient({}));
@@ -50,14 +51,15 @@ async function batchGet(table, keys) {
   return out;
 }
 
-// Only these feedback fields are read: never the message, email or install key. Items marked spam are not counted.
+// Only these feedback fields are read: never the message or install key. The email is read only so collect can leave
+// the team's own entries out (it never reaches the snapshot). Items marked spam are not counted.
 async function feedbackRows(app, since) {
   const out = []; let start;
   do {
     const r = await db.send(new QueryCommand({
       TableName: env.FEEDBACK_TABLE, IndexName: 'app-createdAt',
       KeyConditionExpression: 'app = :a AND createdAt >= :s', ExpressionAttributeValues: { ':a': app, ':s': since },
-      ProjectionExpression: 'app, createdAt, rating, category, #st', ExpressionAttributeNames: { '#st': 'status' }, ExclusiveStartKey: start,
+      ProjectionExpression: 'app, createdAt, rating, category, email, #st', ExpressionAttributeNames: { '#st': 'status' }, ExclusiveStartKey: start,
     }));
     out.push(...r.Items.filter((i) => i.status !== 'spam').map(({ status, ...rest }) => rest)); start = r.LastEvaluatedKey;
   } while (start);
@@ -173,7 +175,10 @@ export async function collect() {
   let paddle = null;
   try { const k = await paddleKey(); if (k) paddle = paddleClient(k); } catch (e) { console.log(JSON.stringify({ paddleKey: e.message })); }
   const ga4 = await ga4Reader(loadCatalog().apps.map((a) => a.slug));
+  let teamEmails = auth.owners(env);
+  try { teamEmails = (await auth.listPeople({ store, env })).map((p) => p.email); } catch (e) { console.log(JSON.stringify({ team: e.message })); }
   const snap = await buildSnapshot({
+    teamEmails,
     paddle,
     usageItems: (keys) => batchGet(env.USAGE_TABLE, keys),
     feedbackRows,
@@ -348,6 +353,9 @@ export async function http(event) {
     const apps = q.app && q.app !== 'all' ? slugs.filter((a) => a === q.app || a === `${q.app}-site`) : slugs;
     const items = [];
     for (const a of apps) items.push(...(await feedbackEntries(a, since)));
+    // Our own entries (sent with a dashboard person's email) are marked; the tab hides them unless asked.
+    const team = teamSet((await auth.listPeople(ctx)).map((p) => p.email));
+    for (const it of items) if (isTeamFeedback(it, team)) it.team = true;
     items.sort((x, y) => (x.createdAt < y.createdAt ? 1 : -1));
     // Keep the response well under the 6 MB Lambda limit (messages can be 5,000 characters).
     const out = []; let bytes = 0;
