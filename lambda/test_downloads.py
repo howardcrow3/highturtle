@@ -69,6 +69,14 @@ class AttrTests(unittest.TestCase):
         self.assertEqual(names["#s"], "src:ad")
         self.assertTrue(calls[0]["Key"]["pk"]["S"].startswith("dl#backer#"))
 
+    def test_internal_browser_is_redirected_without_counting(self):
+        calls.clear()
+        r = downloads.counted_redirect({"headers": BROWSER, "queryStringParameters": {
+            "app": "backer", "os": "mac", "src": "direct", "ch": "direct", "i": "1",
+            "to": "https://dl.turtlebox.studio/backer/x.dmg"}})
+        self.assertEqual(r["statusCode"], 302)
+        self.assertEqual(calls, [])
+
     def test_untagged_link_counts_apart_from_clicks(self):
         calls.clear()
         r = downloads.counted_redirect({"headers": BROWSER, "queryStringParameters": {"app": "backer", "os": "win", "to": "https://dl.turtlebox.studio/backer/x.exe"}})

@@ -11,6 +11,7 @@ stored in the browser. It gives four short tags, the same for every app and site
   t    test: utm_campaign (an experiment id such as B3, or Google's numeric campaign id, which the dashboard maps
        back to its experiment through the ads autopilot's daily performance rows)
   v    variant: utm_content (for example "synology-safety", or Google's numeric ad id)
+  i    "1" in a browser our team marked as internal (see turtlebox/gtag.py); left out of every count
 
 SRC_JS adds them to every counted download link and to every Buy link that goes to the shared turtlebox.studio
 checkout page, and sends trial_download to GA4. Pages that open Paddle in place call
@@ -41,7 +42,10 @@ ATTR_JS = """<script>
     ch = param('utm_source');
     if (!ch) ch = /[?&](gclid|gbraid|wbraid)=/.test(q) ? 'google' : /[?&]msclkid=/.test(q) ? 'bing' : /[?&]fbclid=/.test(q) ? 'facebook' : /[?&]rdt_cid=/.test(q) ? 'reddit' : '';
     if (!ch && h && !/(^|\\.)(turtlebox\\.studio|backer\\.live|ceevee\\.jobs|highturtle\\.(com|ai))$/.test(h)) ch = h.replace(/^(old|new|m|l|lm)\\./, '').replace(/\\.(com|org|net|io|co|studio|live|ai)$/, '').replace(/^t$/, 'twitter').replace(/^news\\.ycombinator$/, 'hackernews');
-    return { src: src, ch: tag(ch || 'direct'), t: tag(param('utm_campaign')), v: tag(param('utm_content')) };
+    /* i: "1" in our own browsers (marked by the Google tag snippet, turtlebox/gtag.py): the downloads counter and the
+       dashboard leave those clicks and checkouts out. */
+    var i = ''; try { if (localStorage.getItem('tb_internal') === '1') i = '1'; } catch (e) {}
+    return { src: src, ch: tag(ch || 'direct'), t: tag(param('utm_campaign')), v: tag(param('utm_content')), i: i };
   };
   /* The same tags as query parameters, for links to /api/dl and the shared checkout page. */
   window.tbAttrQuery = function () {
@@ -91,7 +95,7 @@ SRC_JS = ATTR_JS + """
 </script>"""
 
 # For pages that open Paddle in place: the attribution tags as Paddle customData (needs ATTR_JS on the page).
-PADDLE_CUSTOM_DATA = "(function () { var a = window.tbAttr ? window.tbAttr() : {}; return { source: a.src || '', channel: a.ch || '', test: a.t || '', variant: a.v || '' }; })()"
+PADDLE_CUSTOM_DATA = "(function () { var a = window.tbAttr ? window.tbAttr() : {}, d = { source: a.src || '', channel: a.ch || '', test: a.t || '', variant: a.v || '' }; if (a.i) d.internal = '1'; return d; })()"
 
 # GA4 purchase (and from there Google Ads) on Paddle checkout.completed, for the shared checkout page and for pages
 # that open Paddle in place. Call window.tbPurchase(ev.data, app, successUrl): it sends the event, then goes to

@@ -187,6 +187,7 @@
         </span>
         <label class="fbx-check"><input type="checkbox" id="fb-email"> Has reply email</label>
         <label class="fbx-check"><input type="checkbox" id="fb-spam"> Show spam</label>
+        <label class="fbx-check"><input type="checkbox" id="fb-team"> Show our own</label>
         <label class="fbx-search">Search <input type="search" id="fb-q" placeholder="Words in subject, message or email"></label>
       </div>
       <section class="dash-card">
@@ -274,11 +275,17 @@
         <button class="dash-btn" type="submit">Add</button>
       </form>
       <p class="dash-note" id="access-msg" role="status"></p>
+      <h3>Our own activity</h3>
+      <p class="dash-note">Orders, checkouts, refunds and feedback from everyone on this list are left out of the numbers (matched by email). Visits and download clicks carry no email, so mark each browser you use (computer and phone) once: it then sends nothing to Google Analytics and its downloads and checkouts aren't counted on turtlebox.studio, backer.live and ceevee.jobs. Anonymous in-app usage can't be told apart.</p>
+      <p class="dash-row">
+        <a class="dash-btn" href="https://turtlebox.studio/?tb_internal=1&amp;tb_chain=backer.live,ceevee.jobs,highturtle.com">Exclude this browser</a>
+        <a class="dash-btn ghost" href="https://turtlebox.studio/?tb_internal=0&amp;tb_chain=backer.live,ceevee.jobs,highturtle.com">Count it again</a>
+      </p>
       <form method="dialog"><button class="dash-btn ghost">Close</button></form>
     </dialog>
 
     <div class="dash-tip" id="tip" role="tooltip" hidden></div>
   </main>
-  <script src="/dashboard/dashboard.js?v=9" defer></script>
+  <script src="/dashboard/dashboard.js?v=10" defer></script>
 </body>
 </html>

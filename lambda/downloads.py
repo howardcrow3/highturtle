@@ -332,7 +332,9 @@ def counted_redirect(event):
     method = event.get("requestContext", {}).get("http", {}).get("method", "GET")
     if method == "GET":
         src = (q.get("src") or "").strip().lower()
-        if BOT_RE.search(headers_of(event).get("user-agent", "")):
+        if q.get("i") == "1":
+            pass  # our own browser (turtlebox/gtag.py marks it): redirect without counting
+        elif BOT_RE.search(headers_of(event).get("user-agent", "")):
             count_download(slug, "bot")
         elif src not in SOURCES:
             count_download(slug, "untagged", None, (q.get("os") or "").strip().lower())

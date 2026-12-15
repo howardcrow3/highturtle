@@ -20,6 +20,7 @@ on:
       - "turtlebox/motion.py"
       - "turtlebox/brandmarks.py"
       - "turtlebox/gtag.py"
+      - "turtlebox/dlcount.py"
       - "turtlebox/release_notes.py"
       - "turtlebox/release-notes/**"
       - "turtlebox/assets/**"

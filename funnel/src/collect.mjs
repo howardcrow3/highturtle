@@ -7,6 +7,7 @@ import {
   netCents, appOfTransaction, day,
 } from './aggregate.mjs';
 import { makeResolver, AttrTable, addAdPerf, addDownloadTags, addCheckoutTags, addVisitTags } from './attribution.mjs';
+import { teamCustomerIds, dropTeamPaddle, teamSet, isTeamFeedback } from './team.mjs';
 
 export const DAYS = 90;
 
@@ -40,7 +41,8 @@ export function paddleClient(key, base = 'https://api.paddle.com', fetchImpl = f
 }
 
 // deps: { paddle (fetchJson) | null, usageItems(keys), feedbackRows(app, sinceIso), downloadItems(keys), siteRows(days) | null,
-//         adPerfItems(keys) | undefined, attrVisitRows(days) | null, redditStatus (string) | undefined, now }
+//         adPerfItems(keys) | undefined, attrVisitRows(days) | null, redditStatus (string) | undefined, now,
+//         teamEmails: [email] (dashboard owners and people; their own orders and feedback are left out, see team.mjs) }
 // Ad platforms with daily ads#perf items: Google (ads/run.py) keeps the original key, others add their name.
 export const AD_CHANNELS = ['google', 'reddit'];
 export const perfKey = (channel, day) => (channel === 'google' ? `ads#perf#${day}` : `ads#perf#${channel}#${day}`);
@@ -59,17 +61,23 @@ export async function buildSnapshot(deps, catalog = loadCatalog()) {
 
   try {
     if (!deps.paddle) throw new Error('no Paddle key');
-    const txns = await paddleAll(deps.paddle, `/transactions?created_at[GTE]=${since}&per_page=200&order_by=created_at[ASC]`);
+    const teamIds = deps.teamEmails?.length ? await teamCustomerIds(deps.paddle, deps.teamEmails) : new Set();
+    const allTxns = await paddleAll(deps.paddle, `/transactions?created_at[GTE]=${since}&per_page=200&order_by=created_at[ASC]`);
+    const allRefunds = await paddleAll(deps.paddle, '/adjustments?action=refund&per_page=50');
+    const allSubs = await paddleAll(deps.paddle, '/subscriptions?status=active,trialing,past_due&per_page=200');
+    const kept = dropTeamPaddle({ txns: allTxns, refunds: allRefunds, subs: allSubs }, teamIds);
+    const { txns, refunds } = kept;
     const appOf = addTransactions(series, sources, txns, idx);
     raw.txns = txns;
-    const refunds = await paddleAll(deps.paddle, '/adjustments?action=refund&per_page=50');
     const missing = [...new Set(refunds.filter((r) => r.created_at >= since && !appOf.has(r.transaction_id)).map((r) => r.transaction_id))].slice(0, 50);
     for (const id of missing) {
+      if (kept.droppedTxnIds.has(id)) continue;
       try { const t = (await deps.paddle(`/transactions/${id}`)).data; appOf.set(id, addTransactions(makeSeries([], []), {}, [t], idx).get(id)); } catch { /* counted as other */ }
     }
     addRefunds(series, refunds, (id) => appOf.get(id));
-    out.subscriptions = countSubscriptions(await paddleAll(deps.paddle, '/subscriptions?status=active,trialing,past_due&per_page=200'), idx);
-    status.paddle = `ok: ${txns.length} transactions, ${refunds.length} refunds`;
+    out.subscriptions = countSubscriptions(kept.subs, idx);
+    const ours = allTxns.length - txns.length;
+    status.paddle = `ok: ${txns.length} transactions, ${refunds.length} refunds${ours ? `, ${ours} of our own left out` : ''}`;
   } catch (e) { status.paddle = 'error: ' + e.message; }
 
   try {
@@ -80,13 +88,17 @@ export async function buildSnapshot(deps, catalog = loadCatalog()) {
   } catch (e) { status.usage = 'error: ' + e.message; }
 
   try {
-    let n = 0;
+    let n = 0, ours = 0;
+    const team = teamSet(deps.teamEmails);
     for (const a of catalog.apps) {
-      const rows = await deps.feedbackRows(a.slug, since);
+      const all = await deps.feedbackRows(a.slug, since);
+      // The email is read only to leave our own entries out; it never goes into the snapshot.
+      const rows = all.filter((r) => !isTeamFeedback(r, team)).map(({ email, ...rest }) => rest);
+      ours += all.length - rows.length;
       n += rows.length;
       addFeedback(series, rows);
     }
-    status.feedback = `ok: ${n} entries`;
+    status.feedback = `ok: ${n} entries${ours ? `, ${ours} of our own left out` : ''}`;
   } catch (e) { status.feedback = 'error: ' + e.message; }
 
   try {

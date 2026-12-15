@@ -25,6 +25,23 @@ CONSENT_REGIONS = ["AT", "BE", "BG", "HR", "CY", "CZ", "DK", "EE", "FI", "FR", "
 
 GTAG = """<!-- gtag -->
 <script>
+  /* Our own browsers (High Turtle team) stay out of the numbers: ?tb_internal=1 marks this browser (kept in
+     localStorage "tb_internal"), ?tb_internal=0 unmarks it. A marked browser sends nothing to Google Analytics, and
+     tbAttr() (turtlebox/dlcount.py) tags its downloads and checkouts as internal so the dashboard leaves them out.
+     tb_chain=<host>,<host> carries the mark across our other sites (allowlisted hosts only), so one click from the
+     dashboard's "Exclude this browser" button marks every site. */
+  (function () { try {
+    var q = location.search, m = /[?&]tb_internal=([01])(&|$)/.exec(q);
+    if (m) { if (m[1] === '1') localStorage.setItem('tb_internal', '1'); else localStorage.removeItem('tb_internal'); }
+    if (localStorage.getItem('tb_internal') === '1') window['ga-disable-%s'] = true;
+    var c = /[?&]tb_chain=([a-z.,]{1,200})(&|$)/.exec(q);
+    if (m && c) {
+      var hosts = c[1].split(','), next = hosts.shift();
+      var ok = ['turtlebox.studio', 'backer.live', 'ceevee.jobs'];
+      if (next === 'highturtle.com') location.replace('https://highturtle.com/dashboard/?excluded=' + m[1]);
+      else if (ok.indexOf(next) >= 0) location.replace('https://' + next + '/?tb_internal=' + m[1] + (hosts.length ? '&tb_chain=' + hosts.join(',') : ''));
+    }
+  } catch (e) {} })();
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
   gtag('consent', 'default', {ad_storage: 'denied', analytics_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', region: %s, wait_for_update: 500});
@@ -79,7 +96,7 @@ GTAG = """<!-- gtag -->
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ready); else ready();
 })();
 </script>
-<!-- /gtag -->""" % (str(CONSENT_REGIONS).replace(" ", ""), GA_ID, GA_ID)
+<!-- /gtag -->""" % (GA_ID, str(CONSENT_REGIONS).replace(" ", ""), GA_ID, GA_ID)
 
 _OLD = re.compile(r"<!-- gtag -->.*?<!-- /gtag -->\n?|<script>\s*window\.dataLayer = window\.dataLayer \|\| \[\];.*?"
                   r"<script async src=\"https://www\.googletagmanager\.com/gtm\.js\?id=GTM-TZCX2QL8\"></script>\n?"
