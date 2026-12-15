@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import {
   lastDays, priceIndex, makeSeries, addTransactions, addRefunds, countSubscriptions,
   addUsage, addFeedback, addDownloads, addSite,
-  netCents, appOfTransaction, day,
+  netCents, appOfTransaction, day, emptyDay,
 } from './aggregate.mjs';
 import { makeResolver, AttrTable, addAdPerf, addDownloadTags, addCheckoutTags, addVisitTags } from './attribution.mjs';
 import { teamCustomerIds, dropTeamPaddle, teamSet, isTeamFeedback } from './team.mjs';
@@ -42,7 +42,9 @@ export function paddleClient(key, base = 'https://api.paddle.com', fetchImpl = f
 
 // deps: { paddle (fetchJson) | null, usageItems(keys), feedbackRows(app, sinceIso), downloadItems(keys), siteRows(days) | null,
 //         adPerfItems(keys) | undefined, attrVisitRows(days) | null, redditStatus (string) | undefined, now,
-//         teamEmails: [email] (dashboard owners and people; their own orders and feedback are left out, see team.mjs) }
+//         teamEmails: [email] (dashboard owners and people; their own orders and feedback are left out, see team.mjs),
+//         countFrom: "YYYY-MM-DD" | undefined (an owner's "Count from" date: the Funnel tab shows nothing before it, so
+//         our own testing before launch drops out; the Experiments tab and ad spend keep the whole window) }
 // Ad platforms with daily ads#perf items: Google (ads/run.py) keeps the original key, others add their name.
 export const AD_CHANNELS = ['google', 'reddit'];
 export const perfKey = (channel, day) => (channel === 'google' ? `ads#perf#${day}` : `ads#perf#${channel}#${day}`);
@@ -51,6 +53,8 @@ export async function buildSnapshot(deps, catalog = loadCatalog()) {
   const now = deps.now || new Date();
   const days = lastDays(DAYS, now);
   const since = days[0] + 'T00:00:00Z';
+  const countFrom = /^\d{4}-\d{2}-\d{2}$/.test(deps.countFrom || '') ? deps.countFrom : '';
+  const counted = (d) => !countFrom || (d && d >= countFrom);
   const appSlugs = [...catalog.apps.map((a) => a.slug), 'other'];
   const series = makeSeries(appSlugs, days);
   const sources = {};
@@ -67,14 +71,15 @@ export async function buildSnapshot(deps, catalog = loadCatalog()) {
     const allSubs = await paddleAll(deps.paddle, '/subscriptions?status=active,trialing,past_due&per_page=200');
     const kept = dropTeamPaddle({ txns: allTxns, refunds: allRefunds, subs: allSubs }, teamIds);
     const { txns, refunds } = kept;
-    const appOf = addTransactions(series, sources, txns, idx);
+    const appOf = addTransactions(series, sources, txns.filter((t) => counted(day(t.created_at))), idx);
+    for (const t of txns) if (!appOf.has(t.id)) appOf.set(t.id, appOfTransaction(t, idx));
     raw.txns = txns;
     const missing = [...new Set(refunds.filter((r) => r.created_at >= since && !appOf.has(r.transaction_id)).map((r) => r.transaction_id))].slice(0, 50);
     for (const id of missing) {
       if (kept.droppedTxnIds.has(id)) continue;
       try { const t = (await deps.paddle(`/transactions/${id}`)).data; appOf.set(id, addTransactions(makeSeries([], []), {}, [t], idx).get(id)); } catch { /* counted as other */ }
     }
-    addRefunds(series, refunds, (id) => appOf.get(id));
+    addRefunds(series, refunds.filter((r) => counted(day(r.created_at))), (id) => appOf.get(id));
     out.subscriptions = countSubscriptions(kept.subs, idx);
     const ours = allTxns.length - txns.length;
     status.paddle = `ok: ${txns.length} transactions, ${refunds.length} refunds${ours ? `, ${ours} of our own left out` : ''}`;
@@ -82,7 +87,7 @@ export async function buildSnapshot(deps, catalog = loadCatalog()) {
 
   try {
     const keys = catalog.apps.flatMap((a) => days.map((d) => `${a.slug}#${d}`));
-    const items = await deps.usageItems(keys);
+    const items = (await deps.usageItems(keys)).filter((it) => counted(String(it.pk).split('#')[1]));
     Object.assign(out, addUsage(series, items));
     status.usage = `ok: ${items.length} app-days`;
   } catch (e) { status.usage = 'error: ' + e.message; }
@@ -96,7 +101,7 @@ export async function buildSnapshot(deps, catalog = loadCatalog()) {
       const rows = all.filter((r) => !isTeamFeedback(r, team)).map(({ email, ...rest }) => rest);
       ours += all.length - rows.length;
       n += rows.length;
-      addFeedback(series, rows);
+      addFeedback(series, rows.filter((r) => counted(day(r.createdAt))));
     }
     status.feedback = `ok: ${n} entries${ours ? `, ${ours} of our own left out` : ''}`;
   } catch (e) { status.feedback = 'error: ' + e.message; }
@@ -104,7 +109,7 @@ export async function buildSnapshot(deps, catalog = loadCatalog()) {
   try {
     const keys = catalog.apps.flatMap((a) => days.map((d) => `dl#${a.slug}#${d}`));
     const items = await deps.downloadItems(keys);
-    addDownloads(series, sources, items);
+    addDownloads(series, sources, items.filter((it) => counted(String(it.pk).split('#')[2])));
     raw.downloads = items;
     status.downloads = `ok: ${items.length} app-days `;
   } catch (e) { status.downloads = 'error: ' + e.message; }
@@ -119,6 +124,16 @@ export async function buildSnapshot(deps, catalog = loadCatalog()) {
       status.site = `ok: ${rows.length} rows`;
     }
   } catch (e) { status.site = 'error: ' + e.message; }
+
+  // Before the "Count from" date the Funnel tab shows empty days (renewals or installs that land there included).
+  if (countFrom) {
+    for (const app of Object.keys(series)) for (const d of days) {
+      if (d >= countFrom) continue;
+      const keepSite = series[app][d].visits === null ? null : 0; // 0 = GA4 connected, null = not
+      series[app][d] = { ...emptyDay(), visits: keepSite, ad_clicks: keepSite };
+    }
+    out.countFrom = countFrom;
+  }
 
   // Funnel by channel, test and variant (Experiments tab). Ad platform rows come first: they also teach the resolver
   // which experiment and variant each Google campaign id and ad id belongs to.

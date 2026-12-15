@@ -51,3 +51,26 @@ test('snapshot leaves team feedback out and never keeps an email', async () => {
   assert.match(snap.status.feedback, /1 of our own left out/);
   assert.ok(!JSON.stringify(snap).includes('@'));
 });
+
+test('countFrom empties the Funnel days before it but keeps them for Experiments', async () => {
+  const now = new Date('2026-12-10T12:00:00Z');
+  const deps = {
+    now, paddle: null, countFrom: '2026-12-09',
+    usageItems: async () => [{ pk: 'backer#2026-12-08', n: 3, 'lic:paid': 3 }, { pk: 'backer#2026-12-10', n: 1 }],
+    downloadItems: async () => [{ pk: 'dl#backer#2026-12-08', clicked: 5, 'src:direct': 5, 'x:reddit|b3|v': 2 }, { pk: 'dl#backer#2026-12-09', clicked: 1, 'src:ad': 1 }],
+    siteRows: async () => [{ app: 'backer', date: '2026-12-08', sessions: 40 }, { app: 'backer', date: '2026-12-10', sessions: 2 }],
+    feedbackRows: async () => [],
+  };
+  const snap = await buildSnapshot(deps, { apps: [{ slug: 'backer', name: 'Backer' }], extra: {}, experiments: { tests: [] } });
+  const s = snap.series.backer;
+  assert.equal(s['2026-12-08'].downloads_requested, 0);
+  assert.equal(s['2026-12-08'].visits, 0);
+  assert.equal(s['2026-12-08'].active_installs, null);
+  assert.equal(s['2026-12-09'].downloads_requested, 1);
+  assert.equal(s['2026-12-10'].visits, 2);
+  assert.equal(s['2026-12-10'].active_installs, 1);
+  assert.deepEqual(Object.keys(snap.sources.backer), ['ad']);
+  assert.equal(snap.countFrom, '2026-12-09');
+  assert.ok(snap.days.includes('2026-12-08'));
+  assert.ok(snap.attribution.some((r) => r.date === '2026-12-08'));
+});

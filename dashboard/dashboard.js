@@ -55,7 +55,7 @@
     const m = $('f-metric');
     m.innerHTML = METRICS.map((x, i) => `<option value="${i}">${esc(x.label)}</option>`).join('');
     m.value = '3';
-    $('updated').textContent = 'Updated ' + new Date(snap.generatedAt).toLocaleString();
+    $('updated').textContent = 'Updated ' + new Date(snap.generatedAt).toLocaleString() + (snap.countFrom ? ` · counting from ${snap.countFrom}` : '');
     $('ex-app').innerHTML = sel.innerHTML;
     const tests = snap.experiments || [];
     $('ex-test').innerHTML = '<option value="all">All tests and traffic</option>' + tests.map((t) => `<option value="${esc(t.id)}">${esc(t.id)} · ${esc(t.name)}</option>`).join('') + '<option value="none">Not in a test</option>';
@@ -72,7 +72,7 @@
       if (r.body.generatedAt && r.body.generatedAt !== before) { snap = r.body; break; }
     }
     b.disabled = false; b.textContent = 'Refresh data';
-    $('updated').textContent = 'Updated ' + new Date(snap.generatedAt).toLocaleString();
+    $('updated').textContent = 'Updated ' + new Date(snap.generatedAt).toLocaleString() + (snap.countFrom ? ` · counting from ${snap.countFrom}` : '');
     render();
   });
   for (const id of ['f-app', 'f-range', 'f-metric']) $(id).addEventListener('change', render);
@@ -744,7 +744,22 @@
     const people = r.body.people || [];
     $('people').innerHTML = people.map((p) => `<tr><td>${esc(p.email)}</td><td>${esc(p.role)}</td><td class="n">${p.role === 'owner' || p.email === me.email ? '' : `<button class="dash-btn ghost small" data-remove="${esc(p.email)}" type="button">Remove</button>`}</td></tr>`).join('');
   }
-  $('access-btn').addEventListener('click', async () => { $('access-msg').textContent = ''; await loadPeople(); $('access').showModal(); });
+  $('access-btn').addEventListener('click', async () => {
+    $('access-msg').textContent = ''; $('count-from-msg').textContent = '';
+    await loadPeople();
+    const r = await api('/settings');
+    $('count-from-date').value = r.body?.countFrom || '';
+    $('count-from-date').max = new Date().toISOString().slice(0, 10);
+    $('access').showModal();
+  });
+  async function saveCountFrom(v) {
+    const r = await api('/settings', { method: 'POST', body: JSON.stringify({ countFrom: v }) });
+    $('count-from-msg').textContent = r.status === 200
+      ? `${v ? `The Funnel tab now counts from ${v}.` : 'The Funnel tab counts everything again.'} The numbers update in a minute: close this and click Refresh data.`
+      : 'Could not save that date.';
+  }
+  $('count-from').addEventListener('submit', (e) => { e.preventDefault(); saveCountFrom($('count-from-date').value); });
+  $('count-from-clear').addEventListener('click', () => { $('count-from-date').value = ''; saveCountFrom(''); });
   $('people').addEventListener('click', async (e) => {
     const email = e.target.dataset?.remove; if (!email) return;
     await api('/people', { method: 'POST', body: JSON.stringify({ email, role: 'none' }) });
