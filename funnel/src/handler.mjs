@@ -177,8 +177,10 @@ export async function collect() {
   const ga4 = await ga4Reader(loadCatalog().apps.map((a) => a.slug));
   let teamEmails = auth.owners(env);
   try { teamEmails = (await auth.listPeople({ store, env })).map((p) => p.email); } catch (e) { console.log(JSON.stringify({ team: e.message })); }
+  const countFrom = (await store.get('setting#countFrom').catch(() => null))?.value || '';
   const snap = await buildSnapshot({
     teamEmails,
+    countFrom,
     paddle,
     usageItems: (keys) => batchGet(env.USAGE_TABLE, keys),
     feedbackRows,
@@ -389,6 +391,21 @@ export async function http(event) {
   }
   if (path === '/newsletter' && method === 'GET') return json(200, { items: await newsletter() });
   const admin = who.role === 'owner' || who.role === 'admin';
+  // "Count from" (Access panel): the Funnel tab ignores everything before this date. Empty clears it.
+  if (path === '/settings' && method === 'GET') {
+    const cf = await store.get('setting#countFrom');
+    return json(200, { countFrom: cf?.value || '', setBy: cf?.by, setAt: cf?.at });
+  }
+  if (path === '/settings' && method === 'POST') {
+    if (!admin) return json(403, { ok: false });
+    const v = String(body(event).countFrom || '');
+    const today = new Date().toISOString().slice(0, 10);
+    if (v && (!/^\d{4}-\d{2}-\d{2}$/.test(v) || v > today)) return json(400, { ok: false, error: 'bad_date' });
+    if (v) await store.put({ pk: 'setting#countFrom', value: v, by: who.email, at: new Date().toISOString() });
+    else await store.del('setting#countFrom');
+    await new LambdaClient({}).send(new InvokeCommand({ FunctionName: env.AWS_LAMBDA_FUNCTION_NAME, InvocationType: 'Event', Payload: JSON.stringify({ job: 'collect' }) }));
+    return json(200, { ok: true, countFrom: v });
+  }
   if (path === '/people' && method === 'GET') return admin ? json(200, { people: await auth.listPeople(ctx) }) : json(403, { ok: false });
   if (path === '/people' && method === 'POST') {
     if (!admin) return json(403, { ok: false });
