@@ -13,7 +13,7 @@ customer id, transaction id or email). Feedback is read with a projection that n
 `DASHBOARD_ADMINS` secret plus the Access list). Their Paddle checkouts, orders, renewals, refunds and subscriptions
 (matched by customer email) and their feedback (matched by email; the Feedback tab's "Show our own" brings it back) are
 dropped, past and future. Browsers marked from the Access panel's "Exclude this browser" button (localStorage
-`tb_internal` on turtlebox.studio, backer.live and ceevee.jobs, set by the Google tag snippet in `turtlebox/gtag.py`)
+`tb_internal` on turtlebox.studio, backer.live, ceevee.jobs and goldenplan.ai, set by the Google tag snippet in `turtlebox/gtag.py`)
 send nothing to GA4, and their download clicks (`i=1` on `/api/dl`) and checkouts (`custom_data.internal`) aren't
 counted. Anonymous in-app usage can't be told apart. Activity from before the browsers were marked can't be picked out, so owners and admins
 can set a **Count from** date in the Access panel (`setting#countFrom` in the table): the Funnel tab shows nothing before

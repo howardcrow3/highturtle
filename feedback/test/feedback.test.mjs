@@ -61,6 +61,15 @@ test('ceevee.jobs can file a CeeVee issue report', async () => {
   assert.equal(items[0].source, 'web');
 });
 
+test('goldenplan.ai can file a Golden issue report', async () => {
+  const { app, items } = setup();
+  const res = await app(post({ app: 'golden', category: 'issue', subject: 'A statement imports twice', message: 'What happened: duplicates.', platform: 'Mac' },
+    { origin: 'https://goldenplan.ai' }));
+  assert.equal(res.statusCode, 201);
+  assert.equal(items[0].app, 'golden');
+  assert.equal(items[0].source, 'web');
+});
+
 test('backer.live can file an issue report with a subject', async () => {
   const { app, items } = setup();
   const res = await app(post({ app: 'backer', category: 'issue', subject: 'Backup stops at 40%', message: 'What happened: it stops.', platform: 'macOS', appVersion: '0.9.6' },

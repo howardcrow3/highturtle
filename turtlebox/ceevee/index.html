@@ -15,7 +15,7 @@
     var c = /[?&]tb_chain=([a-z.,]{1,200})(&|$)/.exec(q);
     if (m && c) {
       var hosts = c[1].split(','), next = hosts.shift();
-      var ok = ['turtlebox.studio', 'backer.live', 'ceevee.jobs'];
+      var ok = ['turtlebox.studio', 'backer.live', 'ceevee.jobs', 'goldenplan.ai'];
       if (next === 'highturtle.com') location.replace('https://highturtle.com/dashboard/?excluded=' + m[1]);
       else if (ok.indexOf(next) >= 0) location.replace('https://' + next + '/?tb_internal=' + m[1] + (hosts.length ? '&tb_chain=' + hosts.join(',') : ''));
     }
@@ -391,11 +391,11 @@
     var q = location.search, r = document.referrer || '', m = param('utm_medium'), h = host(), src, ch;
     if (/[?&](gclid|gbraid|wbraid|msclkid|fbclid|rdt_cid)=/.test(q) || /^(cpc|ppc|paid|display|paidsocial)$/i.test(m)) src = 'ad';
     else if (/^(social|community|forum|referral)$/i.test(m) || /reddit\.|news\.ycombinator|facebook\.|twitter\.|x\.com|t\.co\/|linkedin\.|youtube\.|discord|mastodon|bsky\./.test(r)) src = 'community';
-    else if (!r || r.indexOf(location.origin) === 0 || /turtlebox\.studio|backer\.live|ceevee\.jobs|highturtle\./.test(r)) src = m ? 'other' : 'direct';
+    else if (!r || r.indexOf(location.origin) === 0 || /turtlebox\.studio|backer\.live|ceevee\.jobs|goldenplan\.ai|highturtle\./.test(r)) src = m ? 'other' : 'direct';
     else src = 'other';
     ch = param('utm_source');
     if (!ch) ch = /[?&](gclid|gbraid|wbraid)=/.test(q) ? 'google' : /[?&]msclkid=/.test(q) ? 'bing' : /[?&]fbclid=/.test(q) ? 'facebook' : /[?&]rdt_cid=/.test(q) ? 'reddit' : '';
-    if (!ch && h && !/(^|\.)(turtlebox\.studio|backer\.live|ceevee\.jobs|highturtle\.(com|ai))$/.test(h)) ch = h.replace(/^(old|new|m|l|lm)\./, '').replace(/\.(com|org|net|io|co|studio|live|ai)$/, '').replace(/^t$/, 'twitter').replace(/^news\.ycombinator$/, 'hackernews');
+    if (!ch && h && !/(^|\.)(turtlebox\.studio|backer\.live|ceevee\.jobs|goldenplan\.ai|highturtle\.(com|ai))$/.test(h)) ch = h.replace(/^(old|new|m|l|lm)\./, '').replace(/\.(com|org|net|io|co|studio|live|ai)$/, '').replace(/^t$/, 'twitter').replace(/^news\.ycombinator$/, 'hackernews');
     /* i: "1" in our own browsers (marked by the Google tag snippet, turtlebox/gtag.py): the downloads counter and the
        dashboard leave those clicks and checkouts out. */
     var i = ''; try { if (localStorage.getItem('tb_internal') === '1') i = '1'; } catch (e) {}
@@ -543,11 +543,11 @@
     var q = location.search, r = document.referrer || '', m = param('utm_medium'), h = host(), src, ch;
     if (/[?&](gclid|gbraid|wbraid|msclkid|fbclid|rdt_cid)=/.test(q) || /^(cpc|ppc|paid|display|paidsocial)$/i.test(m)) src = 'ad';
     else if (/^(social|community|forum|referral)$/i.test(m) || /reddit\.|news\.ycombinator|facebook\.|twitter\.|x\.com|t\.co\/|linkedin\.|youtube\.|discord|mastodon|bsky\./.test(r)) src = 'community';
-    else if (!r || r.indexOf(location.origin) === 0 || /turtlebox\.studio|backer\.live|ceevee\.jobs|highturtle\./.test(r)) src = m ? 'other' : 'direct';
+    else if (!r || r.indexOf(location.origin) === 0 || /turtlebox\.studio|backer\.live|ceevee\.jobs|goldenplan\.ai|highturtle\./.test(r)) src = m ? 'other' : 'direct';
     else src = 'other';
     ch = param('utm_source');
     if (!ch) ch = /[?&](gclid|gbraid|wbraid)=/.test(q) ? 'google' : /[?&]msclkid=/.test(q) ? 'bing' : /[?&]fbclid=/.test(q) ? 'facebook' : /[?&]rdt_cid=/.test(q) ? 'reddit' : '';
-    if (!ch && h && !/(^|\.)(turtlebox\.studio|backer\.live|ceevee\.jobs|highturtle\.(com|ai))$/.test(h)) ch = h.replace(/^(old|new|m|l|lm)\./, '').replace(/\.(com|org|net|io|co|studio|live|ai)$/, '').replace(/^t$/, 'twitter').replace(/^news\.ycombinator$/, 'hackernews');
+    if (!ch && h && !/(^|\.)(turtlebox\.studio|backer\.live|ceevee\.jobs|goldenplan\.ai|highturtle\.(com|ai))$/.test(h)) ch = h.replace(/^(old|new|m|l|lm)\./, '').replace(/\.(com|org|net|io|co|studio|live|ai)$/, '').replace(/^t$/, 'twitter').replace(/^news\.ycombinator$/, 'hackernews');
     /* i: "1" in our own browsers (marked by the Google tag snippet, turtlebox/gtag.py): the downloads counter and the
        dashboard leave those clicks and checkouts out. */
     var i = ''; try { if (localStorage.getItem('tb_internal') === '1') i = '1'; } catch (e) {}

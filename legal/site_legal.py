@@ -24,6 +24,8 @@ SITES = {
     "backer": {"brand": "Backer", "domain": "backer.live", "email_key": "turtlebox_email", "trading": "Turtlebox"},
     # ceevee.jobs: CeeVee's own site (ceeveejobs/build.py), also a Turtlebox app.
     "ceevee": {"brand": "CeeVee", "domain": "ceevee.jobs", "email_key": "turtlebox_email", "trading": "Turtlebox"},
+    # goldenplan.ai: Golden's own site (goldenplan/build.py), also a Turtlebox app.
+    "golden": {"brand": "Golden", "domain": "goldenplan.ai", "email_key": "turtlebox_email", "trading": "Turtlebox"},
 }
 
 

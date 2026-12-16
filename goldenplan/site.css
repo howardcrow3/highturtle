@@ -1,0 +1,9 @@
+/* goldenplan.ai: the few things Golden's site adds to backer.live's dark stylesheet (backerlive/site.css) and ceevee.jobs'
+   additions (ceeveejobs/site.css, served as app.css). Loaded last. */
+
+/* The add-on buttons read "Golden $39.99 + add-on $9.97 a month", so they are wider than CeeVee's */
+.gp .cv-addon .btn-plan { min-width: 17rem; }
+@media (max-width: 860px) { .gp .cv-addon .plans-row { flex-direction: column; align-items: stretch; } .gp .cv-addon .btn-plan { min-width: 0; } }
+
+/* Golden's grouped feature list has eight groups */
+.gp .cv-all .fgroups { margin-top: var(--space-lg); }
