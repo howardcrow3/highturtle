@@ -4,6 +4,25 @@
  "footnote": "Golden is educational and is not financial, tax or legal advice.",
  "versions": [
   {
+   "version": "0.5.0", "date": "2026-12-16",
+   "summary": "Explore your plan in depth, simulated futures and plan vs actual, household sync for couples, and a dashboard you can arrange.",
+   "groups": [
+    {"h": "New", "items": [
+     "Explore the plan: build a chart from any yearly figure the plan produces, open any year in detail, see each person's life map, a heatmap of income by tax rate, and tax strategies side by side. Copy any chart's figures as CSV.",
+     "Simulated futures: look through the futures the plan ran, jump to the worst, median or best, and see when money ran out in the bad ones.",
+     "Plan vs actual: your real savings each month against what the plan expected from the day you started.",
+     "Household sync for couples: two people, each on their own computer, share one household through a shared folder. Changes are encrypted and signed, either of you can keep an account or line private, and either can leave at any time.",
+     "Overview dashboard: two columns of widgets (spending, budget, investments, net worth, goals, recurring) that you can reorder, turn on and off, and set up.",
+     "Recurring purchases and replacements: a car, roof or furnace every so many years, in the plan.",
+     "Surviving partner: how the plan holds up for each of you if the other dies, and the life insurance that would keep it whole.",
+     "Student loans: repayment plans including the new RAP and Tiered Standard plans, IBR, PSLF, and tax on forgiven balances."
+    ]},
+    {"h": "Improved", "items": [
+     "The Budget screen explains what to do when there are no limits yet."
+    ]}
+   ]
+  },
+  {
    "version": "0.4.0", "date": "2026-12-16",
    "summary": "A new layout with Net worth, Budget and Reports screens, alternate plans, a clearer Transactions screen and one Documents screen.",
    "groups": [
