@@ -4,6 +4,32 @@
  "footnote": "Golden is educational and is not financial, tax or legal advice.",
  "versions": [
   {
+   "version": "0.4.0", "date": "2026-12-16",
+   "summary": "A new layout with Net worth, Budget and Reports screens, alternate plans, a clearer Transactions screen and one Documents screen.",
+   "groups": [
+    {"h": "New", "items": [
+     "A sidebar with Money, Plan, Reports and Files sections, with new Cash flow, Budget, Recurring, Investments, Loans, Goals and Suggestions screens.",
+     "Reports: Spending and Income donuts, a Cash flow map of money in and out, summary tiles and stepping from one period to the next.",
+     "Net worth screen: a chart of what you own and owe by kind of account with your plan's likely path after today, a detail panel for any period, and account groups you can fold and reorder.",
+     "Budget grid: cash flow by category month by month, year by year or by decade, with what happened behind today and what's planned ahead.",
+     "Alternate plans: keep a Base plan and make alternates that hold only what's different, choose which income, children and events are in each, and compare them against Base. Budgets and goals follow the plan you're viewing.",
+     "Income and spending that change over time: grow, level off or step up or down in the years you choose.",
+     "Add an account or asset, and Add a debt: a picker with a tile for each kind, including accounts and debts you type in by hand.",
+     "One Documents screen for dropping files, scanning and the camera, with a Recent log of everything filed. Watch several folders such as Downloads in Settings, Folders.",
+     "Settings, Family: everyone's ages, children's birth dates and college plans, and a timeline of what comes up when.",
+     "Logos beside accounts, bills and payees: built-in brand marks, your bank's own logo when it is connected, and opt-in company logos."
+    ]},
+    {"h": "Improved", "items": [
+     "Transactions puts the list first, with one Add a transaction button and a More menu for exports, rules and categories. All transactions show by default.",
+     "Backup to a file and Restore moved to Settings, Backups, as “Move to another computer”."
+    ]},
+    {"h": "Fixed", "items": [
+     "macOS no longer asks for your keychain password after an update.",
+     "Hide amounts no longer hides dates, file pickers and categories; button labels stay on one line; the command palette follows the dark theme."
+    ]}
+   ]
+  },
+  {
    "version": "0.3.2", "date": "2026-12-16",
    "summary": "One shared AI download for all Turtlebox apps, and a clearer Downloads button.",
    "groups": [
