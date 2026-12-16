@@ -314,14 +314,15 @@ APP_PAGES = {
                 ("Social Security and investments", "Open your Social Security Statement and Golden sets that person's benefit from it. Import a broker's positions file, or type in holdings by hand."),
             ]),
             ("Spending and saving", [
-                ("Where the money goes", "Cash flow by week, month, quarter or year, and a flow chart of money in and out with a slider for each year."),
+                ("Where the money goes", "Cash flow by week, month, quarter or year, Spending and Income reports, and a map of money in and out with a slider for each year."),
                 ("A Monday recap", "Each week on Overview: last week's spending, how budgets are pacing, bills due soon, and the share of income you kept. Ask can suggest one batch of rule, category and budget changes for you to approve."),
                 ("Budgets that roll over", "A monthly budget for each category, with unspent money carried into next month and what's left to assign from the income you expect. Fill it from your average spending, group it into fixed, flexible and non-monthly, and export it as a spreadsheet."),
+                ("A budget grid", "Cash flow by category, month by month, year by year or by decade: what happened behind today and what you plan ahead, typed straight into future months."),
                 ("Safe to spend", "How much is safe to spend today, a bills calendar, and every dated paycheck and bill for the next 13 weeks."),
                 ("What repeats", "Golden finds your subscriptions, bills and paychecks, adds up what they cost in a year, shows when the next one is due, and keeps a list of the ones you mean to cancel."),
                 ("What stands out", "Plain-language notes on last month: what went up, what went down, and anything unusual. Keep watch lists for the categories and merchants you want to keep an eye on."),
                 ("Debts and goals", "Compare paying debts off by highest rate or smallest balance, see what extra money saves, see what a mortgage offset account saves in interest, and track savings goals against their dates."),
-                ("Net worth over time", "Everything you own and owe, a month-end history, and a 12-month forecast of where you're headed."),
+                ("Net worth over time", "A chart of everything you own and owe by kind, with your plan's likely path after today, a detail panel for any month or year, and account groups you can fold and reorder. Add an account, asset or debt from a picker, including ones you type in by hand."),
             ]),
             ("Personal and business", [
                 ("One set of books, two sides", "Run a small business from the same accounts? Turn on the business side, mark a business account or a single line, and switch Overview, Budgets, Safe to spend, Ask and exports between Personal, Business and All. Personal plus Business always adds up to All."),
@@ -351,6 +352,7 @@ APP_PAGES = {
             ]),
             ("Big decisions", [
                 ("Ask “what if”", "Type “what if we both retire at 62” and see the plan with and without the change. Save scenarios and compare up to three."),
+                ("Alternate plans", "Keep a Base plan and make alternates that hold only what is different, such as another retirement year or a move. Choose which income, children and events are in each one, and compare them against Base."),
                 ("When to claim Social Security", "Outcomes for each claiming age, and the age where waiting pays off."),
                 ("Home and family", "Rent or buy, paying off the mortgage, downsizing, and children's childcare, college and tax credit."),
                 ("Health care", "Estimates for health care and long-term care costs that you can adjust, with long-term care prices for your state."),
