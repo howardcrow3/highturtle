@@ -707,6 +707,7 @@ ceevee_privacy = """  <div class="wrap page-head">
       <ul>
         <li><strong>What it talks to.</strong> Only the CeeVee app on your computer, over a local connection (127.0.0.1). It makes no requests to turtlebox.studio, High Turtle LLC or any other server, and it has no analytics.</li>
         <li><strong>What it reads.</strong> On the job application sites it supports, it reads the labels and fields of the form on the page, so it knows what to fill. The page contents stay in your browser and the CeeVee app on your computer. They are not sent anywhere else.</li>
+        <li><strong>Saving jobs you find.</strong> On Indeed, LinkedIn Jobs and the careers pages of company job systems, a button can send the job listings shown on the page (title, company, location and link) to the CeeVee app on your computer. It reads only the page you opened, and sends only when you click the button.</li>
         <li><strong>What it stores.</strong> One pairing token that you approved in the CeeVee app, kept in your browser&rsquo;s extension storage. It does not store your profile, resume or answers; it asks the app each time.</li>
         <li><strong>What it never does.</strong> It never presses Submit, never sells or shares data, and never uses data for advertising or for anything other than filling the form you are looking at.</li>
         <li>Remove it any time from your browser&rsquo;s extensions page, or choose &ldquo;Disconnect all browsers&rdquo; in CeeVee under Settings, Browser.</li>
