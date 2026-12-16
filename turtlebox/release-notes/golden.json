@@ -4,6 +4,16 @@
  "footnote": "Golden is educational and is not financial, tax or legal advice.",
  "versions": [
   {
+   "version": "0.3.2", "date": "2026-12-16",
+   "summary": "One shared AI download for all Turtlebox apps, and a clearer Downloads button.",
+   "groups": [
+    {"h": "Improved", "items": [
+     "One download for all Turtlebox apps: Golden now shares its on-computer AI components with CeeVee and Backer, so you download them once. Removing them in one app keeps them while another app still uses them. Golden moves the copy it already has, so there is nothing to download again.",
+     "The Downloads button shows progress: while a download runs, it fills a ring with the percentage, and an arrow flies to it when a download starts."
+    ]}
+   ]
+  },
+  {
    "version": "0.3.1", "date": "2026-12-14",
    "summary": "Scan your bills and statements, and Golden names them, files them and brings them in once.",
    "groups": [
