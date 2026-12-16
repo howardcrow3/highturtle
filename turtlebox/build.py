@@ -353,6 +353,8 @@ APP_PAGES = {
             ("Big decisions", [
                 ("Ask “what if”", "Type “what if we both retire at 62” and see the plan with and without the change. Save scenarios and compare up to three."),
                 ("Alternate plans", "Keep a Base plan and make alternates that hold only what is different, such as another retirement year or a move. Choose which income, children and events are in each one, and compare them against Base."),
+                ("Explore the plan", "Build a chart from any yearly figure, open any year in detail, see each person's life map and a heatmap of income by tax rate, look through the simulated futures from worst to best, and compare your real savings with what the plan expected."),
+                ("Costs that come back, and the surviving partner", "Plan for a new car, roof or furnace every so many years, and see how the plan holds up for each of you if the other dies, with the life insurance that would keep it whole."),
                 ("When to claim Social Security", "Outcomes for each claiming age, and the age where waiting pays off."),
                 ("Home and family", "Rent or buy, paying off the mortgage, downsizing, and children's childcare, college and tax credit."),
                 ("Health care", "Estimates for health care and long-term care costs that you can adjust, with long-term care prices for your state."),
@@ -369,6 +371,7 @@ APP_PAGES = {
                 ("Scheduled backups", "Encrypted backups of your database on a schedule, every Sunday at 2 AM unless you pick another time, keeping the last 10 in the folder you choose. Settings shows when the last one ran and whether it worked. Export a full backup to move to another computer and restore it there."),
                 ("Excel workbook", "Save a formatted Excel workbook of your household: accounts, transactions, spending by category, mine, yours and ours, budgets, the plan, the projection and your scenarios. Transactions also export as CSV."),
                 ("Mine, yours and ours", "Every account, line and split part belongs to one of you or to both, and each person's pensions, employer match and HSA count in the plan."),
+                ("Two computers, one household", "Share one household with your partner, each on your own computer, through a shared folder. Changes are encrypted and signed, and either of you can keep an account or a line private."),
                 ("A document vault that reads", "Keep tax forms, statements and receipts in the encrypted vault, including scans and phone photos. Golden reads them with your computer's own text recognition, so nothing is sent anywhere, and matches each receipt to the charge it paid for, tip included."),
                 ("Hide amounts", "One click hides dollar amounts when you share your screen."),
                 ("Reports and plan files", "Save the plan report or a month close straight to PDF, with CSV and JSON data, or share your plan as a file. Group accounts (Kids, Rental, Emergency) for subtotals, and compare your yearly returns with the S&P 500."),
