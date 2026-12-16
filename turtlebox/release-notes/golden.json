@@ -4,6 +4,21 @@
  "footnote": "Golden is educational and is not financial, tax or legal advice.",
  "versions": [
   {
+   "version": "0.5.1", "date": "2026-12-16",
+   "summary": "An estate report and documents checklist, a glide path, and a tax-law what-if.",
+   "groups": [
+    {"h": "New", "items": [
+     "Reports, Estate: your gross estate, what taxes and costs take, and the net legacy, with a flow of where it goes to heirs, charity, taxes and costs, and an editor for heirs and giving. It follows the plan you're viewing.",
+     "Estate documents (Plan): a checklist worked out from your household (wills, powers of attorney, beneficiary forms, guardians and more), with status, where each is kept and who has a copy. It flags old documents, and a will worksheet helps you get started.",
+     "Glide path: move from stocks to bonds as retirement nears, and see the plan both ways.",
+     "Tax-law what-if: your plan if federal tax rates change from a year you choose.",
+     "Pay a planned cost from a chosen account, such as cash or a Roth, instead of the usual order.",
+     "Past net worth: paste month-end totals from a spreadsheet to fill in the history before your statements.",
+     "Lifetime tax by bracket: how much of your income over the whole plan is taxed at each rate."
+    ]}
+   ]
+  },
+  {
    "version": "0.5.0", "date": "2026-12-16",
    "summary": "Explore your plan in depth, simulated futures and plan vs actual, household sync for couples, and a dashboard you can arrange.",
    "groups": [

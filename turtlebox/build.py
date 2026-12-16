@@ -355,6 +355,7 @@ APP_PAGES = {
                 ("Alternate plans", "Keep a Base plan and make alternates that hold only what is different, such as another retirement year or a move. Choose which income, children and events are in each one, and compare them against Base."),
                 ("Explore the plan", "Build a chart from any yearly figure, open any year in detail, see each person's life map and a heatmap of income by tax rate, look through the simulated futures from worst to best, and compare your real savings with what the plan expected."),
                 ("Costs that come back, and the surviving partner", "Plan for a new car, roof or furnace every so many years, and see how the plan holds up for each of you if the other dies, with the life insurance that would keep it whole."),
+                ("Your estate", "An estate report of what your heirs and causes would receive after taxes and costs, and a checklist of the documents your family needs, worked out from your household, with a will worksheet to get started. It is not legal advice."),
                 ("When to claim Social Security", "Outcomes for each claiming age, and the age where waiting pays off."),
                 ("Home and family", "Rent or buy, paying off the mortgage, downsizing, and children's childcare, college and tax credit."),
                 ("Health care", "Estimates for health care and long-term care costs that you can adjust, with long-term care prices for your state."),
