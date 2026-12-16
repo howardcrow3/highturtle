@@ -574,7 +574,7 @@ ceevee_help = f"""  <div class="wrap page-head">
 
 # Shared checkout page: Paddle's default payment link for every app (Paddle > Checkout > Checkout settings).
 # Paddle sends buyers here with ?_ptxn=txn_...; Paddle.js opens the checkout for that transaction by itself.
-# Sites outside turtlebox.studio that are not approved in Paddle (backer.live, ceevee.jobs) send buyers here with ?buy=<slug>
+# Sites outside turtlebox.studio that are not approved in Paddle (backer.live, ceevee.jobs, goldenplan.ai) send buyers here with ?buy=<slug>
 # instead, and this page opens the checkout for that app's price, returning to the app's own site afterwards.
 CHECKOUT_BUY = {"backer": {"price": next(a["price_id"] for a in apps if a["slug"] == "backer"), "app": "backer",
                            "success": "https://backer.live/thanks.html", "back": "https://backer.live/"},
@@ -586,6 +586,17 @@ CHECKOUT_BUY = {"backer": {"price": next(a["price_id"] for a in apps if a["slug"
                 "ceeveeaiyear": {"price": by_slug["ceevee"]["plans"][1]["price_id"], "app": "ceevee",
                                  "success": "https://ceevee.jobs/thanks.html?addon=1", "back": "https://ceevee.jobs/#turtle-ai"}}
 assert [p["label"] for p in by_slug["ceevee"]["plans"]] == ["Monthly", "Yearly"]
+# goldenplan.ai, Golden's own site (goldenplan/build.py): Golden alone, Golden together with the Turtle AI add-on (two
+# items in one checkout: the add-on is always on top of the purchase, never instead of it), and the add-on alone for owners.
+_g = by_slug["golden"]
+assert [p["label"] for p in _g["plans"]] == ["Monthly", "Yearly"]
+CHECKOUT_BUY["golden"] = {"price": _g["price_id"], "app": "golden", "success": "https://goldenplan.ai/thanks.html", "back": "https://goldenplan.ai/"}
+for _k, _p in zip(("month", "year"), _g["plans"]):
+    if _p.get("price_id"):
+        CHECKOUT_BUY["goldenplus" + _k] = {"price": _g["price_id"], "prices": [_g["price_id"], _p["price_id"]], "app": "golden",
+                                           "success": "https://goldenplan.ai/thanks.html?plus=1", "back": "https://goldenplan.ai/#pricing"}
+        CHECKOUT_BUY["goldenai" + _k] = {"price": _p["price_id"], "app": "golden",
+                                         "success": "https://goldenplan.ai/thanks.html?addon=1", "back": "https://goldenplan.ai/#turtle-ai"}
 PRICE_APP = {a["price_id"]: a["slug"] for a in apps if a.get("price_id")}  # price id -> app, for the purchase event
 checkout_body = """  <div class="simple wrap">
     <div id="co-wait">
@@ -637,7 +648,7 @@ checkout_body = """  <div class="simple wrap">
   var custom = tagged ? { source: qp('src'), channel: qp('ch'), test: qp('t'), variant: qp('v') }
                       : { source: own.src || '', channel: own.ch || '', test: own.t || '', variant: own.v || '' };
   if (own.i) custom.internal = '1'; /* our own browser (turtlebox/gtag.py): the dashboard leaves this checkout out */
-  if (buy) Paddle.Checkout.open({ items: [{ priceId: buy.price, quantity: 1 }], customData: custom });
+  if (buy) Paddle.Checkout.open({ items: (buy.prices || [buy.price]).map(function (p) { return { priceId: p, quantity: 1 }; }), customData: custom });
 })();
 </script>""" % (json.dumps(CHECKOUT_BUY), json.dumps(PRICE_APP), PADDLE_TOKEN)
 checkout_body = ATTR_JS + "\n" + PURCHASE_JS + "\n" + checkout_body

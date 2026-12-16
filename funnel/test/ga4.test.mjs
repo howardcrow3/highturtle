@@ -9,6 +9,7 @@ const row = (date, host, landing, channel, n, device = 'desktop', engaged = 0) =
 test('sessions map to apps by host and landing page; paid channels count as ad clicks', () => {
   assert.equal(appOfSession('backer.live', '/', slugs), 'backer');
   assert.equal(appOfSession('www.ceevee.jobs', '/', slugs), 'ceevee');
+  assert.equal(appOfSession('goldenplan.ai', '/support.html', slugs), 'golden');
   assert.equal(appOfSession('turtlebox.studio', '/golden/?x=1', slugs), 'golden');
   assert.equal(appOfSession('turtlebox.studio', '/checkout/', slugs), 'other');
   const rows = toSiteRows({ rows: [

@@ -1,0 +1,85 @@
+name: Deploy goldenplan.ai
+
+# Builds Golden's own site (goldenplan/build.py) and publishes it to goldenplan.ai. Runs on every change to main that
+# touches the site or the text it shares with turtlebox.studio/golden/, and can be run by hand.
+# Before uploading it runs infra/setup-goldenplan-ai.sh, which creates the certificate, bucket, CloudFront distribution
+# and DNS records the first time and changes nothing after that. Uses the AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY
+# secrets, like deploy-backer-live.yml.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "goldenplan/**"
+      - "ceeveejobs/site.css"
+      - "backerlive/site.css"
+      - "backerlive/build.py"
+      - "backer/backer.css"
+      - "legal/**"
+      - "turtlebox/build.py"
+      - "turtlebox/apps.json"
+      - "turtlebox/motion.py"
+      - "turtlebox/brandmarks.py"
+      - "turtlebox/gtag.py"
+      - "turtlebox/dlcount.py"
+      - "turtlebox/release_notes.py"
+      - "turtlebox/release-notes/**"
+      - "turtlebox/assets/**"
+      - "turtlebox/design-system/ui/**"
+      - "turtlebox/design-system/compat.css"
+      - "infra/setup-goldenplan-ai.sh"
+      - ".github/workflows/deploy-goldenplan-ai.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-goldenplan-ai
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: us-east-1
+      - name: Hosting (creates what is missing, otherwise changes nothing)
+        run: |
+          set -o pipefail
+          bash infra/setup-goldenplan-ai.sh 2>&1 | tee -a /tmp/log.txt
+      - name: Build the site
+        run: python3 goldenplan/build.py
+      - name: Upload assets
+        run: |
+          set -o pipefail
+          aws s3 sync goldenplan/site/assets "s3://goldenplan.ai/assets" --region us-east-2 --delete --only-show-errors \
+            --cache-control "public, max-age=3600, must-revalidate" 2>&1 | tee -a /tmp/log.txt
+      - name: Upload pages and root files (always revalidated)
+        run: |
+          set -o pipefail
+          aws s3 sync goldenplan/site "s3://goldenplan.ai" --region us-east-2 --delete --only-show-errors --exclude "assets/*" \
+            --cache-control "no-cache" 2>&1 | tee -a /tmp/log.txt
+      - name: Clear the CloudFront cache
+        run: |
+          set -o pipefail
+          aws cloudfront create-invalidation --distribution-id "$DIST_ID" --paths "/*" 2>&1 >/dev/null | tee -a /tmp/log.txt
+      - name: Smoke test
+        run: |
+          sleep 20
+          for u in https://goldenplan.ai/ https://www.goldenplan.ai/ https://goldenplan.ai/support.html https://goldenplan.ai/terms.html \
+                   https://goldenplan.ai/refund.html https://goldenplan.ai/privacy.html https://goldenplan.ai/contact.html \
+                   https://goldenplan.ai/assets/styles.css https://goldenplan.ai/nope; do
+            echo "$(curl -s -o /dev/null -w '%{http_code}' "$u") $u"
+          done
+          echo "::notice title=smoke test::$(for u in https://goldenplan.ai/ https://www.goldenplan.ai/ https://goldenplan.ai/nope; do printf '%s %s; ' "$(curl -s -o /dev/null -w '%{http_code}' "$u")" "$u"; done)"
+      - name: Show the end of the log as an annotation (readable without the Actions log)
+        if: failure()
+        run: |
+          touch /tmp/log.txt
+          echo "::error title=deploy log::$(tail -30 /tmp/log.txt | sed -e 's/%/%25/g' | sed -e ':a;N;$!ba;s/\n/%0A/g')"

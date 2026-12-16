@@ -35,8 +35,8 @@
       history.replaceState(null, '', location.pathname + location.hash);
       const n = document.createElement('p');
       n.className = 'dash-note'; n.setAttribute('role', 'status');
-      n.textContent = ex === '1' ? 'This browser is now left out of visits, downloads and checkouts on turtlebox.studio, backer.live and ceevee.jobs.'
-        : 'This browser is counted again on turtlebox.studio, backer.live and ceevee.jobs.';
+      n.textContent = ex === '1' ? 'This browser is now left out of visits, downloads and checkouts on turtlebox.studio, backer.live, ceevee.jobs and goldenplan.ai.'
+        : 'This browser is counted again on turtlebox.studio, backer.live, ceevee.jobs and goldenplan.ai.';
       $('app').prepend(n);
     }
   }

@@ -1,0 +1,596 @@
+#!/usr/bin/env python3
+"""Builds goldenplan.ai, Golden's own website, into goldenplan/site/ (not committed; the deploy builds it).
+
+  python3 goldenplan/build.py           writes goldenplan/site/
+
+Made the same way as backer.live and ceevee.jobs (backerlive/build.py, ceeveejobs/build.py): everything about Golden lives
+on goldenplan.ai (the one-page product page, downloads, support, issue reports, the thank-you page and the policy pages
+Paddle asks for). Only payment happens on turtlebox.studio, whose shared checkout page opens the Paddle checkout and sends
+the buyer back to goldenplan.ai/thanks.html:
+
+  ?buy=golden                         Golden, $39.99 once
+  ?buy=goldenplusmonth / goldenplusyear   Golden and the Turtle AI add-on together (the add-on is always on top of the
+                                      purchase, never instead of it)
+  ?buy=goldenaimonth / goldenaiyear   the add-on alone, for people who already own Golden
+
+Orders and keys are in the Turtlebox account (turtlebox.studio/account/).
+
+The words come from the same places as turtlebox.studio/golden/: APP_PAGES["golden"] in turtlebox/build.py, turtlebox/apps.json
+(price and add-on), the chapters in turtlebox/motion.py, and the policy text in legal/build.py (site key "golden"). The look is
+backer.live's: the Turtlebox UI web layer in DARK mode, with backer.live's stylesheet (backerlive/site.css), ceevee.jobs'
+additions (ceeveejobs/site.css) and a few Golden ones in goldenplan/site.css.
+"""
+import ast, html, importlib.util, json, os, re, shutil, sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+OUT = os.path.join(HERE, "site")
+TB = os.path.join(ROOT, "turtlebox")
+V = "gp1"  # cache tag for this site's CSS
+
+DOMAIN = "https://goldenplan.ai"
+CHECKOUT = "https://turtlebox.studio/checkout/?buy="
+BUY = CHECKOUT + "golden"
+ACCOUNT = "https://turtlebox.studio/account/"
+SUPPORT = "info@turtlebox.studio"
+
+
+def load(name, path):
+    spec = importlib.util.spec_from_file_location(name, path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+bl = load("backerlive_build", os.path.join(ROOT, "backerlive", "build.py"))  # dark stylesheet, copy blocks, reveal script
+lp = bl.lp                                                                   # legal/build.py (policy text)
+import motion                                   # noqa: E402  (turtlebox/, on sys.path via backer/build.py)
+from site_legal import footer_block, PADDLE_FOOTNOTE  # noqa: E402
+from gtag import add_tag  # noqa: E402  Google tag and consent banner, the same as turtlebox.studio, backer.live and ceevee.jobs
+from showcase import feature_groups  # noqa: E402
+from dlcount import dl_url, SRC_JS  # noqa: E402  counted downloads and checkout attribution for the funnel dashboard
+
+
+def tb_values(*names):
+    """Plain values from turtlebox/build.py, read without running it (running it rewrites turtlebox.studio's pages)."""
+    tree = ast.parse(open(os.path.join(TB, "build.py")).read())
+    found = {n.targets[0].id: ast.literal_eval(n.value) for n in tree.body
+             if isinstance(n, ast.Assign) and isinstance(n.targets[0], ast.Name) and n.targets[0].id in names}
+    return [found[n] for n in names]
+
+
+(APP_PAGES,) = tb_values("APP_PAGES")
+G = APP_PAGES["golden"]
+A = next(a for a in json.load(open(os.path.join(TB, "apps.json"))) if a["slug"] == "golden")
+PRICE = A["price"]
+PLANS = [p for p in A["plans"] if p.get("price_id")]
+assert [p["label"] for p in PLANS] == ["Monthly", "Yearly"], "Golden's add-on plans changed: update the checkout keys"
+KEY = {"Monthly": "month", "Yearly": "year"}
+PLUS_BUY = {p["label"]: CHECKOUT + "goldenplus" + KEY[p["label"]] for p in PLANS}   # Golden + add-on
+ADDON_BUY = {p["label"]: CHECKOUT + "goldenai" + KEY[p["label"]] for p in PLANS}    # add-on alone, for owners
+TRIAL = G["trial"]
+READY = bool(TRIAL.get("ready"))
+P = motion.PAGES["golden"]
+e = lambda s: html.escape(s, quote=True)
+WIN_NOTE = TRIAL.get("win_note") or "The installer isn't code-signed yet, so Windows may warn you. Choose More info, then Run anyway."
+MAC_NOTE = "If your Mac says it can't check the app, right-click it and choose Open."
+
+
+# ---------- shared page parts ----------
+ICON = '<img class="brand-icon" src="/assets/icons/golden.svg" width="30" height="30" alt="">'
+
+
+def header(current=""):
+    def a(href, label, key, cls=""):
+        cur = ' aria-current="page"' if key == current else ""
+        return f'<a{cls} href="{href}"{cur}>{label}</a>'
+    return f'''<header class="site-header">
+  <div class="wrap bar">
+    <a class="brand" href="/" aria-label="Golden home">{ICON}<span class="brand-name">Golden</span></a>
+    <nav aria-label="Main">
+      {a("/#features", "Features", "features", ' class="nav-wide"')}
+      {a("/#pricing", "Pricing", "pricing", ' class="nav-wide"')}
+      {a("/#download", "Download", "download")}
+      {a("/support.html", "Support", "support")}
+      <a class="btn btn-small nav-buy" href="{BUY}">Buy<span class="nav-price">&middot; {e(PRICE)}</span></a>
+    </nav>
+  </div>
+</header>'''
+
+
+def footer():
+    return f'''<footer class="site-footer">
+  <div class="wrap">
+    <p class="bk-privacy"><strong>Privacy.</strong> Golden runs on your computer: your statements, books and plan stay there, in an encrypted database, and are not sent to us. Golden checks its license and updates, and sends anonymous counts of which features are used (never amounts, names, files or anything you type). This website uses Google Analytics to count visits and see which of our ads work; in the EEA, the UK and Switzerland only if you accept. <a href="/privacy.html">Privacy notice</a></p>
+    {PADDLE_FOOTNOTE}
+    <div class="foot" style="margin-top:var(--space-sm)">
+      <p><a href="/#download">Download</a> &middot; <a href="/support.html">Support</a> &middot; <a href="/notes.html">Release notes</a> &middot; <a href="/report.html">Report an issue</a> &middot; <a href="{ACCOUNT}">Your orders and keys</a> &middot; <a href="https://turtlebox.studio">Turtlebox</a></p>
+      {footer_block("golden")}
+    </div>
+  </div>
+</footer>'''
+
+
+def page(path, title, desc, body, current="", noindex=False, extra=""):
+    canonical = DOMAIN + path
+    meta = f'<meta name="description" content="{e(desc)}">\n' if desc else ""
+    if noindex:
+        meta += '<meta name="robots" content="noindex">\n'
+    css = "\n".join(f'<link rel="stylesheet" href="/assets/{f}?v={V}">' for f in ("styles.css", "store.css", "backer.css", "site.css", "app.css", "golden.css"))
+    return f'''<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#1e1d1b">
+<title>{e(title)}</title>
+{meta}<link rel="canonical" href="{canonical}">
+<meta property="og:title" content="{e(title)}">
+<meta property="og:description" content="{e(desc or title)}">
+<meta property="og:type" content="website">
+<meta property="og:url" content="{canonical}">
+<meta property="og:image" content="{DOMAIN}/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/assets/fonts/Inter-Regular.woff2" as="font" type="font/woff2" crossorigin>
+{bl.DETECT}
+{css}
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+{header(current)}
+{body}
+{footer()}
+{extra}
+</body>
+</html>
+'''
+
+
+def shot(name, alt, eager=False):
+    w, h = motion.SIZES[name]
+    lazy = "" if eager else ' loading="lazy" decoding="async"'
+    return f'<img src="/assets/motion/{name}.webp" width="{w}" height="{h}" alt="{e(alt)}"{lazy}>'
+
+
+def feature_rows():
+    rows = []
+    for i, ch in enumerate(P["chapters"]):
+        bens = "".join(f"<h3>{e(h)}</h3><p>{e(t)}</p>" for h, t in ch["benefits"])
+        name, alt = ch["a"]
+        tall = " bl-tall" if motion.ar(name) < 1.6 else ""
+        rows.append(f'''
+      <article class="bl-row{" bl-flip" if i % 2 else ""} reveal">
+        <div class="bl-copy"><p class="bl-eyebrow"><span class="num">{i + 1:02d}</span> {e(ch["eyebrow"])}</p>{bens}</div>
+        <figure class="bl-fig{tall}">{shot(name, alt)}</figure>
+      </article>''')
+    return "".join(rows)
+
+
+# ---------- downloads: the latest stable installers at dl.turtlebox.studio/golden/latest/ ----------
+def downloads():
+    if not READY:
+        return f'''      <div class="cv-soon">
+        <div>
+          <h3>Downloads are being updated</h3>
+          <p>Golden for {e(TRIAL["macos"])} and {e(TRIAL["windows"])} will be back here shortly. Leave your email and we&rsquo;ll tell you when a new version is out.</p>
+        </div>
+        <form class="notify-form" action="https://highturtle.com/api/subscribe" method="POST">
+          <label for="n-dl">Email me about Golden releases</label>
+          <div class="notify-row">
+            <input id="n-dl" name="email" type="email" autocomplete="email" required placeholder="you@example.com">
+            <button class="btn btn-small" type="submit">Email me</button>
+          </div>
+          <p class="hp" aria-hidden="true"><label>Leave this empty <input type="text" name="_gotcha" tabindex="-1" autocomplete="off"></label></p>
+          <p class="fine">You join the High Turtle list for release news. We confirm your address first, and you can unsubscribe any time. <a href="/privacy.html">Privacy</a></p>
+        </form>
+      </div>'''
+    return f'''      <div class="downloads downloads-trial">
+        <div class="dl dl-mac">
+          <h2>macOS <span class="rec">For this computer</span></h2>
+          <p class="req">{e(TRIAL["macos"])}</p>
+          <p class="note">Open the DMG and drag Golden to Applications. Not available for Intel Macs. {e(MAC_NOTE)}</p>
+          <a class="btn" data-dl="mac" href="{e(dl_url("golden", "mac", TRIAL["mac_url"]))}">Download for macOS</a>
+          <p class="file">{e(TRIAL["mac_file"])}</p>
+        </div>
+        <div class="dl dl-win">
+          <h2>Windows <span class="rec">For this computer</span></h2>
+          <p class="req">{e(TRIAL["windows"])}</p>
+          <p class="note">{e(WIN_NOTE)}</p>
+          <a class="btn" data-dl="win" href="{e(dl_url("golden", "win", TRIAL["win_url"]))}">Download for Windows</a>
+          <p class="file">{e(TRIAL["win_file"])}</p>
+        </div>
+      </div>
+      <div class="meta"><span>The trial has every feature. After 14 days Golden turns read-only until you add a key; you can still view and export everything. {e(TRIAL.get("note", ""))} <a href="/notes.html">What&rsquo;s new</a></span></div>
+{SRC_JS}'''
+
+
+def plus_buttons():
+    return "".join(f'<a class="btn btn-quiet btn-plan" href="{PLUS_BUY[p["label"]]}">Golden {e(PRICE)} + add-on <span class="num">{e(p["price"])}</span> {e(p["per"])}</a>' for p in PLANS)
+
+
+def addon_links():
+    return " or ".join(f'<a href="{ADDON_BUY[p["label"]]}">{e(p["price"])} {e(p["per"])}</a>' for p in PLANS)
+
+
+TRY = ("Try free for 14 days", "#download") if READY else ("See what it does", "#features")
+FACTS = "\n".join(f'        <div><dt>{e(k)}</dt><dd>{e(v)}</dd></div>' for k, v in G["facts"])
+N_FEATURES = sum(len(items) for _, items in G["features"])
+
+INDEX = f'''
+  <main id="main" class="bl cv gp">
+    <section class="bl-hero" aria-labelledby="bl-h1"><div class="wrap">
+      <div class="bl-hero-copy">
+        <p class="bl-app"><img src="/assets/icons/golden.svg" width="56" height="56" alt=""><span>Golden</span></p>
+        <h1 id="bl-h1">{e(G["h1"])}</h1>
+        <p class="lede">{e(P["intro"])}</p>
+        <div class="bl-cta">
+          <a class="btn btn-buy" href="{BUY}">Buy Golden &middot; {e(PRICE)}</a>
+          <a class="btn btn-quiet btn-lg" href="{TRY[1]}">{TRY[0]}</a>
+        </div>
+        <p class="bl-note"><strong>14-day free trial</strong>, every feature, no account and no card. Then {e(PRICE)} once, for up to two of your computers, Mac or Windows.</p>
+      </div>
+      <figure class="bl-hero-shot">{shot(P["collage"]["center"][0], P["collage"]["center"][1], eager=True)}</figure>
+    </div></section>
+
+    <section class="bl-facts" aria-label="At a glance"><div class="wrap">
+      <ul>
+        <li><b>When you could retire</b><span>The month each of you can stop, and what would move it</span></li>
+        <li><b>From your own statements</b><span>CSV, OFX or PDF, each line counted once, never twice</span></li>
+        <li><b>Encrypted on your computer</b><span>Your books and plan are never sent to us</span></li>
+        <li><b>{e(PRICE)} once</b><span>No subscription needed; the AI runs on your computer</span></li>
+      </ul>
+    </div></section>
+
+    <section class="section bl-features" id="features" aria-labelledby="features-h"><div class="wrap">
+      <h2 id="features-h">What Golden does</h2>{feature_rows()}
+    </div></section>
+
+    <section class="section" id="everything" aria-labelledby="everything-h"><div class="wrap">
+      <h2 id="everything-h">Everything in Golden</h2>
+      <details class="cv-all">
+        <summary>See all {N_FEATURES} features, from your books to taxes and big decisions</summary>
+        {feature_groups(G["features"], indent="        ")}
+      </details>
+    </div></section>
+
+    <section class="section bl-download" id="download" aria-labelledby="download-h"><div class="wrap">
+      <h2 id="download-h">Try it free for 14 days</h2>
+      <p class="lede">Every feature, no sign-up and no card. When you are ready, one key unlocks it.</p>
+{downloads()}
+    </div></section>
+
+    <section class="section" id="pricing" aria-labelledby="pricing-h"><div class="wrap">
+      <h2 id="pricing-h">Pricing</h2>
+      <div class="price">
+        <div>
+          <h3>One-time purchase</h3>
+          <p class="amount"><strong>{e(PRICE)}</strong> once, in US dollars. Any sales tax or VAT is added at checkout.</p>
+          <ul>
+            <li><strong>Buy once.</strong> No subscription needed.</li>
+            <li><strong>Use it on up to two of your computers,</strong> any mix of Mac and Windows.</li>
+            <li><strong>14-day free trial</strong> with every feature.</li>
+            <li>After the trial, Golden turns read-only. You can still view and export everything.</li>
+          </ul>
+          <h3 style="margin-top:var(--space-md)">What you get</h3>
+          <ul>
+            <li>A license key by email, a few minutes after you buy, with a link that activates it</li>
+            <li>Golden for macOS (Apple silicon) and Windows 10 or 11 (64-bit)</li>
+            <li>The built-in AI model that runs on your computer</li>
+            <li>Updates offered in the app, and email support at {e(SUPPORT)}</li>
+          </ul>
+        </div>
+        <a class="btn btn-buy" href="{BUY}">Buy now</a>
+      </div>
+
+      <div class="cv-addon" id="turtle-ai">
+        <div>
+          <h3>{e(A["plans_title"])}</h3>
+          <p>{e(A["plans_note"])}</p>
+          <p class="fine">You pay {e(PRICE)} for Golden once, plus the add-on, which renews until you cancel. Already own Golden? Add it on its own, with the same email you bought Golden with: {addon_links()}.</p>
+        </div>
+        <div class="plans-row">{plus_buttons()}</div>
+      </div>
+    </div></section>
+
+    <section class="section" id="facts" aria-labelledby="facts-h"><div class="wrap">
+      <h2 id="facts-h">Price and requirements</h2>
+      <dl class="facts">
+{FACTS}
+      </dl>
+      <p class="fine facts-fine"><a href="/support.html">Support</a> &middot; <a href="/privacy.html">Privacy notice</a> &middot; <a href="/refund.html">Refund policy</a> &middot; <a href="/terms.html">Terms</a></p>
+    </div></section>
+
+    <section class="bl-end" aria-labelledby="end-h"><div class="wrap">
+      <img src="/assets/icons/golden.svg" width="72" height="72" alt="">
+      <h2 id="end-h">{e(P["collage"]["head"])}.</h2>
+      <p>{e(P["finale"])}</p>
+      <div class="bl-cta"><a class="btn btn-buy" href="{BUY}">Buy Golden &middot; {e(PRICE)}</a><a class="btn btn-quiet btn-lg" href="{TRY[1]}">{TRY[0]}</a></div>
+    </div></section>
+  </main>'''
+
+
+# ---------- support ----------
+ASSIST_PROMPT = ("Help me connect the Golden household finance app to you, so you can read my books and retirement plan and answer questions about them.\n\n"
+ "Golden has a local MCP server on my computer. It is off until I turn it on in Golden under Settings, Assistants "
+ "(\"Let AI assistants read my Golden data\"). For the Claude desktop app, that screen has a button, Add Golden to Claude Desktop, "
+ "that adds Golden to Claude's settings for me. Golden answers on my computer and opens no network port. Assistants can only read; "
+ "anything they suggest waits in Golden for my approval.\n\n"
+ "Please:\n"
+ "1. Ask whether I use a Mac or Windows, and which app I want to connect, if you can't tell.\n"
+ "2. Tell me to turn on assistant access in Golden's Settings, Assistants, and, for the Claude desktop app, to press Add Golden to Claude Desktop.\n"
+ "3. Remind me to quit this app fully (from its menu bar or tray icon) and open it again, then try asking what we spent on groceries last month.\n"
+ "4. If something doesn't work, help me find what's wrong one step at a time.")
+
+SUPPORT_BODY = f'''
+  <main id="main" class="bk-simple wrap support">
+    <h1>Golden support</h1>
+    <p class="lede">Answers to the common questions, and how to reach us when they are not enough. We usually reply within two business days.</p>
+
+    <nav class="support-jump" aria-label="On this page">
+      <a href="#install">Install</a><a href="#start">First steps</a><a href="#statements">Statements</a><a href="#license">License key</a><a href="#trial">Trial</a><a href="#turtle-ai">Turtle AI add-on</a><a href="#assistants">Claude and other AI apps</a><a href="#data">Your data</a><a href="#problems">Problems</a><a href="#orders">Orders and refunds</a><a href="#help">Get help</a>
+    </nav>
+
+    <section id="install" class="prose">
+      <h2>Install</h2>
+      <h3>macOS</h3>
+      <p>Golden needs macOS 13 or newer on Apple silicon. Open the Golden DMG and drag <strong>Golden</strong> to <strong>Applications</strong>. {e(MAC_NOTE)}</p>
+      <h3>Windows</h3>
+      <p>Golden needs Windows 10 or 11, 64-bit. Run the Golden setup file. {e(WIN_NOTE)}</p>
+      <p><a href="/#download">Download Golden</a></p>
+      <p>Golden tells you when a new version is ready. Nothing installs until you press <span class="kbd">Install</span>, and each update is checked against our signature first. Golden runs only while it is open and does not start at login.</p>
+      <h3 id="uninstall">Uninstalling</h3>
+      <p><strong>Mac:</strong> quit Golden, then drag it from Applications to the Trash. To remove your data too, delete <code>~/Library/Application Support/com.highturtle.golden</code>.</p>
+      <p><strong>Windows:</strong> open <span class="kbd">Settings</span>, <span class="kbd">Apps</span>, <span class="kbd">Installed apps</span>, find Golden and choose <span class="kbd">Uninstall</span>. Tick <span class="kbd">Delete the application data</span> to remove your data too.</p>
+      <p>Back up your plan first if you want to keep it.</p>
+    </section>
+
+    <section id="start" class="prose">
+      <h2>First steps</h2>
+      <ol class="steps">
+        <li>Open Golden and read the terms of use. Your 14-day trial starts by itself.</li>
+        <li>Import a statement file or two from your bank and card companies (CSV, OFX or a text PDF), or point Golden at a folder of them.</li>
+        <li>Follow the guided setup: six short steps (people, income, savings, spending, home and goals), filled in from your statements where Golden can.</li>
+        <li>Check the <span class="kbd">Refine</span> list, which shows every value Golden assumed for you, to keep or change.</li>
+        <li>Look at the age each of you could retire, then try a &ldquo;what if&rdquo;, such as &ldquo;what if we both retire at 62&rdquo;.</li>
+      </ol>
+      <p>Golden is an educational planning tool, not tax, legal or investment advice. Check anything important with a qualified professional.</p>
+    </section>
+
+    <section id="statements" class="prose">
+      <h2>Statements and your books</h2>
+      <ul>
+        <li>Most banks and card companies let you download statements or transactions as CSV or OFX (sometimes called QFX, Quicken or Money). Text PDFs work too; scanned PDFs and phone photos are read by your computer&rsquo;s own text recognition.</li>
+        <li>A CSV with unfamiliar columns shows its first rows so you can pick which column is which.</li>
+        <li>Importing the same month twice, or as CSV and OFX, is fine: each line counts once. Transfers between your accounts and card payments are never counted as spending.</li>
+        <li>Fix a category once and Golden remembers that merchant, with Undo if it guessed wrong.</li>
+      </ul>
+    </section>
+
+    <section id="license" class="prose">
+      <h2>Your license key</h2>
+      <p>After you buy, your key arrives by email from Turtlebox, usually within a few minutes, with a button that activates it in Golden. If the button does nothing:</p>
+      <ol class="steps">
+        <li>In Golden, open <span class="kbd">Settings</span>, then <span class="kbd">Licence</span>.</li>
+        <li>Paste the key and choose <span class="kbd">Activate</span>.</li>
+      </ol>
+      <p>One key is for up to two of your computers, any mix of Mac and Windows.</p>
+      <p>Lost the email? Sign in to <a href="{ACCOUNT}">your Turtlebox account</a> with Google, using the email address you bought with, to see your orders and keys.</p>
+    </section>
+
+    <section id="trial" class="prose">
+      <h2>The free trial</h2>
+      <p>Golden is free for 14 days with every feature. You do not need an account or a card. After the trial without a license, Golden turns read-only: your data is safe, and you can still look at and export everything, but not import or edit.</p>
+    </section>
+
+    <section id="turtle-ai" class="prose">
+      <h2>The Turtle AI add-on</h2>
+      <p>Golden&rsquo;s own AI model runs on your computer and needs no account. Turtle AI is an optional add-on, {" or ".join(f"{e(p['price'])} {e(p['per'])}" for p in PLANS)}, always on top of the {e(PRICE)} purchase and never instead of it.</p>
+      <ul>
+        <li>It adds faster cloud AI that you can choose in place of the built-in model, with 1,000 credits a month, used only after you choose it. If the cloud isn&rsquo;t available, Golden goes back to the model on your computer.</li>
+        <li>It also includes automatic bank and card updates through Plaid when they arrive in Golden. Until then you import statements as usual.</li>
+        <li>New to Golden? Buy them together: <a href="{PLUS_BUY["Monthly"]}">Golden + add-on monthly</a> or <a href="{PLUS_BUY["Yearly"]}">yearly</a>. Already own Golden? Buy the add-on alone with the same email: <a href="{ADDON_BUY["Monthly"]}">monthly</a> or <a href="{ADDON_BUY["Yearly"]}">yearly</a>.</li>
+        <li>It is Golden&rsquo;s own add-on: CeeVee&rsquo;s Turtle AI add-on does not include Golden.</li>
+        <li>To cancel, use the link in your Paddle receipt, or write to us. It runs to the end of the period you paid for.</li>
+      </ul>
+    </section>
+
+    <section id="assistants" class="prose">
+      <h2>Connect Claude or another AI app</h2>
+      <p>Golden can answer an AI assistant on your computer, such as the Claude desktop app, so you can ask &ldquo;how much did we spend on dining this year?&rdquo; or &ldquo;does our plan still work if I retire at 62?&rdquo;. Access is off until you turn it on. Golden starts only when the assistant asks, answers on your computer and opens no network port. Assistants can only read: they can&rsquo;t import, change or delete anything, and anything they suggest waits for you to press <span class="kbd">Approve</span> in Golden.</p>
+      <p>While access is on, Golden is not in Private mode: a cloud assistant sends what it reads to its own AI service. Turn access off to stop every assistant at once.</p>
+
+      <h3>The quick way: let the assistant walk you through it</h3>
+      <p>Copy this and paste it into a new chat in the Claude desktop app, or another AI app that can use local MCP servers.</p>
+      {bl.copyblock(ASSIST_PROMPT, "Message to paste into Claude or another AI app", "copy-prompt")}
+
+      <h3>Or set it up yourself</h3>
+      <ol class="steps">
+        <li>Install the Claude desktop app and open it once.</li>
+        <li>In Golden, open <span class="kbd">Settings</span>, then <span class="kbd">Assistants</span>, and turn on <span class="kbd">Let AI assistants read my Golden data</span>.</li>
+        <li>Press <span class="kbd">Add Golden to Claude Desktop</span>. Golden adds itself to Claude&rsquo;s settings and keeps everything else there, with a copy of the old file beside it.</li>
+        <li>Quit Claude fully (from its menu bar or tray icon, not just closing the window) and open it again. Golden appears in its list of connectors.</li>
+      </ol>
+      <p>To let an assistant suggest changes, such as a category, a budget or a what-if to save, also turn on <span class="kbd">Let assistants suggest changes</span>. Suggestions wait in the same screen for your OK.</p>
+    </section>
+
+    <section id="data" class="prose">
+      <h2>Your data</h2>
+      <p>Everything Golden keeps is in an encrypted database on your computer, with the key in your computer&rsquo;s keychain. Private mode is the default: the <span class="kbd">Privacy</span> page in Settings lists every outside service and what it would send.</p>
+      <ul>
+        <li>Golden makes encrypted backups on a schedule, every Sunday at 2 AM unless you pick another time, keeping the last 10 in the folder you choose. <span class="kbd">Settings</span>, <span class="kbd">Backups</span> shows when the last one ran.</li>
+        <li>Export a full backup to move to another computer and restore it there, or save an Excel workbook of your household.</li>
+        <li>Delete everything in one step whenever you like.</li>
+      </ul>
+    </section>
+
+    <section id="problems" class="prose">
+      <h2>Common problems</h2>
+      <ul>
+        <li><strong>A statement won&rsquo;t import.</strong> Try the CSV or OFX download instead of a PDF, and check the columns Golden shows for a CSV. Scanned PDFs need to be clear enough for your computer&rsquo;s text recognition.</li>
+        <li><strong>The balance doesn&rsquo;t match the statement.</strong> Golden checks each import against the closing balance the statement prints and says when they differ. A missing month or a line marked as a transfer is the usual cause.</li>
+        <li><strong>The activation button does nothing.</strong> Paste the key into <span class="kbd">Settings</span>, <span class="kbd">Licence</span> instead.</li>
+        <li><strong>Something else went wrong.</strong> Open <span class="kbd">Settings</span>, <span class="kbd">About</span> for the version, build number and log folder, and <a href="/report.html">report an issue</a> or send them to <a href="mailto:{SUPPORT}">{SUPPORT}</a>.</li>
+      </ul>
+    </section>
+
+    <section id="orders" class="prose">
+      <h2>Orders, receipts and refunds</h2>
+      <p>Our orders are processed by Paddle.com, our online reseller and Merchant of Record, which handles payment, sales tax, receipts and refunds. Checkout opens on turtlebox.studio, the Turtlebox store, and brings you back here when you are done.</p>
+      <p>Not happy with Golden? You can have a full refund within 14 days of buying it, for any reason. Find your order at <a href="https://paddle.net">paddle.net</a>, or write to us with your order number. See the <a href="/refund.html">refund policy</a>.</p>
+    </section>
+
+    <section id="help" class="prose">
+      <h2>Still stuck?</h2>
+      <p><a href="/report.html">Report an issue</a> with Golden. It comes straight to the people who make Golden, and you can add your email if you want a reply. Or write to <a href="mailto:{SUPPORT}">{SUPPORT}</a>.</p>
+      <p>When you write, include your Golden version and build number (<span class="kbd">Settings</span>, then <span class="kbd">About</span>) and whether you use a Mac or Windows. Please don&rsquo;t send statements, account numbers or your license key.</p>
+    </section>
+  </main>'''
+
+
+# ---------- report an issue: Backer's form (backer/build.py), for Golden, without the NAS field ----------
+LATEST = json.load(open(os.path.join(TB, "release-notes", "golden.json")))["versions"][0]["version"]
+
+
+def report():
+    s = bl.bp.REPORT
+    s = re.sub(r'\n      <div class="field">\n        <label for="nas">.*?\n      </div>', "", s, flags=re.S)
+    for a, b in (("'nas', ", ""), ("    if (d.nas) msg += '\\n\\nNAS: ' + d.nas;\n", ""), ("app: 'backer'", "app: 'golden'"),
+                 ("&ldquo;Backup stops at 40%&rdquo;", "&ldquo;A statement imports twice&rdquo;"),
+                 ('placeholder="1.0.0"', f'placeholder="{LATEST}"'), ('href="/backer/"', 'href="/"'), ("Backer", "Golden"),
+                 ("Please do not include passwords or license keys.", "Please do not include passwords, license keys, account numbers or statements.")):
+        assert a in s, a
+        s = s.replace(a, b)
+    assert "nas" not in s.lower() and "backer" not in s.lower()
+    s = bl.bp.turnstile(s, bl.CFG, "dark")
+    return s.replace("{{SUPPORT_EMAIL}}", SUPPORT)
+
+
+SENT = '''
+  <main id="main" class="bk-simple wrap">
+    <h1>Thanks, we have your report.</h1>
+    <p class="lede">The people who make Golden will read it.</p>
+    <a class="btn" href="/">Back to Golden</a>
+  </main>'''
+
+THANKS = f'''
+  <main id="main" class="bk-simple wrap">
+    <div id="t-app">
+      <h1>Thanks for buying Golden.</h1>
+      <p class="lede">Your license key is on its way by email from Turtlebox, usually within a few minutes, with a button that activates it in Golden. Paddle, our Merchant of Record, sends the receipt separately.</p>
+      <p id="t-plus" hidden>Your Turtle AI add-on is on the same key: choose Turtle AI in Golden&rsquo;s <span class="kbd">Settings</span>, <span class="kbd">AI</span> once the key is in.</p>
+      <p>If the button does nothing:</p>
+      <ol class="steps">
+        <li>Open Golden, then go to <span class="kbd">Settings</span> and <span class="kbd">Licence</span>.</li>
+        <li>Paste the key and choose <span class="kbd">Activate</span>.</li>
+      </ol>
+      <p class="lede">One key is for up to two of your computers.</p>
+    </div>
+    <div id="t-addon" hidden>
+      <h1>Turtle AI is on its way.</h1>
+      <p class="lede">The add-on reaches the Golden license bought with the same email address, usually within a few minutes, in a new key by email. Paddle, our Merchant of Record, sends the receipt.</p>
+      <ol class="steps">
+        <li>Activate the new key from the email, or paste it into Golden&rsquo;s <span class="kbd">Settings</span>, <span class="kbd">Licence</span>.</li>
+        <li>In <span class="kbd">Settings</span>, <span class="kbd">AI</span>, choose Turtle AI.</li>
+      </ol>
+    </div>
+    <p>See your purchases and invoices any time in <a href="{ACCOUNT}">your Turtlebox account</a> (sign in with Google).</p>
+    <p>{'<a class="btn" href="/#download">Download Golden</a>' if READY else ''}</p>
+    <p>Need help? Read <a href="/support.html">Golden support</a>, <a href="/report.html">report an issue</a> or write to <a href="mailto:{SUPPORT}">{SUPPORT}</a>.</p>
+  </main>
+<script>
+if (/[?&]addon=1/.test(location.search)) {{ document.getElementById('t-app').hidden = true; document.getElementById('t-addon').hidden = false; }}
+if (/[?&]plus=1/.test(location.search)) document.getElementById('t-plus').hidden = false;
+</script>'''
+
+NOT_FOUND = '''
+  <main id="main" class="bk-simple wrap">
+    <h1>That page isn&rsquo;t here.</h1>
+    <p class="lede">The link may be old or mistyped.</p>
+    <a class="btn" href="/">Go to Golden</a>
+  </main>'''
+
+
+def legal(fname):
+    fn = {"terms.html": lp.terms, "refund.html": lp.refund, "privacy.html": lp.privacy, "contact.html": lp.contact}[fname]
+    return f'{lp.STYLE}\n<main id="main" class="legal wrap">\n{fn("golden")}\n</main>'
+
+
+def notes():
+    """Every shipped Golden version and what changed, from turtlebox/release-notes/golden.json (shared with turtlebox.studio)."""
+    import release_notes
+    latest = release_notes.versions("golden")[0]["version"]
+    inner = release_notes.body("golden", download=lambda v: "/#download" if READY and v == latest else None, back=("/", "Back to Golden"))
+    return f'<main id="main" class="rn-page wrap">{inner}</main>'
+
+
+DESC = ("Golden turns your bank and card statements into household books and a retirement plan that shows when each of you "
+        f"can retire and what would move the date. Everything stays on your computer. {PRICE} once, 14-day free trial.")
+
+PAGES = [  # path, file, title, description, body, current nav, noindex
+    ("/", "index.html", "Golden: see when your household can retire", DESC, INDEX, "", False),
+    ("/support.html", "support.html", "Golden support", "Install Golden, import statements, activate your license key, the Turtle AI add-on, connecting Claude, your data and getting help.", SUPPORT_BODY, "support", False),
+    ("/notes.html", "notes.html", "Golden release notes", "Every version of Golden and what is new, better or fixed in each.", notes(), "support", False),
+    ("/report.html", "report.html", "Report an issue with Golden", "Tell us what went wrong with Golden.", report(), "support", False),
+    ("/report-sent.html", "report-sent.html", "Report received", "", SENT, "", True),
+    ("/thanks.html", "thanks.html", "Thanks for buying Golden", "", THANKS, "", True),
+    ("/terms.html", "terms.html", "Terms of service | Golden", "The terms for using goldenplan.ai and buying Golden.", legal("terms.html"), "", False),
+    ("/refund.html", "refund.html", "Refund policy | Golden", "How to get a refund for a Golden purchase.", legal("refund.html"), "", False),
+    ("/privacy.html", "privacy.html", "Privacy notice | Golden", "What personal data goldenplan.ai and Turtlebox collect and how it is used.", legal("privacy.html"), "", False),
+    ("/contact.html", "contact.html", "Contact | Golden", "How to reach the people who make Golden.", legal("contact.html"), "", False),
+    ("/404.html", "404.html", "Page not found | Golden", "", NOT_FOUND, "", True),
+]
+
+MOTION_SHOTS = sorted({ch["a"][0] for ch in P["chapters"]} | {P["collage"]["center"][0]})
+
+
+def copy(src, dst):
+    os.makedirs(os.path.dirname(dst), exist_ok=True)
+    shutil.copyfile(src, dst)
+
+
+def main():
+    if os.path.isdir(OUT):
+        shutil.rmtree(OUT)
+    os.makedirs(OUT)
+    for path, fname, title, desc, body, cur, noindex in PAGES:
+        extra = bl.REVEAL if fname == "index.html" else (bl.COPY_JS if fname == "support.html" else "")
+        html_ = add_tag(page(path, title, desc, body, cur, noindex, extra=extra))
+        open(os.path.join(OUT, fname), "w").write(html_)
+    A_ = os.path.join(OUT, "assets")
+    os.makedirs(A_)
+    open(os.path.join(A_, "styles.css"), "w").write(bl.dark_css())
+    copy(os.path.join(TB, "assets", "store.css"), os.path.join(A_, "store.css"))
+    copy(os.path.join(ROOT, "backer", "backer.css"), os.path.join(A_, "backer.css"))
+    copy(os.path.join(ROOT, "backerlive", "site.css"), os.path.join(A_, "site.css"))
+    copy(os.path.join(ROOT, "ceeveejobs", "site.css"), os.path.join(A_, "app.css"))
+    copy(os.path.join(HERE, "site.css"), os.path.join(A_, "golden.css"))
+    for f in os.listdir(os.path.join(TB, "assets", "fonts")):
+        copy(os.path.join(TB, "assets", "fonts", f), os.path.join(A_, "fonts", f))
+    copy(os.path.join(TB, "assets", "icons", "golden.svg"), os.path.join(A_, "icons", "golden.svg"))
+    for n in MOTION_SHOTS:
+        copy(os.path.join(TB, "assets", "motion", n + ".webp"), os.path.join(A_, "motion", n + ".webp"))
+    static = os.path.join(HERE, "static")
+    for dirpath, _, files in os.walk(static):
+        for f in files:
+            rel = os.path.relpath(os.path.join(dirpath, f), static)
+            copy(os.path.join(dirpath, f), os.path.join(OUT, rel))
+    copy(os.path.join(TB, "assets", "icons", "golden.svg"), os.path.join(OUT, "favicon.svg"))
+
+    urls = [p for p, _, _, _, _, _, noindex in PAGES if not noindex]
+    open(os.path.join(OUT, "sitemap.xml"), "w").write(
+        '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        + "".join(f"  <url><loc>{DOMAIN}{u}</loc></url>\n" for u in urls) + "</urlset>\n")
+    open(os.path.join(OUT, "robots.txt"), "w").write(f"User-agent: *\nAllow: /\n\nSitemap: {DOMAIN}/sitemap.xml\n")
+    for f in os.listdir(OUT):
+        if f.endswith(".html"):
+            t = open(os.path.join(OUT, f)).read()
+            if "{{" in t or (f not in ("privacy.html", "terms.html") and ("Backer" in t or "/backer/" in t)):
+                raise SystemExit(f"{f}: unfilled placeholder or a Backer leftover")
+    print(f"goldenplan.ai built into {os.path.relpath(OUT, ROOT)}/ ({len(PAGES)} pages, {len(MOTION_SHOTS)} screenshots, downloads {'on' if READY else 'off'})")
+
+
+if __name__ == "__main__":
+    main()

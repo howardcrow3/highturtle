@@ -13,6 +13,7 @@ export const DEFAULT_ORIGINS = [
   'https://turtlebox.studio', 'https://www.turtlebox.studio',
   'https://backer.live', 'https://www.backer.live',
   'https://ceevee.jobs', 'https://www.ceevee.jobs',
+  'https://goldenplan.ai', 'https://www.goldenplan.ai',
 ];
 
 export const LIMITS = {

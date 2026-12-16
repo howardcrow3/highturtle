@@ -37,7 +37,7 @@ GTAG = """<!-- gtag -->
     var c = /[?&]tb_chain=([a-z.,]{1,200})(&|$)/.exec(q);
     if (m && c) {
       var hosts = c[1].split(','), next = hosts.shift();
-      var ok = ['turtlebox.studio', 'backer.live', 'ceevee.jobs'];
+      var ok = ['turtlebox.studio', 'backer.live', 'ceevee.jobs', 'goldenplan.ai'];
       if (next === 'highturtle.com') location.replace('https://highturtle.com/dashboard/?excluded=' + m[1]);
       else if (ok.indexOf(next) >= 0) location.replace('https://' + next + '/?tb_internal=' + m[1] + (hosts.length ? '&tb_chain=' + hosts.join(',') : ''));
     }
