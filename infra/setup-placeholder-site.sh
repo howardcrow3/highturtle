@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# AWS hosting for one placeholder site in placeholders/<domain>/ (murderbot.ai, saltine.ai, havenai.us, blackumber.com).
+# AWS hosting for one placeholder site in placeholders/<domain>/ (murderbot.ai, saltine.ai, havenai.us).
 # Usage: bash infra/setup-placeholder-site.sh <domain>
 # Safe to re-run: the deploy workflow runs it before every upload, and it only creates what is missing.
 # Uses the domain's existing Route 53 zone (the registrar already delegates to it) and creates: ACM certificate,
