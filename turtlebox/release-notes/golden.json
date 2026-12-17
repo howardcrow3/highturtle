@@ -9,7 +9,7 @@
    "groups": [
     {"h": "Improved", "items": [
      "Family saves as you type: no Save button in Settings, Family, and a screen left open can no longer put back an older birth date. Birth dates are shared by every plan.",
-     "Screens refresh the moment data changes: the Overview tiles, widgets and life map update right away, including after Golden files a statement or syncs on its own.",
+     "Every screen refreshes the moment data changes: Overview, Money, Accounts, Plan and Settings update right away, including after Golden files a statement or syncs on its own.",
      "Faster update checks: Golden checks for a new version as soon as it opens, every hour while it's open, and when you come back to its window. Turning checks off in Settings, About still stops all of them.",
      "Panels never touch: every panel, empty state and table on a screen keeps an even gap, and empty states lose their dashed outline."
     ]},
