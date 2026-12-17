@@ -12,6 +12,7 @@
      "Fix details: correct the company, account number or date of a filed statement, and Golden renames the file and the accounts it made.",
      "Add to Family: people a statement names who aren't in Family yet get a button that fills them in.",
      "Goals, redesigned: Save up and Pay down tabs. Every debt is listed so you can set a goal to pay it down, and each goal shows its pace, when you'll reach it at that pace, and an optional picture.",
+     "A rule can count matching lines and transfers toward a save-up goal.",
      "1099-B gains in your tax estimate: short-term and long-term totals are read from your 1099-B or consolidated 1099, ready to use with one click, and netted the way Schedule D does."
     ]},
     {"h": "Improved", "items": [
