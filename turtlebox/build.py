@@ -311,7 +311,7 @@ APP_PAGES = {
                 ("Ask in plain words", "Ask “what did we spend on groceries last quarter?” and get an answer taken only from your own books."),
                 ("Month close", "Check a finished month, read a short summary, and lock it so nothing changes by accident. Reopen it if you need to."),
                 ("Paystubs and withholding", "Paste a paystub to add pay to the plan, and check whether enough tax is being taken out of each paycheck."),
-                ("Social Security and investments", "Open your Social Security Statement and Golden sets that person's benefit from it. Import a broker's positions file, or type in holdings by hand."),
+                ("Social Security and investments", "Open your Social Security Statement and Golden sets that person's benefit from it. Add a brokerage statement and Golden fills in each account's owner, value, holdings and activity, with Undo. Import a positions file, or type in holdings by hand."),
             ]),
             ("Spending and saving", [
                 ("Where the money goes", "Cash flow by week, month, quarter or year, Spending and Income reports, and a map of money in and out with a slider for each year."),
@@ -321,7 +321,7 @@ APP_PAGES = {
                 ("Safe to spend", "How much is safe to spend today, a bills calendar, and every dated paycheck and bill for the next 13 weeks."),
                 ("What repeats", "Golden finds your subscriptions, bills and paychecks, adds up what they cost in a year, shows when the next one is due, and keeps a list of the ones you mean to cancel."),
                 ("What stands out", "Plain-language notes on last month: what went up, what went down, and anything unusual. Keep watch lists for the categories and merchants you want to keep an eye on."),
-                ("Debts and goals", "Compare paying debts off by highest rate or smallest balance, see what extra money saves, see what a mortgage offset account saves in interest, and track savings goals against their dates."),
+                ("Debts and goals", "Compare paying debts off by highest rate or smallest balance, see what extra money saves, see what a mortgage offset account saves in interest, and set goals to save up or pay down a debt, each with its pace and the date you'll reach it."),
                 ("Net worth over time", "A chart of everything you own and owe by kind, with your plan's likely path after today, a detail panel for any month or year, and account groups you can fold and reorder. Add an account, asset or debt from a picker, including ones you type in by hand."),
             ]),
             ("Personal and business", [
