@@ -587,7 +587,9 @@ def main():
     for f in os.listdir(OUT):
         if f.endswith(".html"):
             t = open(os.path.join(OUT, f)).read()
-            if "{{" in t or (f not in ("privacy.html", "terms.html") and ("Backer" in t or "/backer/" in t)):
+            # Release notes may name the other Turtlebox apps (shared AI components), so only links to Backer count there.
+            backer = "/backer/" in t if f == "notes.html" else ("Backer" in t or "/backer/" in t)
+            if "{{" in t or (f not in ("privacy.html", "terms.html") and backer):
                 raise SystemExit(f"{f}: unfilled placeholder or a Backer leftover")
     print(f"goldenplan.ai built into {os.path.relpath(OUT, ROOT)}/ ({len(PAGES)} pages, {len(MOTION_SHOTS)} screenshots, downloads {'on' if READY else 'off'})")
 
