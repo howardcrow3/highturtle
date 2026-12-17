@@ -4,6 +4,22 @@
  "footnote": "Golden is educational and is not financial, tax or legal advice.",
  "versions": [
   {
+   "version": "0.8.0", "date": "2026-12-17",
+   "summary": "Design 2.0 on every screen.",
+   "groups": [
+    {"h": "New", "items": [
+     "Design 2.0 everywhere: every screen has the new look, with softer depth instead of outlines, card lists and clear headline figures.",
+     "Money: Cash flow (headline tiles, a month-by-month chart, money in and out as card lists), Budget, Recurring, Investments, Banks and Transactions. Transactions are now grouped by day.",
+     "Plan: Retirement, What if, Simulated futures, Plan vs actual and Surviving partner.",
+     "Reports and tax: Tax estimate, Suggestions, Estate, Reports and Explore the plan.",
+     "Documents, the command palette, AI setup and cloud consent, Settings, pickers and dialogs share the same look."
+    ]},
+    {"h": "Improved", "items": [
+     "The Budget grid nests subcategories under their parents, and a rule on a parent category matches its subcategories."
+    ]}
+   ]
+  },
+  {
    "version": "0.7.0", "date": "2026-12-17",
    "summary": "Design 2.0 for Overview, Loans, Goals and Net worth, subcategories, and an AI usage log.",
    "groups": [
