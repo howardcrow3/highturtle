@@ -5,10 +5,16 @@
  "versions": [
   {
    "version": "0.8.1", "date": "2026-12-17",
-   "summary": "Golden finds new versions sooner.",
+   "summary": "Details save as you type, screens refresh on their own, and Golden finds new versions sooner.",
    "groups": [
     {"h": "Improved", "items": [
-     "Faster update checks: Golden checks for a new version as soon as it opens, every hour while it's open, and when you come back to its window. Turning checks off in Settings, About still stops all of them."
+     "Family saves as you type: no Save button in Settings, Family, and a screen left open can no longer put back an older birth date. Birth dates are shared by every plan.",
+     "Screens refresh the moment data changes: the Overview tiles, widgets and life map update right away, including after Golden files a statement or syncs on its own.",
+     "Faster update checks: Golden checks for a new version as soon as it opens, every hour while it's open, and when you come back to its window. Turning checks off in Settings, About still stops all of them.",
+     "Panels never touch: every panel, empty state and table on a screen keeps an even gap, and empty states lose their dashed outline."
+    ]},
+    {"h": "Fixed", "items": [
+     "The example household is never shown as yours: a new install starts with no money, earlier installs that saved the example's amounts have them cleared once, and Reports, Estate asks you to set up your plan instead of showing figures."
     ]}
    ]
   },
