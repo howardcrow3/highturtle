@@ -4,6 +4,22 @@
  "footnote": "Golden is educational and is not financial, tax or legal advice.",
  "versions": [
   {
+   "version": "0.7.0", "date": "2026-12-17",
+   "summary": "Design 2.0 for Overview, Loans, Goals and Net worth, subcategories, and an AI usage log.",
+   "groups": [
+    {"h": "New", "items": [
+     "Design 2.0: a softer look with depth instead of outlines. The sidebar and chat float as panels, and icons mark each section.",
+     "Overview: headline tiles for net worth, cash this month, spending so far and your plan, plus quick actions and raised widget cards.",
+     "Loans: what you owe, your debt-free date and the interest still to pay, the two payoff orders as cards, and any debt opens in place to edit.",
+     "Goals: large goal cards with pictures and summary tiles. Pay down shows a payoff timeline, a Strategy panel (Planned, Highest rate, Smallest first) and how much of each debt is paid.",
+     "Net worth accounts: groups you can drag to reorder and fold, remembered for next time.",
+     "Subcategories: categories can sit under a parent, such as Food with Groceries and Dining out, and Golden starts you with sensible parents. Totals and budgets roll up in Reports, Cash flow, Budgets, the Transactions filter and Ask. A budget on a parent covers its subcategories.",
+     "Categories screen: Income, Spending and Excluded sections. Drag to reorder or move a category under another parent, and click a name for its trend, budget, rules and recent lines.",
+     "Settings, Usage: every AI request, on your computer or in the cloud, with tokens, time and the estimated cloud cost, by feature and by model. It never stores what you asked."
+    ]}
+   ]
+  },
+  {
    "version": "0.6.0", "date": "2026-12-17",
    "summary": "Investment statements fill in your accounts and holdings, Goals with Save up and Pay down, and 1099-B gains in your tax estimate.",
    "groups": [
