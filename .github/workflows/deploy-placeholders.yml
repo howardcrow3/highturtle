@@ -1,6 +1,7 @@
 name: Deploy placeholder sites
 
-# Publishes placeholders/<domain>/ to murderbot.ai, saltine.ai, havenai.us and blackumber.com (one job per domain).
+# Publishes placeholders/<domain>/ to murderbot.ai, saltine.ai and havenai.us (one job per domain).
+# Never add blackumber.com: it has its own real site (A records to 18.217.104.71); the 2026-12-17 placeholder deploy overwrote it.
 # Before uploading, each job runs infra/setup-placeholder-site.sh, which creates the certificate, bucket,
 # CloudFront distribution and apex/www DNS records the first time and changes nothing after that.
 # Uses the AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY secrets, like deploy-backer-live.yml.
@@ -28,7 +29,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        domain: [murderbot.ai, saltine.ai, havenai.us, blackumber.com]
+        domain: [murderbot.ai, saltine.ai, havenai.us]
     steps:
       - uses: actions/checkout@v4
       - uses: aws-actions/configure-aws-credentials@v4

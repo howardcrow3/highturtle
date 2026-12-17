@@ -1,0 +1,50 @@
+name: Restore blackumber.com DNS
+
+# One-off: puts back the blackumber.com and www.blackumber.com A records (18.217.104.71) that the
+# placeholder deploy of 2026-12-17 replaced with CloudFront aliases, and removes the AAAA aliases it added.
+# Values come from the "records before any change" list in that deploy's log (run 49980027871).
+
+on:
+  push:
+    branches: [claude/project-thread-nqflq4]
+    paths: [".github/workflows/blackumber-dns-restore.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  restore:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      ZONE_ID: Z01776472NI2CCCMAHUN2
+      IP: 18.217.104.71
+    steps:
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: us-east-1
+      - name: Records now
+        run: |
+          aws route53 list-resource-record-sets --hosted-zone-id "$ZONE_ID" --output json | tee /tmp/before.json |
+            jq -r '.ResourceRecordSets[] | [.Name,.Type,(.TTL//""),(.AliasTarget.DNSName//""),((.ResourceRecords//[])|map(.Value)|join(","))] | @tsv'
+      - name: Restore A records, remove added AAAA aliases
+        run: |
+          jq --arg ip "$IP" '{Changes: (
+              [ ("blackumber.com.","www.blackumber.com.") as $n |
+                {Action:"UPSERT", ResourceRecordSet:{Name:$n, Type:"A", TTL:300, ResourceRecords:[{Value:$ip}]}} ]
+              + [ .ResourceRecordSets[] | select(.Type=="AAAA" and (.Name=="blackumber.com." or .Name=="www.blackumber.com.") and (.AliasTarget.DNSName//"" | test("cloudfront.net"))) |
+                {Action:"DELETE", ResourceRecordSet:.} ]
+            )}' /tmp/before.json > /tmp/change.json
+          cat /tmp/change.json
+          id=$(aws route53 change-resource-record-sets --hosted-zone-id "$ZONE_ID" --change-batch file:///tmp/change.json --query ChangeInfo.Id --output text)
+          aws route53 wait resource-record-sets-changed --id "$id"
+          echo "::notice title=restored::A blackumber.com and www -> $IP (TTL 300); AAAA aliases removed; change $id INSYNC"
+      - name: Records after
+        run: |
+          r=$(aws route53 list-resource-record-sets --hosted-zone-id "$ZONE_ID" --output json |
+            jq -r '.ResourceRecordSets[] | [.Name,.Type,(.TTL//""),(.AliasTarget.DNSName//""),((.ResourceRecords//[])|map(.Value)|join(","))] | @tsv')
+          echo "$r"
+          echo "::notice title=records after::$(echo "$r" | sed -e ':a;N;$!ba;s/\n/%0A/g')"
