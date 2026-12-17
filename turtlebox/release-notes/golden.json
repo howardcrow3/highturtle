@@ -4,6 +4,23 @@
  "footnote": "Golden is educational and is not financial, tax or legal advice.",
  "versions": [
   {
+   "version": "0.9.0", "date": "2026-12-17",
+   "summary": "A full mortgage form, mortgage costs in your tax estimate, and plan screens that never show made-up figures.",
+   "groups": [
+    {"h": "New", "items": [
+     "Mortgage form: Add a debt, Mortgage covers a fixed-rate mortgage, property tax, insurance and escrow, and a linked home for equity. Any three of balance, rate, payment and months left give the fourth. Advanced adds PMI, adjustable rates with caps and extra payments.",
+     "Upload mortgage statement: fill the form from a statement PDF, scan or photo, read on your computer. Nothing is saved until you check it.",
+     "Mortgage details on Loans: a mortgage card opens the same form, which saves as you type."
+    ]},
+    {"h": "Improved", "items": [
+     "Mortgage costs in your taxes: Tax estimate and the withholding check itemize mortgage interest, PMI and property tax when that beats the standard deduction.",
+     "Plan screens ask for your plan: Explore, What if, Surviving partner, Simulated futures, Plan vs actual, the Net worth projection and the Overview plan tile ask you to set up your plan instead of showing figures.",
+     "Clearer debt forms: empty fields say what goes in them instead of showing numbers that look like real entries.",
+     "A new test suite checks that an empty install shows zero everywhere and that totals match across screens."
+    ]}
+   ]
+  },
+  {
    "version": "0.8.1", "date": "2026-12-17",
    "summary": "Details save as you type, screens refresh on their own, and Golden finds new versions sooner.",
    "groups": [
