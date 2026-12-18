@@ -4,6 +4,15 @@
  "footnote": "Golden is educational and is not financial, tax or legal advice.",
  "versions": [
   {
+   "version": "0.9.1", "date": "2026-12-18",
+   "summary": "Empty screens take you straight to the next step.",
+   "groups": [
+    {"h": "Improved", "items": [
+     "Empty screens link every step they suggest, like importing a statement, connecting a bank or adding a transaction by hand."
+    ]}
+   ]
+  },
+  {
    "version": "0.9.0", "date": "2026-12-17",
    "summary": "A full mortgage form, mortgage costs in your tax estimate, and plan screens that never show made-up figures.",
    "groups": [
