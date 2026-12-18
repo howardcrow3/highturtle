@@ -4,6 +4,23 @@
  "footnote": "Golden is educational and is not financial, tax or legal advice.",
  "versions": [
   {
+   "version": "0.10.0", "date": "2026-12-18",
+   "summary": "Faster data entry: type new lines straight into the list, and every form saves as you type.",
+   "groups": [
+    {"h": "New", "items": [
+     "Type new transactions into the list: a blank row at the top of Transactions lines up with the columns. Type a payee, Tab across, Enter adds it. Added lines offer Undo.",
+     "Transaction side sheet: click any transaction, or Add a transaction, to edit it in a side panel that saves as you type.",
+     "One Import menu on Transactions for a statement, a scan or a bank connection.",
+     "Blank rows on simple lists: recurring purchases, planned costs and windfalls, yearly returns and holdings."
+    ]},
+    {"h": "Improved", "items": [
+     "No more Save buttons: Loans, Goals, holdings, estate, model setup, surviving partner, student loans, plan vs actual, last year's tax return, the life map and Retirement all save as you edit.",
+     "Goals and estate heirs open in a side panel instead of a pop-up.",
+     "Anything that makes a file now says Export."
+    ]}
+   ]
+  },
+  {
    "version": "0.9.1", "date": "2026-12-18",
    "summary": "Empty screens take you straight to the next step.",
    "groups": [
