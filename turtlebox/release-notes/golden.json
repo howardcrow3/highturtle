@@ -4,6 +4,41 @@
  "footnote": "Golden is educational and is not financial, tax or legal advice.",
  "versions": [
   {
+   "version": "0.12.0", "date": "2026-12-18",
+   "summary": "Set up Golden now walks you through one screen at a time, and does the work on each screen right there.",
+   "groups": [
+    {"h": "New", "items": [
+     "One step at a time: each setup stage opens on its first part. Next moves on, Back goes back, and All of stage N shows the whole checklist. I don't have any and Do it later are on every step.",
+     "Add your accounts: connect your banks or drop statements right on the step.",
+     "Pay: your paychecks from the last year, with a Whose box so each one is named for the person who earns it.",
+     "Bills and subscriptions: what repeats, what it costs a month, and a Cancel? box. Golden adds up what you'd save.",
+     "Spending: how much is already sorted for you, the categories by month, and a button to sort the rest.",
+     "Transfers: money moving between your own accounts, kept out of spending.",
+     "Household: names from your pay become people in the household, with filing status and state on the same step.",
+     "Home: what it's worth, what you owe (filled in from your mortgage), the rate and the payoff year, with a house that fills up as your equity grows."
+    ]},
+    {"h": "Improved", "items": [
+     "Finishing a stage goes straight from its reveal to the next stage's first step."
+    ]}
+   ]
+  },
+  {
+   "version": "0.11.0", "date": "2026-12-18",
+   "summary": "A guided setup in three stages, with a payoff after each, and a calmer sidebar while you get started.",
+   "note": "Already using Golden? Nothing is locked for you: setup only appears for new installs.",
+   "groups": [
+    {"h": "New", "items": [
+     "Set up Golden: a new install starts with three short stages. Add your accounts (statements or bank connections), tidy what came in (pay, bills and subscriptions, spending categories and transfers), and your household (who's in it, and the home).",
+     "Answer each part your way: each part is either found in your statements, or you answer I don't have any, Do it later or Done. Left for later keeps a way back to anything you put off.",
+     "A reveal after each stage: your net worth after stage 1, an average month of money in and out after stage 2, and at the end your net worth from your first statement to today, projected forward to age 95 with the likely range shaded.",
+     "The sidebar opens as you go: screens appear stage by stage. A locked one says which stage opens it, and new ones are marked New until you visit them. Skip setup and open everything is always there."
+    ]},
+    {"h": "Improved", "items": [
+     "Retirement page layout: the plans list moves above the form when the window is narrow, cards sit evenly apart, and rows for adding costs and replacements no longer squeeze."
+    ]}
+   ]
+  },
+  {
    "version": "0.10.0", "date": "2026-12-18",
    "summary": "Faster data entry: type new lines straight into the list, and every form saves as you type.",
    "groups": [
