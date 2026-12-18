@@ -15,7 +15,7 @@ SIZES = {  # width, height of each file, so the browser can reserve space before
     "backer-assistants": (1200, 760),
 }
 for _k in ["ceevee-chat", "ceevee-jobs", "ceevee-tailor", "ceevee-jobtypes", "ceevee-documents", "ceevee-inbox", "ceevee-applications", "ceevee-network", "ceevee-dark",
-           "golden-overview", "golden-business", "golden-plan", "golden-whatif", "golden-retirewhen", "golden-ss", "golden-sankey", "golden-roth",
+           "golden-overview", "golden-goals", "golden-business", "golden-plan", "golden-whatif", "golden-retirewhen", "golden-ss", "golden-sankey", "golden-roth",
            "golden-transactions"]:
     SIZES[_k] = (1600, 1000)
 
@@ -57,6 +57,8 @@ SCREENS = {
     "golden": [
         ("golden-overview", "Golden's Overview with net worth, this month's cash in and out, spending so far, the chance the retirement plan works, the week's bills, the budget and goals.",
          "Your household at a glance: what you're worth, what came in and went out this month, what's due, and whether you're on track."),
+        ("golden-goals", "Golden's Goals screen with Save up and Pay down, $24,460 saved toward four example goals, and each goal's progress: ahead, at risk, no date or reached.",
+         "Save up for what matters and pay down what you owe. Each goal shows whether it's ahead, on track or at risk, and when you'll reach it."),
         ("golden-business", "Golden's business taxes: the next quarterly estimated payment worked out from the year's business lines, the payments already made, and the start of the Schedule C summary.",
          "Run a small business from the same accounts? See its Schedule C and the next quarterly tax payment, with what you've already paid."),
         ("golden-plan", "Golden's retirement plan: a 94% chance the money lasts to 95, a fan chart of outcomes and a histogram of final balances.",
