@@ -23,11 +23,11 @@ SCRIPT = f'<script src="/assets/motion.js?v={MV}" defer></script>'
 e = lambda s: html.escape(s, quote=True)
 
 # width, height of each file in assets/motion/, so the browser reserves space before it loads
-SIZES = {'assistants': (1600, 370), 'by-folder': (1600, 249), 'ceevee-ask-change': (937, 200), 'ceevee-board': (1262, 502), 'ceevee-chat-answer': (922, 225),
-         'ceevee-chat-box': (904, 127), 'ceevee-doc-editor': (937, 645), 'ceevee-inbox-list': (427, 720), 'ceevee-inbox-msg': (807, 818), 'ceevee-job-detail': (375, 432),
-         'ceevee-jobs-list': (872, 299), 'ceevee-jobtypes': (1262, 376), 'ceevee-meeting': (954, 204), 'ceevee-people': (375, 155), 'ceevee-reach-out': (954, 198),
-         'ceevee-tailor': (952, 385), 'ceevee-this-week': (954, 237), 'ceevee-waiting': (1262, 196), 'deleted-banner': (1600, 198), 'folders-leftout': (1600, 530),
-         'full-ceevee': (1600, 1000), 'full-golden-plan': (1600, 1000), 'full-golden': (1600, 1000), 'full-jobs': (1600, 1013), 'golden-goals': (1100, 866), 'golden-milestones': (1100, 358),
+SIZES = {'assistants': (1600, 370), 'by-folder': (1600, 249), 'ceevee-ask-change': (937, 200), 'ceevee-board': (1262, 502), 'ceevee-chat-answer': (660, 630),
+         'ceevee-chat-box': (904, 127), 'ceevee-doc-editor': (1326, 1160), 'ceevee-inbox-list': (427, 720), 'ceevee-inbox-msg': (1226, 1500), 'ceevee-job-detail': (375, 432),
+         'ceevee-jobs-list': (2636, 504), 'ceevee-jobtypes': (2636, 790), 'ceevee-meeting': (954, 204), 'ceevee-people': (375, 155), 'ceevee-reach-out': (1520, 530),
+         'ceevee-tailor': (1520, 660), 'ceevee-this-week': (1520, 440), 'ceevee-waiting': (2636, 370), 'deleted-banner': (1600, 198), 'folders-leftout': (1600, 530),
+         'full-ceevee': (1600, 1000), 'full-golden-plan': (1600, 1000), 'full-golden': (1600, 1000), 'full-jobs': (1600, 1000), 'golden-goals': (1100, 866), 'golden-milestones': (1100, 358),
          'golden-overview-cards': (1100, 208), 'golden-plan-fan': (1100, 730), 'golden-plan-hist': (1100, 385), 'golden-quarterly': (1100, 438), 'golden-retire-age': (1100, 474),
          'golden-roth': (1100, 792), 'golden-safe-spend': (1100, 404), 'golden-sankey': (1100, 855), 'golden-schedule-c': (1100, 543), 'golden-ss': (1100, 972),
          'golden-transactions': (1100, 393), 'golden-whatif-ask': (1100, 76), 'golden-whatif-result': (1100, 445), 'integrity': (1600, 358), 'job-actions': (1600, 74),
