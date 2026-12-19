@@ -8,7 +8,10 @@ import { goldenEmail } from './golden-email.mjs';
 import { newsUrl } from './newsletter.mjs';
 
 export function makeGoldenFulfillment({ cfg, store, paddle, sendEmail, log }) {
-  const ids = { priceId: cfg.goldenPriceId, plaidPriceId: cfg.goldenPlaidPriceId, plaidYearlyPriceId: cfg.goldenPlaidYearlyPriceId };
+  const ids = {
+    priceId: cfg.goldenPriceId, plaidPriceId: cfg.goldenPlaidPriceId, plaidYearlyPriceId: cfg.goldenPlaidYearlyPriceId,
+    investorPriceId: cfg.goldenInvestorPriceId, investorYearlyPriceId: cfg.goldenInvestorYearlyPriceId,
+  };
 
   // Whether this customer already bought the app in an earlier completed transaction, so an add-on
   // renewal key keeps unlocking it instead of being a bank-connections-only key.
@@ -20,7 +23,7 @@ export function makeGoldenFulfillment({ cfg, store, paddle, sendEmail, log }) {
   }
 
   return async function onPurchase(txn) {
-    if (!ids.priceId && !ids.plaidPriceId && !ids.plaidYearlyPriceId) return;
+    if (!ids.priceId && !ids.plaidPriceId && !ids.plaidYearlyPriceId && !ids.investorPriceId && !ids.investorYearlyPriceId) return;
     const fields = goldenFields(txn, ids);
     if (!fields) return;
     if (!(await store.claimFulfillment(txn.id, new Date(), 'golden_fulfillment'))) {
@@ -45,9 +48,9 @@ export function makeGoldenFulfillment({ cfg, store, paddle, sendEmail, log }) {
 
       const core = fields.core > 0 || (await ownsApp(txn.customerId, txn.id));
       const token = await issueGoldenToken(cfg.goldenSigningKey, {
-        issued: fields.issued, plaidUntil: fields.plaidUntil, buyer: txn.customerId, core,
+        issued: fields.issued, plaidUntil: fields.plaidUntil, buyer: txn.customerId, core, tier: fields.tier,
       });
-      const mail = goldenEmail({ token, site: cfg.site, core: fields.core, ownsApp: core, plaidUntil: fields.plaidUntil, order: txn.invoiceNumber || txn.id, newsUrl: newsUrl(cfg.newsletterSecret, email, 'golden') });
+      const mail = goldenEmail({ token, site: cfg.site, core: fields.core, ownsApp: core, plaidUntil: fields.plaidUntil, tier: fields.tier, order: txn.invoiceNumber || txn.id, newsUrl: newsUrl(cfg.newsletterSecret, email, 'golden') });
       await sendEmail({ to: email, subject: mail.subject, text: mail.text, html: mail.html });
       await store.finishFulfillment(txn.id, 'emailed', 'golden_fulfillment');
       log({ golden: 'emailed', transaction: txn.id });

@@ -159,7 +159,7 @@ const ai = {
 const app = makeApp({
   mode, keys, models, limits, usage, billing, bedrock: ai,
   licenceKeys: { golden: env.GOLDEN_LICENSE_PUBKEY, ceevee: env.CEEVEE_LICENSE_PUBKEY },
-  prices: { golden: list(env.GOLDEN_AI_PRICE_IDS), ceevee: list(env.CEEVEE_AI_PRICE_IDS) },
+  prices: { golden: list(env.GOLDEN_AI_PRICE_IDS), goldenInvestor: list(env.GOLDEN_INVESTOR_AI_PRICE_IDS), ceevee: list(env.CEEVEE_AI_PRICE_IDS) },
 });
 
 export const handler = awslambda.streamifyResponse(async (event, responseStream) => {

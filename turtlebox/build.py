@@ -602,7 +602,15 @@ for _k, _p in zip(("month", "year"), _g["plans"]):
         CHECKOUT_BUY["goldenplus" + _k] = {"price": _g["price_id"], "prices": [_g["price_id"], _p["price_id"]], "app": "golden",
                                            "success": "https://goldenplan.ai/thanks.html?plus=1", "back": "https://goldenplan.ai/#pricing"}
         CHECKOUT_BUY["goldenai" + _k] = {"price": _p["price_id"], "app": "golden",
-                                         "success": "https://goldenplan.ai/thanks.html?addon=1", "back": "https://goldenplan.ai/#turtle-ai"}
+                                         "success": "https://goldenplan.ai/thanks.html?addon=1", "back": "https://goldenplan.ai/#pricing"}
+# Golden Investor (goldenplan/tiers.json): monthly and yearly, from repository variables, with the launch coupon when set.
+_inv = next(p for p in json.load(open(os.path.join(os.path.dirname(HERE), "goldenplan", "tiers.json")))["plans"] if p["key"] == "investor")
+_coupon = os.environ.get(_inv["coupon_var"], "").strip()
+for _k, _var in zip(("month", "year"), _inv["price_id_vars"]):
+    _pid = os.environ.get(_var, "").strip()
+    if _pid:
+        CHECKOUT_BUY["goldeninvestor" + _k] = {"price": _pid, "app": "golden", "success": "https://goldenplan.ai/thanks.html?investor=1",
+                                                "back": "https://goldenplan.ai/#pricing", **({"discount": _coupon} if _coupon else {})}
 PRICE_APP = {a["price_id"]: a["slug"] for a in apps if a.get("price_id")}  # price id -> app, for the purchase event
 checkout_body = """  <div class="simple wrap">
     <div id="co-wait">
@@ -654,7 +662,7 @@ checkout_body = """  <div class="simple wrap">
   var custom = tagged ? { source: qp('src'), channel: qp('ch'), test: qp('t'), variant: qp('v') }
                       : { source: own.src || '', channel: own.ch || '', test: own.t || '', variant: own.v || '' };
   if (own.i) custom.internal = '1'; /* our own browser (turtlebox/gtag.py): the dashboard leaves this checkout out */
-  if (buy) Paddle.Checkout.open({ items: (buy.prices || [buy.price]).map(function (p) { return { priceId: p, quantity: 1 }; }), customData: custom });
+  if (buy) Paddle.Checkout.open(Object.assign({ items: (buy.prices || [buy.price]).map(function (p) { return { priceId: p, quantity: 1 }; }), customData: custom }, buy.discount ? { discountCode: buy.discount } : {}));
 })();
 </script>""" % (json.dumps(CHECKOUT_BUY), json.dumps(PRICE_APP), PADDLE_TOKEN)
 checkout_body = ATTR_JS + "\n" + PURCHASE_JS + "\n" + checkout_body

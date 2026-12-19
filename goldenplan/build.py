@@ -68,6 +68,10 @@ assert [p["label"] for p in PLANS] == ["Monthly", "Yearly"], "Golden's add-on pl
 KEY = {"Monthly": "month", "Yearly": "year"}
 PLUS_BUY = {p["label"]: CHECKOUT + "goldenplus" + KEY[p["label"]] for p in PLANS}   # Golden + add-on
 ADDON_BUY = {p["label"]: CHECKOUT + "goldenai" + KEY[p["label"]] for p in PLANS}    # add-on alone, for owners
+TIERS = json.load(open(os.path.join(HERE, "tiers.json")))
+INVESTOR = next(p for p in TIERS["plans"] if p["key"] == "investor")
+INVESTOR_ON = all(os.environ.get(v, "").strip() for v in INVESTOR["price_id_vars"])  # buttons only once Paddle has the prices
+INVESTOR_COUPON = os.environ.get(INVESTOR["coupon_var"], "").strip()
 TRIAL = G["trial"]
 READY = bool(TRIAL.get("ready"))
 P = motion.PAGES["golden"]
@@ -215,6 +219,43 @@ def addon_links():
     return " or ".join(f'<a href="{ADDON_BUY[p["label"]]}">{e(p["price"])} {e(p["per"])}</a>' for p in PLANS)
 
 
+def tier_cards():
+    """Basic, Pro and Investor side by side. Buttons go to turtlebox.studio's checkout; Investor waits for its prices."""
+    cards = []
+    for p in TIERS["plans"]:
+        on = p["key"] != "investor" or INVESTOR_ON
+        alt = f' <a class="alt" href="{CHECKOUT}{p["buy_alt"]}">{e(p["alt"])}</a>' if p.get("alt") and on else (f' <span class="alt">{e(p["alt"])}</span>' if p.get("alt") else "")
+        btn = (f'<a class="btn {"btn-buy" if p.get("featured") else "btn-quiet"}" href="{CHECKOUT}{p["buy"]}">Get {e(p["name"])}</a>' if on
+               else '<p class="soon">Coming soon</p>')
+        offer = (f'<p class="fine">Launch offer: 25% off your first year with code <strong>{e(INVESTOR_COUPON)}</strong>.</p>'
+                 if p["key"] == "investor" and on and INVESTOR_COUPON else "")
+        cls = "tier tier-featured" if p.get("featured") else "tier"
+        cards.append(f'<div class="{cls}" data-tier="{e(p["key"])}"><h3>{e(p["name"])}</h3>'
+                     f'<p class="amount"><strong>{e(p["price"])}</strong> {e(p["per"])}{alt}</p>'
+                     f'<p>{e(p["blurb"])}</p>{btn}{offer}</div>')
+    return '<div class="tiers">' + "".join(cards) + "</div>"
+
+
+def cell(v):
+    if v is True:
+        return '<td class="yes"><span aria-hidden="true">&#10003;</span><span class="sr">Included</span></td>'
+    if v is False:
+        return '<td class="no"><span aria-hidden="true">&ndash;</span><span class="sr">Not included</span></td>'
+    return f"<td>{e(v)}</td>"
+
+
+def tier_matrix():
+    heads = "".join(f'<th scope="col">{e(p["name"].replace("Golden ", ""))}</th>' for p in TIERS["plans"])
+    rows, last = [], None
+    for area, feature, *vals in TIERS["matrix"]:
+        if area != last:
+            rows.append(f'<tr class="area"><th scope="rowgroup" colspan="{1 + len(vals)}">{e(area)}</th></tr>')
+            last = area
+        rows.append(f'<tr><th scope="row">{e(feature)}</th>{"".join(cell(v) for v in vals)}</tr>')
+    return (f'<div class="matrix-wrap"><table class="matrix"><caption class="sr">What each Golden plan includes</caption>'
+            f'<thead><tr><th scope="col">Feature</th>{heads}</tr></thead><tbody>{"".join(rows)}</tbody></table></div>')
+
+
 TRY = ("Try free for 14 days", "#download") if READY else ("See what it does", "#features")
 FACTS = "\n".join(f'        <div><dt>{e(k)}</dt><dd>{e(v)}</dd></div>' for k, v in G["facts"])
 N_FEATURES = sum(len(items) for _, items in G["features"])
@@ -264,35 +305,11 @@ INDEX = f'''
 
     <section class="section" id="pricing" aria-labelledby="pricing-h"><div class="wrap">
       <h2 id="pricing-h">Pricing</h2>
-      <div class="price">
-        <div>
-          <h3>One-time purchase</h3>
-          <p class="amount"><strong>{e(PRICE)}</strong> once, in US dollars. Any sales tax or VAT is added at checkout.</p>
-          <ul>
-            <li><strong>Buy once.</strong> No subscription needed.</li>
-            <li><strong>Use it on up to two of your computers,</strong> any mix of Mac and Windows.</li>
-            <li><strong>14-day free trial</strong> with every feature.</li>
-            <li>After the trial, Golden turns read-only. You can still view and export everything.</li>
-          </ul>
-          <h3 style="margin-top:var(--space-md)">What you get</h3>
-          <ul>
-            <li>A license key by email, a few minutes after you buy, with a link that activates it</li>
-            <li>Golden for macOS (Apple silicon) and Windows 10 or 11 (64-bit)</li>
-            <li>The built-in AI model that runs on your computer</li>
-            <li>Updates offered in the app, and email support at {e(SUPPORT)}</li>
-          </ul>
-        </div>
-        <a class="btn btn-buy" href="{BUY}">Buy now</a>
-      </div>
-
-      <div class="cv-addon" id="turtle-ai">
-        <div>
-          <h3>{e(A["plans_title"])}</h3>
-          <p>{e(A["plans_note"])}</p>
-          <p class="fine">You pay {e(PRICE)} for Golden once, plus the add-on, which renews until you cancel. Already own Golden? Add it on its own, with the same email you bought Golden with: {addon_links()}.</p>
-        </div>
-        <div class="plans-row">{plus_buttons()}</div>
-      </div>
+      <p class="lede">Every plan starts with a 14-day free trial of everything in Investor. Prices in US dollars; any sales tax or VAT is added at checkout. Each licence is for up to two of your computers, any mix of Mac and Windows.</p>
+      {tier_cards()}
+      <p class="fine">Basic is yours once you buy it. Pro and Investor include Golden itself while you subscribe and renew until you cancel. Already own Basic? Subscribe with the same email and Golden stays yours if you ever stop. After a trial with no plan, Golden turns read-only: you can still view and export everything.</p>
+      <h3 class="matrix-h" id="compare">Compare plans</h3>
+      {tier_matrix()}
     </div></section>
 
     <section class="section" id="facts" aria-labelledby="facts-h"><div class="wrap">

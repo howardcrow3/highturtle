@@ -7,3 +7,25 @@
 
 /* Golden's grouped feature list has eight groups */
 .gp .cv-all .fgroups { margin-top: var(--space-lg); }
+
+/* Pricing: Basic, Pro and Investor cards and the compare-plans table (goldenplan/tiers.json). */
+.gp .tiers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-lg); margin-top: var(--space-lg); }
+.gp .tier { display: flex; flex-direction: column; gap: var(--space-sm); padding: var(--space-lg); border: 1px solid var(--line); border-radius: 12px; background: var(--card, transparent); }
+.gp .tier-featured { border-color: var(--gold, #d4a853); }
+.gp .tier h3 { font-size: 1.125rem; color: var(--ink); }
+.gp .tier .amount strong { font-size: 1.75rem; font-weight: 400; color: var(--ink); }
+.gp .tier .alt { display: block; font-size: 0.875rem; color: var(--muted, var(--body)); }
+.gp .tier p { color: var(--body); line-height: 1.6; }
+.gp .tier .btn { margin-top: auto; justify-content: center; }
+.gp .tier .soon { margin-top: auto; color: var(--muted, var(--body)); }
+.gp .matrix-h { margin-top: var(--space-xl); }
+.gp .matrix-wrap { overflow-x: auto; margin-top: var(--space-md); }
+.gp .matrix { width: 100%; border-collapse: collapse; font-size: 0.9375rem; }
+.gp .matrix th, .gp .matrix td { padding: 10px 12px; border-bottom: 1px solid var(--line); text-align: center; color: var(--body); }
+.gp .matrix th[scope="row"], .gp .matrix thead th:first-child { text-align: left; font-weight: 400; }
+.gp .matrix thead th { color: var(--ink); font-weight: 500; }
+.gp .matrix tr.area th { text-align: left; padding-top: var(--space-md); color: var(--ink); font-size: 0.75rem; letter-spacing: 0.12em; text-transform: uppercase; }
+.gp .matrix td.yes { color: var(--gold, #d4a853); }
+.gp .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@media (max-width: 860px) { .gp .tiers { grid-template-columns: minmax(0, 1fr); } }
+.gp #pricing .tiers + .fine { margin-top: var(--space-md); }

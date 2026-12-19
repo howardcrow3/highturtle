@@ -353,3 +353,15 @@ test('small-order install keys are refused (they verify forged signatures)', asy
   ]) assert.equal(isWeakInstallKey(k), true, k);
   assert.equal(isWeakInstallKey(installHex), false);
 });
+
+test('Golden Investor gets 2,000 credits on the same monthly row as Golden Pro', () => {
+  const prices = { golden: new Set(['g']), goldenInvestor: new Set(['i']), ceevee: new Set(['c']) };
+  assert.equal(planFor('golden', [{ status: 'active', items: [{ price_id: 'i' }] }], prices), 'golden-investor');
+  assert.equal(planFor('golden', [{ status: 'active', items: [{ price_id: 'g' }] }, { status: 'active', items: [{ price_id: 'i' }] }], prices), 'golden-investor');
+  assert.equal(planFor('ceevee', [{ status: 'active', items: [{ price_id: 'i' }] }], prices), null);
+  assert.equal(planFor('golden', [{ status: 'active', items: [{ price_id: 'g' }] }], { golden: new Set(['g']), ceevee: new Set() }), 'turtle-ai');
+  const b = bucketFor('golden-investor', 'c', NOW);
+  assert.equal(b.key, bucketFor('turtle-ai', 'c', NOW).key);
+  assert.equal(b.limit, 2000);
+  assert.equal(bucketFor('turtle-ai', 'c', NOW).limit, 1000);
+});
