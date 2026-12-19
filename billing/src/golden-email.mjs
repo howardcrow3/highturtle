@@ -15,23 +15,35 @@ export function activationUrl(site, token) {
   return `${String(site || 'https://turtlebox.studio').replace(/\/$/, '')}/golden/activate/#key=${token}`;
 }
 
-export function goldenEmail({ token, site, core, ownsApp = true, plaidUntil, order, newsUrl = '' }) {
+export function goldenEmail({ token, site, core, ownsApp = true, plaidUntil, order, newsUrl = '', tier = null }) {
+  const plan = tier === 'investor' ? 'Golden Investor' : tier === 'pro' ? 'Golden Pro' : null;
   const renewal = !core && !!plaidUntil;
   const url = activationUrl(site, token);
   const base = String(site || 'https://turtlebox.studio').replace(/\/$/, '');
-  const subject = renewal ? 'Your Golden bank-connection licence is renewed' : 'Your Golden licence key';
-  const heading = renewal ? 'Your bank-connection add-on is renewed' : 'Thanks for buying Golden';
-  const lede = renewal
+  let subject = renewal ? 'Your Golden bank-connection licence is renewed' : 'Your Golden licence key';
+  let heading = renewal ? 'Your bank-connection add-on is renewed' : 'Thanks for buying Golden';
+  let lede = renewal
     ? `The add-on is paid through ${plaidUntil}. Open the button below on the computer where Golden is installed to apply the new key.`
     : 'Open the button below on the computer where Golden is installed. It activates your licence in one step.';
-  const extra = !renewal && plaidUntil
+  let extra = !renewal && plaidUntil
     ? `Your bank-connection add-on, bought with Golden, is paid through ${plaidUntil}.`
     : renewal && !ownsApp
       ? 'This key turns on bank connections only. Golden itself needs its own licence: buy it from the Licence screen in the app.'
       : '';
+  if (plan) {
+    // Pro and Investor are subscriptions that include the app while paid; each renewal sends a fresh key.
+    subject = `Your ${plan} key`;
+    heading = `Thanks for subscribing to ${plan}`;
+    lede = `${plan} is paid through ${plaidUntil}. Open the button below on the computer where Golden is installed. It activates your subscription in one step.`;
+    extra = ownsApp
+      ? 'You also own Golden Basic, so Golden stays yours if you ever stop subscribing.'
+      : `Each renewal emails a new key with a later date. Golden keeps working for 30 days after ${plaidUntil} while you open it.`;
+  }
   const news = newsFooter(newsUrl, esc, ASH);
   const orderLine = `Order ${order} (receipt from Paddle, our Merchant of Record)`;
-  const keep = 'It works offline and covers every 1.x update. Keep this email: you can use the key again on a new computer.';
+  const keep = plan
+    ? 'It works offline. Keep this email: you can use the key again on your other computer.'
+    : 'It works offline and covers every 1.x update. Keep this email: you can use the key again on a new computer.';
 
   const text = [
     heading, '',

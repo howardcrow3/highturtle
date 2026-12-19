@@ -55,6 +55,10 @@ jobs:
           bash infra/setup-goldenplan-ai.sh 2>&1 | tee -a /tmp/log.txt
       - name: Build the site
         run: python3 goldenplan/build.py
+        env:
+          GOLDEN_INVESTOR_PRICE_ID: ${{ vars.GOLDEN_INVESTOR_PRICE_ID }}
+          GOLDEN_INVESTOR_ANNUAL: ${{ vars.GOLDEN_INVESTOR_ANNUAL }}
+          GOLDEN_INVESTOR_COUPON: ${{ vars.GOLDEN_INVESTOR_COUPON }}
       - name: Upload assets
         run: |
           set -o pipefail

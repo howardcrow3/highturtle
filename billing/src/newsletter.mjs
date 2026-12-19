@@ -37,7 +37,7 @@ export function appOf(txn, cfg) {
   const has = (list) => ids.some((id) => list.includes(id));
   if (has(cfg.backerPriceIds || [])) return 'backer';
   if (has(cfg.ceeveePriceIds || [])) return 'ceevee';
-  if (has([cfg.goldenPriceId, cfg.goldenPlaidPriceId, cfg.goldenPlaidYearlyPriceId].filter(Boolean))) return 'golden';
+  if (has([cfg.goldenPriceId, cfg.goldenPlaidPriceId, cfg.goldenPlaidYearlyPriceId, cfg.goldenInvestorPriceId, cfg.goldenInvestorYearlyPriceId].filter(Boolean))) return 'golden';
   return '';
 }
 

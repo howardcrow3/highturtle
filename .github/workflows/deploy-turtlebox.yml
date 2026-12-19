@@ -5,7 +5,7 @@ name: Deploy turtlebox.studio
 on:
   push:
     branches: [main]
-    paths: ["turtlebox/**", "backer/**", "legal/**", "lambda/downloads.py", "billing/**", ".github/workflows/deploy-turtlebox.yml"]
+    paths: ["turtlebox/**", "backer/**", "legal/**", "lambda/downloads.py", "billing/**", "goldenplan/tiers.json", ".github/workflows/deploy-turtlebox.yml"]
   workflow_dispatch:
 
 permissions:
@@ -40,6 +40,9 @@ jobs:
         env:
           GOLDEN_PLAID_PRICE_ID: ${{ vars.GOLDEN_PLAID_PRICE_ID }}
           GOLDEN_PLAID_ANNUAL: ${{ vars.GOLDEN_PLAID_ANNUAL }}
+          GOLDEN_INVESTOR_PRICE_ID: ${{ vars.GOLDEN_INVESTOR_PRICE_ID }}
+          GOLDEN_INVESTOR_ANNUAL: ${{ vars.GOLDEN_INVESTOR_ANNUAL }}
+          GOLDEN_INVESTOR_COUPON: ${{ vars.GOLDEN_INVESTOR_COUPON }}
       - name: Check that every shipped version has release notes (warning only)
         run: python3 turtlebox/release_notes.py --check
         env:

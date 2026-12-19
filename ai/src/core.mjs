@@ -45,6 +45,7 @@ export const LIMITS = {
   perInstallPerMinute: 10,
   perInstallConcurrent: 3,
   paidCredits: 1000,
+  investorCredits: 2000, // Golden Investor: double Golden Pro (Howard, 2026-12-19)
   trialCredits: 50,
   sessionSec: 3600,
 };
@@ -145,18 +146,22 @@ export function readCeeveeLicence(token, publicKeyHex) {
 
 const GRANTS = new Set(['active', 'trialing', 'past_due']); // billing/src/access.mjs, past_due policy "grant"
 
-// subscriptions: rows from highturtle-billing-subscriptions. Returns 'turtle-ai', 'turtle-ai-ceevee' or null.
+// subscriptions: rows from highturtle-billing-subscriptions. Returns 'golden-investor', 'turtle-ai' (Golden Pro),
+// 'turtle-ai-ceevee' or null. prices.goldenInvestor (optional) holds the Golden Investor prices.
 // Each app has its own Turtle AI add-on (Howard, 2026-12-14): Golden's prices give Turtle AI in Golden only, and
 // CeeVee's prices in CeeVee only. Someone who wants it in both buys both.
 export function planFor(app, subscriptions, prices) {
   const mine = app === 'ceevee' ? prices.ceevee : prices.golden;
+  const investor = app === 'ceevee' ? new Set() : (prices.goldenInvestor || new Set());
   const plan = app === 'ceevee' ? 'turtle-ai-ceevee' : 'turtle-ai';
+  let found = null;
   for (const s of subscriptions || []) {
     if (!GRANTS.has(s.status)) continue;
     const owned = new Set([s.price_id, ...(s.items || []).map((i) => i.price_id ?? i.price?.id)].filter(Boolean));
-    if ([...owned].some((p) => mine.has(p))) return plan;
+    if ([...owned].some((p) => investor.has(p))) return 'golden-investor';
+    if ([...owned].some((p) => mine.has(p))) found = plan;
   }
-  return null;
+  return found;
 }
 
 // ---------- session tokens (HMAC, bound to app and install) ----------
@@ -194,8 +199,10 @@ export const creditsFor = (model, inputTokens, outputTokens) =>
 export function bucketFor(plan, customerId, ms) {
   if (plan === 'trial') return { key: `${customerId}#trial`, limit: LIMITS.trialCredits, resetsAt: null };
   // Each add-on has its own 1,000 credits; Golden's keeps the original key so this month's count carries on.
+  // Golden Investor shares Golden's row, so an upgrade mid-month keeps the month's count and just raises the cap.
   const app = plan === 'turtle-ai-ceevee' ? 'ceevee#' : '';
-  return { key: `${customerId}#${app}${monthOf(ms)}`, limit: LIMITS.paidCredits, resetsAt: nextMonthStart(ms) };
+  const limit = plan === 'golden-investor' ? LIMITS.investorCredits : LIMITS.paidCredits;
+  return { key: `${customerId}#${app}${monthOf(ms)}`, limit, resetsAt: nextMonthStart(ms) };
 }
 const meter = (bucket, used) => ({ used, limit: bucket.limit, resetsAt: bucket.resetsAt });
 
