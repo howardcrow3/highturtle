@@ -4,6 +4,27 @@
  "footnote": "Golden is educational and is not financial, tax or legal advice.",
  "versions": [
   {
+   "version": "0.15.3", "date": "2026-12-20",
+   "summary": "Plan screens update the moment anything changes.",
+   "groups": [
+    {"h": "Improved", "items": [
+     "Screens update the moment you change anything, anywhere in Golden, including background imports, bank sync and partner sync. Retirement, Surviving partner, Estate, Student loans, Plan vs actual and Withholding refresh live without replacing what you're typing."
+    ]},
+    {"h": "Fixed", "items": [
+     "An HSA's own monthly statement is read as an HSA with its owner, and shares bought through an employee stock purchase plan count once."
+    ]}
+   ]
+  },
+  {
+   "version": "0.15.2", "date": "2026-12-20",
+   "summary": "Two paychecks on the same day are two sources of pay.",
+   "groups": [
+    {"h": "Fixed", "items": [
+     "Two paychecks on the same day, such as a couple who work for the same employer, show as two pay sources, each with its own amount and schedule."
+    ]}
+   ]
+  },
+  {
    "version": "0.15.1", "date": "2026-12-20",
    "summary": "Get Golden Investor opens checkout.",
    "groups": [
