@@ -23,7 +23,7 @@ SCRIPT = f'<script src="/assets/motion.js?v={MV}" defer></script>'
 e = lambda s: html.escape(s, quote=True)
 
 # width, height of each file in assets/motion/, so the browser reserves space before it loads
-SIZES = {'assistants': (1600, 370), 'by-folder': (1600, 249), 'ceevee-ask-change': (937, 200), 'ceevee-board': (2636, 760), 'ceevee-chat-answer': (660, 630),
+SIZES = {'assistants': (1600, 370), 'by-folder': (1600, 249), 'ceevee-ask-change': (937, 200), 'ceevee-hero': (2708, 760), 'ceevee-board': (2636, 760), 'ceevee-chat-answer': (660, 630),
          'ceevee-chat-box': (904, 127), 'ceevee-doc-editor': (1326, 1160), 'ceevee-inbox-list': (427, 720), 'ceevee-inbox-msg': (1226, 1500), 'ceevee-job-detail': (375, 432),
          'ceevee-jobs-list': (2636, 504), 'ceevee-jobtypes': (2636, 790), 'ceevee-meeting': (954, 204), 'ceevee-people': (375, 155), 'ceevee-reach-out': (1520, 530),
          'ceevee-tailor': (1520, 660), 'ceevee-this-week': (1520, 440), 'ceevee-waiting': (2636, 370), 'deleted-banner': (1600, 198), 'folders-leftout': (1600, 530),
@@ -264,7 +264,7 @@ PAGES = {
     },
     "ceevee": {
         "name": "CeeVee", "word": "ceevee",
-        "float": ("ceevee-jobs-list", "CeeVee's job list with a Strong, Possible or Skip fit for each job."),
+        "float": ("ceevee-hero", "CeeVee's Home with a chat saying it applied to three strong matches overnight, above counts of new jobs, applications going and items waiting for you."),
         "hero_price": "<sup>$</sup>19.99",
         "intro": "CeeVee runs your whole job search from your own computer, and it applies for you. It finds and scores jobs, writes a tailored resume and cover letter for each, fills in the application and sends it, and tracks replies in your email. You choose how automatic it is. Its AI runs on your computer, so there's no AI account to set up.",
         "chapters": [
