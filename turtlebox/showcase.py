@@ -14,7 +14,7 @@ SIZES = {  # width, height of each file, so the browser can reserve space before
     "backer-health": (1200, 760), "backer-jobs": (1200, 760), "backer-run": (1200, 760), "backer-job": (1200, 760), "backer-nas": (1200, 760),
     "backer-assistants": (1200, 760),
 }
-for _k in ["ceevee-chat", "ceevee-jobs", "ceevee-tailor", "ceevee-jobtypes", "ceevee-documents", "ceevee-inbox", "ceevee-applications", "ceevee-network", "ceevee-dark",
+for _k in ["ceevee-chat", "ceevee-jobs", "ceevee-tailor", "ceevee-jobtypes", "ceevee-documents", "ceevee-inbox", "ceevee-applications", "ceevee-network", "ceevee-light",
            "golden-overview", "golden-goals", "golden-business", "golden-plan", "golden-whatif", "golden-retirewhen", "golden-ss", "golden-sankey", "golden-roth",
            "golden-transactions"]:
     SIZES[_k] = (1600, 1000)
@@ -37,22 +37,22 @@ SCREENS = {
     "ceevee": [
         ("ceevee-jobs", "CeeVee's Jobs list with a Strong, Possible or Skip fit for each job, and a panel with a resume check, two people who work at the company and buttons to write a cover letter or prepare the application.",
          "Each job says Strong, Possible or Skip and why, shows what its posting asks for that your resume lacks, and lists the people you know there."),
-        ("ceevee-chat", "CeeVee's chat home with a question about which jobs match best and an answer from the local AI naming the three strongest matches.",
-         "CeeVee opens to a chat. Ask about your jobs and applications and the AI answers from what CeeVee has found."),
+        ("ceevee-chat", "CeeVee's Home with a chat panel on the right: a question about which jobs match best and an answer from the local AI naming the three strongest matches.",
+         "CeeVee opens to Home, with a chat panel beside every screen. Ask about your jobs and applications and the AI answers from what CeeVee has found."),
         ("ceevee-tailor", "CeeVee's one-screen review of a tailored resume, with removed lines struck through and new lines highlighted.",
          "A tailored resume for each job, with every change highlighted. Anything it could not find in your profile is flagged."),
         ("ceevee-jobtypes", "CeeVee's Job types screen listing four saved searches, each with titles, keywords, places, a lowest pay and an on and off switch.",
          "Job types are saved searches you switch on and off. Add a remote-only rule or a lowest yearly pay."),
-        ("ceevee-documents", "A cover letter open in CeeVee's document editor with save, undo, redo, Save as PDF and an Ask for a change box.",
+        ("ceevee-documents", "A cover letter open in CeeVee's Documents screen, saved as you type, with undo, redo, export to PDF and a chat panel for asking for a change.",
          "Edit a resume or cover letter yourself, or ask for a change in plain words. Every version is kept."),
         ("ceevee-inbox", "CeeVee's Inbox showing an interview invitation linked to its application, with a reply already drafted.",
          "Replies from employers, linked to the right application, with an answer drafted for you."),
-        ("ceevee-applications", "CeeVee's Applications board with columns from Draft to Closed and three items waiting for approval.",
+        ("ceevee-applications", "CeeVee's Applications board with columns from Draft to Closed, summary tiles and an interview coming up this week.",
          "Every application on a board, with anything that would go out in your name waiting for your approval."),
         ("ceevee-network", "CeeVee's Network screen with people to get back in touch with, a weekly goal, a person who changed jobs and a planned meeting.",
          "Keep in touch with the people who can help: reminders, a weekly goal and a note to prepare for each meeting."),
-        ("ceevee-dark", "CeeVee's Jobs screen in the dark theme.",
-         "A light and a dark theme, and the same screens in both."),
+        ("ceevee-light", "CeeVee's Jobs screen in the light theme.",
+         "Shown here in the dark theme, CeeVee also has a light theme. Every screen comes in both."),
     ],
     "golden": [
         ("golden-overview", "Golden's Overview with net worth, this month's cash in and out, spending so far, the chance the retirement plan works, the week's bills, the budget and goals.",
