@@ -23,7 +23,7 @@ SCRIPT = f'<script src="/assets/motion.js?v={MV}" defer></script>'
 e = lambda s: html.escape(s, quote=True)
 
 # width, height of each file in assets/motion/, so the browser reserves space before it loads
-SIZES = {'assistants': (1600, 370), 'by-folder': (1600, 249), 'ceevee-ask-change': (937, 200), 'ceevee-board': (1262, 502), 'ceevee-chat-answer': (660, 630),
+SIZES = {'assistants': (1600, 370), 'by-folder': (1600, 249), 'ceevee-ask-change': (937, 200), 'ceevee-board': (2636, 760), 'ceevee-chat-answer': (660, 630),
          'ceevee-chat-box': (904, 127), 'ceevee-doc-editor': (1326, 1160), 'ceevee-inbox-list': (427, 720), 'ceevee-inbox-msg': (1226, 1500), 'ceevee-job-detail': (375, 432),
          'ceevee-jobs-list': (2636, 504), 'ceevee-jobtypes': (2636, 790), 'ceevee-meeting': (954, 204), 'ceevee-people': (375, 155), 'ceevee-reach-out': (1520, 530),
          'ceevee-tailor': (1520, 660), 'ceevee-this-week': (1520, 440), 'ceevee-waiting': (2636, 370), 'deleted-banner': (1600, 198), 'folders-leftout': (1600, 530),
@@ -266,7 +266,7 @@ PAGES = {
         "name": "CeeVee", "word": "ceevee",
         "float": ("ceevee-jobs-list", "CeeVee's job list with a Strong, Possible or Skip fit for each job."),
         "hero_price": "<sup>$</sup>19.99",
-        "intro": "CeeVee runs your whole job search from your own computer. It finds and scores jobs, writes a tailored resume and cover letter for each, fills in applications and stops for you to check them, and tracks replies in your email. Its AI runs on your computer, so there's no AI account to set up.",
+        "intro": "CeeVee runs your whole job search from your own computer, and it applies for you. It finds and scores jobs, writes a tailored resume and cover letter for each, fills in the application and sends it, and tracks replies in your email. You choose how automatic it is. Its AI runs on your computer, so there's no AI account to set up.",
         "chapters": [
             {"eyebrow": "Finding jobs", "word": "strong fit",
              "benefits": [("Explained matches", "CeeVee scores every job as Strong, Possible or Skip and says why in one sentence. A job that breaks a hard rule is always Skip."),
@@ -284,11 +284,11 @@ PAGES = {
              "benefits": [("Edit in plain words", "Change a document yourself, or ask for a change such as “make the opening shorter”. Every version is kept, with undo and redo."),
                           ("PDF or Word", "Save any resume or cover letter as a PDF or Word file when it's ready.")],
              "a": ("ceevee-doc-editor", "A cover letter being rewritten after asking for a change, with Undo and Save as PDF.")},
-            {"eyebrow": "You stay in charge", "word": "you approve",
-             "benefits": [("Applications filled in for you", "CeeVee fills in the fields from your profile and attaches your files, then stops before Submit and lists anything it couldn't answer."),
-                          ("Nothing sent without you", "Anything that would go out in your name waits on one list for you to approve or skip."),
-                          ("A record of every application", "The answers it used, the files it attached and the job post as it was that day.")],
-             "a": ("ceevee-waiting", "Three items waiting for approval being approved and sent.")},
+            {"eyebrow": "Applying for you", "word": "applied",
+             "benefits": [("It applies for you", "When a strong match turns up, CeeVee fills in the application from your profile, attaches the tailored resume and cover letter, and submits it in its own browser window. By default it asks before it submits. Turn on the switch in Settings, Job sites, and it fills in and submits by itself."),
+                          ("More good applications, sooner", "Applying early to every strong match is how you get seen. A good job never sits in a list waiting for you to find the time, and each application is as careful as the one before it."),
+                          ("It stops when it should", "If an answer is missing, a job site asks you to sign in or a CAPTCHA appears, CeeVee stops and tells you. Every application is recorded, with the answers it used and the files it attached.")],
+             "a": ("ceevee-board", "The Applications board, with each job moving from Draft to Applied, Interview and Offer.")},
             {"eyebrow": "Following up", "word": "replies",
              "benefits": [("Replies matched to applications", "Connect Gmail, Outlook, Yahoo, iCloud or any mailbox. CeeVee links each reply to its application and drafts an answer for you to edit."),
                           ("Interviews", "Invitations show the time and an Add to calendar button. Practise with five likely questions and coaching on your answers.")],
@@ -372,7 +372,7 @@ PAGES = {
              "price": ("$4.99", "once · Mac and Windows"), "link": ("See Backer", "/backer/"), "try": "/backer/#download",
              "a": ("full-jobs", "The Backer window with five backup jobs."), "b": ("run-stats", "A Backer run summary.")},
             {"eyebrow": "CeeVee", "icon": "ceevee", "word": "ceevee",
-             "benefits": [("Run your whole job search from your own computer.", "CeeVee finds and scores jobs, drafts a tailored resume and cover letter for each, fills in applications and tracks replies. Its AI runs on your computer.")],
+             "benefits": [("Run your whole job search from your own computer.", "CeeVee finds and scores jobs, drafts a tailored resume and cover letter for each, applies for you, as automatically as you choose, and tracks replies. Its AI runs on your computer.")],
              "price": ("$19.99", "once · 2 computers"), "link": ("See CeeVee", "/ceevee/"), "try": "/ceevee/#try",
              "a": ("full-ceevee", "The CeeVee window with jobs and their fit."), "b": ("ceevee-tailor", "A tailored resume in CeeVee.")},
             {"eyebrow": "Golden", "icon": "golden", "word": "golden",
@@ -387,5 +387,7 @@ PAGES = {
     },
 }
 for _slug, _order in MOMENT_ORDER.items():
+    if _slug == "ceevee":
+        continue
     for _c, _k in zip(PAGES[_slug]["chapters"], _order):
         _c["moment"] = _k

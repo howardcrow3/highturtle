@@ -228,7 +228,7 @@ INDEX = f'''
       <ul>
         <li><b>Every job explained</b><span>Strong, Possible or Skip, with a one-line reason</span></li>
         <li><b>Never invents experience</b><span>Gaps are flagged and asked about, never filled in</span></li>
-        <li><b>Nothing sent without you</b><span>Applications stop before Submit for you to check</span></li>
+        <li><b>Applies for you</b><span>It asks before it submits, or does it all by itself if you switch that on</span></li>
         <li><b>{e(PRICE)} once</b><span>The AI runs on your computer, with no AI account</span></li>
       </ul>
     </div></section>
@@ -561,7 +561,8 @@ def main():
         copy(os.path.join(TB, "assets", "fonts", f), os.path.join(A_, "fonts", f))
     copy(os.path.join(TB, "assets", "icons", "ceevee.svg"), os.path.join(A_, "icons", "ceevee.svg"))
     for n in MOTION_SHOTS:
-        copy(os.path.join(TB, "assets", "motion", n + ".webp"), os.path.join(A_, "motion", n + ".webp"))
+        # ceevee.jobs is a dark site, so it gets the light-theme screens (the dark ones are for the light turtlebox.studio)
+        copy(os.path.join(TB, "assets", "motion", n + "-light.webp"), os.path.join(A_, "motion", n + ".webp"))
     static = os.path.join(HERE, "static")
     for dirpath, _, files in os.walk(static):
         for f in files:
