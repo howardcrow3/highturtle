@@ -4,6 +4,43 @@
  "footnote": "Golden is educational and is not financial, tax or legal advice.",
  "versions": [
   {
+   "version": "0.15.0", "date": "2026-12-20",
+   "summary": "Golden Investor: fund analysis, rebalancing, and a Business page with mileage and 1099s.",
+   "groups": [
+    {"h": "New", "items": [
+     "Golden Basic, Pro and Investor: Settings, Licence lists all three. Pro adds bank sync, Investor adds the business tools. The trial includes everything.",
+     "Fund analysis and fees: see your real mix of stocks, bonds and cash inside your funds, what fees cost you a year and over 20 years, and cheaper funds of the same kind.",
+     "Rebalancing: drift from a target mix and suggested trades that use new money first and sell inside tax-sheltered accounts before taxable ones.",
+     "Business page: up to 20 businesses, each with its own income, expenses and profit (Golden Investor).",
+     "Mileage log priced at the IRS standard rate, and 1099 tracking for contractors and rent with W-9 and sent ticks.",
+     "Draft will: an educational draft from your will worksheet, with a signing checklist for your state. Not legal advice."
+    ]},
+    {"h": "Changed", "items": [
+     "The business side of your books now needs Golden Investor. Your business settings are kept."
+    ]}
+   ]
+  },
+  {
+   "version": "0.14.0", "date": "2026-12-19",
+   "summary": "All accounts from your statements, with a screen to check them, and a new category picker.",
+   "groups": [
+    {"h": "New", "items": [
+     "Money > All accounts: every account with its institution, balance, the date of that balance and the statement it came from. Accounts that need a look come first.",
+     "Read statements again brings in anything missed, without counting anything twice. Statements that brought in nothing are listed with the reason.",
+     "Transfers to and from your other banks and accounts add those accounts, count as transfers rather than pay or spending, and ask for their statements.",
+     "Mortgages and cards you pay show on Loans, marked Needs a statement until you add one.",
+     "A new category picker everywhere: search, grouped Income, Transfers and Spending, recent picks on top, and create a category on the spot.",
+     "Income and paycheck categories from the start, and a paystub splits into gross pay and each deduction."
+    ]},
+    {"h": "Fixed", "items": [
+     "Monthly Fidelity reports covering several accounts now bring in all of them with balances. After updating, open All accounts and choose Read statements again.",
+     "Statement pages are filed under the statement's own company, and a line's Statement link opens the statement that prints it.",
+     "Setup's pay step no longer takes 529 or investment money or transfers for pay, and finds payroll even when a bonus changes the amount.",
+     "Net worth opens on today's figure instead of $0."
+    ]}
+   ]
+  },
+  {
    "version": "0.13.0", "date": "2026-12-18",
    "summary": "Set up Golden now looks and feels like the onboarding designs: one calm screen at a time, and a full-screen payoff after each stage.",
    "groups": [
