@@ -4,6 +4,31 @@
  "footnote": "Golden is educational and is not financial, tax or legal advice.",
  "versions": [
   {
+   "version": "0.16.0", "date": "2026-12-20",
+   "summary": "Plan a separation or divorce, and screens that update the moment anything changes.",
+   "groups": [
+    {"h": "New", "items": [
+     "Plan a separation or divorce in Settings, Family: accounts split, spending, filing status, alimony, child support and one-time costs, tried as an alternate plan next to your Base plan."
+    ]},
+    {"h": "Improved", "items": [
+     "Screens update the moment you change anything, anywhere in Golden, including background imports, bank sync and partner sync. Retirement, Surviving partner, Estate, Student loans, Plan vs actual and Withholding refresh live without replacing what you're typing."
+    ]},
+    {"h": "Fixed", "items": [
+     "Goals and Pay down no longer show example figures on an empty install, and the empty Net worth chart has no made-up scale.",
+     "An HSA's own monthly statement is read as an HSA with its owner, and shares bought through an employee stock purchase plan count once."
+    ]}
+   ]
+  },
+  {
+   "version": "0.15.2", "date": "2026-12-20",
+   "summary": "Two paychecks on the same day are two sources of pay.",
+   "groups": [
+    {"h": "Fixed", "items": [
+     "Two paychecks on the same day, such as a couple who work for the same employer, show as two pay sources, each with its own amount and schedule."
+    ]}
+   ]
+  },
+  {
    "version": "0.15.1", "date": "2026-12-20",
    "summary": "Get Golden Investor opens checkout.",
    "groups": [
