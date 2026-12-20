@@ -228,7 +228,7 @@ INDEX = f'''
       <ul>
         <li><b>Every job explained</b><span>Strong, Possible or Skip, with a one-line reason</span></li>
         <li><b>Never invents experience</b><span>Gaps are flagged and asked about, never filled in</span></li>
-        <li><b>Applies for you</b><span>As automatic as you choose, from review each one to fully hands-off</span></li>
+        <li><b>Applies for you</b><span>It asks before it submits, or does it all by itself if you switch that on</span></li>
         <li><b>{e(PRICE)} once</b><span>The AI runs on your computer, with no AI account</span></li>
       </ul>
     </div></section>
