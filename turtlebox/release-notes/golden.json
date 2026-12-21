@@ -5,15 +5,21 @@
  "versions": [
   {
    "version": "0.18.1", "date": "2026-12-21",
-   "summary": "Number fixes: bill payments read right, an honest plan sentence, your home in Net worth, and a home that can belong to a business.",
+   "summary": "Number fixes across Golden, plus account types, draft plans and click-through everywhere.",
    "groups": [
     {"h": "New", "items": [
      "A home can belong to a business (Golden Investor): its loans follow it and their interest counts toward the business.",
      "Change a line's category right where you see it on Reports and Business, with Undo.",
      "Cash flow map: every category opens its transactions, and labels no longer overlap.",
-     "A plan Golden only filled in from your statements is a draft, with Make a plan links and This plan looks right on Retirement."
+     "A plan Golden only filled in from your statements is a draft, with Make a plan links and This plan looks right on Retirement.",
+     "Change an account's type on All accounts, such as a savings account that is really a loan, with balloon payments and Change back.",
+     "Ask Golden opens from a button at the top right."
+    ]},
+    {"h": "Changed", "items": [
+     "A second home needs Golden Investor. Your first home stays in every plan, and homes you have are kept."
     ]},
     {"h": "Fixed", "items": [
+     "Stock purchase credits, cash from your own Chime or SoFi accounts, and Venmo or PayPal cash-outs aren't income, and a new Sold personal items category keeps sales of your things out of income.",
      "Brokerage bill payments read the payment, not the year-to-date total, and lines read the old way are put right on open.",
      "The plan sentence says \"you can spend\" only when the plan works, and otherwise gives the monthly spending that would give an 85% chance.",
      "Plan spending from your statements leaves out income tax, mortgage and student loan payments, and one-off payments of $25,000 or more.",
