@@ -8,7 +8,10 @@
    "summary": "Number fixes: bill payments read right, an honest plan sentence, your home in Net worth, and a home that can belong to a business.",
    "groups": [
     {"h": "New", "items": [
-     "A home can belong to a business (Golden Investor): its loans follow it and their interest counts toward the business."
+     "A home can belong to a business (Golden Investor): its loans follow it and their interest counts toward the business.",
+     "Change a line's category right where you see it on Reports and Business, with Undo.",
+     "Cash flow map: every category opens its transactions, and labels no longer overlap.",
+     "A plan Golden only filled in from your statements is a draft, with Make a plan links and This plan looks right on Retirement."
     ]},
     {"h": "Fixed", "items": [
      "Brokerage bill payments read the payment, not the year-to-date total, and lines read the old way are put right on open.",
