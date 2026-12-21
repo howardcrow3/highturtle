@@ -5,9 +5,13 @@
  "versions": [
   {
    "version": "0.18.1", "date": "2026-12-21",
-   "summary": "Number fixes: an honest plan sentence, your home in Net worth, and Budget lines you can click through.",
+   "summary": "Number fixes: bill payments read right, an honest plan sentence, your home in Net worth, and a home that can belong to a business.",
    "groups": [
+    {"h": "New", "items": [
+     "A home can belong to a business (Golden Investor): its loans follow it and their interest counts toward the business."
+    ]},
     {"h": "Fixed", "items": [
+     "Brokerage bill payments read the payment, not the year-to-date total, and lines read the old way are put right on open.",
      "The plan sentence says \"you can spend\" only when the plan works, and otherwise gives the monthly spending that would give an 85% chance.",
      "Plan spending from your statements leaves out income tax, mortgage and student loan payments, and one-off payments of $25,000 or more.",
      "A home and loans saved only to the plan by the older setup now show in Net worth, without counting a statement-fed mortgage twice.",
