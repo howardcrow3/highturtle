@@ -4,6 +4,84 @@
  "footnote": "Golden is educational and is not financial, tax or legal advice.",
  "versions": [
   {
+   "version": "0.18.1", "date": "2026-12-21",
+   "summary": "Number fixes across Golden, plus account types, draft plans and click-through everywhere.",
+   "groups": [
+    {"h": "New", "items": [
+     "A home can belong to a business (Golden Investor): its loans follow it and their interest counts toward the business.",
+     "Change a line's category right where you see it on Reports and Business, with Undo.",
+     "Cash flow map: every category opens its transactions, and labels no longer overlap.",
+     "A plan Golden only filled in from your statements is a draft, with Make a plan links and This plan looks right on Retirement.",
+     "Change an account's type on All accounts, such as a savings account that is really a loan, with balloon payments and Change back.",
+     "With more than one home, each home has its own costs, improvements and loans, with a home picker on each cost and loan.",
+     "Loans: type a payment schedule by hand under Advanced, balloon included.",
+     "Ask Golden opens from a button at the top right."
+    ]},
+    {"h": "Changed", "items": [
+     "A second home needs Golden Investor. Your first home stays in every plan, and homes you have are kept."
+    ]},
+    {"h": "Fixed", "items": [
+     "Stock purchase credits, cash from your own Chime or SoFi accounts, and Venmo or PayPal cash-outs aren't income, and a new Sold personal items category keeps sales of your things out of income.",
+     "Brokerage bill payments read the payment, not the year-to-date total, and lines read the old way are put right on open.",
+     "The plan sentence says \"you can spend\" only when the plan works, and otherwise gives the monthly spending that would give an 85% chance.",
+     "Plan spending from your statements leaves out income tax, mortgage and student loan payments, and one-off payments of $25,000 or more.",
+     "A home and loans saved only to the plan by the older setup now show in Net worth, without counting a statement-fed mortgage twice.",
+     "Budget categories click through to their transactions so you can re-file lines, and a suggested plan amount is a real number you can change.",
+     "Tax strategies no longer shows $0 everywhere when every plan runs out; it shows how long the money lasts.",
+     "The estate flow reads from each kind of asset to the gross estate to each heir."
+    ]}
+   ]
+  },
+  {
+   "version": "0.18.0", "date": "2026-12-20",
+   "summary": "Numbers you can trust: a full pass on Golden's figures.",
+   "groups": [
+    {"h": "Fixed", "items": [
+     "Money moving between your accounts no longer counts as income or spending, and transfers are no longer counted as bank fees.",
+     "Net worth history follows what each statement printed, growth included.",
+     "Plans that run short keep Social Security, later pay and the mortgage payoff coming in.",
+     "Estate counts each job's pay once, and the plan's years come from your family, not the setup example.",
+     "Averages skip months with no statements, so budget suggestions and the forecast aren't diluted.",
+     "HSAs count as tax-free money, and new tests check the plan against hand math."
+    ]}
+   ]
+  },
+  {
+   "version": "0.17.1", "date": "2026-12-20",
+   "summary": "Banks moves into All accounts.",
+   "groups": [
+    {"h": "Changed", "items": [
+     "Linked banks sit under your accounts on All accounts, with Link a bank, Sync now, Pause, Sign in again and Unlink. Linked accounts carry a badge."
+    ]}
+   ]
+  },
+  {
+   "version": "0.17.0", "date": "2026-12-20",
+   "summary": "Setup now reaches every screen, plus new Real estate, Loans, Budget and Investments pages.",
+   "groups": [
+    {"h": "New", "items": [
+     "What setup finds reaches the rest of Golden: your home and mortgages become accounts, and your plan fills itself from your savings, spending and pay.",
+     "Money > Real estate, with a page for each property.",
+     "Other accounts in your lines: link every card, bank or payment app your money moves to or from, or mark it not a transfer."
+    ]},
+    {"h": "Improved", "items": [
+     "Redesigned Loans, Budget, Investments, Documents, Recurring, Business and Mine, yours and ours pages.",
+     "All accounts takes each balance from your newest statement, grouped by kind with logos and owners.",
+     "ATM withdrawals go to a Cash account as transfers, and 401(k), HSA and 529 money no longer counts as income.",
+     "New household categories, and property tax you pay yourself counts in itemized deductions."
+    ]}
+   ]
+  },
+  {
+   "version": "0.16.1", "date": "2026-12-20",
+   "summary": "Setup's pay step knows who you are.",
+   "groups": [
+    {"h": "Fixed", "items": [
+     "Whose pay offers the owners printed on your statements, pay into one person's account is filled in as theirs, and the household step starts with the people your statements name."
+    ]}
+   ]
+  },
+  {
    "version": "0.16.0", "date": "2026-12-20",
    "summary": "Plan a separation or divorce, and screens that update the moment anything changes.",
    "groups": [
