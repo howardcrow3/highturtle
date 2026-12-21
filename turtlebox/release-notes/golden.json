@@ -4,15 +4,19 @@
  "footnote": "Golden is educational and is not financial, tax or legal advice.",
  "versions": [
   {
-   "version": "0.18.2", "date": "2026-12-21",
-   "summary": "Return rates you can set yourself, and accounts in your lines linked for you.",
+   "version": "0.19.0", "date": "2026-12-21",
+   "summary": "A graph-first Retirement page, return rates you can set, and accounts in your lines linked for you.",
    "groups": [
     {"h": "New", "items": [
+     "Retirement starts with your plan on a graph, from today to the plan's end, with markers for retiring, Social Security, Medicare and big costs.",
+     "Twelve plan cards marked Assumed or Yours open in a side panel that saves as you type.",
+     "Your state comes from your statements' mailing address, and Savings and Spending offer the figures from your accounts and statements.",
      "Set your own low, middle and high return rates in Retirement, Assumptions or Settings, Plan assumptions."
     ]},
     {"h": "Improved", "items": [
      "Return choices show the rate, such as Historical 6.5% (4% after inflation), and market swings are Conservative, Balanced and Aggressive.",
-     "Golden links accounts in your lines that it's sure of, such as the same bank and number or a payment app, and says what each link means."
+     "Golden links accounts in your lines that it's sure of, such as the same bank and number or a payment app, and says what each link means.",
+     "Estate documents now sits under Files in the sidebar."
     ]},
     {"h": "Fixed", "items": [
      "Go in Is my plan complete? takes you to the field, opening its group if needed."
