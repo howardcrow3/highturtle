@@ -5,7 +5,7 @@
  "versions": [
   {
    "version": "0.19.0", "date": "2026-12-21",
-   "summary": "A graph-first Retirement page, Social Security per person with spousal benefits, paychecks matched to their deposits, and return rates you can set.",
+   "summary": "A graph-first Retirement page, Social Security per person with spousal benefits, paychecks, stock pay and bonuses matched to their deposits, and return rates you can set.",
    "groups": [
     {"h": "New", "items": [
      "Retirement starts with your plan on a graph, from today to the plan's end, with markers for retiring, Social Security, Medicare and big costs.",
@@ -14,6 +14,7 @@
      "Social Security per person: upload your ssa.gov statement, type the figure or use Golden's estimate, and pick a claiming age from 62 to 70.",
      "Spousal benefits: a married person gets the larger of their own benefit and up to half of their partner's.",
      "Paychecks show their parts and the deposit each lands as, on Retirement and a new Paychecks panel on Recurring.",
+     "Stock pay and bonuses (RSU vests, ESPP, options) read like paychecks: worth, tax held back and what landed, each matched to its deposit and counted once.",
      "Set your own low, middle and high return rates in Retirement, Assumptions or Settings, Plan assumptions."
     ]},
     {"h": "Improved", "items": [
