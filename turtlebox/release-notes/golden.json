@@ -5,20 +5,26 @@
  "versions": [
   {
    "version": "0.19.0", "date": "2026-12-21",
-   "summary": "A graph-first Retirement page, return rates you can set, and accounts in your lines linked for you.",
+   "summary": "A graph-first Retirement page, Social Security per person with spousal benefits, paychecks matched to their deposits, and return rates you can set.",
    "groups": [
     {"h": "New", "items": [
      "Retirement starts with your plan on a graph, from today to the plan's end, with markers for retiring, Social Security, Medicare and big costs.",
      "Twelve plan cards marked Assumed or Yours open in a side panel that saves as you type.",
      "Your state comes from your statements' mailing address, and Savings and Spending offer the figures from your accounts and statements.",
+     "Social Security per person: upload your ssa.gov statement, type the figure or use Golden's estimate, and pick a claiming age from 62 to 70.",
+     "Spousal benefits: a married person gets the larger of their own benefit and up to half of their partner's.",
+     "Paychecks show their parts and the deposit each lands as, on Retirement and a new Paychecks panel on Recurring.",
      "Set your own low, middle and high return rates in Retirement, Assumptions or Settings, Plan assumptions."
     ]},
     {"h": "Improved", "items": [
      "Return choices show the rate, such as Historical 6.5% (4% after inflation), and market swings are Conservative, Balanced and Aggressive.",
      "Golden links accounts in your lines that it's sure of, such as the same bank and number or a payment app, and says what each link means.",
+     "The net worth line stands out over tall bars, with today's value shown.",
      "Estate documents now sits under Files in the sidebar."
     ]},
     {"h": "Fixed", "items": [
+     "A removed child stays removed, and an empty Child 1 row is never saved.",
+     "Two paychecks from one employer stay two, so each job is counted once.",
      "Go in Is my plan complete? takes you to the field, opening its group if needed."
     ]}
    ]
