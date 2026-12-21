@@ -4,6 +4,22 @@
  "footnote": "Golden is educational and is not financial, tax or legal advice.",
  "versions": [
   {
+   "version": "0.18.2", "date": "2026-12-21",
+   "summary": "Return rates you can set yourself, and accounts in your lines linked for you.",
+   "groups": [
+    {"h": "New", "items": [
+     "Set your own low, middle and high return rates in Retirement, Assumptions or Settings, Plan assumptions."
+    ]},
+    {"h": "Improved", "items": [
+     "Return choices show the rate, such as Historical 6.5% (4% after inflation), and market swings are Conservative, Balanced and Aggressive.",
+     "Golden links accounts in your lines that it's sure of, such as the same bank and number or a payment app, and says what each link means."
+    ]},
+    {"h": "Fixed", "items": [
+     "Go in Is my plan complete? takes you to the field, opening its group if needed."
+    ]}
+   ]
+  },
+  {
    "version": "0.18.1", "date": "2026-12-21",
    "summary": "Number fixes across Golden, plus account types, draft plans and click-through everywhere.",
    "groups": [
