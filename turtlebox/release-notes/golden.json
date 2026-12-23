@@ -4,6 +4,33 @@
  "footnote": "Golden is educational and is not financial, tax or legal advice.",
  "versions": [
   {
+   "version": "0.20.0", "date": "2026-12-23",
+   "summary": "A month-by-month forecast of where your money is headed, a category filter on Transactions, the statement behind any line, and figures that agree from screen to screen.",
+   "groups": [
+    {"h": "New", "items": [
+     "Where you're headed (Cash flow) forecasts each month from your own paychecks and bills, quarterly tax dates and loan balloons, with the tightest month called out.",
+     "Filter Transactions by category, including Uncategorized; a parent brings its subcategories.",
+     "Open the statement behind a line from Transactions, Reports or a category, with the page to look on.",
+     "Open any account from Net worth to change its type, set what you owe or see its transactions."
+    ]},
+    {"h": "Improved", "items": [
+     "Dividends and interest file themselves, including lines already in Golden.",
+     "Fund companies count as your own investment accounts, not spending or income.",
+     "Add an investment by hand without touching statement holdings; unknown fees show as not known instead of 0%.",
+     "Business features need Golden Investor, and Golden's own prices show even with Hide amounts on.",
+     "Golden stays quick with as many as 150,000 transactions.",
+     "Darker text, readable dates everywhere, and Retirement's plan cards no longer overlap."
+    ]},
+    {"h": "Fixed", "items": [
+     "Cash flow's chart and cards count the same money for the same 12 months.",
+     "Reports count every line, so a category's total matches its list.",
+     "Filing one check no longer files every check.",
+     "Pay typed into the plan and its deposits are counted once, and the plan's chance is the same on every screen.",
+     "A loan with no balance yet reads Unknown, not $0.00."
+    ]}
+   ]
+  },
+  {
    "version": "0.19.0", "date": "2026-12-21",
    "summary": "A graph-first Retirement page, Social Security per person with spousal benefits, paychecks, stock pay and bonuses matched to their deposits, and return rates you can set.",
    "groups": [
