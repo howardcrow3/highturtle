@@ -4,6 +4,19 @@
  "footnote": "Golden is educational and is not financial, tax or legal advice.",
  "versions": [
   {
+   "version": "0.20.1", "date": "2026-12-23",
+   "summary": "Business income counted once, quieter weekly recaps, and a fairer investment check-up.",
+   "groups": [
+    {"h": "Fixed", "items": [
+     "A client who pays your business every month is no longer added to your plan as wages on top of the business profit.",
+     "The weekly recap flags a price rise only when a steady price steps up.",
+     "Broad funds (S&P 500, total bond, target date) are no longer flagged as too much in one holding.",
+     "Tax estimate starts from your household's pay, filing status and state, and keeps what you type.",
+     "No more \"-0 miles\" on an empty mileage log or \"Entered by hand\" twice on a holding."
+    ]}
+   ]
+  },
+  {
    "version": "0.20.0", "date": "2026-12-23",
    "summary": "A month-by-month forecast of where your money is headed, a category filter on Transactions, the statement behind any line, and figures that agree from screen to screen.",
    "groups": [
