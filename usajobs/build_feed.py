@@ -29,6 +29,11 @@ def clip(text, n=SUMMARY_CHARS):
     return text if len(text) <= n else text[: n - 1].rstrip() + "\u2026"
 
 
+def clean_url(url):
+    """The API returns addresses like https://www.usajobs.gov:443/job/1; drop the needless port."""
+    return re.sub(r"^(https://[^/:]+):443(?=/|$)", r"\1", url or "")
+
+
 def trim(item):
     """One API item to one feed job, or None when it lacks the basics."""
     d = item.get("MatchedObjectDescriptor") or {}
@@ -50,8 +55,8 @@ def trim(item):
         "org": (d.get("OrganizationName") or "").strip(),
         "dept": (d.get("DepartmentName") or "").strip(),
         "loc": (d.get("PositionLocationDisplay") or "").strip(),
-        "url": url,
-        "apply": next(iter(d.get("ApplyURI") or []), url),
+        "url": clean_url(url),
+        "apply": clean_url(next(iter(d.get("ApplyURI") or []), url)),
         "pay_min": num(pay.get("MinimumRange")),
         "pay_max": num(pay.get("MaximumRange")),
         "pay_per": (pay.get("Description") or pay.get("RateIntervalCode") or "").strip(),
@@ -99,8 +104,8 @@ def fetch_all(key, email, extra=None, fetch=fetch_page, pause=1.0):
 
 def build(key, email, fetch=fetch_page, pause=1.0, now=None):
     jobs, total = fetch_all(key, email, fetch=fetch, pause=pause)
-    if total > MAX_ROWS:
-        # One query returns at most 10,000 rows; split by remote and not remote to reach the rest.
+    if total >= MAX_ROWS:
+        # One query returns at most 10,000 rows (and reports no more than that); split by remote and not remote to reach the rest.
         jobs = []
         for flag in ("True", "False"):
             part, _ = fetch_all(key, email, {"RemoteIndicator": flag}, fetch=fetch, pause=pause)

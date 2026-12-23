@@ -33,6 +33,11 @@ class Feed(unittest.TestCase):
         self.assertEqual(j["summary"], "Do the work.")
         self.assertEqual(j["cats"], ["Information Technology"])
 
+    def test_port_443_is_dropped_from_links(self):
+        j = b.trim(item(7, PositionURI="https://www.usajobs.gov:443/job/7", ApplyURI=["https://www.usajobs.gov:443/job/7/apply?x=1"]))
+        self.assertEqual(j["url"], "https://www.usajobs.gov/job/7")
+        self.assertEqual(j["apply"], "https://www.usajobs.gov/job/7/apply?x=1")
+
     def test_trim_drops_items_without_a_link(self):
         self.assertIsNone(b.trim(item(2, PositionURI="")))
         self.assertIsNone(b.trim({}))
