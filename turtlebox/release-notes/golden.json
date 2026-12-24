@@ -4,6 +4,25 @@
  "footnote": "Golden is educational and is not financial, tax or legal advice.",
  "versions": [
   {
+   "version": "0.21.0", "date": "2026-12-24",
+   "summary": "A cleaner Retirement page where the plan updates itself and plans compare in place, and take-home pay no longer taxed twice.",
+   "groups": [
+    {"h": "New", "items": [
+     "The plan runs again by itself after each change, plan switch or data change; no more Run plan button.",
+     "Compare plans on Retirement: paths overlaid, chance the money lasts, what's left, bad case and what's different.",
+     "The Spending sheet shows your statements' spending by category, and the graph says why money runs out."
+    ]},
+    {"h": "Improved", "items": [
+     "Plans switch from a slim bar above a full-width graph.",
+     "Explore the plan is tidier, with round axis steps and clear chart choices."
+    ]},
+    {"h": "Fixed", "items": [
+     "Take-home pay from a paycheck deposit is no longer taxed again as if it were gross.",
+     "The rate on the next dollar reads 0% while deductions still cover the year's income."
+    ]}
+   ]
+  },
+  {
    "version": "0.20.1", "date": "2026-12-23",
    "summary": "Business income counted once, quieter weekly recaps, and a fairer investment check-up.",
    "groups": [
