@@ -22,7 +22,7 @@ Plan and pricing: the "Turtle AI" plan document. Infrastructure: `template.yaml`
 | --- | --- | --- |
 | Turtle AI | Golden add-on, $9.97/month `pri_01m7h71ez1v1pen447723fmeje` and $99.97/year `pri_01m80z3yfw7nada5c72mp1an4j` (`GOLDEN_PLAID_PRICE_ID`, `GOLDEN_PLAID_ANNUAL`) | Plaid bank updates in Golden + 1,000 cloud credits a month, Golden only |
 | Turtle AI for CeeVee | $4.97/month `pri_01m8j4c3byb4pfzczqvbz8c6ay` and $49.97/year `pri_01m8j4db5nr63ne855jrkadjc5`, on the CeeVee product (`TURTLE_AI_CEEVEE_PRICE_IDS`) | 1,000 cloud credits a month, CeeVee only |
-| Trial | none | 50 credits, once per Paddle customer |
+| Trial | none | 100 credits, once per Paddle customer (a licence with no plan), or once per CeeVee install key with no licence yet (the 14-day trial) |
 
 The account is the **Paddle customer id**. The service finds it from the app's licence:
 
@@ -61,7 +61,7 @@ Base URL `https://ai.turtlebox.studio`. JSON in and out unless noted. Errors are
 ### `POST /v1/session`
 
 ```json
-{ "licence": "<Golden licence token, or CeeVee activation token>", "appVersion": "1.4.0", "platform": "macos" }
+{ "licence": "<Golden licence token, or CeeVee activation token; CeeVee may leave it out to start its install trial>", "appVersion": "1.4.0", "platform": "macos" }
 ```
 
 `200`:
@@ -150,6 +150,7 @@ Bedrock actually reports, so a month can end a few credits over the cap but neve
 | Limit | Value | Error |
 | --- | --- | --- |
 | Monthly credits | 1,000 (paid), 50 once (trial) | `402 CREDITS` (apps fall back to local) |
+| Trial pool | All trials together share 50,000 credits ($50) a month; set `TrialMonthlyCredits` in `template.yaml` | `402 CREDITS` (apps fall back to local) |
 | No plan and trial used | | `402 NO_PLAN` |
 | Request body | 200 KB; prompt or messages up to about 64 KB of text (32k estimated tokens) | `413 TOO_LARGE` |
 | Per install | 10 requests a minute, 3 at once | `429 RATE` |
