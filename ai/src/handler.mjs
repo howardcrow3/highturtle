@@ -85,9 +85,9 @@ const usage = {
     try {
       const out = await ddb.send(new UpdateCommand({
         TableName: env.USAGE_TABLE, Key: { pk: key },
-        UpdateExpression: 'ADD used :n SET updatedAt = :t',
+        UpdateExpression: 'ADD used :n SET updatedAt = :t, capacity = :cap',
         ConditionExpression: 'attribute_not_exists(used) OR used <= :max',
-        ExpressionAttributeValues: { ':n': amount, ':max': limit - amount, ':t': new Date().toISOString() },
+        ExpressionAttributeValues: { ':n': amount, ':max': limit - amount, ':t': new Date().toISOString(), ':cap': limit },
         ReturnValues: 'UPDATED_NEW',
       }));
       return out.Attributes.used;
@@ -156,8 +156,14 @@ const ai = {
   },
 };
 
+// Daily spend counters for the dashboard: credits (1 credit = $0.001) and calls, per day, app and kind.
+const spend = ({ day, app, kind, credits }) => ddb.send(new UpdateCommand({
+  TableName: env.USAGE_TABLE, Key: { pk: `spend#${day}#${app}#${kind}` }, UpdateExpression: 'ADD credits :c, calls :one',
+  ExpressionAttributeValues: { ':c': credits, ':one': 1 },
+}));
+
 const app = makeApp({
-  mode, keys, models, limits, usage, billing, bedrock: ai,
+  mode, keys, models, limits, usage, billing, bedrock: ai, spend,
   trialMonthlyCredits: Number(env.TRIAL_MONTHLY_CREDITS) > 0 ? Number(env.TRIAL_MONTHLY_CREDITS) : undefined,
   licenceKeys: { golden: env.GOLDEN_LICENSE_PUBKEY, ceevee: env.CEEVEE_LICENSE_PUBKEY },
   prices: { golden: list(env.GOLDEN_AI_PRICE_IDS), goldenInvestor: list(env.GOLDEN_INVESTOR_AI_PRICE_IDS), ceevee: list(env.CEEVEE_AI_PRICE_IDS) },

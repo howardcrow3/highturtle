@@ -364,6 +364,19 @@ test('the monthly trial pool caps all trials together and leaves no stray reserv
   assert.equal((await trialSession(handle)).statusCode, 402, 'a full pool refuses new sessions too');
 });
 
+test('spend is recorded per day, app and kind, and the pool remembers nothing else', async () => {
+  const rows = [];
+  const deps = memDeps({ spend: async (r) => { rows.push(r); } });
+  const handle = makeApp(deps);
+  const { token } = parse(await trialSession(handle));
+  const out = await ceeveeChat(handle, token);
+  assert.deepEqual(rows, [{ day: '2026-11-28', app: 'ceevee', kind: 'trial', credits: parse(out).usage.credits }]);
+  const { body } = await startSession(handle);
+  await handle(req('POST', '/v1/task', { task: 'golden.categorize', prompt: 'p' }, { token: body.token }));
+  assert.equal(rows[1].kind, 'paid');
+  assert.equal(rows[1].app, 'golden');
+});
+
 test('paid-only mode pauses install trials', async () => {
   const handle = makeApp(memDeps({ mode: async () => 'paid-only' }));
   assert.equal((await trialSession(handle)).statusCode, 503);

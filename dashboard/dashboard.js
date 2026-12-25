@@ -117,20 +117,22 @@
 
   // ---------- tabs ----------
   function showTab() {
-    const tab = { '#feedback': 'feedback', '#newsletter': 'newsletter', '#experiments': 'experiments', '#support': 'support' }[location.hash] || 'funnel';
+    const tab = { '#feedback': 'feedback', '#newsletter': 'newsletter', '#experiments': 'experiments', '#support': 'support', '#aispend': 'aispend' }[location.hash] || 'funnel';
     $('view-funnel').hidden = tab !== 'funnel';
     $('view-experiments').hidden = tab !== 'experiments';
     $('view-feedback').hidden = tab !== 'feedback';
     $('view-newsletter').hidden = tab !== 'newsletter';
     $('view-support').hidden = tab !== 'support';
+    $('view-aispend').hidden = tab !== 'aispend';
     for (const a of document.querySelectorAll('#tabs a')) {
       if (a.dataset.tab === tab) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     }
-    document.title = { feedback: 'Feedback', support: 'Support', newsletter: 'Newsletter', funnel: 'Funnel', experiments: 'Experiments' }[tab] + ' dashboard · High Turtle';
+    document.title = { feedback: 'Feedback', support: 'Support', aispend: 'AI spend', newsletter: 'Newsletter', funnel: 'Funnel', experiments: 'Experiments' }[tab] + ' dashboard · High Turtle';
     if (tab === 'experiments' && snap && !snap.empty) renderExperiments();
     if (tab === 'feedback') loadFeedback();
     if (tab === 'newsletter') loadNewsletter();
     if (tab === 'support') loadSupport();
+    if (tab === 'aispend') loadAiSpend();
   }
   window.addEventListener('hashchange', showTab);
 
@@ -278,6 +280,32 @@
     const a = document.createElement('a'); a.href = url; a.download = `feedback-${dayOf(new Date().toISOString())}.csv`; a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   });
+
+  // ---------- AI spend ----------
+  let aiData = null; let aiLoading = false;
+  const usd = (v) => '$' + Number(v || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  async function loadAiSpend(force) {
+    if ((aiData && !force) || aiLoading) return;
+    aiLoading = true;
+    $('ai-table').innerHTML = '<p class="dash-empty">Loading…</p>';
+    const r = await api('/ai-spend');
+    aiLoading = false;
+    if (r.status === 401) { location.replace('/dashboard/'); return; }
+    if (r.status !== 200) { $('ai-table').innerHTML = '<p class="dash-empty">Could not load AI spend. Try Reload.</p>'; return; }
+    aiData = r.body;
+    renderAiSpend();
+  }
+  function renderAiSpend() {
+    const d = aiData; const m = d.month;
+    const pool = d.pool ? `${usd(d.pool.usedUsd)}${d.pool.capUsd ? ` of ${usd(d.pool.capUsd)}` : ''} used this month` : 'none used yet this month';
+    $('ai-summary').innerHTML = `<div class="dash-tiles">${[[usd(d.today),'Today'],[usd(m.usd),'This month'],[usd(m.byKind.trial),'Free trials, this month'],[usd(m.byKind.paid),'Subscribers, this month']].map(([v, k]) => `<div class="dash-tile"><div class="k">${k}</div><div class="v">${v}</div></div>`).join('')}</div><p class="dash-note">Free trial pool: ${esc(pool)}. CeeVee ${usd(m.byApp.ceevee)}, Golden ${usd(m.byApp.golden)} this month.</p>`;
+    $('ai-count').textContent = 'Last 30 days';
+    const rows = d.days.filter((x) => x.credits > 0);
+    if (!rows.length) { $('ai-table').innerHTML = '<p class="dash-empty">No AI use yet.</p>'; return; }
+    const c = (x, k) => `<td class="n">${x.cells[k].calls ? usd(x.cells[k].usd) : '–'}</td>`;
+    $('ai-table').innerHTML = `<div class="dash-scroll"><table class="dash-table"><thead><tr><th>Day</th><th class="n">CeeVee trial</th><th class="n">CeeVee paid</th><th class="n">Golden trial</th><th class="n">Golden paid</th><th class="n">Calls</th><th class="n">Total</th></tr></thead><tbody>${rows.map((x) => `<tr><td>${esc(x.day)}</td>${c(x, 'ceevee_trial')}${c(x, 'ceevee_paid')}${c(x, 'golden_trial')}${c(x, 'golden_paid')}<td class="n">${num(x.calls)}</td><td class="n">${usd(x.usd)}</td></tr>`).join('')}</tbody></table></div>`;
+  }
+  document.addEventListener('click', (e) => { if (e.target?.id === 'ai-reload') loadAiSpend(true); });
 
   // ---------- support ----------
   // Mail from the support address (see support/). Text is escaped everywhere it is shown; nothing in a message is opened.

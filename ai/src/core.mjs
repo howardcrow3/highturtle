@@ -356,13 +356,15 @@ export function makeApp(deps) {
       if (pool) await deps.usage.adjust(pool.key, -worst).catch(() => {});
       fail(402, 'CREDITS', isTrial(sess.plan) ? 'the free trial is used up' : 'this month\'s cloud credits are used up');
     }
-    return { model, worst, bucket, pool };
+    return { model, worst, bucket, pool, app: sess.app, plan: sess.plan };
   }
   // Charges what Bedrock actually reports, even when that is above the reservation (token estimates are rough).
   async function settle(r, inputTokens, outputTokens) {
     const credits = creditsFor(r.model, inputTokens || 0, outputTokens || 0);
     const used = await deps.usage.adjust(r.bucket.key, credits - r.worst);
     if (r.pool) await deps.usage.adjust(r.pool.key, credits - r.worst).catch(() => {});
+    // One small row per day, app and kind (trial or paid): what the High Turtle dashboard's AI spend tab reads. No content.
+    await deps.spend?.({ day: new Date(now()).toISOString().slice(0, 10), app: r.app, kind: isTrial(r.plan) ? 'trial' : 'paid', credits })?.catch?.(() => {});
     return { usage: { inputTokens, outputTokens, credits }, credits: meter(r.bucket, used) };
   }
   const refund = (r) => Promise.all([
