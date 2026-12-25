@@ -18,6 +18,7 @@ import * as reddit from './reddit.mjs';
 import { dashboardFile, pageResponse } from './pages.mjs';
 import { publicRow, statusUpdate } from './support.mjs';
 import { teamSet, isTeamFeedback } from './team.mjs';
+import { spendKeys, spendSummary } from './ai-spend.mjs';
 
 const env = process.env;
 const db = DynamoDBDocumentClient.from(new DynamoDBClient({}));
@@ -388,6 +389,11 @@ export async function http(event) {
       throw e;
     }
     return json(200, { ok: true });
+  }
+  // AI spend: the Turtle AI service's daily counters, last 30 days, in dollars. Counts and money only, no content.
+  if (path === '/ai-spend' && method === 'GET') {
+    const rows = await batchGet(env.AI_USAGE_TABLE, spendKeys(Date.now()));
+    return json(200, spendSummary(rows, Date.now()));
   }
   if (path === '/newsletter' && method === 'GET') return json(200, { items: await newsletter() });
   const admin = who.role === 'owner' || who.role === 'admin';

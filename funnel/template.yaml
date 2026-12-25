@@ -61,6 +61,7 @@ Resources:
         Variables:
           FUNNEL_TABLE: !Ref FunnelTable
           USAGE_TABLE: highturtle-usage
+          AI_USAGE_TABLE: highturtle-ai-usage
           FEEDBACK_TABLE: highturtle-feedback
           SUPPORT_TABLE: highturtle-support
           SUBSCRIBE_TABLE: highturtle-pending
@@ -81,6 +82,10 @@ Resources:
             - Effect: Allow
               Action: [dynamodb:GetItem, dynamodb:BatchGetItem]
               Resource: !Sub arn:aws:dynamodb:${AWS::Region}:${AWS::AccountId}:table/highturtle-usage
+            # Turtle AI spend tab: the AI service's daily counters (stack highturtle-ai), read only.
+            - Effect: Allow
+              Action: [dynamodb:BatchGetItem]
+              Resource: !Sub arn:aws:dynamodb:${AWS::Region}:${AWS::AccountId}:table/highturtle-ai-usage
             - Effect: Allow
               Action: dynamodb:Query
               Resource: !Sub arn:aws:dynamodb:${AWS::Region}:${AWS::AccountId}:table/highturtle-feedback/index/app-createdAt

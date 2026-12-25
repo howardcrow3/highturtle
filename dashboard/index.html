@@ -21,6 +21,7 @@
         <a href="#experiments" data-tab="experiments">Experiments</a>
         <a href="#feedback" data-tab="feedback">Feedback</a>
         <a href="#newsletter" data-tab="newsletter">Newsletter</a>
+        <a href="#aispend" data-tab="aispend">AI spend</a>
         <a href="#support" data-tab="support">Support <span class="sp-badge" id="sp-badge" hidden></span></a>
       </nav>
       <span class="dash-spacer"></span>
@@ -223,6 +224,19 @@
         </div>
         <p class="dash-note">Mail sent to turtlebox@googlegroups.com. Shown as text. Links are clickable and show their real domain; attachments are named, never opened here.</p>
         <div id="sp-table" class="fbx-wrap"></div>
+      </section>
+     </div>
+
+     <div id="view-aispend" hidden>
+      <section class="dash-card">
+        <div class="dash-card-head">
+          <h2>Turtle AI spend</h2>
+          <span class="dash-note" id="ai-count"></span>
+          <button class="dash-btn ghost small" id="ai-reload" type="button">Reload</button>
+        </div>
+        <p class="dash-note">Bedrock cost, counted in credits (1 credit = $0.001, rounded up per request, so slightly above the AWS bill). Trial = free trial credits; Paid = subscribers. Counts only, no message content.</p>
+        <div id="ai-summary"></div>
+        <div id="ai-table" class="fbx-wrap"></div>
       </section>
      </div>
 
