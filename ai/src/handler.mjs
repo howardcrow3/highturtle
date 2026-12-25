@@ -158,6 +158,7 @@ const ai = {
 
 const app = makeApp({
   mode, keys, models, limits, usage, billing, bedrock: ai,
+  trialMonthlyCredits: Number(env.TRIAL_MONTHLY_CREDITS) > 0 ? Number(env.TRIAL_MONTHLY_CREDITS) : undefined,
   licenceKeys: { golden: env.GOLDEN_LICENSE_PUBKEY, ceevee: env.CEEVEE_LICENSE_PUBKEY },
   prices: { golden: list(env.GOLDEN_AI_PRICE_IDS), goldenInvestor: list(env.GOLDEN_INVESTOR_AI_PRICE_IDS), ceevee: list(env.CEEVEE_AI_PRICE_IDS) },
 });

@@ -119,14 +119,14 @@ test('CeeVee-only plan does not cover Golden; no plan falls to the trial', async
   deps.subs.ctm_gold1 = [{ status: 'active', items: [{ price_id: 'pri_cv_m' }] }];
   const { body } = await startSession(makeApp(deps));
   assert.equal(body.plan, 'trial');
-  assert.equal(body.credits.limit, 50);
+  assert.equal(body.credits.limit, 100);
   assert.equal(body.credits.resetsAt, null);
 });
 
 test('canceled subscription gives no paid plan; used-up trial is NO_PLAN', async () => {
   const deps = memDeps();
   deps.subs.ctm_gold1 = [{ status: 'canceled', items: [{ price_id: 'pri_gold_m' }] }];
-  deps.usageRows.set('ctm_gold1#trial', 50);
+  deps.usageRows.set('ctm_gold1#trial', 100);
   const { res, body } = await startSession(makeApp(deps));
   assert.equal(res.statusCode, 402);
   assert.equal(body.error_code, 'NO_PLAN');
@@ -319,6 +319,54 @@ test('mode off and paid-only', async () => {
   assert.equal((await startSession(handle)).body.plan, 'turtle-ai');
   deps.subs.ctm_gold1 = [];
   assert.equal((await startSession(handle)).res.statusCode, 503, 'trial paused');
+});
+
+// CeeVee trial installs (no licence yet): 100 credits per install key, and all trials share a monthly pool.
+const trialSession = (handle, opts = {}) => handle(req('POST', '/v1/session', { appVersion: '0.2.16', platform: 'macos' }, { app: 'ceevee', ...opts }));
+const ceeveeChat = (handle, token, opts = {}) => handle(req('POST', '/v1/task', { task: 'ceevee.import_resume', prompt: 'x' }, { app: 'ceevee', token, ...opts }));
+
+test('ceevee install with no licence gets a trial of its own', async () => {
+  const deps = memDeps();
+  const handle = makeApp(deps);
+  const res = await trialSession(handle);
+  const body = parse(res);
+  assert.equal(res.statusCode, 200);
+  assert.equal(body.plan, 'trial-install');
+  assert.deepEqual(body.credits, { used: 0, limit: 100, resetsAt: null });
+  const out = await ceeveeChat(handle, body.token);
+  assert.equal(out.statusCode, 200);
+  assert.equal(deps.usageRows.get(`ceevee-install#${installHex}#trial`), parse(out).usage.credits);
+  assert.equal(deps.usageRows.get('trial-pool#2026-11'), parse(out).usage.credits, 'trial use also counts against the monthly pool');
+});
+
+test('golden still needs its licence; ceevee trial is used up per install', async () => {
+  const deps = memDeps();
+  const handle = makeApp(deps);
+  const golden = await handle(req('POST', '/v1/session', { appVersion: '1', platform: 'macos' }, { app: 'golden' }));
+  assert.equal(golden.statusCode, 403);
+  deps.usageRows.set(`ceevee-install#${installHex}#trial`, 100);
+  const res = await trialSession(handle);
+  assert.equal(res.statusCode, 402);
+  assert.equal(parse(res).error_code, 'NO_PLAN');
+});
+
+test('the monthly trial pool caps all trials together and leaves no stray reservation', async () => {
+  const deps = memDeps({ trialMonthlyCredits: 10 });
+  const handle = makeApp(deps);
+  const { token } = parse(await trialSession(handle));
+  deps.usageRows.set('trial-pool#2026-11', 9);
+  const out = await ceeveeChat(handle, token);
+  assert.equal(out.statusCode, 402);
+  assert.equal(parse(out).error_code, 'CREDITS');
+  assert.equal(deps.usageRows.get(`ceevee-install#${installHex}#trial`) || 0, 0);
+  assert.equal(deps.usageRows.get('trial-pool#2026-11'), 9);
+  deps.usageRows.set('trial-pool#2026-11', 10);
+  assert.equal((await trialSession(handle)).statusCode, 402, 'a full pool refuses new sessions too');
+});
+
+test('paid-only mode pauses install trials', async () => {
+  const handle = makeApp(memDeps({ mode: async () => 'paid-only' }));
+  assert.equal((await trialSession(handle)).statusCode, 503);
 });
 
 test('pure helpers', () => {

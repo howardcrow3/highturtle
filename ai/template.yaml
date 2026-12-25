@@ -33,6 +33,10 @@ Parameters:
     Type: String
     Default: ''
     Description: Comma-separated Paddle prices for Turtle AI for CeeVee. Empty until those prices exist.
+  TrialMonthlyCredits:
+    Type: Number
+    Default: 50000
+    Description: Most credits all free trials may use together in a month (1 credit = $0.001, so 50000 = $50). Raise or lower it here; the workflow keeps the value.
   ModelHaikuId:
     Type: String
     Default: ''
@@ -126,6 +130,7 @@ Resources:
           GOLDEN_AI_PRICE_IDS: !Ref GoldenAiPriceIds
           CEEVEE_AI_PRICE_IDS: !Ref CeeveeAiPriceIds
           GOLDEN_INVESTOR_AI_PRICE_IDS: !Ref GoldenInvestorAiPriceIds
+          TRIAL_MONTHLY_CREDITS: !Ref TrialMonthlyCredits
           MODEL_HAIKU_ID: !Ref ModelHaikuId
           MODEL_SONNET_ID: !Ref ModelSonnetId
           MODEL_NOVA_ID: !Ref ModelNovaId
