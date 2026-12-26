@@ -4,6 +4,27 @@
  "footnote": "Golden is educational and is not financial, tax or legal advice.",
  "versions": [
   {
+   "version": "0.23.0", "date": "2026-12-26",
+   "summary": "Every number matches from page to page: a new Number check in Settings, one payoff date for each loan, and many places where two pages used to disagree.",
+   "groups": [
+    {"h": "New", "items": [
+     "Settings, Number check compares your own figures across every page and names any page that differs. It reads only and sends nothing.",
+     "Each loan has one payoff date on Real estate, Loans, Goals and the mortgage form."
+    ]},
+    {"h": "Improved", "items": [
+     "Income tax, loan payments, health costs and transfers are read the same way by the plan, the forecast and the health check.",
+     "Overview's plan sentence and the workbook use the same simulations and rounding as Retirement.",
+     "Plan explorers keep your place when the plan changes."
+    ]},
+    {"h": "Fixed", "items": [
+     "Childcare and college you enter for a child are no longer counted on top of the same costs in your statements.",
+     "Budget and Categories count big refunds and hidden categories, so they match Reports.",
+     "An overpaid card counts as money you have; rent you receive shows as money in.",
+     "Due soon, milestones, income by tax rate and the weekly recap now match the rest of the app."
+    ]}
+   ]
+  },
+  {
    "version": "0.22.0", "date": "2026-12-25",
    "summary": "Income and spending that agree from screen to screen, plan spending that follows your statements, and a first plan year that covers only the rest of this year.",
    "groups": [
