@@ -347,7 +347,7 @@ SUPPORT_BODY = f'''
     <p class="lede">Answers to the common questions, and how to reach us when they are not enough. We usually reply within two business days.</p>
 
     <nav class="support-jump" aria-label="On this page">
-      <a href="#install">Install</a><a href="#start">First steps</a><a href="#statements">Statements</a><a href="#license">License key</a><a href="#trial">Trial</a><a href="#turtle-ai">Turtle AI add-on</a><a href="#assistants">Claude and other AI apps</a><a href="#data">Your data</a><a href="#problems">Problems</a><a href="#orders">Orders and refunds</a><a href="#help">Get help</a>
+      <a href="#install">Install</a><a href="#start">First steps</a><a href="#statements">Statements</a><a href="#license">License key</a><a href="#trial">Trial</a><a href="#turtle-ai">Pro, Investor and Turtle AI</a><a href="#assistants">Claude and other AI apps</a><a href="#data">Your data</a><a href="#problems">Problems</a><a href="#orders">Orders and refunds</a><a href="#help">Get help</a>
     </nav>
 
     <section id="install" class="prose">
@@ -369,8 +369,8 @@ SUPPORT_BODY = f'''
       <ol class="steps">
         <li>Open Golden and read the terms of use. Your 14-day trial starts by itself.</li>
         <li>Import a statement file or two from your bank and card companies (CSV, OFX or a text PDF), or point Golden at a folder of them.</li>
-        <li>Follow the guided setup: six short steps (people, income, savings, spending, home and goals), filled in from your statements where Golden can.</li>
-        <li>Check the <span class="kbd">Refine</span> list, which shows every value Golden assumed for you, to keep or change.</li>
+        <li>Follow the guided setup, <span class="kbd">Set up Golden</span>. It has three short stages: add your accounts, tidy what came in, and your household. Golden fills in what it can from your statements, and you can skip any part and come back to it.</li>
+        <li>Open <span class="kbd">Retirement</span>. Every value Golden assumed for you is marked Assumed, to keep or change.</li>
         <li>Look at the age each of you could retire, then try a &ldquo;what if&rdquo;, such as &ldquo;what if we both retire at 62&rdquo;.</li>
       </ol>
       <p>Golden is an educational planning tool, not tax, legal or investment advice. Check anything important with a qualified professional.</p>
@@ -403,14 +403,15 @@ SUPPORT_BODY = f'''
     </section>
 
     <section id="turtle-ai" class="prose">
-      <h2>The Turtle AI add-on</h2>
-      <p>Golden&rsquo;s own AI model runs on your computer and needs no account. Turtle AI is an optional add-on, {" or ".join(f"{e(p['price'])} {e(p['per'])}" for p in PLANS)}, always on top of the {e(PRICE)} purchase and never instead of it.</p>
+      <h2>Golden Pro, Golden Investor and Turtle AI</h2>
+      <p>Golden Basic is {e(PRICE)} once, and its AI model runs on your computer with no account. Golden Pro and Golden Investor are subscriptions that include Golden itself, so you don&rsquo;t need to buy Basic first. <a href="/#compare">Compare the plans</a>.</p>
       <ul>
-        <li>It adds faster cloud AI that you can choose in place of the built-in model, with 1,000 credits a month, used only after you choose it. If the cloud isn&rsquo;t available, Golden goes back to the model on your computer.</li>
-        <li>It also includes automatic bank and card updates through Plaid when they arrive in Golden. Until then you import statements as usual.</li>
-        <li>New to Golden? Buy them together: <a href="{PLUS_BUY["Monthly"]}">Golden + add-on monthly</a> or <a href="{PLUS_BUY["Yearly"]}">yearly</a>. Already own Golden? Buy the add-on alone with the same email: <a href="{ADDON_BUY["Monthly"]}">monthly</a> or <a href="{ADDON_BUY["Yearly"]}">yearly</a>.</li>
-        <li>It is Golden&rsquo;s own add-on: CeeVee&rsquo;s Turtle AI add-on does not include Golden.</li>
-        <li>To cancel, use the link in your Paddle receipt, or write to us. It runs to the end of the period you paid for.</li>
+        <li><b>Golden Pro</b> is {" or ".join(f"{e(p['price'])} {e(p['per'])}" for p in PLANS)}. It adds Turtle AI, a faster cloud AI you can choose in place of the built-in model, with 1,000 credits a month. If the cloud isn&rsquo;t available, Golden goes back to the model on your computer.</li>
+        <li><b>Golden Investor</b> is {e(INVESTOR["price"])} {e(INVESTOR["per"])} {e(INVESTOR["alt"])}{"" if INVESTOR_ON else ", coming soon"}. It adds your business side and portfolio tools to everything in Pro, with 2,000 credits a month.</li>
+        <li>Both also include automatic bank and card updates through Plaid when they arrive in Golden. Until then you import statements as usual.</li>
+        <li>Already own Basic? Subscribe with the same email address, and Golden stays yours if you ever stop.</li>
+        <li>To cancel, use the link in your Paddle receipt, or write to us. The plan runs to the end of the period you paid for. If you never bought Basic, Golden turns read-only after that: you can still look at and export everything.</li>
+        <li>CeeVee&rsquo;s Turtle AI add-on is separate and does not include Golden.</li>
       </ul>
     </section>
 
@@ -548,7 +549,7 @@ DESC = ("Golden turns your bank and card statements into household books and a r
 
 PAGES = [  # path, file, title, description, body, current nav, noindex
     ("/", "index.html", "Golden: see when your household can retire", DESC, INDEX, "", False),
-    ("/support.html", "support.html", "Golden support", "Install Golden, import statements, activate your license key, the Turtle AI add-on, connecting Claude, your data and getting help.", SUPPORT_BODY, "support", False),
+    ("/support.html", "support.html", "Golden support", "Install Golden, import statements, activate your license key, compare plans, connecting Claude, your data and getting help.", SUPPORT_BODY, "support", False),
     ("/notes.html", "notes.html", "Golden release notes", "Every version of Golden and what is new, better or fixed in each.", notes(), "support", False),
     ("/report.html", "report.html", "Report an issue with Golden", "Tell us what went wrong with Golden.", report(), "support", False),
     ("/report-sent.html", "report-sent.html", "Report received", "", SENT, "", True),
