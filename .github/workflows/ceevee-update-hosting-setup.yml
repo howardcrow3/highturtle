@@ -2,8 +2,11 @@ name: Download hosting setup, dl.turtlebox.studio for every app (AWS, run by han
 
 # Creates (or updates) what serves every app's installers at dl.turtlebox.studio: a private S3 bucket behind
 # CloudFront, the certificate, the DNS records, and one publish role per app (GitHub OIDC): CeeVee writes ceevee/,
-# Backer backer/, Golden golden/. Safe to re-run; the bucket is retained if the stack is ever deleted.
+# Backer backer/, Golden golden/, TimeBox timebox/. Safe to re-run; the bucket is retained if the stack is ever deleted.
 # Template: infra/ceevee-updates/template.yaml (the stack keeps its first name, ceevee-updates).
+#
+# Inputs: "preview" only lists what the stack update would change, and changes nothing. Untick "copy_installers"
+# to leave Backer's and Golden's files as they are.
 #
 # It also copies the current Backer and Golden installers into the bucket, so the download buttons work before
 # either app ships its next release: Backer's from its update bucket (stack backer-updates, us-east-2), Golden's
@@ -18,6 +21,15 @@ name: Download hosting setup, dl.turtlebox.studio for every app (AWS, run by han
 
 on:
   workflow_dispatch:
+    inputs:
+      preview:
+        description: Only show what would change on AWS
+        type: boolean
+        default: false
+      copy_installers:
+        description: Copy Backer's and Golden's current installers into the bucket
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -38,6 +50,8 @@ jobs:
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           aws-region: us-east-1
       - name: Deploy the stack
+        env:
+          PREVIEW: ${{ inputs.preview }}
         run: |
           set -euo pipefail
           # An account can have only one GitHub OIDC provider; reuse it when it already exists.
@@ -47,15 +61,27 @@ jobs:
             echo "Reusing existing OIDC provider $ARN"
             PARAMS+=(CreateGitHubOidcProvider=false "ExistingOidcProviderArn=$ARN")
           fi
-          aws cloudformation deploy --stack-name "$STACK" --template-file infra/ceevee-updates/template.yaml \
-            --capabilities CAPABILITY_NAMED_IAM --no-fail-on-empty-changeset ${PARAMS:+--parameter-overrides "${PARAMS[@]}"}
+          deploy() { aws cloudformation deploy --stack-name "$STACK" --template-file infra/ceevee-updates/template.yaml \
+            --capabilities CAPABILITY_NAMED_IAM --no-fail-on-empty-changeset ${PARAMS:+--parameter-overrides "${PARAMS[@]}"} "$@"; }
+          if [ "$PREVIEW" = true ]; then
+            deploy --no-execute-changeset | tee preview.txt
+            set=$(grep -oE 'arn:aws:cloudformation:[^ ]+' preview.txt | head -1 || true)
+            [ -n "$set" ] || { echo "Nothing would change."; exit 0; }
+            aws cloudformation describe-change-set --change-set-name "$set" --output table \
+              --query 'Changes[].ResourceChange.{Action:Action,Resource:LogicalResourceId,Type:ResourceType,Replaced:Replacement}'
+            aws cloudformation delete-change-set --change-set-name "$set"
+            exit 0
+          fi
+          deploy
       - name: Read the outputs
+        if: ${{ !inputs.preview }}
         id: out
         run: |
           set -euo pipefail
           get() { aws cloudformation describe-stacks --stack-name "$STACK" --query "Stacks[0].Outputs[?OutputKey=='$1'].OutputValue" --output text; }
-          for k in BucketName RoleArn DistributionId BackerRoleArn GoldenRoleArn; do echo "$k=$(get $k)" >> "$GITHUB_OUTPUT"; done
+          for k in BucketName RoleArn DistributionId BackerRoleArn GoldenRoleArn TimeBoxRoleArn; do echo "$k=$(get $k)" >> "$GITHUB_OUTPUT"; done
       - name: Copy Backer's current installers (from its update bucket)
+        if: ${{ !inputs.preview && inputs.copy_installers }}
         env:
           DL: ${{ steps.out.outputs.BucketName }}
         run: |
@@ -73,6 +99,7 @@ jobs:
           copy backer/download/Backer-Windows-x64.msi backer/latest/Backer-Windows-x64.msi application/octet-stream "public, max-age=300"
           aws s3 cp latest.json "s3://$DL/backer/latest.json" --content-type application/json --cache-control "no-cache, max-age=60"
       - name: Copy Golden's current installers (latest stable GitHub release)
+        if: ${{ !inputs.preview && inputs.copy_installers }}
         env:
           DL: ${{ steps.out.outputs.BucketName }}
           GH_TOKEN: ${{ github.token }}
@@ -92,6 +119,7 @@ jobs:
           aws s3 cp golden.json "s3://$DL/golden/latest.json" --content-type application/json --cache-control "no-cache, max-age=60"
           aws cloudfront create-invalidation --distribution-id "${{ steps.out.outputs.DistributionId }}" --paths '/backer/latest*' '/golden/latest*' >/dev/null
       - name: Summary and smoke test
+        if: ${{ !inputs.preview }}
         env:
           CEEVEE_ADMIN_TOKEN: ${{ secrets.CEEVEE_ADMIN_TOKEN }}
           BACKER_ADMIN_TOKEN: ${{ secrets.BACKER_ADMIN_TOKEN }}
@@ -101,6 +129,7 @@ jobs:
           DIST: ${{ steps.out.outputs.DistributionId }}
           BACKER_ROLE: ${{ steps.out.outputs.BackerRoleArn }}
           GOLDEN_ROLE: ${{ steps.out.outputs.GoldenRoleArn }}
+          TIMEBOX_ROLE: ${{ steps.out.outputs.TimeBoxRoleArn }}
         run: |
           set -euo pipefail
           sleep 20  # let the invalidation start
@@ -152,5 +181,10 @@ jobs:
             echo "### howardcrow3/CeeVee: $(said $CEEVEE_SET)"
             echo "| Variable | Value |"; echo "|---|---|"
             echo "| \`AWS_ROLE_ARN\` | \`$ROLE\` |"; echo "| \`AWS_REGION\` | \`$REGION\` |"; echo "| \`DOWNLOAD_BUCKET\` | \`$BUCKET\` |"
+            echo
+            echo "### howardcrow3/TimeBox"
+            echo "| Variable | Value |"; echo "|---|---|"
+            echo "| \`AWS_ROLE_ARN\` | \`$TIMEBOX_ROLE\` |"; echo "| \`AWS_REGION\` | \`$REGION\` |"; echo "| \`DOWNLOAD_BUCKET\` | \`$BUCKET\` |"
           } >> "$GITHUB_STEP_SUMMARY"
+          echo "TimeBox publish role: $TIMEBOX_ROLE"
           [ "$direct" != "200" ] && [ "$bad" = 0 ]

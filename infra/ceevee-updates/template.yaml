@@ -2,7 +2,7 @@ AWSTemplateFormatVersion: '2010-09-09'
 Description: >
   Turtlebox app downloads at dl.turtlebox.studio (the stack is still named ceevee-updates because CeeVee came first):
   a private S3 bucket behind CloudFront, a certificate, the DNS records, and one publish role per app that the app's
-  release job assumes (GitHub OIDC, no AWS keys). Each role may write only its own folder: ceevee/, backer/, golden/.
+  release job assumes (GitHub OIDC, no AWS keys). Each role may write only its own folder: ceevee/, backer/, golden/, timebox/.
   Deploy in us-east-1 so the CloudFront certificate can live in the same stack. Nothing here deletes anything on re-run.
 
 Parameters:
@@ -14,6 +14,10 @@ Parameters:
   BackerRepoWithIds: { Type: String, Default: 'howardcrow3@154955899/Backer@1418274162' }
   GoldenRepo: { Type: String, Default: howardcrow3/golden }
   GoldenRepoWithIds: { Type: String, Default: 'howardcrow3@154955899/golden@1458479176' }
+  TimeBoxRepo: { Type: String, Default: howardcrow3/TimeBox }
+  TimeBoxRepoWithIds: { Type: String, Default: 'howardcrow3@154955899/TimeBox@1514243957' }
+  # TimeBox releases only from its default branch, which is not main yet. Main is trusted too, for when it is.
+  TimeBoxBranch: { Type: String, Default: claude/project-thread-g6acb8 }
   CreateGitHubOidcProvider: { Type: String, Default: 'true', AllowedValues: ['true', 'false'] }
   ExistingOidcProviderArn: { Type: String, Default: '' }
 
@@ -199,6 +203,32 @@ Resources:
               - { Effect: Allow, Action: [s3:PutObject, s3:GetObject], Resource: !Sub '${Bucket.Arn}/golden/*' }
               - { Effect: Allow, Action: [cloudfront:CreateInvalidation], Resource: !Sub 'arn:aws:cloudfront::${AWS::AccountId}:distribution/${Distribution}' }
 
+  # TimeBox publishes its installers and its update feed (timebox/updates/v1/stable.json) here.
+  TimeBoxPublishRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: turtlebox-downloads-timebox
+      AssumeRolePolicyDocument:
+        Statement:
+          - Effect: Allow
+            Principal: { Federated: !If [MakeProvider, !Ref OidcProvider, !Ref ExistingOidcProviderArn] }
+            Action: sts:AssumeRoleWithWebIdentity
+            Condition:
+              StringEquals: { 'token.actions.githubusercontent.com:aud': sts.amazonaws.com }
+              StringLike:
+                'token.actions.githubusercontent.com:sub':
+                  - !Sub 'repo:${TimeBoxRepo}:ref:refs/heads/${TimeBoxBranch}'
+                  - !Sub 'repo:${TimeBoxRepo}:ref:refs/heads/main'
+                  - !Sub 'repo:${TimeBoxRepoWithIds}:ref:refs/heads/${TimeBoxBranch}'
+                  - !Sub 'repo:${TimeBoxRepoWithIds}:ref:refs/heads/main'
+      Policies:
+        - PolicyName: publish
+          PolicyDocument:
+            Statement:
+              - { Effect: Allow, Action: [s3:ListBucket], Resource: !GetAtt Bucket.Arn, Condition: { StringLike: { 's3:prefix': ['timebox/*'] } } }
+              - { Effect: Allow, Action: [s3:PutObject, s3:GetObject], Resource: !Sub '${Bucket.Arn}/timebox/*' }
+              - { Effect: Allow, Action: [cloudfront:CreateInvalidation], Resource: !Sub 'arn:aws:cloudfront::${AWS::AccountId}:distribution/${Distribution}' }
+
 Outputs:
   BucketName: { Value: !Ref Bucket }
   BaseUrl: { Value: !Sub 'https://${DomainName}' }
@@ -206,3 +236,4 @@ Outputs:
   DistributionId: { Value: !Ref Distribution }
   BackerRoleArn: { Value: !GetAtt BackerPublishRole.Arn }
   GoldenRoleArn: { Value: !GetAtt GoldenPublishRole.Arn }
+  TimeBoxRoleArn: { Value: !GetAtt TimeBoxPublishRole.Arn }
