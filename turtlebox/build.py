@@ -24,7 +24,7 @@ from dlcount import dl_url, SRC_JS, ATTR_JS, PADDLE_CUSTOM_DATA, PURCHASE_JS  # 
 mark = open(os.path.join(HERE, "..", "assets", "mark.svg")).read()
 mark_path = re.search(r'<path[^>]*/>', mark).group(0)
 mark_vb = re.search(r'viewBox="([^"]+)"', mark).group(1)
-V = "tb20"
+V = "tb21"
 e = html.escape
 
 
@@ -341,8 +341,8 @@ APP_PAGES = {
             "now": "Until it opens, you can import statements in any plan. Pro and Investor include bank linking at no extra cost when it arrives.",
         },
         "title": "Golden household finance and retirement app",
-        "h1": "See when your household can retire.",
-        "lede": "Golden turns the statement files your bank and card companies already give you into household books and a retirement plan. It shows the month each of you can retire and what would move that date. Your statements and plan stay on your computer.",
+        "h1": "Budget for your dream retirement.",
+        "lede": "Your spending, investments and retirement plan in one place, private on your computer.",
         "features": [
             ("Your books", [
                 ("Statements in, books out", "Import CSV, OFX or text PDF statements one at a time, a whole folder at once, or from a folder Golden watches. A CSV with unfamiliar columns shows its first rows so you can pick which column is which. Each import is checked against the closing balance the statement prints."),
@@ -848,7 +848,7 @@ desc_home = "Turtlebox makes Backer, CeeVee and Golden: desktop apps for Mac and
 w("index.html", page("Turtlebox | Backer, CeeVee and Golden", desc_home, home, "/"))
 w("apps/index.html", page("Apps | Turtlebox", "Backer, CeeVee and Golden: desktop apps for Mac and Windows from Turtlebox.", apps_page, "/apps/", nav_current="apps"))
 w("ceevee/index.html", page("CeeVee job search app | Turtlebox", by_slug["ceevee"]["tagline"] + " " + by_slug["ceevee"]["description"], app_page("ceevee"), "/ceevee/", nav_current="ceevee"))
-w("golden/index.html", page("Golden retirement planning app | Turtlebox", by_slug["golden"]["tagline"] + " " + by_slug["golden"]["description"], app_page("golden"), "/golden/", nav_current="golden"))
+w("golden/index.html", page("Golden: budgeting app and retirement planner | Turtlebox", f"Budget for your dream retirement. A private budgeting app, portfolio tracker and retirement planner for Mac and Windows. {by_slug['golden']['price']} once, 14-day free trial.", app_page("golden"), "/golden/", nav_current="golden"))
 w("ceevee/notes/index.html", page("CeeVee release notes | Turtlebox", "Every version of CeeVee and what is new, better or fixed in each.", notes_page("ceevee"), "/ceevee/notes/", nav_current="ceevee"))
 w("golden/notes/index.html", page("Golden release notes | Turtlebox", "Every version of Golden and what is new, better or fixed in each.", notes_page("golden"), "/golden/notes/", nav_current="golden"))
 w("ceevee/buy/index.html", page("Buy CeeVee | Turtlebox", "Buy CeeVee: $19.99 once for 2 computers.", ceevee_buy, "/ceevee/buy/", robots=False, nav_current="ceevee"))

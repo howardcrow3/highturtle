@@ -163,6 +163,7 @@ def scenes(slug, cta, finale_buttons, badge_href):
     chapters = "".join(chapter(i, c, app) for i, c in enumerate(P["chapters"]))
     C = P["collage"]
     tiles = "".join(f'\n      <div class="tile t{n} card">{img(c, "")}</div>' for n, c in zip((1, 3, 4, 5), C["corners"]))
+    pitch = f'<p class="mo-pitch">{e(P["pitch"])}</p>' if P.get("pitch") else ""
     style = f'--hw:{P.get("hw", "23vw")};--hwm:{P.get("hwm", "21vw")};--fw:{P.get("fw", "26vw")}'
     return f'''{SPRITES}
 <div class="mo app-{app}" style="{style}">
@@ -174,7 +175,7 @@ def scenes(slug, cta, finale_buttons, badge_href):
       </div>
       <div class="intro">
         <p class="mo-price">{P["hero_price"]}<span class="mo-trial">{e(P.get("trial_note", "Free for 14 days"))}</span></p>
-        <p>{e(P["intro"])}</p>
+        <div>{pitch}<p>{e(P["intro"])}</p></div>
         <div class="cta">{cta_html}</div>
       </div>{works_with(P)}
     </div>
@@ -313,7 +314,8 @@ PAGES = {
         "name": "Golden", "word": "golden",
         "float": ("golden-plan-fan", "A 94% chance the money lasts to 95, with a fan chart of outcomes."),
         "hero_price": "<sup>$</sup>39.99",
-        "intro": "Golden turns the statement files your bank and card companies already give you into household books and a retirement plan. It shows the month each of you can retire and what would move that date. Your statements and plan stay on your computer, encrypted.",
+        "pitch": "Budget for your dream retirement.",
+        "intro": "Your spending, investments and retirement plan in one place, private on your computer.",
         "chapters": [
             {"eyebrow": "Your books", "word": "your books",
              "benefits": [("Statements in, books out", "Import CSV, OFX or PDF statements, a whole folder at once, or from a folder Golden watches. Each import is checked against the statement's closing balance."),
@@ -365,7 +367,7 @@ PAGES = {
         "hw": "15vw", "hwm": "13.5vw", "fw": "17vw",
         "hero_price": "3 apps",
         "trial_note": "Each one free for 14 days",
-        "intro": "Small, calm apps that run on your own computer: backups to a NAS you own, a job search that stays private, and a household plan that shows when you can retire. Each one is a one-time purchase.",
+        "intro": "Small, calm apps that run on your own computer: backups to a NAS you own, a job search that stays private, and a budget that leads to your retirement. Each one is a one-time purchase.",
         "chapters": [
             {"eyebrow": "Backer", "icon": "backer", "word": "backer",
              "benefits": [("Backups that tell you when they fail.", "Backer copies your photos and videos to a NAS you own, lists anything it skipped, checks every copy twice and never deletes anything without asking.")],
@@ -376,7 +378,7 @@ PAGES = {
              "price": ("$19.99", "once · 2 computers"), "link": ("See CeeVee", "/ceevee/"), "try": "/ceevee/#try",
              "a": ("full-ceevee", "The CeeVee window with jobs and their fit."), "b": ("ceevee-tailor", "A tailored resume in CeeVee.")},
             {"eyebrow": "Golden", "icon": "golden", "word": "golden",
-             "benefits": [("See when your household can retire.", "Golden turns your bank and card statements into household books and a retirement plan, and shows what would move the date. Everything stays on your computer.")],
+             "benefits": [("Budget for your dream retirement.", "Your spending, investments and retirement plan in one place, private on your computer.")],
              "price": ("$39.99", "once · Mac and Windows"), "link": ("See Golden", "/golden/"), "try": "/golden/#try",
              "a": ("full-golden-plan", "Golden's retirement plan with a 94% chance of success."), "b": ("golden-overview-cards", "Golden's monthly overview.")},
         ],
