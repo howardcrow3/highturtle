@@ -4,6 +4,26 @@
  "footnote": "Golden is educational and is not financial, tax or legal advice.",
  "versions": [
   {
+   "version": "0.25.0", "date": "2026-12-28",
+   "summary": "Help inside the app, a Dashboard with a full net worth chart and budget widgets, a regrouped sidebar, friendly account names, and a download for your tax accountant.",
+   "groups": [
+    {"h": "New", "items": [
+     "Help on every screen: a panel with articles about what's showing, nearly a hundred to search, offline and in Private mode.",
+     "For your tax accountant: one folder with a tax summary workbook, that year's tax forms and, if you like, every transaction.",
+     "Friendly account names that show on every screen, in Ask and in exports.",
+     "Dashboard widgets: Budget left, Budget pace and Daily spending."
+    ]},
+    {"h": "Improved", "items": [
+     "Overview is now the Dashboard, with a full net worth chart and range buttons.",
+     "The sidebar is regrouped into Overview, Insights, Planning, Investments and Files; Investments is now Portfolio.",
+     "CSV files find their own account, or ask which one with the likeliest picked.",
+     "Workplace 401(k) statements and histories come into one 401(k) account.",
+     "Watched folders list the files they leave alone, with the reason.",
+     "On track means 85% everywhere."
+    ]}
+   ]
+  },
+  {
    "version": "0.24.0", "date": "2026-12-28",
    "summary": "Categories move into Settings, with paycheck deductions and payroll taxes under Income and business categories apart.",
    "groups": [
