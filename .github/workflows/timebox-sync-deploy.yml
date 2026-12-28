@@ -20,7 +20,7 @@ concurrency:
 
 env:
   TIMEBOX: howardcrow3/timebox
-  COMMIT: 0a815911e088aefef3788962ad0af0de14f5f218
+  COMMIT: 74f9d936b7e9a63357595984e81c9fd3e98b3366
   DOMAIN: sync.turtlebox.studio
   ZONE: turtlebox.studio
 
