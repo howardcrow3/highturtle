@@ -60,6 +60,7 @@
 .plans-note { font-size: 0.9375rem; color: var(--body); }
 .plans-row { display: flex; flex-wrap: wrap; gap: var(--space-xs); margin-top: var(--space-xs); }
 .btn-plan { font-size: 0.875rem; }
+.plans-row + .plans-note { margin-top: var(--space-sm); }
 .plans-line { font-size: 0.9375rem; color: var(--body); margin-top: var(--space-xs); }
 
 /* Release news signup (posts to highturtle.com, no script needed) */

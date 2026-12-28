@@ -1,9 +1,9 @@
 {
-  "_about": "Golden's plans and the feature matrix for goldenplan.ai's Pricing section (Howard, 19 Dec 2026). Prices match crates/fin-license/data/pricing.json in howardcrow3/golden. Investor price IDs and the launch coupon come from repository variables at build time; until they are set the Investor buttons say Coming soon. Matrix cells: true = included, false = not included, a string = shown as written.",
+  "_about": "Golden's plans and the feature matrix for goldenplan.ai's Pricing section (Howard, 19 Dec 2026). Prices match crates/fin-license/data/pricing.json in howardcrow3/golden. Investor price IDs and the launch coupon come from repository variables at build time; until they are set the Investor buttons say Coming soon. What each plan unlocks must match the app (help article compare-plans.md in golden). Matrix cells: true = included, false = not included, a string = shown as written.",
   "plans": [
     {"key": "basic", "name": "Golden Basic", "price": "$39.99", "per": "once", "blurb": "The whole planning, budgeting and tax app, private on your computer, with on-device AI.", "buy": "golden"},
-    {"key": "pro", "name": "Golden Pro", "price": "$9.97", "per": "a month", "alt": "or $99.97 a year", "blurb": "Everything in Basic, plus automatic bank and card updates and Turtle AI cloud credits.", "buy": "goldenaimonth", "buy_alt": "goldenaiyear", "featured": true},
-    {"key": "investor", "name": "Golden Investor", "price": "$19.97", "per": "a month", "alt": "or $199.97 a year", "blurb": "Everything in Pro, plus your business side and portfolio tools, with double the AI credits.", "buy": "goldeninvestormonth", "buy_alt": "goldeninvestoryear", "price_id_vars": ["GOLDEN_INVESTOR_PRICE_ID", "GOLDEN_INVESTOR_ANNUAL"], "coupon_var": "GOLDEN_INVESTOR_COUPON"}
+    {"key": "pro", "name": "Golden Pro", "price": "$9.97", "per": "a month", "alt": "or $99.97 a year", "blurb": "Everything in Basic, plus Turtle AI, a faster cloud AI, with 1,000 credits a month. Automatic bank and card updates are included when they arrive.", "buy": "goldenaimonth", "buy_alt": "goldenaiyear", "featured": true},
+    {"key": "investor", "name": "Golden Investor", "price": "$19.97", "per": "a month", "alt": "or $199.97 a year", "blurb": "Everything in Pro, plus a side for your business, more than one home, and 2,000 AI credits a month.", "buy": "goldeninvestormonth", "buy_alt": "goldeninvestoryear", "price_id_vars": ["GOLDEN_INVESTOR_PRICE_ID", "GOLDEN_INVESTOR_ANNUAL"], "coupon_var": "GOLDEN_INVESTOR_COUPON"}
   ],
   "matrix": [
     ["Privacy", "Private mode: your data stays on your computer, encrypted", true, true, true],
@@ -11,11 +11,12 @@
     ["Accounts", "Statement, CSV, OFX and 1099 import", true, true, true],
     ["Accounts", "Scan bills and statements, filed and renamed for you", true, true, true],
     ["Accounts", "Every line counted once across every source", true, true, true],
-    ["Accounts", "Automatic bank and card updates (Plaid)", false, true, true],
+    ["Accounts", "Automatic bank and card updates (Plaid)", false, "Coming soon", "Coming soon"],
     ["Spending", "Transactions, categories, subcategories and rules", true, true, true],
     ["Spending", "Budgets, cash flow and recurring bills", true, true, true],
     ["Spending", "Goals: save up and pay down", true, true, true],
     ["Net worth", "Net worth, loans, mortgage and investments", true, true, true],
+    ["Net worth", "More than one home", false, false, true],
     ["Planning", "Retirement projection to age 95", true, true, true],
     ["Planning", "What-ifs, alternate plans and simulated futures", true, true, true],
     ["Planning", "Social Security, Roth conversions and withdrawal order", true, true, true],
@@ -27,12 +28,12 @@
     ["AI", "Monday recap email", false, true, true],
     ["Business", "Personal and business sides, Schedule C categories", false, false, true],
     ["Business", "Schedule C profit, quarterly estimated tax and safe harbor", false, false, true],
-    ["Business", "Mileage and 1099 contractors", false, false, "Coming soon"],
+    ["Business", "Mileage and 1099 contractors", false, false, true],
     ["Portfolio", "Holdings, cost basis, returns and dividends", true, true, true],
     ["Portfolio", "Gain and loss harvesting suggestions", true, true, true],
-    ["Portfolio", "Allocation drift and rebalancing suggestions", false, false, "Coming soon"],
-    ["Portfolio", "Fund fee and expense-ratio check", false, false, "Coming soon"],
+    ["Portfolio", "Allocation drift and rebalancing suggestions", true, true, true],
+    ["Portfolio", "Fund fee and expense-ratio check", true, true, true],
     ["Support", "Email support", "Standard", "Standard", "Priority"],
-    ["Licence", "Computers per licence", "2", "2", "2"]
+    ["License", "Computers per license", "2", "2", "2"]
   ]
 }

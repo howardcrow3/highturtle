@@ -52,6 +52,7 @@
   {
     "slug": "golden",
     "name": "Golden",
+    "buy_name": "Golden Basic",
     "status": "Available now",
     "kind": "Household finance and retirement",
     "tagline": "See when your household can retire, from your own statements.",
@@ -63,9 +64,8 @@
     "on_sale": true,
     "price_id": "pri_01m7h6qqb0y4f9r6mftw05y772",
     "success_url": "https://turtlebox.studio/checkout/?done=golden",
-    "plans_title": "Add-on: Turtle AI",
-    "plans_line": "Optional Turtle AI add-on",
-    "plans_note": "An optional add-on to the Golden purchase, not included in the $39.99 price. It adds Turtle AI, faster cloud AI that you can choose in place of the built-in model, with 1,000 credits a month, for Golden only (CeeVee has its own Turtle AI add-on). It also includes automatic bank and card updates through Plaid when they arrive; until then you import statements as usual.",
+    "plans_title": "Or subscribe to Pro or Investor",
+    "plans_note": "Pro and Investor include Golden itself while you subscribe, so there is no need to buy Basic first.",
     "plans": [
       {
         "label": "Monthly",

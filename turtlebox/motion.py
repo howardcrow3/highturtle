@@ -358,7 +358,7 @@ PAGES = {
         "collage": {"head": "Your household and your plan in one place", "center": ("full-golden", "The whole Golden window: the Overview with net worth, this month's cash, spending and the plan."),
                     "corners": ["golden-plan-fan", "golden-ss", "golden-roth", "golden-transactions"],
                     "line": "Encrypted on your computer · <b>Free for 14 days, then $39.99 once</b> · Mac or Windows"},
-        "finale": "One-time purchase. Your statements and plan stay on your computer. Try every feature free for 14 days.",
+        "finale": "Golden Basic is a one-time purchase. Your statements and plan stay on your computer. Try every feature free for 14 days.",
     },
     "home": {
         "name": "Turtlebox", "word": "turtlebox", "app": "backer",
