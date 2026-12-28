@@ -24,7 +24,7 @@ from dlcount import dl_url, SRC_JS, ATTR_JS, PADDLE_CUSTOM_DATA, PURCHASE_JS  # 
 mark = open(os.path.join(HERE, "..", "assets", "mark.svg")).read()
 mark_path = re.search(r'<path[^>]*/>', mark).group(0)
 mark_vb = re.search(r'viewBox="([^"]+)"', mark).group(1)
-V = "tb19"
+V = "tb20"
 e = html.escape
 
 
@@ -320,6 +320,26 @@ APP_PAGES = {
                   "win_note": "Windows may warn you about an unrecognized app. If it does, choose More info, then Run anyway. CeeVee 0.2.1 and later are code-signed; earlier versions are not."},
     },
     "golden": {
+        # Bank linking, shown on both sites. When it opens to customers: set "soon" to "", put the text in the present tense, and
+        # change the bank rows in goldenplan/tiers.json.
+        "banks": {
+            "soon": "Coming to Golden Pro and Golden Investor",
+            "h": "Link your banks. Skip the downloads.",
+            "lede": "Connect your bank and card accounts through Plaid, and your balances and transactions will arrive in Golden on their own. No more signing in to every bank to download statements.",
+            "steps": [
+                ("Pick your bank", "Press Link a bank in Golden. Plaid opens in your browser, and you find your bank there."),
+                ("Sign in with your bank", "You sign in through Plaid, never in Golden. Golden doesn't see your password."),
+                ("Get on with your day", "Golden checks for new transactions about once a day, or whenever you press Sync now, and sorts them into your categories."),
+            ],
+            "points": [
+                ("Your books stay on your computer", "Transactions pass through our sync service on their way to you. It keeps no copy, and Golden saves them in the encrypted database on your computer. Plaid makes the connection under its own privacy policy."),
+                ("Nothing counted twice", "Use linked banks and statement files together. When a statement covers the same month, it replaces the bank's lines."),
+                ("You're in charge", "Pause or unlink any bank whenever you like. Unlinking takes out the lines it brought in and leaves your statements alone."),
+                ("Always optional", "Golden starts in Private mode and sends no bank data until you link a bank. Statement files work in every plan."),
+            ],
+            "alt": "Linked banks in Golden: three made-up banks, each syncing, with buttons to pause or unlink.",
+            "now": "Until it opens, you can import statements in any plan. Pro and Investor include bank linking at no extra cost when it arrives.",
+        },
         "title": "Golden household finance and retirement app",
         "h1": "See when your household can retire.",
         "lede": "Golden turns the statement files your bank and card companies already give you into household books and a retirement plan. It shows the month each of you can retire and what would move that date. Your statements and plan stay on your computer.",
@@ -413,7 +433,6 @@ APP_PAGES = {
             ("Where it works", "United States households. Five states' income tax (AR, MD, MN, NY and VT) is approximate for now."),
             ("What goes over the internet", "Update and license checks, and anonymous counts of which features are used (never amounts, names, files or anything you type). Anything more, such as Turtle AI or a backup folder in cloud storage, only after you turn it on. Your statements and plan never leave your computer on their own."),
             ("What it installs", "The Golden app and nothing else. It runs only while it is open and does not start at login."),
-            ("Uninstall", "Mac: quit Golden and drag it from Applications to the Trash; to remove your data too, delete ~/Library/Application Support/com.highturtle.golden. Windows: Settings, Apps, Installed apps, Golden, Uninstall, and tick Delete the application data to remove your data too. Back up your plan first if you want to keep it."),
             ("Before you rely on it", "Golden is an educational planning tool, not tax, legal or investment advice. You accept its terms when you first open it."),
         ],
         "help": "",
@@ -485,10 +504,32 @@ def trial_section(a, t):
 """
 
 
+def banks_section(b):
+    """Golden's bank linking: what it does, how it works and who sees what (the same words as goldenplan.ai)."""
+    if not b:
+        return ""
+    soon = f'<p class="soon">{e(b["soon"])}</p>' if b["soon"] else ""
+    steps = "".join(f"<li><h3>{e(h)}</h3><p>{e(t)}</p></li>" for h, t in b["steps"])
+    points = "".join(f"<li><h3>{e(h)}</h3><p>{e(t)}</p></li>" for h, t in b["points"])
+    return f"""  <section class="section" id="banks" aria-labelledby="banks-h">
+    <div class="wrap">
+      {soon}
+      <h2 id="banks-h">{e(b["h"])}</h2>
+      <p class="lede">{e(b["lede"])}</p>
+      <ol class="points bank-steps">{steps}</ol>
+      <figure class="bank-shot"><img src="/assets/screens/golden-banks.webp" width="1568" height="1040" alt="{e(b["alt"])}" loading="lazy" decoding="async"></figure>
+      <ul class="points bank-points">{points}</ul>
+      <p class="fine">{e(b["now"])} <a href="#buy">See plans</a></p>
+    </div>
+  </section>"""
+
+
 def app_page(slug):
     a, p = by_slug[slug], APP_PAGES[slug]
     facts = "\n".join(f'        <div><dt>{e(k)}</dt><dd>{e(v)}</dd></div>' for k, v in p["facts"])
     help_link = f' &middot; <a href="{p["help"]}">Help</a>' if p["help"] else ""
+    if slug == "golden":
+        help_link += ' &middot; <a href="https://goldenplan.ai/help.html">Help</a> &middot; <a href="https://goldenplan.ai/support.html#uninstall">Uninstalling</a>'
     help_link += f' &middot; <a href="/{slug}/notes/">Release notes</a>'
     trial = p.get("trial") or {}
     paddle = f' data-paddle-price="{e(a["price_id"])}" data-success="{e(a["success_url"])}"' if a.get("on_sale") else ""
@@ -514,7 +555,7 @@ def app_page(slug):
     </div>
   </section>
 {trial_section(a, p.get("trial"))}
-{extension_section() if slug == "ceevee" else ""}
+{extension_section() if slug == "ceevee" else ""}{banks_section(p.get("banks"))}
   <section class="section" aria-labelledby="what-h">
     <div class="wrap">
       <h2 id="what-h">What {e(a["name"])} does</h2>

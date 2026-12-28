@@ -26,7 +26,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 OUT = os.path.join(HERE, "site")
 TB = os.path.join(ROOT, "turtlebox")
-V = "gp2"  # cache tag for this site's CSS
+V = "gp3"  # cache tag for this site's CSS
 
 DOMAIN = "https://goldenplan.ai"
 CHECKOUT = "https://turtlebox.studio/checkout/?buy="
@@ -90,6 +90,7 @@ def header(current=""):
     <a class="brand" href="/" aria-label="Golden home">{ICON}<span class="brand-name">Golden</span></a>
     <nav aria-label="Main">
       {a("/#features", "Features", "features", ' class="nav-wide"')}
+      {a("/#banks", "Bank linking", "banks", ' class="nav-wide"')}
       {a("/#pricing", "Pricing", "pricing", ' class="nav-wide"')}
       {a("/#download", "Download", "download")}
       {a("/help.html", "Help", "help")}
@@ -209,6 +210,35 @@ def downloads():
 {SRC_JS}'''
 
 
+def banks():
+    """Linking banks and cards through Plaid (APP_PAGES["golden"]["banks"] in turtlebox/build.py), with a signup while it's on its way."""
+    b = G["banks"]
+    chip = f'<p class="gp-soon">{e(b["soon"])}</p>' if b["soon"] else ""
+    steps = "".join(f'<li><span class="num">{i}</span><h3>{e(h)}</h3><p>{e(t)}</p></li>' for i, (h, t) in enumerate(b["steps"], 1))
+    points = "".join(f"<li><h3>{e(h)}</h3><p>{e(t)}</p></li>" for h, t in b["points"])
+    signup = f"""<form class="notify-form gp-tell" action="https://highturtle.com/api/subscribe" method="POST">
+        <label for="n-banks">Email me when bank linking opens</label>
+        <div class="notify-row">
+          <input id="n-banks" name="email" type="email" autocomplete="email" required placeholder="you@example.com">
+          <button class="btn btn-small" type="submit">Email me</button>
+        </div>
+        <p class="hp" aria-hidden="true"><label>Leave this empty <input type="text" name="_gotcha" tabindex="-1" autocomplete="off"></label></p>
+        <p class="fine">You join the High Turtle list for release news. We confirm your address first, and you can unsubscribe any time. <a href="/privacy.html">Privacy</a></p>
+      </form>""" if b["soon"] else ""
+    return f"""<div class="gp-banks-top">
+        <div>{chip}
+          <h2 id="banks-h">{e(b["h"])}</h2>
+          <p class="lede">{e(b["lede"])}</p>
+          <div class="bl-cta"><a class="btn btn-quiet btn-lg" href="{BUY}">See Pro and Investor</a></div>
+        </div>
+        <figure><img src="/assets/banks.webp" width="1568" height="1040" alt="{e(b["alt"])}" loading="lazy" decoding="async"></figure>
+      </div>
+      <h3 class="gp-banks-h">How it works</h3>
+      <ol class="gp-steps">{steps}</ol>
+      <ul class="gp-points">{points}</ul>
+      <div class="gp-banks-end"><p>{e(b["now"])}</p>{signup}</div>"""
+
+
 def tier_cards():
     """Basic, Pro and Investor side by side. Buttons go to turtlebox.studio's checkout; Investor waits for its prices."""
     cards = []
@@ -275,6 +305,10 @@ INDEX = f'''
       </ul>
     </div></section>
 
+    <section class="section gp-banks" id="banks" aria-labelledby="banks-h"><div class="wrap">
+      {banks()}
+    </div></section>
+
     <section class="section bl-features" id="features" aria-labelledby="features-h"><div class="wrap">
       <h2 id="features-h">What Golden does</h2>{feature_rows()}
     </div></section>
@@ -307,7 +341,7 @@ INDEX = f'''
       <dl class="facts">
 {FACTS}
       </dl>
-      <p class="fine facts-fine"><a href="/support.html">Support</a> &middot; <a href="/privacy.html">Privacy notice</a> &middot; <a href="/refund.html">Refund policy</a> &middot; <a href="/terms.html">Terms</a></p>
+      <p class="fine facts-fine"><a href="/support.html">Support</a> &middot; <a href="/support.html#uninstall">Uninstalling</a> &middot; <a href="/privacy.html">Privacy notice</a> &middot; <a href="/refund.html">Refund policy</a> &middot; <a href="/terms.html">Terms</a></p>
     </div></section>
 
     <section class="bl-end" aria-labelledby="end-h"><div class="wrap">
