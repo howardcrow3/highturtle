@@ -414,7 +414,7 @@ SUPPORT_BODY = f'''
       <h2>Your license key</h2>
       <p>After you buy, your key arrives by email from Turtlebox, usually within a few minutes, with a button that activates it in Golden. If the button does nothing:</p>
       <ol class="steps">
-        <li>In Golden, open <span class="kbd">Settings</span>, then <span class="kbd">Licence</span>.</li>
+        <li>In Golden, open <span class="kbd">Settings</span>, then <span class="kbd">License</span>.</li>
         <li>Paste the key and choose <span class="kbd">Activate</span>.</li>
       </ol>
       <p>One key is for up to two of your computers, any mix of Mac and Windows.</p>
@@ -473,7 +473,7 @@ SUPPORT_BODY = f'''
       <ul>
         <li><strong>A statement won&rsquo;t import.</strong> Try the CSV or OFX download instead of a PDF, and check the columns Golden shows for a CSV. Scanned PDFs need to be clear enough for your computer&rsquo;s text recognition.</li>
         <li><strong>The balance doesn&rsquo;t match the statement.</strong> Golden checks each import against the closing balance the statement prints and says when they differ. A missing month is the usual cause. A transaction&rsquo;s category never changes a balance.</li>
-        <li><strong>The activation button does nothing.</strong> Paste the key into <span class="kbd">Settings</span>, <span class="kbd">Licence</span> instead.</li>
+        <li><strong>The activation button does nothing.</strong> Paste the key into <span class="kbd">Settings</span>, <span class="kbd">License</span> instead.</li>
         <li><strong>Something else went wrong.</strong> Open <span class="kbd">Settings</span>, <span class="kbd">About</span> for the version, build number and log folder, and <a href="/report.html">report an issue</a> or send them to <a href="mailto:{SUPPORT}">{SUPPORT}</a>.</li>
       </ul>
     </section>
@@ -688,7 +688,7 @@ THANKS = f'''
       <p id="t-plus" hidden>Golden Pro is on the same key. To use its cloud AI, choose Turtle AI in Golden&rsquo;s <span class="kbd">Settings</span>, <span class="kbd">AI</span> once the key is in.</p>
       <p>If the button does nothing:</p>
       <ol class="steps">
-        <li>Open Golden, then go to <span class="kbd">Settings</span> and <span class="kbd">Licence</span>.</li>
+        <li>Open Golden, then go to <span class="kbd">Settings</span> and <span class="kbd">License</span>.</li>
         <li>Paste the key and choose <span class="kbd">Activate</span>.</li>
       </ol>
       <p class="lede">One key is for up to two of your computers.</p>
@@ -698,7 +698,7 @@ THANKS = f'''
       <p class="lede">Your key is on its way by email from Turtlebox, usually within a few minutes, with a button that activates it in Golden. It includes Golden itself while you subscribe, so there is nothing else to buy. Paddle, our Merchant of Record, sends the receipt separately.</p>
       <p>If you already have a Golden key, use the new one in its place. If the button does nothing:</p>
       <ol class="steps">
-        <li>Open Golden, then go to <span class="kbd">Settings</span> and <span class="kbd">Licence</span>.</li>
+        <li>Open Golden, then go to <span class="kbd">Settings</span> and <span class="kbd">License</span>.</li>
         <li>Paste the new key and choose <span class="kbd">Activate</span>.</li>
       </ol>
       <p>To use the cloud AI, choose Turtle AI in <span class="kbd">Settings</span>, <span class="kbd">AI</span>. One key is for up to two of your computers.</p>

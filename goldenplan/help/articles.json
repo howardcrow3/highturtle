@@ -177,15 +177,35 @@
       [
        {
         "kind": "text",
-        "text": "Open the line that starts "
+        "text": "If "
        },
        {
-        "kind": "bold",
-        "text": "CSV files go to account"
+        "kind": "link",
+        "text": "Documents",
+        "link": {
+         "to": "screen",
+         "target": "Documents"
+        }
        },
        {
         "kind": "text",
-        "text": " and check that it names an account."
+        "text": " asks "
+       },
+       {
+        "kind": "bold",
+        "text": "Which account is this file from?"
+       },
+       {
+        "kind": "text",
+        "text": ", pick the account and click "
+       },
+       {
+        "kind": "bold",
+        "text": "Import"
+       },
+       {
+        "kind": "text",
+        "text": ". The file waits until you do."
        }
       ],
       [
@@ -204,6 +224,12 @@
        {
         "kind": "text",
         "text": "."
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "A 401(k) history from Fidelity NetBenefits goes to the 401(k) by itself, whatever account is picked. If an older version put one in checking, Golden moves it when it opens. If it's still there, add the file again."
        }
       ],
       [
@@ -1094,7 +1120,27 @@
       },
       {
        "kind": "text",
-       "text": " to save it."
+       "text": " to save it. For your forms and totals in one folder, use "
+      },
+      {
+       "kind": "bold",
+       "text": "Download for tax accountant"
+      },
+      {
+       "kind": "text",
+       "text": " further down. See "
+      },
+      {
+       "kind": "link",
+       "text": "Gather what you need at tax time",
+       "link": {
+        "to": "article",
+        "slug": "tax-time"
+       }
+      },
+      {
+       "kind": "text",
+       "text": "."
       }
      ]
     },
@@ -1226,7 +1272,21 @@
        [
         {
          "kind": "text",
-         "text": "Transactions only. You say which account it's for"
+         "text": "Transactions only. Golden asks which account it's from when it can't tell"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "kind": "text",
+         "text": "401(k) history from Fidelity NetBenefits (CSV)"
+        }
+       ],
+       [
+        {
+         "kind": "text",
+         "text": "Contributions and exchanges, in the 401(k)'s own account"
         }
        ]
       ],
@@ -1321,6 +1381,28 @@
       {
        "kind": "text",
        "text": "Bills and receipts never add spending of their own. The payment counts, once."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Your 401(k) from Fidelity NetBenefits"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Add both files and you get the full picture. Save the statement page as a PDF for the balance and funds, and download the transaction history as a CSV for each contribution. Golden puts them in one account, and none of it counts as income or spending."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Do you and your spouse work for the same company? Add each statement before its history, so Golden can tell whose is whose."
       }
      ]
     },
@@ -6059,15 +6141,7 @@
      "parts": [
       {
        "kind": "text",
-       "text": "A CSV doesn't say which account it's from. Its lines went to whichever account was named on the line that starts "
-      },
-      {
-       "kind": "bold",
-       "text": "CSV files go to account"
-      },
-      {
-       "kind": "text",
-       "text": ". If that was the wrong one, click the file's status, then "
+       "text": "Most CSV files don't say which account they're from, so Golden asks. Its lines went to the account you picked then, or picked for an earlier file like it. If that was the wrong one, click the file's status, then "
       },
       {
        "kind": "bold",
@@ -6950,6 +7024,20 @@
        {
         "kind": "text",
         "text": " says why."
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "If Golden asks "
+       },
+       {
+        "kind": "bold",
+        "text": "Which account is this file from?"
+       },
+       {
+        "kind": "text",
+        "text": ", choose the account. Some CSV files don't say."
        }
       ]
      ]
@@ -12307,7 +12395,48 @@
       },
       {
        "kind": "text",
-       "text": ", in the same menu, makes one Excel file with your accounts, transactions, spending by category, budgets and retirement plan. It's handy for a partner or an accountant. It's a copy to read, so changes you make in it don't come back to Golden."
+       "text": ", in the same menu, makes one Excel file with your accounts, transactions, spending by category, budgets and retirement plan. It's handy for a partner. It's a copy to read, so changes you make in it don't come back to Golden."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "For your tax accountant"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "link",
+       "text": "Tax estimate",
+       "link": {
+        "to": "screen",
+        "target": "Tax estimate"
+       }
+      },
+      {
+       "kind": "text",
+       "text": " has "
+      },
+      {
+       "kind": "bold",
+       "text": "Download for tax accountant"
+      },
+      {
+       "kind": "text",
+       "text": ": one folder with your tax forms and totals for the year you pick. See "
+      },
+      {
+       "kind": "link",
+       "text": "Gather what you need at tax time",
+       "link": {
+        "to": "article",
+        "slug": "tax-time"
+       }
+      },
+      {
+       "kind": "text",
+       "text": "."
       }
      ]
     },
@@ -12496,7 +12625,7 @@
    "title": "Gather what you need at tax time",
    "kind": "how-to",
    "section": "taxes",
-   "summary": "Find your forms, total your deductions and send your accountant a tidy set.",
+   "summary": "Collect your forms, check your totals and send your accountant one tidy folder.",
    "since": "",
    "picture": "",
    "blocks": [
@@ -12580,7 +12709,7 @@
     },
     {
      "kind": "heading",
-     "text": "Add up what you may deduct"
+     "text": "Download it all for your accountant"
     },
     {
      "kind": "list",
@@ -12593,27 +12722,57 @@
        },
        {
         "kind": "link",
-        "text": "Transactions",
+        "text": "Tax estimate",
         "link": {
          "to": "screen",
-         "target": "Transactions"
+         "target": "Tax estimate"
         }
        },
        {
         "kind": "text",
-        "text": " and set the dates to last year."
+        "text": " and find "
+       },
+       {
+        "kind": "bold",
+        "text": "For your tax accountant"
+       },
+       {
+        "kind": "text",
+        "text": "."
        }
       ],
       [
        {
         "kind": "text",
-        "text": "Choose a category, such as Donations, Medical or Property tax."
+        "text": "Pick the "
+       },
+       {
+        "kind": "bold",
+        "text": "Tax year"
+       },
+       {
+        "kind": "text",
+        "text": ". Golden offers last year until mid-October."
        }
       ],
       [
        {
         "kind": "text",
-        "text": "Look down the list for anything in the wrong place, and note the total."
+        "text": "Look over the totals and anything listed as missing."
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "Click "
+       },
+       {
+        "kind": "bold",
+        "text": "Download for tax accountant"
+       },
+       {
+        "kind": "text",
+        "text": " and choose where to save it."
        }
       ]
      ]
@@ -12623,7 +12782,86 @@
      "parts": [
       {
        "kind": "text",
-       "text": "If a donation is missing, search for the charity's name."
+       "text": "You get one folder with:"
+      }
+     ]
+    },
+    {
+     "kind": "list",
+     "ordered": false,
+     "items": [
+      [
+       {
+        "kind": "bold",
+        "text": "A summary workbook:"
+       },
+       {
+        "kind": "text",
+        "text": " income, costs that may be deductible, tax payments, and the figures Golden read from your forms."
+       }
+      ],
+      [
+       {
+        "kind": "bold",
+        "text": "Your tax forms:"
+       },
+       {
+        "kind": "text",
+        "text": " every W-2, 1099, 1098 and K-1 for that year, plus last year's return if you've added it."
+       }
+      ],
+      [
+       {
+        "kind": "bold",
+        "text": "Every transaction"
+       },
+       {
+        "kind": "text",
+        "text": ", if you tick the box for it."
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "With Golden Investor, the workbook also has each business's income and costs, your mileage, and the contractors who may need a 1099."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "These files aren't encrypted and show real names and amounts. Use your accountant's secure upload page if they have one."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Check your deductions first"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Golden adds up medical costs, property tax, donations, childcare, education and student loan payments by their categories. If a total looks wrong, open "
+      },
+      {
+       "kind": "link",
+       "text": "Transactions",
+       "link": {
+        "to": "screen",
+        "target": "Transactions"
+       }
+      },
+      {
+       "kind": "text",
+       "text": ", set the dates to that year and choose the category. Move anything that's in the wrong place, and the total follows. Your accountant decides what can really be deducted."
       }
      ]
     },
@@ -12649,77 +12887,6 @@
       {
        "kind": "text",
        "text": " reads its short-term and long-term totals, so you can see what they do to your tax."
-      }
-     ]
-    },
-    {
-     "kind": "heading",
-     "text": "If you have a business"
-    },
-    {
-     "kind": "text",
-     "parts": [
-      {
-       "kind": "text",
-       "text": "With Golden Investor, open "
-      },
-      {
-       "kind": "link",
-       "text": "Business",
-       "link": {
-        "to": "screen",
-        "target": "Business"
-       }
-      },
-      {
-       "kind": "text",
-       "text": " for Schedule C line by line, your mileage, and the 1099s you may need to send. Contractor forms are due by January 31."
-      }
-     ]
-    },
-    {
-     "kind": "heading",
-     "text": "Send it to your accountant"
-    },
-    {
-     "kind": "text",
-     "parts": [
-      {
-       "kind": "text",
-       "text": "On Transactions, open the "
-      },
-      {
-       "kind": "bold",
-       "text": "More"
-      },
-      {
-       "kind": "text",
-       "text": " menu and pick "
-      },
-      {
-       "kind": "bold",
-       "text": "Household workbook"
-      },
-      {
-       "kind": "text",
-       "text": " for one Excel file with your accounts, transactions and spending by category. Or filter to what they asked for and use "
-      },
-      {
-       "kind": "bold",
-       "text": "Export Excel"
-      },
-      {
-       "kind": "text",
-       "text": "."
-      }
-     ]
-    },
-    {
-     "kind": "text",
-     "parts": [
-      {
-       "kind": "text",
-       "text": "These files aren't encrypted and show real names and amounts. Use your accountant's secure upload page if they have one."
       }
      ]
     },
@@ -13216,6 +13383,95 @@
        "kind": "text",
        "text": "."
       }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Files Golden didn't bring in"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Golden doesn't take everything in a watched folder. Under "
+      },
+      {
+       "kind": "bold",
+       "text": "Not brought in"
+      },
+      {
+       "kind": "text",
+       "text": " in "
+      },
+      {
+       "kind": "link",
+       "text": "Settings, Folders",
+       "link": {
+        "to": "screen",
+        "target": "Settings > Folders"
+       }
+      },
+      {
+       "kind": "text",
+       "text": " you see each file it left, with the reason."
+      }
+     ]
+    },
+    {
+     "kind": "list",
+     "ordered": false,
+     "items": [
+      [
+       {
+        "kind": "text",
+        "text": "CSV files often don't say which account they're from. Click "
+       },
+       {
+        "kind": "bold",
+        "text": "Choose account"
+       },
+       {
+        "kind": "text",
+        "text": ", or answer the question on "
+       },
+       {
+        "kind": "link",
+        "text": "Documents",
+        "link": {
+         "to": "screen",
+         "target": "Documents"
+        }
+       },
+       {
+        "kind": "text",
+        "text": ". Golden files the next one with the same account number in its name by itself."
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "Other files that didn't read as a statement, bill, tax form, paystub or receipt stay where they are. Click "
+       },
+       {
+        "kind": "bold",
+        "text": "Import"
+       },
+       {
+        "kind": "text",
+        "text": " to keep one anyway."
+       }
+      ],
+      [
+       {
+        "kind": "bold",
+        "text": "Hide"
+       },
+       {
+        "kind": "text",
+        "text": " takes a file off the list. The file itself isn't touched."
+       }
+      ]
      ]
     }
    ]
@@ -14443,7 +14699,19 @@
      "parts": [
       {
        "kind": "text",
-       "text": "Click an account to open it. You can change its type, see its transactions, or open its newest statement."
+       "text": "Click an account to open it. You can "
+      },
+      {
+       "kind": "link",
+       "text": "give it a name of your own",
+       "link": {
+        "to": "article",
+        "slug": "name-an-account"
+       }
+      },
+      {
+       "kind": "text",
+       "text": ", change its type, see its transactions, or open its newest statement."
       }
      ]
     },
@@ -17040,21 +17308,37 @@
       [
        {
         "kind": "text",
-        "text": "In Documents, open the line that starts "
+        "text": "Add the file in Documents. When Golden asks "
        },
        {
         "kind": "bold",
-        "text": "CSV files go to account"
+        "text": "Which account is this file from?"
        },
        {
         "kind": "text",
-        "text": " and enter the account's name and type."
+        "text": ", pick the account, or "
+       },
+       {
+        "kind": "bold",
+        "text": "A new account…"
+       },
+       {
+        "kind": "text",
+        "text": ", and click "
+       },
+       {
+        "kind": "bold",
+        "text": "Import"
+       },
+       {
+        "kind": "text",
+        "text": "."
        }
       ],
       [
        {
         "kind": "text",
-        "text": "Add the file. If Golden asks which column is which, see "
+        "text": "If Golden asks which column is which, see "
        },
        {
         "kind": "link",
@@ -21771,6 +22055,154 @@
    ]
   },
   {
+   "slug": "name-an-account",
+   "title": "Give an account a friendly name",
+   "kind": "how-to",
+   "section": "accounts",
+   "summary": "Call an account Everyday checking or Travel card, and see that name everywhere.",
+   "since": "0.25",
+   "picture": "",
+   "blocks": [
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Bank names and account numbers are hard to tell apart at a glance. Give each account a name you'd use yourself, and every screen gets easier to read."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Name it"
+    },
+    {
+     "kind": "list",
+     "ordered": true,
+     "items": [
+      [
+       {
+        "kind": "text",
+        "text": "Open "
+       },
+       {
+        "kind": "link",
+        "text": "All accounts",
+        "link": {
+         "to": "screen",
+         "target": "All accounts"
+        }
+       },
+       {
+        "kind": "text",
+        "text": " and click the account. You can also open it from "
+       },
+       {
+        "kind": "link",
+        "text": "Net worth",
+        "link": {
+         "to": "screen",
+         "target": "Net worth"
+        }
+       },
+       {
+        "kind": "text",
+        "text": "."
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "Type a new name under "
+       },
+       {
+        "kind": "bold",
+        "text": "Name"
+       },
+       {
+        "kind": "text",
+        "text": ". It saves as you type."
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "The new name shows everywhere right away: in your transactions, loans, goals and reports, and in the files you export. You can also search your transactions for it."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Your statements still find it"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Golden remembers the name the account came with. When you add the next statement, it goes to the right account, and your loan details and goals stay as they are."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "The names on your saved documents don't change, so you can still match a file to the bank it came from."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "An example"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Alex and Sam each have a card from the same bank. In a list, the two look nearly the same. Alex names one Travel card and the other Groceries card. Now it's clear at once which card a purchase was on."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Go back to the first name"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Open the account and click "
+      },
+      {
+       "kind": "bold",
+       "text": "Use that name"
+      },
+      {
+       "kind": "text",
+       "text": ", beside the name Golden first had. You can also just empty the box."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Each account needs a name of its own. If one is already taken, Golden tells you, so you can pick another. If you share Golden with a partner, each of you keeps your own names."
+      }
+     ]
+    }
+   ]
+  },
+  {
    "slug": "save-up-for-a-goal",
    "title": "Save up for a goal",
    "kind": "how-to",
@@ -24396,15 +24828,23 @@
       [
        {
         "kind": "text",
-        "text": "For CSV files, open the line that starts "
+        "text": "If a CSV file doesn't say which account it's from, Golden asks. Pick the account, or "
        },
        {
         "kind": "bold",
-        "text": "CSV files go to account"
+        "text": "A new account…"
        },
        {
         "kind": "text",
-        "text": " first, and enter the account's name and type. A CSV file doesn't say which account it's from. The other kinds do."
+        "text": ", and click "
+       },
+       {
+        "kind": "bold",
+        "text": "Import"
+       },
+       {
+        "kind": "text",
+        "text": ". Golden remembers your answer for the next file like it."
        }
       ]
      ]
