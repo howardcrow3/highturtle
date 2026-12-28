@@ -17,14 +17,14 @@ sys.path.insert(0, HERE)
 from site_legal import footer_block, PADDLE_FOOTNOTE  # policy links and legal name (Paddle requirements)
 from nav import nav_links
 from gtag import add_tag  # Google tag on every page
-from showcase import gallery, feature_groups
+from showcase import gallery, feature_groups, extension_section, CEEVEE_EXTENSION_URL
 import motion  # scroll scenes at the top of the home page and the app pages
 import release_notes  # plain-language release notes (turtlebox/release-notes/*.json)
 from dlcount import dl_url, SRC_JS, ATTR_JS, PADDLE_CUSTOM_DATA, PURCHASE_JS  # counted downloads and checkout attribution for the funnel dashboard
 mark = open(os.path.join(HERE, "..", "assets", "mark.svg")).read()
 mark_path = re.search(r'<path[^>]*/>', mark).group(0)
 mark_vb = re.search(r'viewBox="([^"]+)"', mark).group(1)
-V = "tb18"
+V = "tb19"
 e = html.escape
 
 
@@ -256,7 +256,8 @@ APP_PAGES = {
                 ("A tailored resume for each job", "CeeVee lists what the job asks for, shows where you match and where you don't, and drafts a resume and cover letter. Changes are highlighted, anything it could not find in your profile or the posting is flagged, and it never invents experience."),
                 ("Resume check", "See which skills and tools a posting asks for and whether your resume already shows them. Skills you do not have are shown as questions and never added for you."),
                 ("Edit in plain words", "Change a document yourself, or ask for a change such as “make the opening shorter”. Every version is kept, with undo and redo. Save as PDF or Word."),
-                ("It applies for you", "When a strong match turns up, CeeVee fills in the application from your profile, attaches your tailored resume and cover letter and submits it in its own browser window. By default it asks before it submits. Turn on the switch in Settings, Job sites, and it fills in and submits by itself. Applying early to every strong match is how you get seen. With the companion extension for Chrome, Edge, Brave and Firefox, CeeVee fills in the form in your own browser and you press Submit."),
+                ("It applies for you", "When a strong match turns up, CeeVee fills in the application from your profile, attaches your tailored resume and cover letter and submits it in its own browser window. By default it asks before it submits. Turn on the switch in Settings, Job sites, and it fills in and submits by itself. Applying early to every strong match is how you get seen."),
+                ("Or fill in forms in your own browser", "Add the free CeeVee extension from the Chrome Web Store to Chrome, Edge or Brave. Press Fill with CeeVee on an application form and it is filled in from your profile, with your resume attached. You check it and press Submit."),
                 ("It stops when it should", "If an answer is missing, a job site asks you to sign in or a CAPTCHA appears, CeeVee stops and tells you what it needs. Nothing it can't answer is guessed."),
                 ("A record of every application", "CeeVee keeps the answers it used, the resume and cover letter it attached and the job post as it was that day."),
             ]),
@@ -487,6 +488,7 @@ def app_page(slug):
     </div>
   </section>
 {trial_section(a, p.get("trial"))}
+{extension_section() if slug == "ceevee" else ""}
   <section class="section" aria-labelledby="what-h">
     <div class="wrap">
       <h2 id="what-h">What {e(a["name"])} does</h2>
@@ -556,8 +558,17 @@ ceevee_help = f"""  <div class="wrap page-head">
         <li>In Settings, Local AI, download the AI model. It is about 2.5 GB, downloads once and runs on your computer.</li>
         <li>On the Welcome page, paste your resume. CeeVee shows what it found; tick what to keep.</li>
         <li>In Settings, add the kinds of jobs you want under Job categories and the companies you like under Companies to watch.</li>
+        <li>Add the <a href="{CEEVEE_EXTENSION_URL}">CeeVee extension</a> to Chrome, Edge or Brave, so CeeVee can fill in application forms in your own browser.</li>
         <li>CeeVee searches in the background and shows new jobs under Jobs. It keeps running in the system tray (Windows) or menu bar (Mac) when you close the window. Quit from there.</li>
       </ol>
+      <h2 id="extension">The browser extension</h2>
+      <ol>
+        <li>Open <a href="{CEEVEE_EXTENSION_URL}">CeeVee in the Chrome Web Store</a> and choose Add to Chrome. It works in Edge and Brave too.</li>
+        <li>With CeeVee running, click the CeeVee icon in your browser&rsquo;s toolbar (the puzzle piece menu lists it) and choose Connect to CeeVee.</li>
+        <li>In CeeVee, open Settings, Browser and choose Connect to approve that browser.</li>
+        <li>On a job application page, press Fill with CeeVee at the bottom right. Check the form, then press Submit yourself.</li>
+      </ol>
+      <p>If you loaded the extension from a folder before, remove that copy on your browser&rsquo;s extensions page first.</p>
       <h2>Buying and your license</h2>
       <ul>
         <li>CeeVee costs {e(ceevee["price"])} once, and one license works on 2 computers. Buy it from Settings, License, or on this site.</li>

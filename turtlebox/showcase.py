@@ -161,6 +161,31 @@ def gallery(slug, name, heading_id="screens-h"):
 {CAROUSEL_JS}"""
 
 
+# CeeVee's browser extension in the Chrome Web Store (Edge and Brave install from it too).
+CEEVEE_EXTENSION_URL = "https://chromewebstore.google.com/detail/ceevee/oahlgpbliolhollaehddaiiheipdafon"
+
+
+def extension_section():
+    """The CeeVee browser extension, on turtlebox.studio/ceevee/ and ceevee.jobs. Styles are in assets/store.css, which both load."""
+    return f"""  <section class="section ext" id="extension" aria-labelledby="extension-h">
+    <div class="wrap ext-grid">
+      <div>
+        <h2 id="extension-h">Fill in applications in your own browser</h2>
+        <p class="lede">The free CeeVee extension puts a &ldquo;Fill with CeeVee&rdquo; button on job application forms. Press it, and the form is filled in from your profile with your resume attached.</p>
+        <ul class="ext-list">
+          <li><strong>You stay in charge.</strong> It shows what it filled, what to check and what it needs from you. You press Submit.</li>
+          <li><strong>Works where you apply.</strong> Greenhouse, Lever, Ashby, Workday, Workable, iCIMS and many more. On any other site, use &ldquo;Fill this page&rdquo; from the toolbar.</li>
+          <li><strong>Saves jobs you find.</strong> Send listings from Indeed and LinkedIn to CeeVee with one click.</li>
+          <li><strong>Private.</strong> It talks only to the CeeVee app on your computer.</li>
+        </ul>
+        <a class="btn" href="{CEEVEE_EXTENSION_URL}">Get it from the Chrome Web Store</a>
+        <p class="fine">For Chrome, Edge and Brave. It needs the CeeVee app, which you can try free for 14 days.</p>
+      </div>
+      <figure class="ext-shot"><img src="{shot_url("ceevee-extension")}" width="1280" height="800" alt="A job application form filled in by the CeeVee extension, with a list showing eight answers filled, one to check and one that needs you." loading="lazy" decoding="async"></figure>
+    </div>
+  </section>"""
+
+
 def feature_groups(groups, indent="      "):
     """groups: list of (group title, [(feature title, description), ...]). Text is plain and gets escaped."""
     out = []

@@ -192,3 +192,13 @@ html[data-os="mac"] .trial-dl-win .btn, html[data-os="win"] .trial-dl-mac .btn {
 .rn-foot { margin-top: var(--space-xl); }
 .rn-back { margin-top: var(--space-xl); }
 @media (max-width: 860px) { .rn-page { padding-block: var(--space-2xl); } }
+
+/* CeeVee's browser extension (showcase.extension_section), on turtlebox.studio/ceevee/ and ceevee.jobs */
+.ext-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--space-xl); align-items: center; }
+.ext .lede { margin-top: var(--space-sm); }
+.ext-list { margin: var(--space-md) 0; padding: 0; list-style: none; display: grid; gap: var(--space-sm); color: var(--body); line-height: 1.55; }
+.ext-list strong { color: var(--ink); }
+.ext .fine { margin-top: var(--space-sm); }
+.ext-shot { margin: 0; }
+.ext-shot img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: var(--r-lg); }
+@media (max-width: 860px) { .ext-grid { grid-template-columns: minmax(0, 1fr); gap: var(--space-lg); } }
