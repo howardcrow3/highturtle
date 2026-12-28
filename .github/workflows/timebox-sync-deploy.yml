@@ -7,7 +7,7 @@ name: TimeBox sync deploy
 
 on:
   push:
-    branches: [main, claude/project-thread-3y6lzi]
+    branches: [main]
     paths: [".github/workflows/timebox-sync-deploy.yml"]
   workflow_dispatch:
 
@@ -75,8 +75,9 @@ jobs:
       - name: Let the spending alert count what is tagged
         run: |
           # AWS knows a tag only about a day after its first use, so this can take a second run.
-          aws ce update-cost-allocation-tags-status --cost-allocation-tags-status TagKey=app,Status=Active --query Errors --output text | tee errors.txt
-          ! grep -q TagKey errors.txt && echo "The alert is on" || echo "::warning title=Spending alert::AWS does not know the tag yet. Run this workflow again in a day."
+          if aws ce update-cost-allocation-tags-status --cost-allocation-tags-status TagKey=app,Status=Active > answer.txt 2>&1 \
+            && ! grep -q TagKey answer.txt; then echo "The alert is on"
+          else cat answer.txt; echo "::warning title=Spending alert::Not on yet. If AWS does not know the tag, run this again in a day."; fi
       - name: The function's own address must refuse
         run: |
           url=$(aws cloudformation describe-stacks --stack-name timebox-sync --query "Stacks[0].Outputs[?OutputKey=='FunctionUrl'].OutputValue" --output text)
