@@ -4,6 +4,18 @@
  "footnote": "Golden is educational and is not financial, tax or legal advice.",
  "versions": [
   {
+   "version": "0.24.0", "date": "2026-12-28",
+   "summary": "Categories move into Settings, with paycheck deductions and payroll taxes under Income and business categories apart.",
+   "groups": [
+    {"h": "Improved", "items": [
+     "Settings, Categories replaces the Categories page: reorder, subcategories, add, rename, merge and hide. Amounts live on Budget, which has Edit categories.",
+     "Paycheck deductions and Payroll taxes are listed under Income; totals don't change.",
+     "Business income and expenses have a section of their own.",
+     "Merging categories always updates the rules Golden remembers."
+    ]}
+   ]
+  },
+  {
    "version": "0.23.0", "date": "2026-12-26",
    "summary": "Every number matches from page to page: a new Number check in Settings, one payoff date for each loan, and many places where two pages used to disagree.",
    "groups": [
