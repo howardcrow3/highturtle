@@ -22,6 +22,9 @@ Orders and keys stay in the Turtlebox account (`turtlebox.studio/account/`).
   `turtlebox/release-notes/golden.json`, and `legal/build.py` with site key `golden`.
 - Golden's own terms of use are not published here: the app shows them when it first opens (the text in the golden repo is
   still marked as a draft for legal review).
+- `help/` holds the help articles (`articles.json`) and their pictures (`shots/`), written by `npm run help:site` in the golden
+  repo after each release. Change articles there, never here. `/help.html` lists and searches them, `/help/<article>.html` shows one,
+  and an article marked `since` a version waits until that version is in the release notes.
 - `static/` is copied as is (touch icon, social preview image `assets/og.png`).
 - Report an issue posts to the AWS feedback service (`feedback/`) as app `golden`, category `issue`; goldenplan.ai is on its
   website origin allowlist.

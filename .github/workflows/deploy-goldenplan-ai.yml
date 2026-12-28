@@ -69,6 +69,10 @@ jobs:
           set -o pipefail
           aws s3 sync goldenplan/site "s3://goldenplan.ai" --region us-east-2 --delete --only-show-errors --exclude "assets/*" \
             --cache-control "no-cache" 2>&1 | tee -a /tmp/log.txt
+          # goldenplan.ai/help and goldenplan.ai/help/, the way people type it (the hosting only finds exact names).
+          for k in help help/; do
+            aws s3api put-object --bucket goldenplan.ai --key "$k" --body goldenplan/site/help.html --content-type "text/html" --cache-control "no-cache" --region us-east-2 2>&1 >/dev/null | tee -a /tmp/log.txt
+          done
       - name: Clear the CloudFront cache
         run: |
           set -o pipefail
@@ -76,12 +80,12 @@ jobs:
       - name: Smoke test
         run: |
           sleep 20
-          for u in https://goldenplan.ai/ https://www.goldenplan.ai/ https://goldenplan.ai/support.html https://goldenplan.ai/terms.html \
+          for u in https://goldenplan.ai/ https://www.goldenplan.ai/ https://goldenplan.ai/support.html https://goldenplan.ai/help https://goldenplan.ai/help/import-statements.html https://goldenplan.ai/terms.html \
                    https://goldenplan.ai/refund.html https://goldenplan.ai/privacy.html https://goldenplan.ai/contact.html \
                    https://goldenplan.ai/assets/styles.css https://goldenplan.ai/nope; do
             echo "$(curl -s -o /dev/null -w '%{http_code}' "$u") $u"
           done
-          echo "::notice title=smoke test::$(for u in https://goldenplan.ai/ https://www.goldenplan.ai/ https://goldenplan.ai/nope; do printf '%s %s; ' "$(curl -s -o /dev/null -w '%{http_code}' "$u")" "$u"; done)"
+          echo "::notice title=smoke test::$(for u in https://goldenplan.ai/ https://www.goldenplan.ai/ https://goldenplan.ai/help https://goldenplan.ai/help/ https://goldenplan.ai/help/import-statements.html https://goldenplan.ai/nope; do printf '%s %s; ' "$(curl -s -o /dev/null -w '%{http_code}' "$u")" "$u"; done)"
       - name: Show the end of the log as an annotation (readable without the Actions log)
         if: failure()
         run: |
