@@ -130,7 +130,10 @@ def buy_plate(a, hid, compact=False):
     """Price and the one action that matters: Buy when on sale, otherwise the date-free 'not on sale yet' and a signup."""
     price = f'<p class="price-big"><span class="num">{e(a["price"])}</span> <span class="price-note">{e(a["price_note"])}</span></p>'
     plats = f'<p class="plats">{e(a["platforms"])}</p>'
-    if a.get("on_sale"):
+    if a.get("on_sale") and compact and a["slug"] == "golden":  # several plans: choose on the app's page, not at checkout
+        action = (f'<a class="btn btn-buy" href="{e(a["url"])}#buy">See plans</a>'
+                  f'<p class="fine"><a href="{e(a.get("try_url", a["url"] + "#try"))}">Try it free for 14 days</a>, with every feature.</p>')
+    elif a.get("on_sale"):
         action = (f'<a class="btn btn-buy" href="{e(a["url"])}#buy" data-paddle-price="{e(a["price_id"])}" data-success="{e(a["success_url"])}">Buy {e(a.get("buy_name", a["name"]))}</a>'
                   f'<p class="fine"><a href="{e(a.get("try_url", a["url"] + "#try"))}">Try it free for 14 days</a>, with every feature.</p>')
     else:
@@ -146,7 +149,7 @@ def golden_plans(a, compact=False):
     subs = [p for p in TIERS["plans"] if p.get("alt")]
     if compact:
         line = ", or ".join(f'{e(p["name"])} at <span class="num">{e(p["price"])}</span> {e(p["per"])}' for p in subs)
-        return f'<p class="plans-line">Or subscribe: {line}. Both include the app. <a href="{e(a["url"])}#buy">Compare</a></p>'
+        return f'<p class="plans-line">Or subscribe: {line}. Both include the app.</p>'
     rows = ""
     for p in subs:
         on = all(os.environ.get(v, "").strip() for v in p.get("price_id_vars", []))
@@ -490,8 +493,10 @@ def app_page(slug):
     trial = p.get("trial") or {}
     paddle = f' data-paddle-price="{e(a["price_id"])}" data-success="{e(a["success_url"])}"' if a.get("on_sale") else ""
     buy = (f"Buy {a['name']}", a["url"] + "#buy", paddle) if a.get("on_sale") else (f"Get notified when {a['name']} is on sale", "#buy", "")
+    if slug == "golden":  # three plans: the buttons go to them, and only a plan's own button opens checkout
+        buy = ("See plans and prices", "#buy", "")
     cta = [buy, ("Try free for 14 days", "#try", "") if trial.get("ready") else ("See how it works", "#c1", "")]
-    fin = [(f"{buy[0]} · {a['price']}", buy[1], buy[2]) if a.get("on_sale") else buy]
+    fin = [(f"{buy[0]} · {a['price']}", buy[1], buy[2]) if a.get("on_sale") and slug != "golden" else buy]
     if trial.get("ready"):
         fin += [("Download for macOS", "#try", ""), ("Download for Windows", "#try", "")]
     if slug == "ceevee":
@@ -629,7 +634,7 @@ assert [p["label"] for p in by_slug["ceevee"]["plans"]] == ["Monthly", "Yearly"]
 # "goldenplus" (Basic and Pro in one checkout) is not linked any more, but old links still work.
 _g = by_slug["golden"]
 assert [p["label"] for p in _g["plans"]] == ["Monthly", "Yearly"]
-CHECKOUT_BUY["golden"] = {"price": _g["price_id"], "app": "golden", "success": "https://goldenplan.ai/thanks.html", "back": "https://goldenplan.ai/"}
+CHECKOUT_BUY["golden"] = {"price": _g["price_id"], "app": "golden", "success": "https://goldenplan.ai/thanks.html", "back": "https://goldenplan.ai/#pricing"}
 for _k, _p in zip(("month", "year"), _g["plans"]):
     if _p.get("price_id"):
         CHECKOUT_BUY["goldenplus" + _k] = {"price": _g["price_id"], "prices": [_g["price_id"], _p["price_id"]], "app": "golden",

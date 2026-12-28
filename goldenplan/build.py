@@ -30,7 +30,7 @@ V = "gp2"  # cache tag for this site's CSS
 
 DOMAIN = "https://goldenplan.ai"
 CHECKOUT = "https://turtlebox.studio/checkout/?buy="
-BUY = CHECKOUT + "golden"
+BUY = "/#pricing"  # every general Buy button goes to the plans; only a plan's own button opens checkout
 ACCOUNT = "https://turtlebox.studio/account/"
 SUPPORT = "info@turtlebox.studio"
 
@@ -94,7 +94,7 @@ def header(current=""):
       {a("/#download", "Download", "download")}
       {a("/help.html", "Help", "help")}
       {a("/support.html", "Support", "support", ' class="nav-wide"')}
-      <a class="btn btn-small nav-buy" href="{BUY}">Buy<span class="nav-price">&middot; {e(PRICE)}</span></a>
+      <a class="btn btn-small nav-buy" href="{BUY}">See plans</a>
     </nav>
   </div>
 </header>'''
@@ -258,10 +258,10 @@ INDEX = f'''
         <h1 id="bl-h1">{e(G["h1"])}</h1>
         <p class="lede">{e(P["intro"])}</p>
         <div class="bl-cta">
-          <a class="btn btn-buy" href="{BUY}">Buy Golden &middot; {e(PRICE)}</a>
+          <a class="btn btn-buy" href="{BUY}">See plans and prices</a>
           <a class="btn btn-quiet btn-lg" href="{TRY[1]}">{TRY[0]}</a>
         </div>
-        <p class="bl-note"><strong>14-day free trial</strong>, every feature, no account and no card. Then {e(PRICE)} once, for up to two of your computers, Mac or Windows.</p>
+        <p class="bl-note"><strong>14-day free trial</strong>, every feature, no account and no card. Then {e(PRICE)} once, or a plan from {e(TIERS["plans"][1]["price"])} a month with more in it. For up to two of your computers, Mac or Windows.</p>
       </div>
       <figure class="bl-hero-shot">{shot(P["collage"]["center"][0], P["collage"]["center"][1], eager=True)}</figure>
     </div></section>
@@ -314,7 +314,7 @@ INDEX = f'''
       <img src="/assets/icons/golden.svg" width="72" height="72" alt="">
       <h2 id="end-h">{e(P["collage"]["head"])}.</h2>
       <p>{e(P["finale"])}</p>
-      <div class="bl-cta"><a class="btn btn-buy" href="{BUY}">Buy Golden &middot; {e(PRICE)}</a><a class="btn btn-quiet btn-lg" href="{TRY[1]}">{TRY[0]}</a></div>
+      <div class="bl-cta"><a class="btn btn-buy" href="{BUY}">See plans and prices</a><a class="btn btn-quiet btn-lg" href="{TRY[1]}">{TRY[0]}</a></div>
     </div></section>
   </main>'''
 
