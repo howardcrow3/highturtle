@@ -4,7 +4,7 @@
 import { createHash, createHmac, createPublicKey, verify, randomUUID, randomBytes, timingSafeEqual } from 'node:crypto';
 import { validateUsage, usageCounters, USAGE_LIMITS } from './usage.mjs';
 
-export const APPS = ['backer', 'ceevee', 'golden', 'highturtle-site', 'turtlebox-site'];
+export const APPS = ['backer', 'ceevee', 'golden', 'timebox', 'highturtle-site', 'turtlebox-site'];
 export const CATEGORIES = ['feature', 'issue', 'praise', 'other'];
 
 export const DEFAULT_ORIGINS = [
@@ -14,6 +14,7 @@ export const DEFAULT_ORIGINS = [
   'https://backer.live', 'https://www.backer.live',
   'https://ceevee.jobs', 'https://www.ceevee.jobs',
   'https://goldenplan.ai', 'https://www.goldenplan.ai',
+  'https://timeboxai.co', 'https://www.timeboxai.co',
 ];
 
 export const LIMITS = {

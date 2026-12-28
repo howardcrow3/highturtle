@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """Generates the Turtlebox store pages from apps.json. Run from the repo root: python3 turtlebox/build.py
 
-turtlebox.studio is the store for three desktop apps: Backer, CeeVee and Golden. This script writes the home page (the store),
-/apps/, the CeeVee and Golden pages (plus the /ceevee/buy, /ceevee/license and /ceevee/help pages the CeeVee app links to),
+turtlebox.studio is the store for the desktop apps: Backer, CeeVee, Golden and TimeBox (not out yet). This script writes the home page (the store),
+/apps/, the CeeVee, Golden and TimeBox pages (plus the /ceevee/buy, /ceevee/license and /ceevee/help pages the CeeVee app links to),
 404 and the download confirmation pages. The Backer pages come from backer/build.py and the policy pages from legal/build.py.
 
 apps.json fields: slug, name, status, kind, tagline, description, price, price_note, platforms, url, on_sale, buy_url.
 An app with "on_sale": true shows a Buy button that goes to buy_url (its page's checkout). An app that is not on sale shows
-its price, a "Not on sale yet" note and a form to hear when it goes on sale.
+its price (or "Coming soon" when price is empty), a "Not on sale yet" note and a form to hear when it goes on sale.
 """
 import html, json, os, re, sys
 
@@ -24,7 +24,7 @@ from dlcount import dl_url, SRC_JS, ATTR_JS, PADDLE_CUSTOM_DATA, PURCHASE_JS  # 
 mark = open(os.path.join(HERE, "..", "assets", "mark.svg")).read()
 mark_path = re.search(r'<path[^>]*/>', mark).group(0)
 mark_vb = re.search(r'viewBox="([^"]+)"', mark).group(1)
-V = "tb21"
+V = "tb22"
 e = html.escape
 
 
@@ -101,7 +101,7 @@ def page(title, desc, body, path, robots=True, nav_current=""):
 </main>
 <footer class="site-footer">
 {('  <div class="wrap">' + PADDLE_FOOTNOTE + '</div>' + chr(10)) if 'data-paddle-price' in body else ''}  <div class="wrap foot">
-    <p>Turtlebox makes Backer, CeeVee and Golden. Also from us: <a href="https://highturtle.com">High Turtle</a>.</p>
+    <p>Turtlebox makes Backer, CeeVee, Golden and TimeBox. Also from us: <a href="https://highturtle.com">High Turtle</a>.</p>
       {footer_block("turtlebox")}
   </div>
 </footer>
@@ -116,19 +116,19 @@ def notify_form(a, hid):
     """Release news signup for an app that is not on sale. Posts to the High Turtle list (confirmation email, then a
     confirmation page on highturtle.com). Works without JavaScript."""
     return f"""<form class="notify-form" action="https://highturtle.com/api/subscribe" method="POST">
-          <label for="n-{hid}">Email me when {e(a["name"])} is on sale</label>
+          <label for="n-{hid}">Email me when {e(a["name"])} is {"on sale" if a["price"] else "out"}</label>
           <div class="notify-row">
             <input id="n-{hid}" name="email" type="email" autocomplete="email" required placeholder="you@company.com">
             <button class="btn btn-small" type="submit">Email me</button>
           </div>
           <p class="hp" aria-hidden="true"><label>Leave this empty <input type="text" name="_gotcha" tabindex="-1" autocomplete="off"></label></p>
-          <p class="fine">You join the High Turtle list for release news, including when {e(a["name"])} goes on sale. We confirm your address first, and you can unsubscribe any time. <a href="/privacy.html">Privacy</a></p>
+          <p class="fine">You join the High Turtle list for release news, including when {e(a["name"])} {"goes on sale" if a["price"] else "is out"}. We confirm your address first, and you can unsubscribe any time. <a href="/privacy.html">Privacy</a></p>
         </form>"""
 
 
 def buy_plate(a, hid, compact=False):
     """Price and the one action that matters: Buy when on sale, otherwise the date-free 'not on sale yet' and a signup."""
-    price = f'<p class="price-big"><span class="num">{e(a["price"])}</span> <span class="price-note">{e(a["price_note"])}</span></p>'
+    price = '<p class="price-big">Coming soon</p>' if not a["price"] else f'<p class="price-big"><span class="num">{e(a["price"])}</span> <span class="price-note">{e(a["price_note"])}</span></p>'
     plats = f'<p class="plats">{e(a["platforms"])}</p>'
     if a.get("on_sale") and compact and a["slug"] == "golden":  # several plans: choose on the app's page, not at checkout
         action = (f'<a class="btn btn-buy" href="{e(a["url"])}#buy">See plans</a>'
@@ -137,7 +137,7 @@ def buy_plate(a, hid, compact=False):
         action = (f'<a class="btn btn-buy" href="{e(a["url"])}#buy" data-paddle-price="{e(a["price_id"])}" data-success="{e(a["success_url"])}">Buy {e(a.get("buy_name", a["name"]))}</a>'
                   f'<p class="fine"><a href="{e(a.get("try_url", a["url"] + "#try"))}">Try it free for 14 days</a>, with every feature.</p>')
     else:
-        action = f'<p class="soon">Not on sale yet</p>' + (
+        action = ('<p class="soon">Not on sale yet</p>' if a["price"] else "") + (
             f'<a class="btn btn-small btn-quiet" href="{e(a["url"])}#buy">Get notified</a>' if compact else notify_form(a, hid))
     plans = golden_plans(a, compact) if a["slug"] == "golden" else plans_block(a, compact)
     return f'<div class="buy-plate">{price}{plats}{action}{plans}</div>'
@@ -215,7 +215,7 @@ HOW_TO_BUY = """  <section class="section" aria-labelledby="buying-h">
     <div class="wrap">
       <h2 id="buying-h">How buying works</h2>
       <ul class="points">
-        <li><h3>Try free, then pay once</h3><p>Every app is free for 14 days with every feature. After that, each app has a one-time price. CeeVee has an optional Turtle AI add-on, $4.97 a month or $49.97 a year on top of the app. Golden also comes as a subscription that includes the app: Golden Pro, $9.97 a month or $99.97 a year, and Golden Investor, $19.97 a month or $199.97 a year.</p></li>
+        <li><h3>Try free, then pay once</h3><p>Backer, CeeVee and Golden are each free for 14 days with every feature. After that, each has a one-time price. CeeVee has an optional Turtle AI add-on, $4.97 a month or $49.97 a year on top of the app. Golden also comes as a subscription that includes the app: Golden Pro, $9.97 a month or $99.97 a year, and Golden Investor, $19.97 a month or $199.97 a year.</p></li>
         <li><h3>Key by email</h3><p>Your license key arrives by email a few minutes after checkout. It is also in <a href="/account/">your account</a> when you sign in with Google.</p></li>
         <li><h3>14 days to change your mind</h3><p>Paddle, our Merchant of Record, takes payment and adds any tax. Ask for a refund within 14 days. <a href="/refund.html">Refund policy</a></p></li>
       </ul>
@@ -223,10 +223,10 @@ HOW_TO_BUY = """  <section class="section" aria-labelledby="buying-h">
   </section>"""
 
 home = motion.scenes("home", [("See the apps", "#c1", ""), ("Try an app free", "#store", "")],
-                     [("See Backer", "/backer/", ""), ("See CeeVee", "/ceevee/", ""), ("See Golden", "/golden/", "")], "#store") + f"""  <section class="hero store-hero" id="store">
+                     [("See Backer", "/backer/", ""), ("See CeeVee", "/ceevee/", ""), ("See Golden", "/golden/", ""), ("See TimeBox", "/timebox/", "")], "#store") + f"""  <section class="hero store-hero" id="store">
     <div class="wrap">
       <h2 class="display">Desktop apps that keep your files on your computer.</h2>
-      <p class="lede">Turtlebox makes three apps for Mac and Windows. Backer backs up your photos and videos, CeeVee runs your job search and Golden plans your retirement. Each one is a single purchase, and your files stay with you.</p>
+      <p class="lede">Turtlebox makes apps for Mac and Windows. Backer backs up your photos and videos, CeeVee runs your job search and Golden plans your retirement. Each of those is a single purchase, and your files stay with you. TimeBox, a to-do list for everything that needs you, is coming soon.</p>
     </div>
   </section>
   <section class="section store-section" aria-label="The apps">
@@ -238,7 +238,7 @@ home = motion.scenes("home", [("See the apps", "#c1", ""), ("Try an app free", "
 
 apps_page = f"""  <div class="wrap page-head">
     <h1>Apps</h1>
-    <p>Three desktop apps for Mac and Windows. Each one is a single purchase, and your files stay on your computer.</p>
+    <p>Desktop apps for Mac and Windows that keep your files on your computer. Backer, CeeVee and Golden are each a single purchase. TimeBox is coming soon.</p>
   </div>
   <section class="section store-section" aria-label="The apps">
     <div class="wrap">
@@ -444,6 +444,42 @@ APP_PAGES = {
                   "mac_file": "Golden for Mac (.dmg)", "win_file": "Golden for Windows (setup .exe)",
                   "note": "This is the latest release of Golden. Once it's installed, Golden offers each new release from inside the app."},
     },
+    "timebox": {
+        # Not out yet. When the first release is at dl.turtlebox.studio/timebox/, add "trial" (see CeeVee's), and when it has a
+        # price, set price, price_note, on_sale, price_id and success_url in apps.json. See timeboxai/README.md.
+        "h1": "Everything that needs you, in one list.",
+        "lede": "Your own tasks, the emails you starred and the questions Claude is waiting on, sorted by what to do first. TimeBox works by itself as a to-do list. Connect Gmail or Claude if you want to, and their tasks join yours. Everything is kept on your computer.",
+        "features": [
+            ("Your list", [
+                ("Sorted by what to do first", "For you shows what needs you in three groups: Do first, This week and When you have time. Mark a task important and it moves up."),
+                ("Details when you need them", "Give a task a due date and time, steps, notes and a list. Repeat it every day, weekday, week, month or year."),
+                ("Out of sight until later", "Snooze a task until tomorrow, for three days or for a week, and it comes back at 8 in the morning."),
+                ("Reminders", "Get a notification when a task is due. TimeBox keeps running in the menu bar or tray after you close its window, and can start when you log in."),
+            ]),
+            ("Email", [
+                ("Star an email, get a task", "Sign in with Google and the emails you star in Gmail become tasks, with the whole conversation. If someone writes again after you finish, the task comes back."),
+                ("Reply from the task", "Write your reply where you read the email. TimeBox shows who it goes to before it sends, and then marks the task done."),
+                ("Asks before it can send", "Signing in lets TimeBox read your mail and nothing else. Google asks you again the first time you send a reply. TimeBox never changes or deletes an email."),
+            ]),
+            ("AI on your computer", [
+                ("Finds things to do in new email", "Turn on the local model and TimeBox looks through the last week of your inbox and each new email, and adds a task when something needs you."),
+                ("Drafts replies", "Say what you want in a few words and it writes the reply for you to change and send. It never sends by itself."),
+                ("Speak instead of typing", "Say a task, a note or a reply and it is written down, on your computer. You can change the words before you save them."),
+            ]),
+            ("Claude", [
+                ("Claude asks, you answer", "Claude Desktop and Claude Code on the same computer can add tasks, ask you a question with answers to press, and read what you said."),
+                ("With limits", "Claude sees your tasks and notes, but not the text of your emails. It can't delete anything or send email. You turn it on, and off, under Connections."),
+            ]),
+        ],
+        "facts": [
+            ("Price", "Not announced yet. Leave your email and we will tell you when TimeBox is out."),
+            ("Computers", "A Mac with Apple silicon running macOS 13 or newer, or Windows (64-bit)."),
+            ("Local AI", "Optional. Reading email and drafting replies needs additional components of 2.5 GB, or 5 GB on a computer with 16 GB of memory or more, and voice needs 1 GB. They are shared with your other Turtlebox apps, so you may have them already."),
+            ("What goes over the internet", "Update checks. If you turn them on: Gmail, directly between your computer and Google, and a one-time download for the local AI. If you connect Claude, it reads your tasks and notes when you ask it to."),
+            ("Account", "None needed. TimeBox works without connecting anything."),
+        ],
+        "help": "",
+    },
 }
 
 
@@ -530,10 +566,13 @@ def app_page(slug):
     help_link = f' &middot; <a href="{p["help"]}">Help</a>' if p["help"] else ""
     if slug == "golden":
         help_link += ' &middot; <a href="https://goldenplan.ai/help.html">Help</a> &middot; <a href="https://goldenplan.ai/support.html#uninstall">Uninstalling</a>'
-    help_link += f' &middot; <a href="/{slug}/notes/">Release notes</a>'
+    if slug == "timebox":
+        help_link += ' &middot; <a href="https://timeboxai.co/app-privacy.html">TimeBox privacy notice</a> &middot; <a href="https://timeboxai.co/support.html">Support</a>'
+    else:  # TimeBox gets its notes with its first release
+        help_link += f' &middot; <a href="/{slug}/notes/">Release notes</a>'
     trial = p.get("trial") or {}
     paddle = f' data-paddle-price="{e(a["price_id"])}" data-success="{e(a["success_url"])}"' if a.get("on_sale") else ""
-    buy = (f"Buy {a['name']}", a["url"] + "#buy", paddle) if a.get("on_sale") else (f"Get notified when {a['name']} is on sale", "#buy", "")
+    buy = (f"Buy {a['name']}", a["url"] + "#buy", paddle) if a.get("on_sale") else (f"Tell me when {a['name']} is out", "#buy", "")
     if slug == "golden":  # three plans: the buttons go to them, and only a plan's own button opens checkout
         buy = ("See plans and prices", "#buy", "")
     cta = [buy, ("Try free for 14 days", "#try", "") if trial.get("ready") else ("See how it works", "#c1", "")]
@@ -844,11 +883,12 @@ ceevee_terms = """  <div class="wrap page-head">
     </div>
   </section>"""
 
-desc_home = "Turtlebox makes Backer, CeeVee and Golden: desktop apps for Mac and Windows that keep your files on your computer. Each is a single purchase."
-w("index.html", page("Turtlebox | Backer, CeeVee and Golden", desc_home, home, "/"))
-w("apps/index.html", page("Apps | Turtlebox", "Backer, CeeVee and Golden: desktop apps for Mac and Windows from Turtlebox.", apps_page, "/apps/", nav_current="apps"))
+desc_home = "Turtlebox makes Backer, CeeVee, Golden and TimeBox: desktop apps for Mac and Windows that keep your files on your computer."
+w("index.html", page("Turtlebox | Backer, CeeVee, Golden and TimeBox", desc_home, home, "/"))
+w("apps/index.html", page("Apps | Turtlebox", "Backer, CeeVee, Golden and TimeBox: desktop apps for Mac and Windows from Turtlebox.", apps_page, "/apps/", nav_current="apps"))
 w("ceevee/index.html", page("CeeVee job search app | Turtlebox", by_slug["ceevee"]["tagline"] + " " + by_slug["ceevee"]["description"], app_page("ceevee"), "/ceevee/", nav_current="ceevee"))
 w("golden/index.html", page("Golden: budgeting app and retirement planner | Turtlebox", f"Budget for your dream retirement. A private budgeting app, portfolio tracker and retirement planner for Mac and Windows. {by_slug['golden']['price']} once, 14-day free trial.", app_page("golden"), "/golden/", nav_current="golden"))
+w("timebox/index.html", page("TimeBox to-do app | Turtlebox", by_slug["timebox"]["tagline"] + " " + by_slug["timebox"]["description"], app_page("timebox"), "/timebox/", nav_current="timebox"))
 w("ceevee/notes/index.html", page("CeeVee release notes | Turtlebox", "Every version of CeeVee and what is new, better or fixed in each.", notes_page("ceevee"), "/ceevee/notes/", nav_current="ceevee"))
 w("golden/notes/index.html", page("Golden release notes | Turtlebox", "Every version of Golden and what is new, better or fixed in each.", notes_page("golden"), "/golden/notes/", nav_current="golden"))
 w("ceevee/buy/index.html", page("Buy CeeVee | Turtlebox", "Buy CeeVee: $19.99 once for 2 computers.", ceevee_buy, "/ceevee/buy/", robots=False, nav_current="ceevee"))
@@ -862,7 +902,7 @@ w("download-sent.html", page("Check your inbox | Turtlebox", "Download link sent
 w("download-problem.html", page("Download problem | Turtlebox", "Download problem.", prob, "/download-problem.html", robots=False))
 w("404.html", page("Page not found | Turtlebox", "Page not found.", nf, "/404.html", robots=False))
 w("robots.txt", "User-agent: *\nAllow: /\n\nSitemap: https://turtlebox.studio/sitemap.xml\n")
-urls = ["/", "/apps/", "/backer/", "/backer/releases.html", "/backer/notes.html", "/ceevee/", "/ceevee/notes/", "/golden/notes/", "/ceevee/turtle-ai/", "/ceevee/help/", "/ceevee/privacy/", "/ceevee/terms/", "/golden/",
+urls = ["/", "/apps/", "/backer/", "/backer/releases.html", "/backer/notes.html", "/ceevee/", "/ceevee/notes/", "/golden/notes/", "/ceevee/turtle-ai/", "/ceevee/help/", "/ceevee/privacy/", "/ceevee/terms/", "/golden/", "/timebox/",
         "/terms.html", "/refund.html", "/privacy.html", "/contact.html"]
 w("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
   + "".join(f"  <url><loc>https://turtlebox.studio{u}</loc></url>\n" for u in urls) + "</urlset>\n")

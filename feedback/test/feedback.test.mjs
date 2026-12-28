@@ -61,6 +61,15 @@ test('ceevee.jobs can file a CeeVee issue report', async () => {
   assert.equal(items[0].source, 'web');
 });
 
+test('timeboxai.co can file a TimeBox issue report', async () => {
+  const { app, items } = setup();
+  const res = await app(post({ app: 'timebox', category: 'issue', subject: 'A reminder came late', message: 'What happened: an hour late.', platform: 'Mac' },
+    { origin: 'https://timeboxai.co' }));
+  assert.equal(res.statusCode, 201);
+  assert.equal(items[0].app, 'timebox');
+  assert.equal(items[0].source, 'web');
+});
+
 test('goldenplan.ai can file a Golden issue report', async () => {
   const { app, items } = setup();
   const res = await app(post({ app: 'golden', category: 'issue', subject: 'A statement imports twice', message: 'What happened: duplicates.', platform: 'Mac' },

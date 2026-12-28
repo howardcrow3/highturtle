@@ -15,7 +15,7 @@
     var c = /[?&]tb_chain=([a-z.,]{1,200})(&|$)/.exec(q);
     if (m && c) {
       var hosts = c[1].split(','), next = hosts.shift();
-      var ok = ['turtlebox.studio', 'backer.live', 'ceevee.jobs', 'goldenplan.ai'];
+      var ok = ['turtlebox.studio', 'backer.live', 'ceevee.jobs', 'goldenplan.ai', 'timeboxai.co'];
       if (next === 'highturtle.com') location.replace('https://highturtle.com/dashboard/?excluded=' + m[1]);
       else if (ok.indexOf(next) >= 0) location.replace('https://' + next + '/?tb_internal=' + m[1] + (hosts.length ? '&tb_chain=' + hosts.join(',') : ''));
     }
@@ -80,11 +80,11 @@
   <meta name="color-scheme" content="light">
   <meta name="theme-color" content="#F7F3EA">
   
-  <title>Turtlebox | Backer, CeeVee and Golden</title>
-  <meta name="description" content="Turtlebox makes Backer, CeeVee and Golden: desktop apps for Mac and Windows that keep your files on your computer. Each is a single purchase.">
+  <title>Turtlebox | Backer, CeeVee, Golden and TimeBox</title>
+  <meta name="description" content="Turtlebox makes Backer, CeeVee, Golden and TimeBox: desktop apps for Mac and Windows that keep your files on your computer.">
   <link rel="canonical" href="https://turtlebox.studio/">
-  <meta property="og:title" content="Turtlebox | Backer, CeeVee and Golden">
-  <meta property="og:description" content="Turtlebox makes Backer, CeeVee and Golden: desktop apps for Mac and Windows that keep your files on your computer. Each is a single purchase.">
+  <meta property="og:title" content="Turtlebox | Backer, CeeVee, Golden and TimeBox">
+  <meta property="og:description" content="Turtlebox makes Backer, CeeVee, Golden and TimeBox: desktop apps for Mac and Windows that keep your files on your computer.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://turtlebox.studio/">
   <meta property="og:image" content="https://turtlebox.studio/assets/og.png">
@@ -92,8 +92,8 @@
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="preload" href="/assets/fonts/Inter-Regular.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/assets/styles.css?v=tb21">
-  <link rel="stylesheet" href="/assets/store.css?v=tb21">
+  <link rel="stylesheet" href="/assets/styles.css?v=tb22">
+  <link rel="stylesheet" href="/assets/store.css?v=tb22">
 <link rel="stylesheet" href="/assets/motion.css?v=mo3">
 </head>
 <body>
@@ -110,23 +110,24 @@
       <a class="nav-app" href="/backer/">Backer</a>
       <a class="nav-app" href="/ceevee/">CeeVee</a>
       <a class="nav-app" href="/golden/">Golden</a>
+      <a class="nav-app" href="/timebox/">TimeBox</a>
       <a class="acct" href="/account/" data-acct><svg class="acct-icon" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="8" cy="5.5" r="2.75"/><path d="M2.5 14c.6-2.9 2.8-4.5 5.5-4.5s4.9 1.6 5.5 4.5"/></svg><span class="acct-label">Sign in</span></a>
-      <script src="/assets/account.js?v=tb21" defer></script>
+      <script src="/assets/account.js?v=tb22" defer></script>
     </nav>
   </div>
 </header>
 <main id="main">
-<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><g id="g-backer"><path d="M295.9 433.3A230 230 0 0 1 711.2 397" fill="none" stroke="currentColor" stroke-width="64" stroke-linecap="round"/><polygon points="746.2,457.6 764.9,366 657.5,428" fill="currentColor" stroke="currentColor" stroke-width="14" stroke-linejoin="round"/><path d="M728.1 590.7A230 230 0 0 1 312.8 627" fill="none" stroke="currentColor" stroke-width="64" stroke-linecap="round"/><polygon points="277.8,566.4 259.1,658 366.5,596" fill="currentColor" stroke="currentColor" stroke-width="14" stroke-linejoin="round"/></g><g id="g-ceevee"><path d="M712.2 385.8A220 220 0 1 0 712.2 638.2" fill="none" stroke="currentColor" stroke-width="64" stroke-linecap="round"/></g><g id="g-golden"><path d="M312 560A200 200 0 0 1 712 560" fill="none" stroke="currentColor" stroke-width="64" stroke-linecap="round"/><circle cx="512" cy="516" r="46" style="fill:var(--sun,#F0E8D8)"/></g></defs></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><g id="g-backer"><path d="M295.9 433.3A230 230 0 0 1 711.2 397" fill="none" stroke="currentColor" stroke-width="64" stroke-linecap="round"/><polygon points="746.2,457.6 764.9,366 657.5,428" fill="currentColor" stroke="currentColor" stroke-width="14" stroke-linejoin="round"/><path d="M728.1 590.7A230 230 0 0 1 312.8 627" fill="none" stroke="currentColor" stroke-width="64" stroke-linecap="round"/><polygon points="277.8,566.4 259.1,658 366.5,596" fill="currentColor" stroke="currentColor" stroke-width="14" stroke-linejoin="round"/></g><g id="g-ceevee"><path d="M712.2 385.8A220 220 0 1 0 712.2 638.2" fill="none" stroke="currentColor" stroke-width="64" stroke-linecap="round"/></g><g id="g-golden"><path d="M312 560A200 200 0 0 1 712 560" fill="none" stroke="currentColor" stroke-width="64" stroke-linecap="round"/><circle cx="512" cy="516" r="46" style="fill:var(--sun,#F0E8D8)"/></g><g id="g-timebox"><path d="M312 272H712M312 752H712M362 372A150 140 0 0 0 662 372M362 652A150 140 0 0 1 662 652" fill="none" stroke="currentColor" stroke-width="64" stroke-linecap="round" stroke-linejoin="round"/><circle cx="512" cy="382" r="46" fill="#D4A853"/></g></defs></svg>
 <div class="mo app-backer" style="--hw:15vw;--hwm:13.5vw;--fw:17vw">
   <section class="hero" data-scene="hero" aria-labelledby="mo-h1">
     <div class="stick">
       <h1 class="word" id="mo-h1" aria-label="Turtlebox"><svg class="hero-mark" viewBox="0 0 426 225" aria-hidden="true"><use href="#mark"/></svg><span>t</span><span>u</span><span>r</span><span>t</span><span>l</span><span>e</span><span>b</span><span>o</span><span>x</span></h1>
       <div class="hero-band">
-      <div class="trio"><svg class="bk-icon  ic-backer" viewBox="100 100 824 824" aria-hidden="true"><rect x="103" y="103" width="818" height="818" rx="182" fill="#F0E8D8" stroke="#D9D2C5" stroke-width="6"/><g class="arrows"><use href="#g-backer"/></g><circle class="dot" cx="512" cy="512" r="46" fill="#D4A853"/></svg><svg class="bk-icon  ic-ceevee" viewBox="100 100 824 824" aria-hidden="true"><rect x="103" y="103" width="818" height="818" rx="182" fill="#1C1C1C"/><g class="arrows"><use href="#g-ceevee"/></g><circle class="dot" cx="532" cy="512" r="46" fill="#D4A853"/></svg><svg class="bk-icon  ic-golden" viewBox="100 100 824 824" aria-hidden="true"><rect x="103" y="103" width="818" height="818" rx="182" fill="#D4A853"/><path d="M252 660H772" fill="none" stroke="#1C1C1C" stroke-width="64" stroke-linecap="round"/><g class="arrows"><use href="#g-golden"/></g></svg></div>
+      <div class="trio"><svg class="bk-icon  ic-backer" viewBox="100 100 824 824" aria-hidden="true"><rect x="103" y="103" width="818" height="818" rx="182" fill="#F0E8D8" stroke="#D9D2C5" stroke-width="6"/><g class="arrows"><use href="#g-backer"/></g><circle class="dot" cx="512" cy="512" r="46" fill="#D4A853"/></svg><svg class="bk-icon  ic-ceevee" viewBox="100 100 824 824" aria-hidden="true"><rect x="103" y="103" width="818" height="818" rx="182" fill="#1C1C1C"/><g class="arrows"><use href="#g-ceevee"/></g><circle class="dot" cx="532" cy="512" r="46" fill="#D4A853"/></svg><svg class="bk-icon  ic-golden" viewBox="100 100 824 824" aria-hidden="true"><rect x="103" y="103" width="818" height="818" rx="182" fill="#D4A853"/><path d="M252 660H772" fill="none" stroke="#1C1C1C" stroke-width="64" stroke-linecap="round"/><g class="arrows"><use href="#g-golden"/></g></svg><svg class="bk-icon  ic-timebox" viewBox="100 100 824 824" aria-hidden="true"><rect x="103" y="103" width="818" height="818" rx="182" fill="#F0E8D8" stroke="#D9D2C5" stroke-width="6"/><g class="arrows"><use href="#g-timebox"/></g></svg></div>
       </div>
       <div class="intro">
-        <p class="mo-price">3 apps<span class="mo-trial">Each one free for 14 days</span></p>
-        <div><p>Small, calm apps that run on your own computer: backups to a NAS you own, a job search that stays private, and a budget that leads to your retirement. Each one is a one-time purchase.</p></div>
+        <p class="mo-price">4 apps<span class="mo-trial">Three to try free, one coming soon</span></p>
+        <div><p>Small, calm apps that run on your own computer: backups to a NAS you own, a job search that stays private, a budget that leads to your retirement and, soon, one list for everything that needs you.</p></div>
         <div class="cta"><a class="btn" href="#c1">See the apps <span class="arr" aria-hidden="true">→</span></a><a class="btn btn-quiet" href="#store">Try an app free</a></div>
       </div>
     </div>
@@ -174,14 +175,28 @@
       <p class="word" aria-hidden="true">golden</p>
     </div>
   </section>
-
-  <section class="collage" data-scene="collage" aria-label="Three apps, one way of working">
+  <section class="chapter flip" data-scene="ch" aria-labelledby="c4">
     <div class="stick">
-      <p class="head">Three apps, one way of working</p>
+      <div class="copy">
+        <p class="eyebrow"><svg class="mini mini-timebox" viewBox="180 180 664 664" aria-hidden="true"><g><use href="#g-timebox"/></g></svg><b>04</b> TimeBox</p>
+        <div class="benefit" data-at="0"><h3 id="c4">Everything that needs you, in one list.</h3><p>Your own tasks, the emails you star and the questions Claude has for you, sorted by what to do first and kept on your computer.</p></div>
+        <div class="benefit" data-at=".45"><p class="price-tag">Coming soon <span>Mac and Windows</span></p><a class="app-link" href="/timebox/">See TimeBox <span class="arr" aria-hidden="true">→</span></a></div>
+      </div>
+      <div class="stage">
+        <div class="card a full"><img src="/assets/motion/full-timebox.webp?v=3ac8fe0a" width="1600" height="1000" alt="The TimeBox window with a list of tasks and an email being answered." loading=lazy decoding=async></div>
+        <div class="card b" style="width:72%"><img src="/assets/motion/timebox-draft.webp?v=911f4654" width="1224" height="520" alt="A reply in TimeBox, ready to send." loading=lazy decoding=async></div>
+      </div>
+      <p class="word" aria-hidden="true">timebox</p>
+    </div>
+  </section>
+
+  <section class="collage" data-scene="collage" aria-label="Four apps, one way of working">
+    <div class="stick">
+      <p class="head">Four apps, one way of working</p>
       <div class="tile t1 card"><img src="/assets/motion/full-jobs.webp?v=4e39be2a" width="1600" height="1000" alt="" loading=lazy decoding=async></div>
       <div class="tile t3 card"><img src="/assets/motion/full-ceevee.webp?v=e3930052" width="1600" height="1000" alt="" loading=lazy decoding=async></div>
       <div class="tile t4 card"><img src="/assets/motion/golden-plan-fan.webp?v=2711057f" width="1100" height="730" alt="" loading=lazy decoding=async></div>
-      <div class="tile t5 card"><img src="/assets/motion/ceevee-waiting.webp?v=ad1f4435" width="2636" height="370" alt="" loading=lazy decoding=async></div>
+      <div class="tile t5 card"><img src="/assets/motion/full-timebox.webp?v=3ac8fe0a" width="1600" height="1000" alt="" loading=lazy decoding=async></div>
       <div class="tile t2 card"><img src="/assets/motion/full-golden.webp?v=c2af2a4e" width="1600" height="1000" alt="The Golden window." loading=lazy decoding=async></div>
       <p class="line">Runs on your computer · <b>Free for 14 days, then one-time purchases</b> · No subscription needed</p>
     </div>
@@ -189,20 +204,20 @@
 
   <section class="finale" data-scene="finale" aria-labelledby="mo-fin">
     <div class="stick">
-      <div class="trio"><svg class="bk-icon  ic-backer" viewBox="100 100 824 824" aria-hidden="true"><rect x="103" y="103" width="818" height="818" rx="182" fill="#F0E8D8" stroke="#D9D2C5" stroke-width="6"/><g class="arrows"><use href="#g-backer"/></g><circle class="dot" cx="512" cy="512" r="46" fill="#D4A853"/></svg><svg class="bk-icon  ic-ceevee" viewBox="100 100 824 824" aria-hidden="true"><rect x="103" y="103" width="818" height="818" rx="182" fill="#1C1C1C"/><g class="arrows"><use href="#g-ceevee"/></g><circle class="dot" cx="532" cy="512" r="46" fill="#D4A853"/></svg><svg class="bk-icon  ic-golden" viewBox="100 100 824 824" aria-hidden="true"><rect x="103" y="103" width="818" height="818" rx="182" fill="#D4A853"/><path d="M252 660H772" fill="none" stroke="#1C1C1C" stroke-width="64" stroke-linecap="round"/><g class="arrows"><use href="#g-golden"/></g></svg></div>
+      <div class="trio"><svg class="bk-icon  ic-backer" viewBox="100 100 824 824" aria-hidden="true"><rect x="103" y="103" width="818" height="818" rx="182" fill="#F0E8D8" stroke="#D9D2C5" stroke-width="6"/><g class="arrows"><use href="#g-backer"/></g><circle class="dot" cx="512" cy="512" r="46" fill="#D4A853"/></svg><svg class="bk-icon  ic-ceevee" viewBox="100 100 824 824" aria-hidden="true"><rect x="103" y="103" width="818" height="818" rx="182" fill="#1C1C1C"/><g class="arrows"><use href="#g-ceevee"/></g><circle class="dot" cx="532" cy="512" r="46" fill="#D4A853"/></svg><svg class="bk-icon  ic-golden" viewBox="100 100 824 824" aria-hidden="true"><rect x="103" y="103" width="818" height="818" rx="182" fill="#D4A853"/><path d="M252 660H772" fill="none" stroke="#1C1C1C" stroke-width="64" stroke-linecap="round"/><g class="arrows"><use href="#g-golden"/></g></svg><svg class="bk-icon  ic-timebox" viewBox="100 100 824 824" aria-hidden="true"><rect x="103" y="103" width="818" height="818" rx="182" fill="#F0E8D8" stroke="#D9D2C5" stroke-width="6"/><g class="arrows"><use href="#g-timebox"/></g></svg></div>
       <h2 class="word" id="mo-fin" aria-label="Turtlebox">turtlebox</h2>
       <div class="fin-buy">
-        <p>Try any app free for 14 days, with every feature. Then it is a one-time purchase that runs on your computer, and your files stay with you.</p>
-        <div class="row"><a class="btn" href="/backer/">See Backer <span class="arr" aria-hidden="true">→</span></a><a class="btn btn-quiet" href="/ceevee/">See CeeVee</a><a class="btn btn-quiet" href="/golden/">See Golden</a></div>
+        <p>Try Backer, CeeVee or Golden free for 14 days, with every feature. Then it is a one-time purchase that runs on your computer, and your files stay with you.</p>
+        <div class="row"><a class="btn" href="/backer/">See Backer <span class="arr" aria-hidden="true">→</span></a><a class="btn btn-quiet" href="/ceevee/">See CeeVee</a><a class="btn btn-quiet" href="/golden/">See Golden</a><a class="btn btn-quiet" href="/timebox/">See TimeBox</a></div>
       </div>
     </div>
   </section>
-  <a class="badge" id="mo-badge" href="#store" aria-label="Jump to buying"><svg class="bk-icon" viewBox="-60 -150 546 525" aria-hidden="true" style="color:var(--ink)"><use href="#mark"/></svg><span class="lbl"><b id="mo-badge-n">01</b> / 03 · <span id="mo-badge-t">Backer</span></span></a>
+  <a class="badge" id="mo-badge" href="#store" aria-label="Jump to buying"><svg class="bk-icon" viewBox="-60 -150 546 525" aria-hidden="true" style="color:var(--ink)"><use href="#mark"/></svg><span class="lbl"><b id="mo-badge-n">01</b> / 04 · <span id="mo-badge-t">Backer</span></span></a>
 </div>
   <section class="hero store-hero" id="store">
     <div class="wrap">
       <h2 class="display">Desktop apps that keep your files on your computer.</h2>
-      <p class="lede">Turtlebox makes three apps for Mac and Windows. Backer backs up your photos and videos, CeeVee runs your job search and Golden plans your retirement. Each one is a single purchase, and your files stay with you.</p>
+      <p class="lede">Turtlebox makes apps for Mac and Windows. Backer backs up your photos and videos, CeeVee runs your job search and Golden plans your retirement. Each of those is a single purchase, and your files stay with you. TimeBox, a to-do list for everything that needs you, is coming soon.</p>
     </div>
   </section>
   <section class="section store-section" aria-label="The apps">
@@ -238,6 +253,16 @@
         </div>
         <div class="buy-plate"><p class="price-big"><span class="num">$39.99</span> <span class="price-note">once</span></p><p class="plats">Mac (Apple silicon) and Windows</p><a class="btn btn-buy" href="/golden/#buy">See plans</a><p class="fine"><a href="/golden/#try">Try it free for 14 days</a>, with every feature.</p><p class="plans-line">Or subscribe: Golden Pro at <span class="num">$9.97</span> a month, or Golden Investor at <span class="num">$19.97</span> a month. Both include the app.</p></div>
       </li>
+      <li class="app-row" id="timebox">
+        <div class="app-row-text">
+          <img class="app-icon" src="/assets/icons/timebox.svg" width="56" height="56" alt="">
+          <h2 class="app-name"><a href="/timebox/">TimeBox</a></h2>
+          <p class="app-tagline">Everything that needs you, in one list.</p>
+          <p class="app-desc">TimeBox keeps your own tasks, the emails you star in Gmail and the questions Claude has for you in one list on your computer. Write a reply or give an answer from the task, and it is done.</p>
+          <div class="app-row-meta"><p class="status status-testing">Coming soon</p><p class="app-kind">To-do list with email and AI</p><a class="link" href="/timebox/">About TimeBox</a></div>
+        </div>
+        <div class="buy-plate"><p class="price-big">Coming soon</p><p class="plats">Mac (Apple silicon) and Windows</p><a class="btn btn-small btn-quiet" href="/timebox/#buy">Get notified</a></div>
+      </li>
     </ul>
     </div>
   </section>
@@ -245,7 +270,7 @@
     <div class="wrap">
       <h2 id="buying-h">How buying works</h2>
       <ul class="points">
-        <li><h3>Try free, then pay once</h3><p>Every app is free for 14 days with every feature. After that, each app has a one-time price. CeeVee has an optional Turtle AI add-on, $4.97 a month or $49.97 a year on top of the app. Golden also comes as a subscription that includes the app: Golden Pro, $9.97 a month or $99.97 a year, and Golden Investor, $19.97 a month or $199.97 a year.</p></li>
+        <li><h3>Try free, then pay once</h3><p>Backer, CeeVee and Golden are each free for 14 days with every feature. After that, each has a one-time price. CeeVee has an optional Turtle AI add-on, $4.97 a month or $49.97 a year on top of the app. Golden also comes as a subscription that includes the app: Golden Pro, $9.97 a month or $99.97 a year, and Golden Investor, $19.97 a month or $199.97 a year.</p></li>
         <li><h3>Key by email</h3><p>Your license key arrives by email a few minutes after checkout. It is also in <a href="/account/">your account</a> when you sign in with Google.</p></li>
         <li><h3>14 days to change your mind</h3><p>Paddle, our Merchant of Record, takes payment and adds any tax. Ask for a refund within 14 days. <a href="/refund.html">Refund policy</a></p></li>
       </ul>
@@ -255,14 +280,14 @@
 <footer class="site-footer">
   <div class="wrap"><p class="fine paddle-note">Checkout and payment are processed by Paddle.com, our Merchant of Record, which also handles billing questions, sales tax and refunds.</p></div>
   <div class="wrap foot">
-    <p>Turtlebox makes Backer, CeeVee and Golden. Also from us: <a href="https://highturtle.com">High Turtle</a>.</p>
+    <p>Turtlebox makes Backer, CeeVee, Golden and TimeBox. Also from us: <a href="https://highturtle.com">High Turtle</a>.</p>
       <!-- legal:footer -->
       <p class="legal-links"><a href="/terms.html">Terms</a> &middot; <a href="/refund.html">Refunds</a> &middot; <a href="/privacy.html">Privacy</a> &middot; <a href="/contact.html">Contact</a></p>
       <p>&copy; 2026 High Turtle LLC. Turtlebox is a trading name of High Turtle LLC.</p>
       <!-- /legal:footer -->
   </div>
 </footer>
-  <script src="/assets/site.js?v=tb21" defer></script>
+  <script src="/assets/site.js?v=tb22" defer></script>
 <script>
 (function () {
   if (window.tbAttr) return;
@@ -273,11 +298,11 @@
     var q = location.search, r = document.referrer || '', m = param('utm_medium'), h = host(), src, ch;
     if (/[?&](gclid|gbraid|wbraid|msclkid|fbclid|rdt_cid)=/.test(q) || /^(cpc|ppc|paid|display|paidsocial)$/i.test(m)) src = 'ad';
     else if (/^(social|community|forum|referral)$/i.test(m) || /reddit\.|news\.ycombinator|facebook\.|twitter\.|x\.com|t\.co\/|linkedin\.|youtube\.|discord|mastodon|bsky\./.test(r)) src = 'community';
-    else if (!r || r.indexOf(location.origin) === 0 || /turtlebox\.studio|backer\.live|ceevee\.jobs|goldenplan\.ai|highturtle\./.test(r)) src = m ? 'other' : 'direct';
+    else if (!r || r.indexOf(location.origin) === 0 || /turtlebox\.studio|backer\.live|ceevee\.jobs|goldenplan\.ai|timeboxai\.co|highturtle\./.test(r)) src = m ? 'other' : 'direct';
     else src = 'other';
     ch = param('utm_source');
     if (!ch) ch = /[?&](gclid|gbraid|wbraid)=/.test(q) ? 'google' : /[?&]msclkid=/.test(q) ? 'bing' : /[?&]fbclid=/.test(q) ? 'facebook' : /[?&]rdt_cid=/.test(q) ? 'reddit' : '';
-    if (!ch && h && !/(^|\.)(turtlebox\.studio|backer\.live|ceevee\.jobs|goldenplan\.ai|highturtle\.(com|ai))$/.test(h)) ch = h.replace(/^(old|new|m|l|lm)\./, '').replace(/\.(com|org|net|io|co|studio|live|ai)$/, '').replace(/^t$/, 'twitter').replace(/^news\.ycombinator$/, 'hackernews');
+    if (!ch && h && !/(^|\.)(turtlebox\.studio|backer\.live|ceevee\.jobs|goldenplan\.ai|timeboxai\.co|highturtle\.(com|ai))$/.test(h)) ch = h.replace(/^(old|new|m|l|lm)\./, '').replace(/\.(com|org|net|io|co|studio|live|ai)$/, '').replace(/^t$/, 'twitter').replace(/^news\.ycombinator$/, 'hackernews');
     /* i: "1" in our own browsers (marked by the Google tag snippet, turtlebox/gtag.py): the downloads counter and the
        dashboard leave those clicks and checkouts out. */
     var i = ''; try { if (localStorage.getItem('tb_internal') === '1') i = '1'; } catch (e) {}
