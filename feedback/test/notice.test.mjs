@@ -2,7 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { sign as edSign, createPrivateKey, createPublicKey } from 'node:crypto';
 import { makeApp } from '../src/core.mjs';
-import { makeNotice, hashEmail, weekKey, readyEmail } from '../src/notice.mjs';
+import { makeNotice, hashEmail, weekKey } from '../src/notice.mjs';
+import { confirmEmail, readyEmail } from '../src/notice-email.mjs';
 
 const NOW = Date.UTC(2026, 11, 14, 9, 0, 0); // a Monday
 const PKCS8_PREFIX = Buffer.from('302e020100300506032b657004220420', 'hex');
@@ -154,4 +155,19 @@ test('the app may name its own local week, but only a Monday within a week of no
   // Far-off or non-Monday weeks fall back to the server's own week, which is already used.
   assert.equal(status(await s.call({ app: 'golden', email: EMAIL, action: 'send', week: '2027-03-01' })), 'already');
   assert.equal(status(await s.call({ app: 'golden', email: EMAIL, action: 'send', week: '2026-12-15' }, { k: installKey(5) })), 'already');
+});
+
+test('both emails are branded HTML with a plain-text version carrying the same link, and no tracking', () => {
+  const link = 'https://feedback.example/v1/notice/confirm?t=abc123';
+  for (const m of [confirmEmail('Golden', link), readyEmail('Golden', link)]) {
+    assert.ok(m.html.includes(`href="${link}"`));
+    assert.ok(m.text.includes(link));
+    assert.match(m.html, /golden-144\.png/);
+    assert.match(m.html, /alt="Turtlebox"/);
+    // Images are the two shared files on turtlebox.studio, never a per-person address.
+    const imgs = [...m.html.matchAll(/<img src="([^"]+)"/g)].map((x) => x[1]);
+    assert.equal(imgs.length, 2);
+    for (const src of imgs) assert.match(src, /^https:\/\/turtlebox\.studio\/assets\/icons\/[a-z0-9-]+\.png$/);
+    assert.doesNotMatch(m.text + m.html, /\$\d/);
+  }
 });

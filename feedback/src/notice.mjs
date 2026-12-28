@@ -9,6 +9,7 @@
 // logic can be tested with in-memory stand-ins (see test/notice.test.mjs); handler.mjs wires in DynamoDB and SES.
 
 import { createHash, randomBytes } from 'node:crypto';
+import { confirmEmail, readyEmail, noticePage } from './notice-email.mjs';
 
 export const NOTICE_APPS = ['golden'];
 export const NOTICE_KINDS = ['weekly-recap'];
@@ -31,9 +32,7 @@ const json = (statusCode, body) => ({
 const page = (statusCode, title, text) => ({
   statusCode,
   headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' },
-  body: `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title>`
-    + '<style>body{font:16px/1.5 system-ui,sans-serif;max-width:32rem;margin:15vh auto;padding:0 1rem;color:#222}</style>'
-    + `</head><body><h1>${title}</h1><p>${text}</p></body></html>`,
+  body: noticePage(title, text),
 });
 
 export const hashEmail = (email) => createHash('sha256').update(`notice:${email.trim().toLowerCase()}`).digest('hex').slice(0, 40);
@@ -45,30 +44,8 @@ export function weekKey(ms) {
   return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() - back)).toISOString().slice(0, 10);
 }
 
-export function confirmEmail(appName, link) {
-  return {
-    subject: `Confirm ${appName}'s Monday email`,
-    text: `Someone, hopefully you, asked ${appName} to email this address on Mondays when a weekly recap is ready.\n\n`
-      + 'That email says only that the recap is ready. It never includes any figures, and everything stays on your computer.\n\n'
-      + `Confirm here: ${link}\n\nIf you didn't ask for this, ignore this email and nothing more will be sent.\n\nHigh Turtle LLC`,
-  };
-}
-
-export function readyEmail(appName, stopLink) {
-  return {
-    subject: `Your ${appName} weekly recap is ready`,
-    text: `Open ${appName} to see last week's spending, bills due this week and any savings found.\n\n`
-      + `This email has no figures in it on purpose: your numbers stay on your computer.\n\n`
-      + `Stop these emails: ${stopLink}\n\nHigh Turtle LLC`,
-    headers: [
-      { Name: 'List-Unsubscribe', Value: `<${stopLink}>` },
-      { Name: 'List-Unsubscribe-Post', Value: 'List-Unsubscribe=One-Click' },
-    ],
-  };
-}
-
 // deps: { store: { get(pk) -> item|undefined, put(item), del(pk), hit(key, ttlSec) -> count, claim(key, ttlSec) -> bool },
-//         sendEmail({ to, subject, text, headers? }), baseUrl: 'https://feedback.turtlebox.studio',
+//         sendEmail({ to, subject, text, html, headers? }), baseUrl: 'https://feedback.turtlebox.studio',
 //         now: () => ms, newToken: () => string }
 export function makeNotice(deps) {
   const now = deps.now || (() => Date.now());
