@@ -9,7 +9,7 @@ address to tell people when TimeBox is out.
   `assets/app.css`) and `site.css` here (served as `assets/timebox.css`).
 - Words are shared with turtlebox.studio/timebox/: `APP_PAGES["timebox"]` in `turtlebox/build.py`, `turtlebox/apps.json`,
   `turtlebox/motion.py` (chapters and screenshots), and `legal/build.py` with site key `timebox`.
-- `app-privacy.html`, the TimeBox privacy notice, is written in `build.py`. Google's review of the app's Gmail access reads it
+- `app-privacy.html`, the TimeBox privacy notice, comes from `legal/timebox_notice.py`, also shown at turtlebox.studio/timebox/privacy/. Google's review of the app's Gmail access reads it
   and the home page. Change it before the app starts to keep or send anything new.
 - `static/` is copied as is (touch icon, social preview image `assets/og.png`).
 - Report an issue posts to the AWS feedback service (`feedback/`) as app `timebox`.

@@ -14,6 +14,7 @@ import html, json, os, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "legal"))
 sys.path.insert(0, HERE)
+from timebox_notice import NOTICE as timebox_privacy  # the same notice as timeboxai.co/app-privacy.html
 from site_legal import footer_block, PADDLE_FOOTNOTE  # policy links and legal name (Paddle requirements)
 from nav import nav_links
 from gtag import add_tag  # Google tag on every page
@@ -448,7 +449,7 @@ APP_PAGES = {
         # Not out yet. When the first release is at dl.turtlebox.studio/timebox/, add "trial" (see CeeVee's), and when it has a
         # price, set price, price_note, on_sale, price_id and success_url in apps.json. See timeboxai/README.md.
         "h1": "Everything that needs you, in one list.",
-        "lede": "Your own tasks, the emails you starred and the questions Claude is waiting on, sorted by what to do first. TimeBox works by itself as a to-do list. Connect Gmail or Claude if you want to, and their tasks join yours. Everything is kept on your computer.",
+        "lede": "Your own tasks, the emails you starred and the questions Claude is waiting on, sorted by what to do first. TimeBox works by itself as a to-do list. Connect Gmail or Claude if you want to, and their tasks join yours. Your tasks are kept on your computer, not in an account with us.",
         "features": [
             ("Your list", [
                 ("Sorted by what to do first", "For you shows what needs you in three groups: Do first, This week and When you have time. Mark a task important and it moves up."),
@@ -475,7 +476,7 @@ APP_PAGES = {
             ("Price", "Not announced yet. Leave your email and we will tell you when TimeBox is out."),
             ("Computers", "A Mac with Apple silicon running macOS 13 or newer, or Windows (64-bit)."),
             ("Local AI", "Optional. Reading email and drafting replies needs additional components of 2.5 GB, or 5 GB on a computer with 16 GB of memory or more, and voice needs 1 GB. They are shared with your other Turtlebox apps, so you may have them already."),
-            ("What goes over the internet", "Update checks. If you turn them on: Gmail, directly between your computer and Google, and a one-time download for the local AI. If you connect Claude, it reads your tasks and notes when you ask it to."),
+            ("What goes over the internet", "Update checks. If you turn them on: Gmail, directly between your computer and Google, and a one-time download for the local AI. If you connect Claude, it reads your tasks and notes when you ask it to. If you turn on sync, your tasks, encrypted on your computer first."),
             ("Account", "None needed. TimeBox works without connecting anything."),
         ],
         "help": "",
@@ -567,7 +568,7 @@ def app_page(slug):
     if slug == "golden":
         help_link += ' &middot; <a href="https://goldenplan.ai/help.html">Help</a> &middot; <a href="https://goldenplan.ai/support.html#uninstall">Uninstalling</a>'
     if slug == "timebox":
-        help_link += ' &middot; <a href="https://timeboxai.co/app-privacy.html">TimeBox privacy notice</a> &middot; <a href="https://timeboxai.co/support.html">Support</a>'
+        help_link += ' &middot; <a href="/timebox/privacy/">TimeBox privacy notice</a> &middot; <a href="https://timeboxai.co/support.html">Support</a>'
     else:  # TimeBox gets its notes with its first release
         help_link += f' &middot; <a href="/{slug}/notes/">Release notes</a>'
     trial = p.get("trial") or {}
@@ -897,12 +898,13 @@ w("ceevee/license/index.html", page("Your CeeVee license | Turtlebox", "Find you
 w("ceevee/help/index.html", page("CeeVee help | Turtlebox", "Install CeeVee, get started, manage your license and fix common problems.", ceevee_help, "/ceevee/help/", nav_current="ceevee"))
 w("ceevee/privacy/index.html", page("CeeVee privacy notice | Turtlebox", "What CeeVee keeps on your computer, what it sends, and how its optional Google sign-in uses your Gmail.", ceevee_privacy, "/ceevee/privacy/", nav_current="ceevee"))
 w("ceevee/terms/index.html", page("CeeVee terms of use | Turtlebox", "Terms for using CeeVee.", ceevee_terms, "/ceevee/terms/", nav_current="ceevee"))
+w("timebox/privacy/index.html", page("TimeBox privacy notice | Turtlebox", "What TimeBox keeps on your computer, what sync and Claude receive, and how it uses your Gmail if you connect it.", timebox_privacy, "/timebox/privacy/", nav_current="timebox"))
 w("checkout/index.html", page("Checkout | Turtlebox", "Paddle checkout for Turtlebox apps.", checkout_body, "/checkout/", robots=False))
 w("download-sent.html", page("Check your inbox | Turtlebox", "Download link sent.", sent, "/download-sent.html", robots=False))
 w("download-problem.html", page("Download problem | Turtlebox", "Download problem.", prob, "/download-problem.html", robots=False))
 w("404.html", page("Page not found | Turtlebox", "Page not found.", nf, "/404.html", robots=False))
 w("robots.txt", "User-agent: *\nAllow: /\n\nSitemap: https://turtlebox.studio/sitemap.xml\n")
-urls = ["/", "/apps/", "/backer/", "/backer/releases.html", "/backer/notes.html", "/ceevee/", "/ceevee/notes/", "/golden/notes/", "/ceevee/turtle-ai/", "/ceevee/help/", "/ceevee/privacy/", "/ceevee/terms/", "/golden/", "/timebox/",
+urls = ["/", "/apps/", "/backer/", "/backer/releases.html", "/backer/notes.html", "/ceevee/", "/ceevee/notes/", "/golden/notes/", "/ceevee/turtle-ai/", "/ceevee/help/", "/ceevee/privacy/", "/ceevee/terms/", "/golden/", "/timebox/", "/timebox/privacy/",
         "/terms.html", "/refund.html", "/privacy.html", "/contact.html"]
 w("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
   + "".join(f"  <url><loc>https://turtlebox.studio{u}</loc></url>\n" for u in urls) + "</urlset>\n")
