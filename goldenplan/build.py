@@ -734,11 +734,11 @@ def notes():
     return f'<main id="main" class="rn-page wrap">{inner}</main>'
 
 
-DESC = ("Golden turns your bank and card statements into household books and a retirement plan that shows when each of you "
-        f"can retire and what would move the date. Everything stays on your computer. {PRICE} once, 14-day free trial.")
+DESC = ("Budget for your dream retirement. A private budgeting app, portfolio tracker and retirement planner for Mac "
+        f"and Windows. {PRICE} once, 14-day free trial.")
 
 PAGES = [  # path, file, title, description, body, current nav, noindex
-    ("/", "index.html", "Golden: see when your household can retire", DESC, INDEX, "", False),
+    ("/", "index.html", "Golden: budgeting app and retirement planner for Mac and Windows", DESC, INDEX, "", False),
     ("/support.html", "support.html", "Golden support", "Install Golden, import statements, activate your license key, compare plans, connecting Claude, your data and getting help.", SUPPORT_BODY, "support", False),
     ("/help.html", "help.html", "Golden help", "Short, plain answers for Golden: setting up, importing statements, reading your numbers, planning retirement and fixing problems.", help_index(), "help", False),
     *((f"/help/{a['slug']}.html", f"help/{a['slug']}.html", f"{a['title']} | Golden help", a["summary"], help_article(a), "help", False) for a in ARTICLES),
