@@ -6,7 +6,7 @@ headings, paragraphs, lists, tables, bold, italics, code and links, so this file
 import html, os, re
 
 HELP = os.path.join(os.path.dirname(os.path.abspath(__file__)), "help")
-GROUPS = ["Get started", "Profile and documents", "Find jobs", "Apply", "Track", "Your network", "Chat and AI", "License and your data", "Fix a problem"]
+GROUPS = ["Get started", "Profile and documents", "Find jobs", "Apply", "Track", "Your network", "Chat and AI", "License and your data", "Job search guides", "Fix a problem"]
 e = lambda s: html.escape(s, quote=True)
 
 
