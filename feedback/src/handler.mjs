@@ -99,12 +99,12 @@ const noticeStore = {
   hit: store.hit,
   claim: store.claim,
 };
-const sendEmail = async ({ to, subject, text, headers }) => {
+const sendEmail = async ({ to, subject, text, html, headers }) => {
   await ses.send(new SendEmailCommand({
-    FromEmailAddress: process.env.NOTICE_FROM || 'Turtlebox <account@turtlebox.studio>',
+    FromEmailAddress: process.env.NOTICE_FROM || 'Golden by Turtlebox <account@turtlebox.studio>',
     Destination: { ToAddresses: [to] },
     ConfigurationSetName: process.env.SES_CONFIG_SET || undefined,
-    Content: { Simple: { Subject: { Data: subject }, Body: { Text: { Data: text } }, ...(headers ? { Headers: headers } : {}) } },
+    Content: { Simple: { Subject: { Data: subject }, Body: { Text: { Data: text, Charset: 'UTF-8' }, Html: { Data: html, Charset: 'UTF-8' } }, ...(headers ? { Headers: headers } : {}) } },
   }));
 };
 const isEmail = (s) => s.length <= 254 && /^[^@\s<>,;"]+@[^@\s<>,;"]+\.[a-z]{2,}$/i.test(s);

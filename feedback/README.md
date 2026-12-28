@@ -142,7 +142,9 @@ Website forms add a visually hidden `<input name="hp" tabindex="-1" autocomplete
 
 Golden's weekly recap is worked out on the person's computer. If they turn on "Email me on Mondays", the app asks this
 service to send a plain "your weekly recap is ready" email. The email never carries a figure or any app data
-(`src/notice.mjs`, table `highturtle-notices`, sent with SES from account@turtlebox.studio, config set `highturtle`).
+(`src/notice.mjs`, table `highturtle-notices`, sent with SES as "Golden by Turtlebox" from account@turtlebox.studio, config
+set `highturtle`). The branded HTML, plain text and link pages are in `src/notice-email.mjs`; keep them in step with the
+licence email (`billing/src/golden-email.mjs`).
 
 - `POST /v1/notice`, signed with the install key like feedback: `{"app":"golden","email":"...","action":"subscribe"|"send"|"stop","week":"YYYY-MM-DD"}` (week: the app's local Monday, optional).
   Answers `{"status": "pending" | "confirmed" | "unconfirmed" | "sent" | "already" | "stopped"}`.

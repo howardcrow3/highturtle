@@ -118,7 +118,7 @@ Resources:
           LIMITS_TABLE: !Ref LimitsTable
           USAGE_TABLE: !Ref UsageTable
           NOTICES_TABLE: !Ref NoticesTable
-          NOTICE_FROM: 'Turtlebox <account@turtlebox.studio>'
+          NOTICE_FROM: 'Golden by Turtlebox <account@turtlebox.studio>'
           SES_CONFIG_SET: highturtle
           DOMAIN_NAME: !Ref DomainName
           BLOCKED_INSTALLS: ''
