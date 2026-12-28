@@ -280,7 +280,7 @@ INDEX = f'''
         <div>
           <h3>{e(A["plans_title"])}</h3>
           <p>{e(A["plans_note"])}</p>
-          <p class="fine">Tailoring a resume or writing a cover letter takes about 40 credits, scoring a job about 1. Only what a request needs, usually your resume and the job listing, goes to Turtle AI, and nothing is kept or used to train AI models. Check out with the same email you bought CeeVee with. New to Turtle AI? Choose Turtle AI cloud in CeeVee&rsquo;s <span class="kbd">Settings</span>, <span class="kbd">AI</span> for 50 free credits first.</p>
+          <p class="fine">Tailoring a resume or writing a cover letter takes about 40 credits, scoring a job about 1. Only what a request needs, usually your resume and the job listing, goes to Turtle AI, and nothing is kept or used to train AI models. Check out with the same email you bought CeeVee with. New to Turtle AI? Choose Turtle AI cloud in CeeVee&rsquo;s <span class="kbd">Settings</span>, <span class="kbd">AI</span> for 100 free credits, enough for one application first.</p>
         </div>
         <div class="plans-row">{addon_buttons()}</div>
       </div>
@@ -305,12 +305,12 @@ INDEX = f'''
 
 # ---------- support ----------
 ASSIST_PROMPT = ("Help me connect the CeeVee job search app to you, so you can read my jobs and applications and suggest changes.\n\n"
- "CeeVee has a local MCP server on my computer. It is off until I turn it on in CeeVee under Settings, AI apps. "
+ "CeeVee has a local MCP server on my computer. It is on by default, and the switch is in CeeVee under Settings, Claude & ChatGPT. "
  "That screen shows a command that adds CeeVee to Claude Code, and the settings for the Claude desktop app's config file "
  "(a command, plus two arguments: --mcp-stdio and the path of a connection file), each with a Copy button. It needs a secret, which CeeVee includes, and never leaves my computer.\n\n"
  "Please:\n"
  "1. Ask whether I use a Mac or Windows, and which app I want to connect, if you can't tell.\n"
- "2. Tell me to turn on the server in CeeVee's Settings, AI apps, and which of the settings shown there to copy.\n"
+ "2. Tell me to open CeeVee's Settings, Claude & ChatGPT, check the switch is on, and which of the settings shown there to copy.\n"
  "3. Tell me exactly where to paste it in this app, one step at a time. If you can make the change yourself, do it.\n"
  "4. Remind me to quit and reopen this app afterwards, then try listing my CeeVee jobs.\n"
  "Anything you ask CeeVee to change waits in CeeVee for my approval.")
@@ -331,9 +331,9 @@ SUPPORT_BODY = f'''
       <h3>Windows</h3>
       <p>CeeVee needs Windows 11, 64-bit. Run <code>CeeVee-setup.exe</code>. It installs for your user account and needs no administrator password. {e(TRIAL["win_note"])}</p>
       <p><a href="/#download">Download CeeVee</a></p>
-      <p>CeeVee updates itself. To check now, open <span class="kbd">Settings</span>, then <span class="kbd">About CeeVee</span>, and choose <span class="kbd">Check for updates</span>. It keeps running in the menu bar (Mac) or system tray (Windows) when you close the window; quit from there.</p>
+      <p>CeeVee updates itself. To check now, open <span class="kbd">Settings</span>, then <span class="kbd">General</span>, and choose <span class="kbd">Check for updates</span>. It keeps running in the menu bar (Mac) or system tray (Windows) when you close the window; quit from there.</p>
       <h3 id="uninstall">What it installs, and uninstalling</h3>
-      <p>CeeVee installs one app. It opens at login and stays in the menu bar or system tray; you can turn that off in <span class="kbd">Settings</span>. It installs no other software.</p>
+      <p>CeeVee installs one app. It opens at login and stays in the menu bar or system tray, where you can pause it or quit. It installs no other software.</p>
       <p><strong>Mac:</strong> quit CeeVee from the menu bar, then drag it from Applications to the Trash. To remove your data too, delete <code>~/Library/Application Support/studio.turtlebox.ceevee</code>.</p>
       <p><strong>Windows:</strong> quit CeeVee from the system tray, then open <span class="kbd">Settings</span>, <span class="kbd">Apps</span>, <span class="kbd">Installed apps</span>, find CeeVee and choose <span class="kbd">Uninstall</span>. Tick <span class="kbd">Delete the application data</span> to remove your data too.</p>
     </section>
@@ -343,8 +343,8 @@ SUPPORT_BODY = f'''
       <ol class="steps">
         <li>Open CeeVee. Your 14-day trial starts by itself.</li>
         <li>Sign in with Gmail if you like, and CeeVee shows the jobs and companies it already found in your mail.</li>
-        <li>Download the AI model in <span class="kbd">Settings</span>, <span class="kbd">Local AI</span>. It is about 2.5 GB, downloads once and runs on your computer.</li>
-        <li>Upload or paste your resume on the Welcome page. CeeVee shows what it found; tick what to keep.</li>
+        <li>Choose where CeeVee writes and scores. On your own computer, the additional components are about 2.5 GB and install once, in the background.</li>
+        <li>Add your resume. CeeVee shows what it found, and you pick what goes into your profile.</li>
         <li>Add the kinds of jobs you want and the companies you like, or just tell the chat: &ldquo;product manager jobs in Denver or remote, at least 120k&rdquo;.</li>
       </ol>
     </section>
@@ -365,10 +365,10 @@ SUPPORT_BODY = f'''
       <h2>Your license key</h2>
       <p>After you buy, your key arrives by email from Turtlebox, usually within a few minutes, with a link that activates it in CeeVee. If the link does nothing:</p>
       <ol class="steps">
-        <li>In CeeVee, open <span class="kbd">Settings</span>, then <span class="kbd">License</span>.</li>
+        <li>In CeeVee, open <span class="kbd">Settings</span>, then <span class="kbd">General</span>.</li>
         <li>Paste the key and activate it.</li>
       </ol>
-      <p>One key covers every 1.x version on two computers, any mix of Mac and Windows. To move CeeVee to a new computer, choose <span class="kbd">Remove from this computer</span> in <span class="kbd">Settings</span>, <span class="kbd">License</span>, then activate on the new one.</p>
+      <p>One key covers every 1.x version on two computers, any mix of Mac and Windows. To move CeeVee to a new computer, choose <span class="kbd">Remove from this computer</span> in <span class="kbd">Settings</span>, <span class="kbd">General</span>, then activate on the new one.</p>
       <p>Lost the email? Sign in to <a href="{ACCOUNT}">your Turtlebox account</a> with Google, using the email address you bought with, to see your orders and keys.</p>
     </section>
 
@@ -381,7 +381,7 @@ SUPPORT_BODY = f'''
       <h2>Turtle AI</h2>
       <p>CeeVee&rsquo;s own AI model runs on your computer and needs no account. Turtle AI is an optional add-on that writes stronger resumes and cover letters in seconds: {" or ".join(f"{e(p['price'])} {e(p['per'])}" for p in PLANS)}, on top of the {e(PRICE)} purchase, with 1,000 credits a month. When credits run out, CeeVee switches back to the built-in model until the month resets.</p>
       <ul>
-        <li>Try it first: choose <span class="kbd">Turtle AI cloud</span> in <span class="kbd">Settings</span>, <span class="kbd">AI</span> for 50 free credits.</li>
+        <li>Try it first: choose <span class="kbd">Turtle AI cloud</span> in <span class="kbd">Settings</span>, <span class="kbd">AI</span> for 100 free credits, enough for one application.</li>
         <li>Buy it with the same email you bought CeeVee with, so it reaches your license: <a href="{ADDON_BUY["Monthly"]}">monthly</a> or <a href="{ADDON_BUY["Yearly"]}">yearly</a>. It is CeeVee&rsquo;s own add-on: Golden&rsquo;s Turtle AI add-on does not include CeeVee.</li>
         <li>You choose which features use it, see what is sent before it is, and can hide your phone number and home address. Nothing is kept after the reply or used to train AI models.</li>
         <li>To cancel, use the link in your Paddle receipt, or write to us. It runs to the end of the period you paid for.</li>
@@ -401,15 +401,14 @@ SUPPORT_BODY = f'''
 
     <section id="assistants" class="prose">
       <h2>Connect Claude or another AI app</h2>
-      <p class="cv-soon-tag">Coming in the next CeeVee update.</p>
-      <p>CeeVee can run a local <abbr title="Model Context Protocol">MCP</abbr> server, so Claude Desktop, Claude Code or another AI app on your computer can read your jobs, applications, companies, documents and profile. It is off by default, needs a secret, and never leaves your computer. An AI app can only ask for changes, such as adding a job or running a search, and each request waits for your approval in CeeVee.</p>
+      <p>CeeVee can run a local <abbr title="Model Context Protocol">MCP</abbr> server, so Claude Desktop, Claude Code or another AI app on your computer can read your jobs, applications, companies, documents and profile. It is on by default, needs a secret, and never leaves your computer. You can turn it off. An AI app can only ask for changes, such as adding a job or running a search, and each request waits for your approval in CeeVee.</p>
 
       <h3>The quick way: let the assistant walk you through it</h3>
       <p>Copy this and paste it into a new chat in the Claude desktop app, or another AI app that can use local MCP servers.</p>
       {bl.copyblock(ASSIST_PROMPT, "Message to paste into Claude or another AI app", "copy-prompt")}
 
       <h3>Or set it up yourself</h3>
-      <p>In CeeVee, open <span class="kbd">Settings</span>, then <span class="kbd">AI apps</span>, and turn the server on. CeeVee then shows the exact settings for this computer, each with a <span class="kbd">Copy</span> button.</p>
+      <p>In CeeVee, open <span class="kbd">Settings</span>, then <span class="kbd">Claude &amp; ChatGPT</span>, and check that the switch is on. CeeVee shows the exact settings for this computer, each with a <span class="kbd">Copy</span> button.</p>
       <ul>
         <li><strong>Claude Code:</strong> copy the <code>claude mcp add</code> command and run it in a terminal.</li>
         <li><strong>Claude desktop app:</strong> in Claude, open <span class="kbd">Settings</span>, <span class="kbd">Developer</span>, <span class="kbd">Edit Config</span>. Paste CeeVee&rsquo;s settings into <code>claude_desktop_config.json</code> (if it already has <code>"mcpServers"</code>, add just the <code>"ceevee"</code> entry inside it), save, then quit Claude completely and open it again.</li>
@@ -423,17 +422,17 @@ SUPPORT_BODY = f'''
       <p>Everything CeeVee keeps is in one folder on your computer. Windows: <code>%APPDATA%\\studio.turtlebox.ceevee</code>. Mac: <code>~/Library/Application Support/studio.turtlebox.ceevee</code>.</p>
       <ul>
         <li>CeeVee can back up that data on a schedule, to a folder you pick. Or copy the folder yourself while CeeVee is closed.</li>
-        <li>Export everything, or delete everything, any time from <span class="kbd">Settings</span>.</li>
+        <li>Save your applications as a spreadsheet (Applications, <span class="kbd">Export CSV</span>) and any document as a PDF. To delete everything, quit CeeVee and delete that folder.</li>
       </ul>
     </section>
 
     <section id="problems" class="prose">
       <h2>Common problems</h2>
       <ul>
-        <li><strong>The model will not download.</strong> Check your connection and that you have about 3 GB free, then try again. Downloads resume where they stopped, and the Downloads button shows progress.</li>
+        <li><strong>The additional components will not install.</strong> Check your connection and that you have about 3 GB free, then try again. Downloads resume where they stopped, and the Downloads button shows progress.</li>
         <li><strong>No jobs appear.</strong> Add a job type and some companies, or ask the chat to, then wait for the next search.</li>
-        <li><strong>CeeVee closed unexpectedly.</strong> It says so on the next start. Open <span class="kbd">Settings</span>, <span class="kbd">About CeeVee</span>, <span class="kbd">Open log folder</span>, and <a href="/report.html">report an issue</a> or send the files to <a href="mailto:{SUPPORT}">{SUPPORT}</a>.</li>
-        <li><strong>The activation link does nothing.</strong> Paste the key into <span class="kbd">Settings</span>, <span class="kbd">License</span> instead.</li>
+        <li><strong>CeeVee closed unexpectedly.</strong> It says so on the next start. Open <span class="kbd">Settings</span>, <span class="kbd">Privacy and about</span>, <span class="kbd">Open log folder</span>, and <a href="/report.html">report an issue</a> or send the files to <a href="mailto:{SUPPORT}">{SUPPORT}</a>.</li>
+        <li><strong>The activation link does nothing.</strong> Paste the key into <span class="kbd">Settings</span>, <span class="kbd">General</span> instead.</li>
       </ul>
     </section>
 
@@ -446,7 +445,7 @@ SUPPORT_BODY = f'''
     <section id="help" class="prose">
       <h2>Still stuck?</h2>
       <p><a href="/report.html">Report an issue</a> with CeeVee. It comes straight to the people who make CeeVee, and you can add your email if you want a reply. Or write to <a href="mailto:{SUPPORT}">{SUPPORT}</a>.</p>
-      <p>When you write, include your CeeVee version (<span class="kbd">Settings</span>, then <span class="kbd">About CeeVee</span>) and whether you use a Mac or Windows. Please don&rsquo;t send your resume or license key.</p>
+      <p>When you write, include your CeeVee version (<span class="kbd">Settings</span>, then <span class="kbd">General</span>) and whether you use a Mac or Windows. Please don&rsquo;t send your resume or license key.</p>
     </section>
   </main>'''
 
@@ -480,7 +479,7 @@ THANKS = f'''
       <p class="lede">Your license key is on its way by email from Turtlebox, usually within a few minutes, with a link that activates it in CeeVee. Paddle, our Merchant of Record, sends the receipt separately.</p>
       <p>If the link does nothing:</p>
       <ol class="steps">
-        <li>Open CeeVee, then go to <span class="kbd">Settings</span> and <span class="kbd">License</span>.</li>
+        <li>Open CeeVee, then go to <span class="kbd">Settings</span> and <span class="kbd">General</span>.</li>
         <li>Paste the key and activate it.</li>
       </ol>
       <p class="lede">One key covers all 1.x versions on two computers.</p>

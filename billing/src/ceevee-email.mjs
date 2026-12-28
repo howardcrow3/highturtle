@@ -26,7 +26,7 @@ export function ceeveeEmail({ keys, site, seats = 2, order, newsUrl = '' }) {
   const lede = many
     ? 'Open each button below on the computer where CeeVee is installed. Every button activates one license in a single step.'
     : 'Open the button below on the computer where CeeVee is installed. It activates your license in one step.';
-  const fallback = `If the button does not open CeeVee, go to Settings in the app, then License, paste the key and choose Activate.`;
+  const fallback = `If the button does not open CeeVee, go to Settings in the app, then General, paste the key and choose Activate.`;
   const keep = `${many ? 'Each key works' : 'Your key works'} on up to ${seats} computers and covers every 1.x update. You can free a seat any time at ${base}/ceevee/license. Keep this email: you can use the key again on a new computer.`;
   const download = `Not installed yet? Download CeeVee: ${base}/ceevee/`;
   const news = newsFooter(newsUrl, esc, ASH);
