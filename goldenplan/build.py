@@ -448,7 +448,7 @@ SUPPORT_BODY = f'''
       <h2>Common problems</h2>
       <ul>
         <li><strong>A statement won&rsquo;t import.</strong> Try the CSV or OFX download instead of a PDF, and check the columns Golden shows for a CSV. Scanned PDFs need to be clear enough for your computer&rsquo;s text recognition.</li>
-        <li><strong>The balance doesn&rsquo;t match the statement.</strong> Golden checks each import against the closing balance the statement prints and says when they differ. A missing month or a line marked as a transfer is the usual cause.</li>
+        <li><strong>The balance doesn&rsquo;t match the statement.</strong> Golden checks each import against the closing balance the statement prints and says when they differ. A missing month is the usual cause. A transaction&rsquo;s category never changes a balance.</li>
         <li><strong>The activation button does nothing.</strong> Paste the key into <span class="kbd">Settings</span>, <span class="kbd">Licence</span> instead.</li>
         <li><strong>Something else went wrong.</strong> Open <span class="kbd">Settings</span>, <span class="kbd">About</span> for the version, build number and log folder, and <a href="/report.html">report an issue</a> or send them to <a href="mailto:{SUPPORT}">{SUPPORT}</a>.</li>
       </ul>
