@@ -8,7 +8,7 @@ backerlive/site.css, ceeveejobs/site.css (served as app.css) and the few additio
 
 The words come from the same places as turtlebox.studio/timebox/: APP_PAGES["timebox"] in turtlebox/build.py,
 turtlebox/apps.json, the chapters in turtlebox/motion.py, and the policy text in legal/build.py (site key "timebox").
-The TimeBox privacy notice (app-privacy.html) is written here. Google's review of the app's Gmail access reads the home
+The TimeBox privacy notice (app-privacy.html) is legal/timebox_notice.py. Google's review of the app's Gmail access reads the home
 page and that notice, so keep both true to what the app does.
 
 TimeBox is not out and has no price yet, so there is no Buy button and no download, only a form to hear when it is out.
@@ -38,6 +38,7 @@ bl = load("backerlive_build", os.path.join(ROOT, "backerlive", "build.py"))  # d
 lp = bl.lp                                                                   # legal/build.py (policy text)
 import motion                                   # noqa: E402  (turtlebox/, on sys.path via backer/build.py)
 from site_legal import footer_block, PADDLE_FOOTNOTE  # noqa: E402
+from timebox_notice import NOTICE  # noqa: E402  legal/, the same notice as turtlebox.studio/timebox/privacy/
 from gtag import add_tag  # noqa: E402  Google tag and consent banner, the same as the sibling sites
 from showcase import feature_groups  # noqa: E402
 from dlcount import dl_url, SRC_JS  # noqa: E402
@@ -82,7 +83,7 @@ def header(current=""):
 def footer():
     return f'''<footer class="site-footer">
   <div class="wrap">
-    <p class="bk-privacy"><strong>Privacy.</strong> TimeBox runs on your computer. Your tasks, email and voice stay there and are not sent to us. This website uses Google Analytics to count visits and see which of our ads work; in the EEA, the UK and Switzerland only if you accept. <a href="/app-privacy.html">TimeBox privacy notice</a> &middot; <a href="/privacy.html#website">Website privacy</a></p>
+    <p class="bk-privacy"><strong>Privacy.</strong> TimeBox runs on your computer. Your email and voice are never sent to us. Your tasks stay on your computer too, unless you turn on sync, which encrypts them so that only your devices can read them. If you connect Claude on the web, our service also opens the tasks you share with it, while it answers Claude. This website uses Google Analytics to count visits and see which of our ads work; in the EEA, the UK and Switzerland only if you accept. <a href="/app-privacy.html">TimeBox privacy notice</a> &middot; <a href="/privacy.html#website">Website privacy</a></p>
     {PADDLE_FOOTNOTE if ON_SALE else ""}
     <div class="foot" style="margin-top:var(--space-sm)">
       <p><a href="/support.html">Support</a> &middot; <a href="/report.html">Report an issue</a> &middot; <a href="/app-privacy.html">TimeBox privacy notice</a> &middot; <a href="https://turtlebox.studio">Turtlebox</a></p>
@@ -281,7 +282,7 @@ SUPPORT_BODY = f'''
     <p class="lede">{"" if READY else 'TimeBox is not out yet. <a href="/#download">Leave your email</a> and we will tell you when it is. '}Here is how it works, and how to reach us.</p>
 
     <nav class="support-jump" aria-label="On this page">
-      <a href="#start">First steps</a><a href="#gmail">Gmail</a><a href="#ai">AI on your computer</a><a href="#claude">Claude</a><a href="#reminders">Reminders</a><a href="#data">Your data</a><a href="#help">Get help</a>
+      <a href="#start">First steps</a><a href="#gmail">Gmail</a><a href="#ai">AI on your computer</a><a href="#claude">Claude</a><a href="#sync">Sync</a><a href="#reminders">Reminders</a><a href="#data">Your data</a><a href="#help">Get help</a>
     </nav>
 
     <section id="start" class="prose">
@@ -313,7 +314,14 @@ SUPPORT_BODY = f'''
         <li><strong>Claude Desktop:</strong> under <span class="kbd">Connections</span>, choose <span class="kbd">Turn on in Claude Desktop</span>, then restart Claude.</li>
         <li><strong>Claude Code:</strong> choose <span class="kbd">Copy the command for Claude Code</span> and paste it in a terminal.</li>
       </ul>
-      <p>Then ask Claude to put its questions in TimeBox. It reads your answers when you ask it to, or on a schedule you give it. Claude can see your tasks and notes, but not the text of your emails, and it can&rsquo;t delete anything or send email.</p>
+      <p>From version 0.1.2, Claude on the web and your phone works too, through <a href="#sync">sync</a>. It sees only the tasks an AI added and the ones you share with it, and never one about an email.</p>
+      <p>Then ask Claude to put its questions in TimeBox. It reads your answers when you ask it to, or on a schedule you give it. On the same computer, Claude can see your tasks and notes, but not the text of your emails. It can&rsquo;t delete anything or send email.</p>
+    </section>
+
+    <section id="sync" class="prose">
+      <h2>Sync</h2>
+      <p>From version 0.1.2, TimeBox can keep the same tasks on all your computers. Under <span class="kbd">Connections</span>, choose <span class="kbd">Turn on sync</span> and keep the recovery code it shows: it is the only way back to your tasks if you lose all your devices. On the other computer, choose <span class="kbd">Link to my other device</span>.</p>
+      <p>Your tasks are encrypted before they leave your computer, and what your emails say is never sent. To delete what our sync service has, choose <span class="kbd">Turn off everywhere</span>.</p>
     </section>
 
     <section id="reminders" class="prose">
@@ -324,7 +332,7 @@ SUPPORT_BODY = f'''
     <section id="data" class="prose">
       <h2>Your data</h2>
       <p>Everything TimeBox keeps is in one folder on your computer. Mac: <code>~/Library/Application Support/studio.turtlebox.timebox</code>. Windows: <code>%APPDATA%\\studio.turtlebox.timebox</code>.</p>
-      <p>To back it up, quit TimeBox and copy that folder. To remove everything, sign out of Google in TimeBox first, quit it, uninstall it, and delete the folder. The <a href="/app-privacy.html">TimeBox privacy notice</a> has the details.</p>
+      <p>To back it up, quit TimeBox and copy that folder. To remove everything, turn sync off and sign out of Google in TimeBox first, quit it, uninstall it, and delete the folder. The <a href="/app-privacy.html">TimeBox privacy notice</a> has the details.</p>
     </section>
 
     <section id="help" class="prose">
@@ -335,65 +343,8 @@ SUPPORT_BODY = f'''
   </main>'''
 
 
-# ---------- the TimeBox privacy notice: what the app itself keeps and sends ----------
-APP_PRIVACY = f'''<main id="main" class="cv-notice">
-  <div class="wrap page-head">
-    <h1>TimeBox privacy notice</h1>
-    <p>Last updated 28 December 2026. TimeBox is made by High Turtle LLC under the Turtlebox name.</p>
-  </div>
-  <section class="section" aria-label="Privacy">
-    <div class="wrap prose-help">
-      <p>TimeBox runs on your computer. Your tasks, notes, email and voice are kept or handled there and are not sent to us. This notice covers the TimeBox app for Mac and Windows. The <a href="/privacy.html">website privacy notice</a> covers this website, our email list and anything you send us.</p>
-
-      <h2>What stays on your computer</h2>
-      <ul>
-        <li>Your tasks, with their steps, notes, lists, dates and history, in TimeBox&rsquo;s data folder.</li>
-        <li>If you connect Gmail: the conversations that became tasks, with their text, who they are from and to, and the replies you sent from TimeBox.</li>
-        <li>Your Google sign-in, in your computer&rsquo;s own password store (Keychain on a Mac, Credential Manager on Windows). TimeBox never sees your Google password.</li>
-        <li>What the local AI reads and writes, and what you say to Voice. Both run on your computer.</li>
-      </ul>
-
-      <h2>What TimeBox sends over the internet</h2>
-      <ul>
-        <li><strong>Update checks</strong> go to dl.turtlebox.studio, and to GitHub if that does not answer: a request for the update file list. They see your IP address, as any website would.</li>
-        <li><strong>The local AI and Voice, only if you turn them on,</strong> are downloaded once from Hugging Face, a model host. They see your IP address too. Nothing about you or your tasks is sent.</li>
-        <li><strong>Gmail, only if you connect it,</strong> goes directly between your computer and Google.</li>
-        <li><strong>Claude, only if you connect it.</strong> See below.</li>
-      </ul>
-      <p>TimeBox has no advertising, no trackers and no usage statistics.</p>
-
-      <h2 id="google">Your Google account</h2>
-      <p>Connecting Gmail is optional. TimeBox asks Google for:</p>
-      <ul>
-        <li><strong>Your email address and basic profile,</strong> to show which account is connected.</li>
-        <li><strong>Permission to read your mail</strong> (gmail.readonly), when you sign in. TimeBox uses it to find the conversations you starred and turn them into tasks, and to notice when someone writes again. If you turn on the local AI, it also reads the last week of your inbox and each new email, on your computer, to find things that need you. It keeps the conversations that become tasks. For the rest it only remembers which ones it has looked at.</li>
-        <li><strong>Permission to send mail</strong> (gmail.send), only the first time you send a reply from TimeBox. It sends an email only when you press Send.</li>
-      </ul>
-      <p>TimeBox never changes or deletes an email in your account.</p>
-      <ul>
-        <li>Your Google data is not sent to turtlebox.studio, High Turtle LLC or any server of ours. No person at High Turtle LLC can read it.</li>
-        <li>We do not sell it, use it for advertising, or use it to train AI models.</li>
-        <li>It is shared with someone else only if you do it: the people you send a reply to, and Claude if you connect it, as described next.</li>
-      </ul>
-      <p>TimeBox&rsquo;s use and transfer to any other app of information received from Google APIs will adhere to the <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, including the Limited Use requirements.</p>
-
-      <h2 id="claude">Claude</h2>
-      <p>You can let Claude Desktop, Claude Code or another AI app on your computer use TimeBox. It is off until you turn it on. That app can then read your tasks: their titles, notes, steps, links and your answers. For a task that came from an email, it can see the subject, the sender&rsquo;s name and the one line that says what needs you, but not the text of the email. It can add and update tasks. It can&rsquo;t delete anything or send email.</p>
-      <p>What it reads goes to the company that makes that app (Anthropic, for Claude) under your own agreement with them. Turn it off under Connections to stop.</p>
-
-      <h2>Keeping and deleting your data</h2>
-      <ul>
-        <li>Your data stays until you delete it. Delete a task and it is removed from TimeBox, with the copy of its email. TimeBox remembers only which conversation it was, so it does not add it again.</li>
-        <li>Sign out of Google under Connections, and TimeBox deletes your sign-in and asks Google to end its access. Tasks that came from your email stay until you delete them. You can also end access at <a href="https://myaccount.google.com/permissions">myaccount.google.com/permissions</a>.</li>
-        <li>To delete everything, sign out, quit TimeBox and delete its data folder. Mac: <code>~/Library/Application Support/studio.turtlebox.timebox</code>. Windows: <code>%APPDATA%\\studio.turtlebox.timebox</code>.</li>
-        <li>We hold no copy of your data, so there is nothing for us to delete.</li>
-      </ul>
-
-      <h2>Changes and questions</h2>
-      <p>If what TimeBox does with your data changes, we will update this page and the date at the top before that version is out. Questions? Write to <a href="mailto:{SUPPORT}">{SUPPORT}</a>, or see <a href="/contact.html">how to reach us</a>.</p>
-    </div>
-  </section>
-</main>'''
+# ---------- the TimeBox privacy notice: what the app itself keeps and sends (legal/timebox_notice.py) ----------
+APP_PRIVACY = f'<main id="main" class="cv-notice">\n{NOTICE}\n</main>'
 
 
 # ---------- report an issue: Backer's form (backer/build.py), for TimeBox, without the NAS field ----------
