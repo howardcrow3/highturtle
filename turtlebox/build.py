@@ -240,7 +240,7 @@ APP_PAGES = {
             ]),
             ("Chat first", [
                 ("CeeVee opens to a chat", "Ask about your jobs and applications and the AI answers from what CeeVee has found. It can also act: ask it to add a job type, switch one off or watch a company, and it tells you what it changed. An Ask CeeVee button opens the same chat beside Jobs or Applications, and it knows which job you have open."),
-                ("Add anything by chatting", "Say “product manager jobs in Denver or remote, at least 120k” or “I applied to Acme as a product manager” and the form fills in beside the chat. Fix anything in the chat or by typing in the form, and the two stay in step. Nothing is saved until you press Create or Save."),
+                ("Add anything by chatting", "Say “product manager jobs in Denver or remote, at least 120k” or “I applied to Acme as a product manager” and the form fills in beside the chat. Fix anything in the chat or by typing in the form, and the two stay in step. Nothing is added until you press the button to add it."),
                 ("Add a job from a link", "Paste a link to any job posting. CeeVee reads it, fills in the company, title, place and pay, and can write a cover letter and tailored resume and open the application form for you to check and submit."),
             ]),
             ("Finding jobs", [
@@ -255,8 +255,8 @@ APP_PAGES = {
             ("Applying", [
                 ("A tailored resume for each job", "CeeVee lists what the job asks for, shows where you match and where you don't, and drafts a resume and cover letter. Changes are highlighted, anything it could not find in your profile or the posting is flagged, and it never invents experience."),
                 ("Resume check", "See which skills and tools a posting asks for and whether your resume already shows them. Skills you do not have are shown as questions and never added for you."),
-                ("Edit in plain words", "Change a document yourself, or ask for a change such as “make the opening shorter”. Every version is kept, with undo and redo. Save as PDF or Word."),
-                ("It applies for you", "When a strong match turns up, CeeVee fills in the application from your profile, attaches your tailored resume and cover letter and submits it in its own browser window. By default it asks before it submits. Turn on the switch in Settings, Job sites, and it fills in and submits by itself. Applying early to every strong match is how you get seen."),
+                ("Edit in plain words", "Change a document yourself, or ask for a change such as “make the opening shorter”. Every version is kept, with undo and redo. Save as a PDF when it's ready."),
+                ("It applies for you", "When a strong match turns up, CeeVee fills in the application from your profile, attaches your tailored resume and cover letter and submits it in its own browser window. By default it asks before it submits. Turn on the switch in Settings, Job search, and it fills in and submits by itself. Applying early to every strong match is how you get seen."),
                 ("Fills out applications automagically in your browser", "Add the free CeeVee extension to Chrome, Edge or Brave, open a job application and press Fill with CeeVee. CeeVee fills out the form for you from your profile and attaches your tailored resume. You look it over and press Submit."),
                 ("It stops when it should", "If an answer is missing, a job site asks you to sign in or a CAPTCHA appears, CeeVee stops and tells you what it needs. Nothing it can't answer is guessed."),
                 ("A record of every application", "CeeVee keeps the answers it used, the resume and cover letter it attached and the job post as it was that day."),
@@ -275,9 +275,9 @@ APP_PAGES = {
             ("Your AI, your choice", [
                 ("The AI runs on your computer", "A one-time model download of about 2.5 GB. There is no AI account or key, and your resume never leaves your computer."),
                 ("Optional Turtle AI", "An optional add-on that writes stronger resumes and cover letters in seconds. You choose which features use it, see what is sent before it is, can hide your phone number and home address, and CeeVee falls back to your computer if the cloud is busy or out of credits."),
-                ("Yours to keep", "Export everything, or delete everything, any time. CeeVee also backs up your data on a schedule you choose, to a folder you pick, and catches up if your computer was off."),
+                ("Yours to keep", "Your data is one folder on your computer. Save applications as a spreadsheet and documents as PDFs, any time. CeeVee also backs up your data on a schedule you choose, to a folder you pick, and catches up if your computer was off."),
                 ("Downloads in one place", "A Downloads button shows progress, size, speed and time left for the AI model, with pause, cancel and retry."),
-                ("Works with your other AI apps (coming in the next update)", "Optional and off by default. Let Claude Desktop, Claude Code or another AI app on your computer read your jobs, applications, companies, documents and profile through a connection that needs a secret and never leaves your computer. An AI app can only ask for changes, such as adding a job or running a search, and each request waits for your approval in CeeVee."),
+                ("Works with your other AI apps", "Let Claude Desktop, Claude Code or another AI app on your computer read your jobs, applications, companies, documents and profile through a connection that needs a secret and never leaves your computer. Turn it off any time in Settings, Claude & ChatGPT. An AI app can only ask for changes, such as adding a job or running a search, and each request waits for your approval in CeeVee."),
             ]),
         ],
         "facts": [
@@ -286,7 +286,7 @@ APP_PAGES = {
             ("Computers", "Windows 11 (64-bit) or a Mac with Apple silicon running macOS 13 or newer."),
             ("AI model", "A one-time download of about 2.5 GB that runs on your computer. You need about 3 GB of free space."),
             ("What goes over the internet", "License and update checks, the one-time model download, and the mailbox and job sites you choose to connect. If you turn on Turtle AI, only what a request needs, usually your resume and the job listing. Once a day, one anonymous summary of which features were used (counts only, no identifier, and no text apart from the name of a job site you ask CeeVee to follow, such as indeed.com)."),
-            ("What it installs", "The CeeVee app and nothing else. It opens at login and stays in the menu bar or system tray; you can turn that off in Settings."),
+            ("What it installs", "The CeeVee app and nothing else. It opens at login and stays in the menu bar or system tray, where you can pause it or quit."),
             ("Uninstall", "Mac: quit CeeVee from the menu bar and drag it from Applications to the Trash; to remove your data too, delete ~/Library/Application Support/studio.turtlebox.ceevee. Windows: quit it from the system tray, then Settings, Apps, Installed apps, CeeVee, Uninstall, and tick Delete the application data to remove your data too."),
         ],
         "help": "/ceevee/help/",
@@ -533,11 +533,11 @@ ceevee_buy = ceevee_simple("Buy CeeVee", f"""    <p>{e(ceevee["price"])} once. O
 ceevee_turtle_ai = ceevee_simple("Turtle AI for CeeVee", f"""    <p>Turtle AI is optional cloud AI for CeeVee. It writes stronger resumes and cover letters, in seconds, in place of the built-in model on your computer. You get 1,000 credits a month: tailoring a resume or writing a cover letter takes about 40, scoring a job about 1. When credits run out, CeeVee switches back to the built-in model until the month resets.</p>
     <p>It is an add-on to CeeVee, not included in the {e(ceevee["price"])} purchase, and renews until you cancel. Check out with the same email you bought CeeVee with, so the add-on reaches your license.</p>
     <div class="plans-row">{"".join(f'<a class="btn btn-buy btn-plan" href="/ceevee/turtle-ai/" data-paddle-price="{e(p["price_id"])}" data-success="{e(p["success_url"])}">{e(p["price"])} {e(p["per"])}</a>' for p in ceevee["plans"])}</div>
-    <p class="fine">Each Turtlebox app has its own Turtle AI add-on, so this one is for CeeVee only; Golden&rsquo;s add-on does not include CeeVee. New to Turtle AI? Choose Turtle AI cloud in CeeVee&rsquo;s Settings, AI, and you get 50 free credits to try it first.</p>
+    <p class="fine">Each Turtlebox app has its own Turtle AI add-on, so this one is for CeeVee only; Golden&rsquo;s add-on does not include CeeVee. New to Turtle AI? Choose Turtle AI cloud in CeeVee&rsquo;s Settings, AI, and you get 100 free credits to try it first, enough for one application.</p>
     <h2 style="margin-top:2.5rem">What is sent</h2>
     <p>Only what a request needs, usually your resume and the job listing, goes to ai.turtlebox.studio and Amazon Bedrock in the US. Nothing is kept after the reply, and nothing is used to train AI models. You can hide your phone number and home address from anything sent. See the <a href="/ceevee/privacy/">CeeVee privacy notice</a>.</p>""")
 ceevee_license = ceevee_simple("Your CeeVee license", """    <p>Sign in with Google using the email address you bought with. Your account page shows your license key and your orders.</p>
-    <p>To move CeeVee to another computer, open Settings, then License, and choose &ldquo;Remove from this computer&rdquo;. Then activate on the new one with the same key. One license works on 2 computers.</p>
+    <p>To move CeeVee to another computer, open Settings, then General, and choose &ldquo;Remove from this computer&rdquo;. Then activate on the new one with the same key. One license works on 2 computers.</p>
     <a class="btn" href="/account/">Go to your account</a>""")
 ceevee_help = f"""  <div class="wrap page-head">
     <h1>CeeVee help</h1>
@@ -548,16 +548,16 @@ ceevee_help = f"""  <div class="wrap page-head">
       <h2>Install</h2>
       <p><strong>Windows 11:</strong> run <code>CeeVee-setup.exe</code>. It installs for your user account and needs no administrator password. The installer is code-signed.</p>
       <p><strong>Mac (Apple silicon):</strong> open <code>CeeVee.dmg</code> and drag CeeVee to Applications.</p>
-      <p>CeeVee updates itself. To check now, open Settings, then About CeeVee, and choose Check for updates.</p>
+      <p>CeeVee updates itself. To check now, open Settings, then General, and choose Check for updates.</p>
       <h2>Uninstall</h2>
       <p><strong>Mac:</strong> quit CeeVee from the menu bar, then drag it from Applications to the Trash. To remove your data too, delete <code>~/Library/Application Support/studio.turtlebox.ceevee</code>.</p>
       <p><strong>Windows:</strong> quit CeeVee from the system tray, then open Settings, Apps, Installed apps, find CeeVee and choose Uninstall. Tick Delete the application data to remove your data too.</p>
       <h2>First steps</h2>
       <ol>
         <li>Open CeeVee. Your 14-day trial starts automatically.</li>
-        <li>In Settings, Local AI, download the AI model. It is about 2.5 GB, downloads once and runs on your computer.</li>
-        <li>On the Welcome page, paste your resume. CeeVee shows what it found; tick what to keep.</li>
-        <li>In Settings, add the kinds of jobs you want under Job categories and the companies you like under Companies to watch.</li>
+        <li>Follow Setup, at the top of the list on the left. It asks where CeeVee should write and score. If you pick your own computer, the additional components are about 2.5 GB and install once, in the background.</li>
+        <li>Add your resume in Setup. CeeVee shows what it found, and you pick what goes into your profile.</li>
+        <li>Say what you want on the Job types page, and add companies you like on the Companies page. Or tell the chat: &ldquo;product manager jobs in Denver or remote, at least 120k&rdquo;.</li>
         <li>Add the <a href="{CEEVEE_EXTENSION_URL}">CeeVee extension</a> to Chrome, Edge or Brave, and CeeVee fills out job applications for you with one click.</li>
         <li>CeeVee searches in the background and shows new jobs under Jobs. It keeps running in the system tray (Windows) or menu bar (Mac) when you close the window. Quit from there.</li>
       </ol>
@@ -571,17 +571,17 @@ ceevee_help = f"""  <div class="wrap page-head">
       <p>If you loaded the extension from a folder before, remove that copy on your browser&rsquo;s extensions page first.</p>
       <h2>Buying and your license</h2>
       <ul>
-        <li>CeeVee costs {e(ceevee["price"])} once, and one license works on 2 computers. Buy it from Settings, License, or on this site.</li>
-        <li>Your key arrives by email. Click the activation link in the email, or paste the key into Settings, License.</li>
-        <li>To move to a new computer, open Settings, License and choose Remove from this computer, then activate on the new one.</li>
-        <li>After the trial without a license, CeeVee turns read-only. You can still look at and export everything.</li>
+        <li>CeeVee costs {e(ceevee["price"])} once, and one license works on 2 computers. Buy it from Settings, General, or on this site.</li>
+        <li>Your key arrives by email. Click the activation link in the email, or paste the key into Settings, General.</li>
+        <li>To move to a new computer, open Settings, General and choose Remove from this computer, then activate on the new one.</li>
+        <li>After the trial without a license, CeeVee turns read-only. You can still look at everything, and save your applications and documents.</li>
       </ul>
       <h2>Problems</h2>
       <ul>
-        <li><strong>The model will not download.</strong> Check your connection and that you have about 3 GB free, then try again. Downloads resume where they stopped.</li>
-        <li><strong>CeeVee closed unexpectedly.</strong> It says so on the next start. Open Settings, About CeeVee, Open log folder, and send the files to {e("info@turtlebox.studio")}.</li>
-        <li><strong>No jobs appear.</strong> Add a job category and some companies in Settings, then wait for the next search.</li>
-        <li><strong>The activation link does nothing.</strong> Paste the key into Settings, License instead.</li>
+        <li><strong>The additional components will not install.</strong> Check your connection and that you have about 3 GB free, then try again. Downloads resume where they stopped.</li>
+        <li><strong>CeeVee closed unexpectedly.</strong> It says so on the next start. Open Settings, Privacy and about, Open log folder, and send the files to {e("info@turtlebox.studio")}.</li>
+        <li><strong>No jobs appear.</strong> Jobs only show when they fit a job type. Check that you have one switched on in Job types, and add some companies on the Companies page. Then choose Run searches now from the menu bar or system tray.</li>
+        <li><strong>The activation link does nothing.</strong> Paste the key into Settings, General instead.</li>
         <li><strong>CeeVee says the trial is over too early.</strong> CeeVee notices clock changes. Set your computer's clock to the right time.</li>
       </ul>
       <h2>Where your data is</h2>
@@ -750,7 +750,7 @@ ceevee_privacy = """  <div class="wrap page-head">
       <h2>Your choices</h2>
       <ul>
         <li>Delete all your CeeVee data: quit CeeVee and delete its data folder. Windows: <code>%APPDATA%\\studio.turtlebox.ceevee</code>. Mac: <code>~/Library/Application Support/studio.turtlebox.ceevee</code>.</li>
-        <li>Free a license seat: Settings, License, &ldquo;Remove from this computer&rdquo;, or <a href="/ceevee/license/">turtlebox.studio/ceevee/license</a>.</li>
+        <li>Free a license seat: Settings, General, &ldquo;Remove from this computer&rdquo;, or <a href="/ceevee/license/">turtlebox.studio/ceevee/license</a>.</li>
         <li>Questions: <a href="/contact.html">contact us</a>. See also the <a href="/privacy.html">Turtlebox site privacy policy</a>.</li>
       </ul>
     </div>
