@@ -42,6 +42,7 @@ def load(name, path):
 
 bl = load("backerlive_build", os.path.join(ROOT, "backerlive", "build.py"))  # dark stylesheet, copy blocks, reveal script
 lp = bl.lp                                                                   # legal/build.py (policy text)
+import help_pages                               # noqa: E402  (beside this file)
 import motion                                   # noqa: E402  (turtlebox/, on sys.path via backer/build.py)
 from site_legal import footer_block, PADDLE_FOOTNOTE  # noqa: E402
 from gtag import add_tag  # noqa: E402  Google tag and consent banner, the same as turtlebox.studio and backer.live
@@ -85,7 +86,7 @@ def header(current=""):
       {a("/#features", "Features", "features", ' class="nav-wide"')}
       {a("/#pricing", "Pricing", "pricing", ' class="nav-wide"')}
       {a("/#download", "Download", "download")}
-      {a("/support.html", "Support", "support")}
+      {a("/help", "Help", "help")}
       <a class="btn btn-small nav-buy" href="{BUY}">Buy<span class="nav-price">&middot; {e(PRICE)}</span></a>
     </nav>
   </div>
@@ -98,7 +99,7 @@ def footer():
     <p class="bk-privacy"><strong>Privacy.</strong> CeeVee runs on your computer: your resume, jobs, documents and mail stay there and are not sent to us. CeeVee checks its license and updates, and sends one anonymous daily count of which features were used (no identifier, and no text apart from the name of a job site you ask CeeVee to follow, such as indeed.com). This website uses Google Analytics to count visits and see which of our ads work; in the EEA, the UK and Switzerland only if you accept. <a href="/app-privacy.html">CeeVee privacy notice</a> &middot; <a href="/privacy.html#website">Website privacy</a></p>
     {PADDLE_FOOTNOTE}
     <div class="foot" style="margin-top:var(--space-sm)">
-      <p><a href="/#download">Download</a> &middot; <a href="/support.html">Support</a> &middot; <a href="/notes.html">Release notes</a> &middot; <a href="/report.html">Report an issue</a> &middot; <a href="/app-terms.html">CeeVee terms of use</a> &middot; <a href="{ACCOUNT}">Your orders and keys</a> &middot; <a href="https://turtlebox.studio">Turtlebox</a></p>
+      <p><a href="/#download">Download</a> &middot; <a href="/help">Help</a> &middot; <a href="/support.html">Support</a> &middot; <a href="/notes.html">Release notes</a> &middot; <a href="/report.html">Report an issue</a> &middot; <a href="/app-terms.html">CeeVee terms of use</a> &middot; <a href="{ACCOUNT}">Your orders and keys</a> &middot; <a href="https://turtlebox.studio">Turtlebox</a></p>
       {footer_block("ceevee")}
     </div>
   </div>
@@ -321,7 +322,7 @@ SUPPORT_BODY = f'''
     <p class="lede">Answers to the common questions, and how to reach us when they are not enough. We usually reply within two business days.</p>
 
     <nav class="support-jump" aria-label="On this page">
-      <a href="#install">Install</a><a href="#start">First steps</a><a href="#extension">Browser extension</a><a href="#license">License key</a><a href="#trial">Trial</a><a href="#turtle-ai">Turtle AI</a><a href="#email">Email and Google</a><a href="#assistants">Claude and other AI apps</a><a href="#data">Your data</a><a href="#problems">Problems</a><a href="#orders">Orders and refunds</a><a href="#help">Get help</a>
+      <a href="/help">Help center</a><a href="#install">Install</a><a href="#turtle-ai">Turtle AI</a><a href="#assistants">Claude and other AI apps</a><a href="#data">Your data</a><a href="#orders">Orders and refunds</a><a href="#help">Get help</a>
     </nav>
 
     <section id="install" class="prose">
@@ -338,43 +339,17 @@ SUPPORT_BODY = f'''
       <p><strong>Windows:</strong> quit CeeVee from the system tray, then open <span class="kbd">Settings</span>, <span class="kbd">Apps</span>, <span class="kbd">Installed apps</span>, find CeeVee and choose <span class="kbd">Uninstall</span>. Tick <span class="kbd">Delete the application data</span> to remove your data too.</p>
     </section>
 
-    <section id="start" class="prose">
-      <h2>First steps</h2>
-      <ol class="steps">
-        <li>Open CeeVee. Your 14-day trial starts by itself.</li>
-        <li>Sign in with Gmail if you like, and CeeVee shows the jobs and companies it already found in your mail.</li>
-        <li>Choose where CeeVee writes and scores. On your own computer, the additional components are about 2.5 GB and install once, in the background.</li>
-        <li>Add your resume. CeeVee shows what it found, and you pick what goes into your profile.</li>
-        <li>Add the kinds of jobs you want and the companies you like, or just tell the chat: &ldquo;product manager jobs in Denver or remote, at least 120k&rdquo;.</li>
-      </ol>
-    </section>
-
-    <section id="extension" class="prose">
-      <h2>The browser extension</h2>
-      <p>With the free CeeVee extension, CeeVee fills out job applications for you in your own browser, from your CeeVee profile. It works in Chrome, Edge and Brave.</p>
-      <ol class="steps">
-        <li>Open <a href="{CEEVEE_EXTENSION_URL}">CeeVee in the Chrome Web Store</a> and choose <span class="kbd">Add to Chrome</span>.</li>
-        <li>With CeeVee running, click the CeeVee icon in your browser&rsquo;s toolbar (the puzzle piece menu lists it) and choose <span class="kbd">Connect to CeeVee</span>.</li>
-        <li>In CeeVee, open <span class="kbd">Settings</span>, <span class="kbd">Browser</span> and choose <span class="kbd">Connect</span> to approve that browser.</li>
-        <li>On a job application page, press <span class="kbd">Fill with CeeVee</span> at the bottom right. Check the form, then press Submit yourself.</li>
-      </ol>
-      <p>If the button is not there, click the CeeVee icon and choose <span class="kbd">Fill this page</span>. If you loaded the extension from a folder before, remove that copy on your browser&rsquo;s extensions page first.</p>
-    </section>
-
-    <section id="license" class="prose">
-      <h2>Your license key</h2>
-      <p>After you buy, your key arrives by email from Turtlebox, usually within a few minutes, with a link that activates it in CeeVee. If the link does nothing:</p>
-      <ol class="steps">
-        <li>In CeeVee, open <span class="kbd">Settings</span>, then <span class="kbd">General</span>.</li>
-        <li>Paste the key and activate it.</li>
-      </ol>
-      <p>One key covers every 1.x version on two computers, any mix of Mac and Windows. To move CeeVee to a new computer, choose <span class="kbd">Remove from this computer</span> in <span class="kbd">Settings</span>, <span class="kbd">General</span>, then activate on the new one.</p>
-      <p>Lost the email? Sign in to <a href="{ACCOUNT}">your Turtlebox account</a> with Google, using the email address you bought with, to see your orders and keys.</p>
-    </section>
-
-    <section id="trial" class="prose">
-      <h2>The free trial</h2>
-      <p>CeeVee is free for 14 days with every feature. You do not need to sign up or give a card. After the trial without a license, CeeVee turns read-only: you can still look at and export everything. CeeVee notices clock changes, so if it says the trial ended too early, set your computer&rsquo;s clock to the right time.</p>
+    <section id="howto" class="prose">
+      <h2>How to</h2>
+      <p>The <a href="/help">help center</a> has an article for each of these.</p>
+      <ul>
+        <li id="start"><a href="/help/first-15-minutes.html">Your first 15 minutes</a></li>
+        <li id="extension"><a href="/help/extension-setup.html">Set up the browser extension</a></li>
+        <li id="license"><a href="/help/activate-license.html">Activate your license, move it, or find a lost key</a></li>
+        <li id="trial"><a href="/help/trial-and-buying.html">Your trial and buying CeeVee</a></li>
+        <li id="email"><a href="/help/connect-email.html">Connect your email</a> and <a href="/help/google-warning.html">what CeeVee can read</a></li>
+        <li id="problems"><a href="/help#fix">Fix a problem</a></li>
+      </ul>
     </section>
 
     <section id="turtle-ai" class="prose">
@@ -386,17 +361,6 @@ SUPPORT_BODY = f'''
         <li>You choose which features use it, see what is sent before it is, and can hide your phone number and home address. Nothing is kept after the reply or used to train AI models.</li>
         <li>To cancel, use the link in your Paddle receipt, or write to us. It runs to the end of the period you paid for.</li>
       </ul>
-    </section>
-
-    <section id="email" class="prose">
-      <h2>Email and Google sign-in</h2>
-      <p>CeeVee can read replies from employers and recruiters so it can keep your applications up to date. Connect Gmail with Google sign-in, or Outlook, Yahoo, iCloud or any other mailbox.</p>
-      <ul>
-        <li>Google sign-in is read-only. CeeVee cannot send, change or delete your mail.</li>
-        <li>Your mail is read and stored on your computer only. It is not sent to us or anyone else.</li>
-        <li>Sign out any time in <span class="kbd">Settings</span>, and revoke access at <a href="https://myaccount.google.com/permissions">myaccount.google.com/permissions</a>.</li>
-      </ul>
-      <p>The <a href="/app-privacy.html">CeeVee privacy notice</a> has the details.</p>
     </section>
 
     <section id="assistants" class="prose">
@@ -423,16 +387,6 @@ SUPPORT_BODY = f'''
       <ul>
         <li>CeeVee can back up that data on a schedule, to a folder you pick. Or copy the folder yourself while CeeVee is closed.</li>
         <li>Save your applications as a spreadsheet (Applications, <span class="kbd">Export CSV</span>) and any document as a PDF. To delete everything, quit CeeVee and delete that folder.</li>
-      </ul>
-    </section>
-
-    <section id="problems" class="prose">
-      <h2>Common problems</h2>
-      <ul>
-        <li><strong>The additional components will not install.</strong> Check your connection and that you have about 3 GB free, then try again. Downloads resume where they stopped, and the Downloads button shows progress.</li>
-        <li><strong>No jobs appear.</strong> Add a job type and some companies, or ask the chat to, then wait for the next search.</li>
-        <li><strong>CeeVee closed unexpectedly.</strong> It says so on the next start. Open <span class="kbd">Settings</span>, <span class="kbd">Privacy and about</span>, <span class="kbd">Open log folder</span>, and <a href="/report.html">report an issue</a> or send the files to <a href="mailto:{SUPPORT}">{SUPPORT}</a>.</li>
-        <li><strong>The activation link does nothing.</strong> Paste the key into <span class="kbd">Settings</span>, <span class="kbd">General</span> instead.</li>
       </ul>
     </section>
 
@@ -548,6 +502,8 @@ PAGES = [  # path, file, title, description, body, current nav, noindex
     ("/404.html", "404.html", "Page not found | CeeVee", "", NOT_FOUND, "", True),
 ]
 
+PAGES += [(p, f, t, d, b, "help", False) for p, f, t, d, b in help_pages.pages()]
+
 MOTION_SHOTS = sorted({ch["a"][0] for ch in P["chapters"]} | {P["collage"]["center"][0]})
 
 
@@ -563,6 +519,7 @@ def main():
     for path, fname, title, desc, body, cur, noindex in PAGES:
         extra = bl.REVEAL if fname == "index.html" else (bl.COPY_JS if fname == "support.html" else "")
         html_ = add_tag(page(path, title, desc, body, cur, noindex, extra=extra))
+        os.makedirs(os.path.dirname(os.path.join(OUT, fname)), exist_ok=True)
         open(os.path.join(OUT, fname), "w").write(html_)
     A_ = os.path.join(OUT, "assets")
     os.makedirs(A_)

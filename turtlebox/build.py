@@ -289,7 +289,7 @@ APP_PAGES = {
             ("What it installs", "The CeeVee app and nothing else. It opens at login and stays in the menu bar or system tray, where you can pause it or quit."),
             ("Uninstall", "Mac: quit CeeVee from the menu bar and drag it from Applications to the Trash; to remove your data too, delete ~/Library/Application Support/studio.turtlebox.ceevee. Windows: quit it from the system tray, then Settings, Apps, Installed apps, CeeVee, Uninstall, and tick Delete the application data to remove your data too."),
         ],
-        "help": "/ceevee/help/",
+        "help": "https://ceevee.jobs/help",
         # The CeeVee release workflow puts the stable copies at these addresses (live since 2026-12-09).
         "trial": {"ready": True, "macos": "macOS 13 or newer, Apple silicon", "windows": "Windows 11, 64-bit",
                   "mac_url": "https://dl.turtlebox.studio/ceevee/latest/CeeVee.dmg", "win_url": "https://dl.turtlebox.studio/ceevee/latest/CeeVee-setup.exe",
@@ -539,56 +539,13 @@ ceevee_turtle_ai = ceevee_simple("Turtle AI for CeeVee", f"""    <p>Turtle AI is
 ceevee_license = ceevee_simple("Your CeeVee license", """    <p>Sign in with Google using the email address you bought with. Your account page shows your license key and your orders.</p>
     <p>To move CeeVee to another computer, open Settings, then General, and choose &ldquo;Remove from this computer&rdquo;. Then activate on the new one with the same key. One license works on 2 computers.</p>
     <a class="btn" href="/account/">Go to your account</a>""")
-ceevee_help = f"""  <div class="wrap page-head">
-    <h1>CeeVee help</h1>
-    <p>Installing CeeVee, getting started, your license and fixes for common problems.</p>
+# CeeVee's help center is ceevee.jobs/help. Installed copies of CeeVee open this address, so it forwards.
+ceevee_help = """  <div class="wrap page-head">
+    <h1>CeeVee help has moved</h1>
+    <p>Every article is now at <a href="https://ceevee.jobs/help">ceevee.jobs/help</a>, with search.</p>
+    <p><a class="btn" href="https://ceevee.jobs/help">Open CeeVee help</a></p>
   </div>
-  <section class="section" aria-label="Help">
-    <div class="wrap prose-help">
-      <h2>Install</h2>
-      <p><strong>Windows 11:</strong> run <code>CeeVee-setup.exe</code>. It installs for your user account and needs no administrator password. The installer is code-signed.</p>
-      <p><strong>Mac (Apple silicon):</strong> open <code>CeeVee.dmg</code> and drag CeeVee to Applications.</p>
-      <p>CeeVee updates itself. To check now, open Settings, then General, and choose Check for updates.</p>
-      <h2>Uninstall</h2>
-      <p><strong>Mac:</strong> quit CeeVee from the menu bar, then drag it from Applications to the Trash. To remove your data too, delete <code>~/Library/Application Support/studio.turtlebox.ceevee</code>.</p>
-      <p><strong>Windows:</strong> quit CeeVee from the system tray, then open Settings, Apps, Installed apps, find CeeVee and choose Uninstall. Tick Delete the application data to remove your data too.</p>
-      <h2>First steps</h2>
-      <ol>
-        <li>Open CeeVee. Your 14-day trial starts automatically.</li>
-        <li>Follow Setup, at the top of the list on the left. It asks where CeeVee should write and score. If you pick your own computer, the additional components are about 2.5 GB and install once, in the background.</li>
-        <li>Add your resume in Setup. CeeVee shows what it found, and you pick what goes into your profile.</li>
-        <li>Say what you want on the Job types page, and add companies you like on the Companies page. Or tell the chat: &ldquo;product manager jobs in Denver or remote, at least 120k&rdquo;.</li>
-        <li>Add the <a href="{CEEVEE_EXTENSION_URL}">CeeVee extension</a> to Chrome, Edge or Brave, and CeeVee fills out job applications for you with one click.</li>
-        <li>CeeVee searches in the background and shows new jobs under Jobs. It keeps running in the system tray (Windows) or menu bar (Mac) when you close the window. Quit from there.</li>
-      </ol>
-      <h2 id="extension">The browser extension</h2>
-      <ol>
-        <li>Open <a href="{CEEVEE_EXTENSION_URL}">CeeVee in the Chrome Web Store</a> and choose Add to Chrome. It works in Edge and Brave too.</li>
-        <li>With CeeVee running, click the CeeVee icon in your browser&rsquo;s toolbar (the puzzle piece menu lists it) and choose Connect to CeeVee.</li>
-        <li>In CeeVee, open Settings, Browser and choose Connect to approve that browser.</li>
-        <li>On a job application page, press Fill with CeeVee at the bottom right. Check the form, then press Submit yourself.</li>
-      </ol>
-      <p>If you loaded the extension from a folder before, remove that copy on your browser&rsquo;s extensions page first.</p>
-      <h2>Buying and your license</h2>
-      <ul>
-        <li>CeeVee costs {e(ceevee["price"])} once, and one license works on 2 computers. Buy it from Settings, General, or on this site.</li>
-        <li>Your key arrives by email. Click the activation link in the email, or paste the key into Settings, General.</li>
-        <li>To move to a new computer, open Settings, General and choose Remove from this computer, then activate on the new one.</li>
-        <li>After the trial without a license, CeeVee turns read-only. You can still look at everything, and save your applications and documents.</li>
-      </ul>
-      <h2>Problems</h2>
-      <ul>
-        <li><strong>The additional components will not install.</strong> Check your connection and that you have about 3 GB free, then try again. Downloads resume where they stopped.</li>
-        <li><strong>CeeVee closed unexpectedly.</strong> It says so on the next start. Open Settings, Privacy and about, Open log folder, and send the files to {e("info@turtlebox.studio")}.</li>
-        <li><strong>No jobs appear.</strong> Jobs only show when they fit a job type. Check that you have one switched on in Job types, and add some companies on the Companies page. Then choose Run searches now from the menu bar or system tray.</li>
-        <li><strong>The activation link does nothing.</strong> Paste the key into Settings, General instead.</li>
-        <li><strong>CeeVee says the trial is over too early.</strong> CeeVee notices clock changes. Set your computer's clock to the right time.</li>
-      </ul>
-      <h2>Where your data is</h2>
-      <p>Windows: <code>%APPDATA%\\studio.turtlebox.ceevee</code>. Mac: <code>~/Library/Application Support/studio.turtlebox.ceevee</code>. To back it up, copy that folder while CeeVee is closed.</p>
-      <p>Still stuck? Write to <a href="mailto:info@turtlebox.studio">info@turtlebox.studio</a>.</p>
-    </div>
-  </section>"""
+  <script>location.replace('https://ceevee.jobs/help');</script>"""
 
 # Shared checkout page: Paddle's default payment link for every app (Paddle > Checkout > Checkout settings).
 # Paddle sends buyers here with ?_ptxn=txn_...; Paddle.js opens the checkout for that transaction by itself.
@@ -787,7 +744,7 @@ w("golden/notes/index.html", page("Golden release notes | Turtlebox", "Every ver
 w("ceevee/buy/index.html", page("Buy CeeVee | Turtlebox", "Buy CeeVee: $19.99 once for 2 computers.", ceevee_buy, "/ceevee/buy/", robots=False, nav_current="ceevee"))
 w("ceevee/turtle-ai/index.html", page("Turtle AI for CeeVee | Turtlebox", "Turtle AI for CeeVee: optional cloud AI for stronger resumes and cover letters, $4.97 a month or $49.97 a year on top of the CeeVee purchase.", ceevee_turtle_ai, "/ceevee/turtle-ai/", nav_current="ceevee"))
 w("ceevee/license/index.html", page("Your CeeVee license | Turtlebox", "Find your CeeVee license key and move it to another computer.", ceevee_license, "/ceevee/license/", robots=False, nav_current="ceevee"))
-w("ceevee/help/index.html", page("CeeVee help | Turtlebox", "Install CeeVee, get started, manage your license and fix common problems.", ceevee_help, "/ceevee/help/", nav_current="ceevee"))
+w("ceevee/help/index.html", page("CeeVee help | Turtlebox", "Install CeeVee, get started, manage your license and fix common problems.", ceevee_help, "/ceevee/help/", nav_current="ceevee", robots=False))
 w("ceevee/privacy/index.html", page("CeeVee privacy notice | Turtlebox", "What CeeVee keeps on your computer, what it sends, and how its optional Google sign-in uses your Gmail.", ceevee_privacy, "/ceevee/privacy/", nav_current="ceevee"))
 w("ceevee/terms/index.html", page("CeeVee terms of use | Turtlebox", "Terms for using CeeVee.", ceevee_terms, "/ceevee/terms/", nav_current="ceevee"))
 w("checkout/index.html", page("Checkout | Turtlebox", "Paddle checkout for Turtlebox apps.", checkout_body, "/checkout/", robots=False))
@@ -795,7 +752,7 @@ w("download-sent.html", page("Check your inbox | Turtlebox", "Download link sent
 w("download-problem.html", page("Download problem | Turtlebox", "Download problem.", prob, "/download-problem.html", robots=False))
 w("404.html", page("Page not found | Turtlebox", "Page not found.", nf, "/404.html", robots=False))
 w("robots.txt", "User-agent: *\nAllow: /\n\nSitemap: https://turtlebox.studio/sitemap.xml\n")
-urls = ["/", "/apps/", "/backer/", "/backer/releases.html", "/backer/notes.html", "/ceevee/", "/ceevee/notes/", "/golden/notes/", "/ceevee/turtle-ai/", "/ceevee/help/", "/ceevee/privacy/", "/ceevee/terms/", "/golden/",
+urls = ["/", "/apps/", "/backer/", "/backer/releases.html", "/backer/notes.html", "/ceevee/", "/ceevee/notes/", "/golden/notes/", "/ceevee/turtle-ai/", "/ceevee/privacy/", "/ceevee/terms/", "/golden/",
         "/terms.html", "/refund.html", "/privacy.html", "/contact.html"]
 w("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
   + "".join(f"  <url><loc>https://turtlebox.studio{u}</loc></url>\n" for u in urls) + "</urlset>\n")

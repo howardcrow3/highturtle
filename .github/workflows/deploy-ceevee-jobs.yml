@@ -62,8 +62,15 @@ jobs:
       - name: Upload pages and root files (always revalidated)
         run: |
           set -o pipefail
-          aws s3 sync ceeveejobs/site "s3://ceevee.jobs" --region us-east-2 --delete --only-show-errors --exclude "assets/*" \
+          aws s3 sync ceeveejobs/site "s3://ceevee.jobs" --region us-east-2 --delete --only-show-errors --exclude "assets/*" --exclude "help" \
             --cache-control "no-cache" 2>&1 | tee -a /tmp/log.txt
+      - name: Serve the help center at /help and /help/ too
+        run: |
+          set -o pipefail
+          for key in help help/; do
+            aws s3api put-object --bucket ceevee.jobs --key "$key" --body ceeveejobs/site/help.html --region us-east-2 \
+              --content-type "text/html" --cache-control "no-cache" 2>&1 >/dev/null | tee -a /tmp/log.txt
+          done
       - name: Clear the CloudFront cache
         run: |
           set -o pipefail
