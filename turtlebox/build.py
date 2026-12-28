@@ -131,17 +131,36 @@ def buy_plate(a, hid, compact=False):
     price = f'<p class="price-big"><span class="num">{e(a["price"])}</span> <span class="price-note">{e(a["price_note"])}</span></p>'
     plats = f'<p class="plats">{e(a["platforms"])}</p>'
     if a.get("on_sale"):
-        action = (f'<a class="btn btn-buy" href="{e(a["url"])}#buy" data-paddle-price="{e(a["price_id"])}" data-success="{e(a["success_url"])}">Buy {e(a["name"])}</a>'
+        action = (f'<a class="btn btn-buy" href="{e(a["url"])}#buy" data-paddle-price="{e(a["price_id"])}" data-success="{e(a["success_url"])}">Buy {e(a.get("buy_name", a["name"]))}</a>'
                   f'<p class="fine"><a href="{e(a.get("try_url", a["url"] + "#try"))}">Try it free for 14 days</a>, with every feature.</p>')
     else:
         action = f'<p class="soon">Not on sale yet</p>' + (
             f'<a class="btn btn-small btn-quiet" href="{e(a["url"])}#buy">Get notified</a>' if compact else notify_form(a, hid))
-    return f'<div class="buy-plate">{price}{plats}{action}{plans_block(a, compact)}</div>'
+    plans = golden_plans(a, compact) if a["slug"] == "golden" else plans_block(a, compact)
+    return f'<div class="buy-plate">{price}{plats}{action}{plans}</div>'
+
+
+def golden_plans(a, compact=False):
+    """Golden's subscriptions, Pro and Investor (goldenplan/tiers.json). Each includes the app, so neither is sold on top of the
+    one-time price. Buttons open the shared checkout; Investor has none until Paddle has its prices."""
+    subs = [p for p in TIERS["plans"] if p.get("alt")]
+    if compact:
+        line = ", or ".join(f'{e(p["name"])} at <span class="num">{e(p["price"])}</span> {e(p["per"])}' for p in subs)
+        return f'<p class="plans-line">Or subscribe: {line}. Both include the app. <a href="{e(a["url"])}#buy">Compare</a></p>'
+    rows = ""
+    for p in subs:
+        on = all(os.environ.get(v, "").strip() for v in p.get("price_id_vars", []))
+        yearly = p["alt"].removeprefix("or ")
+        btns = (f'<a class="btn btn-quiet btn-plan" href="/checkout/?buy={p["buy"]}" aria-label="{e(p["name"])}, {e(p["price"])} {e(p["per"])}">{e(p["price"])} {e(p["per"])}</a>'
+                f'<a class="btn btn-quiet btn-plan" href="/checkout/?buy={p["buy_alt"]}" aria-label="{e(p["name"])}, {e(yearly)}">{e(yearly)}</a>') if on else '<p class="soon">Coming soon</p>'
+        rows += f'<p class="plans-note"><strong>{e(p["name"])}.</strong> {e(p["blurb"])}</p><div class="plans-row">{btns}</div>'
+    return (f'<div class="plans"><p class="plans-title">{e(a["plans_title"])}</p><p class="plans-note">{e(a["plans_note"])}</p>{rows}'
+            f'<p class="fine">Pro and Investor renew until you cancel. <a href="https://goldenplan.ai/#compare">Compare the plans</a></p></div>')
 
 
 def plans_block(a, compact=False):
-    """An app's subscription add-on (Turtle AI), sold on top of the one-time price and never instead of it.
-    New buyers check out Golden and the add-on together; owners can buy the add-on alone. A plan without a price_id yet
+    """CeeVee's subscription add-on (Turtle AI), sold on top of the one-time price and never instead of it.
+    New buyers check out the app and the add-on together; owners can buy the add-on alone. A plan without a price_id yet
     is left out, so nothing shows until Paddle has the price."""
     plans = [p for p in a.get("plans", []) if p.get("price_id")]
     if not plans or not a.get("on_sale"):
@@ -181,6 +200,7 @@ def store_row(a, level="h2"):
 
 
 apps = json.load(open(os.path.join(HERE, "apps.json")))
+TIERS = json.load(open(os.path.join(os.path.dirname(HERE), "goldenplan", "tiers.json")))  # Golden Basic, Pro and Investor
 for _a in apps:  # a plan's Paddle price can come from a GitHub Actions variable named in price_id_var (set in the deploy)
     for _p in _a.get("plans", []):
         if not _p.get("price_id") and _p.get("price_id_var"):
@@ -192,7 +212,7 @@ HOW_TO_BUY = """  <section class="section" aria-labelledby="buying-h">
     <div class="wrap">
       <h2 id="buying-h">How buying works</h2>
       <ul class="points">
-        <li><h3>Try free, then pay once</h3><p>Every app is free for 14 days with every feature. After that, each app has a one-time price. CeeVee and Golden each have their own optional Turtle AI add-on (CeeVee $4.97 a month or $49.97 a year, Golden $9.97 a month or $99.97 a year). It is not part of the one-time price, and you pay for each app&rsquo;s add-on on top of that app.</p></li>
+        <li><h3>Try free, then pay once</h3><p>Every app is free for 14 days with every feature. After that, each app has a one-time price. CeeVee has an optional Turtle AI add-on, $4.97 a month or $49.97 a year on top of the app. Golden also comes as a subscription that includes the app: Golden Pro, $9.97 a month or $99.97 a year, and Golden Investor, $19.97 a month or $199.97 a year.</p></li>
         <li><h3>Key by email</h3><p>Your license key arrives by email a few minutes after checkout. It is also in <a href="/account/">your account</a> when you sign in with Google.</p></li>
         <li><h3>14 days to change your mind</h3><p>Paddle, our Merchant of Record, takes payment and adds any tax. Ask for a refund within 14 days. <a href="/refund.html">Refund policy</a></p></li>
       </ul>
@@ -365,7 +385,7 @@ APP_PAGES = {
             ]),
             ("Your AI, your choice", [
                 ("AI that stays home", "The built-in AI model runs on your computer. It suggests categories, names and files your statements, explains plan results and answers your what-if questions, and an activity log shows what it did."),
-                ("Optional Turtle AI", "A faster cloud model, offered as an add-on and used only after you choose it. If the cloud isn't available, Golden goes back to the model on your computer."),
+                ("Optional Turtle AI", "A faster cloud model, included in Golden Pro and Golden Investor and used only after you choose it. If the cloud isn't available, Golden goes back to the model on your computer."),
                 ("Works with your AI assistant", "Turn on assistant access and Claude Desktop, or any assistant app that supports MCP, can look at your books and plan, try a what-if and check your tax estimate, all read from Golden on your computer. One click adds Golden to Claude Desktop. Access is off until you turn it on, every request is logged, and the Privacy page shows that your assistant app can now send what it reads to its own service."),
                 ("Suggestions you approve", "Let an assistant suggest changes too, and it can propose a category, a note, a budget, a goal, a scenario or a subscription to cancel. Nothing changes until you press Approve in Golden."),
             ]),
@@ -382,8 +402,9 @@ APP_PAGES = {
             ]),
         ],
         "facts": [
-            ("Price", "$39.99 once for Golden. One license is for up to 2 of your computers."),
-            ("Add-on", "Turtle AI is optional and not included in the $39.99: $9.97 a month or $99.97 a year on top, renewing until you cancel. It adds faster cloud AI and, when they arrive, automatic bank and card updates through Plaid."),
+            ("Golden Basic", "$39.99 once. One license, of any kind, is for up to 2 of your computers."),
+            ("Golden Pro", "$9.97 a month or $99.97 a year, renewing until you cancel. It includes Golden itself and adds Turtle AI, a faster cloud AI, with 1,000 credits a month and, when they arrive, automatic bank and card updates through Plaid."),
+            ("Golden Investor", "$19.97 a month or $199.97 a year, renewing until you cancel. Everything in Pro, plus a side for your business, more than one home, and 2,000 credits a month."),
             ("Trial", "14 days with every feature, no account and no card."),
             ("Computers", "A Mac with Apple silicon running macOS 13 or newer, or Windows 10 or 11 (64-bit)."),
             ("Where it works", "United States households. Five states' income tax (AR, MD, MN, NY and VT) is approximate for now."),
@@ -533,7 +554,7 @@ ceevee_buy = ceevee_simple("Buy CeeVee", f"""    <p>{e(ceevee["price"])} once. O
 ceevee_turtle_ai = ceevee_simple("Turtle AI for CeeVee", f"""    <p>Turtle AI is optional cloud AI for CeeVee. It writes stronger resumes and cover letters, in seconds, in place of the built-in model on your computer. You get 1,000 credits a month: tailoring a resume or writing a cover letter takes about 40, scoring a job about 1. When credits run out, CeeVee switches back to the built-in model until the month resets.</p>
     <p>It is an add-on to CeeVee, not included in the {e(ceevee["price"])} purchase, and renews until you cancel. Check out with the same email you bought CeeVee with, so the add-on reaches your license.</p>
     <div class="plans-row">{"".join(f'<a class="btn btn-buy btn-plan" href="/ceevee/turtle-ai/" data-paddle-price="{e(p["price_id"])}" data-success="{e(p["success_url"])}">{e(p["price"])} {e(p["per"])}</a>' for p in ceevee["plans"])}</div>
-    <p class="fine">Each Turtlebox app has its own Turtle AI add-on, so this one is for CeeVee only; Golden&rsquo;s add-on does not include CeeVee. New to Turtle AI? Choose Turtle AI cloud in CeeVee&rsquo;s Settings, AI, and you get 100 free credits to try it first, enough for one application.</p>
+    <p class="fine">This add-on is for CeeVee only. Golden Pro and Golden Investor have Turtle AI for Golden, and do not include CeeVee. New to Turtle AI? Choose Turtle AI cloud in CeeVee&rsquo;s Settings, AI, and you get 100 free credits to try it first, enough for one application.</p>
     <h2 style="margin-top:2.5rem">What is sent</h2>
     <p>Only what a request needs, usually your resume and the job listing, goes to ai.turtlebox.studio and Amazon Bedrock in the US. Nothing is kept after the reply, and nothing is used to train AI models. You can hide your phone number and home address from anything sent. See the <a href="/ceevee/privacy/">CeeVee privacy notice</a>.</p>""")
 ceevee_license = ceevee_simple("Your CeeVee license", """    <p>Sign in with Google using the email address you bought with. Your account page shows your license key and your orders.</p>
@@ -604,8 +625,8 @@ CHECKOUT_BUY = {"backer": {"price": next(a["price_id"] for a in apps if a["slug"
                 "ceeveeaiyear": {"price": by_slug["ceevee"]["plans"][1]["price_id"], "app": "ceevee",
                                  "success": "https://ceevee.jobs/thanks.html?addon=1", "back": "https://ceevee.jobs/#turtle-ai"}}
 assert [p["label"] for p in by_slug["ceevee"]["plans"]] == ["Monthly", "Yearly"]
-# goldenplan.ai, Golden's own site (goldenplan/build.py): Golden alone, Golden together with the Turtle AI add-on (two
-# items in one checkout: the add-on is always on top of the purchase, never instead of it), and the add-on alone for owners.
+# goldenplan.ai, Golden's own site (goldenplan/build.py): Golden Basic, and Golden Pro ("goldenai", which includes the app).
+# "goldenplus" (Basic and Pro in one checkout) is not linked any more, but old links still work.
 _g = by_slug["golden"]
 assert [p["label"] for p in _g["plans"]] == ["Monthly", "Yearly"]
 CHECKOUT_BUY["golden"] = {"price": _g["price_id"], "app": "golden", "success": "https://goldenplan.ai/thanks.html", "back": "https://goldenplan.ai/"}
@@ -616,7 +637,7 @@ for _k, _p in zip(("month", "year"), _g["plans"]):
         CHECKOUT_BUY["goldenai" + _k] = {"price": _p["price_id"], "app": "golden",
                                          "success": "https://goldenplan.ai/thanks.html?addon=1", "back": "https://goldenplan.ai/#pricing"}
 # Golden Investor (goldenplan/tiers.json): monthly and yearly, from repository variables, with the launch coupon when set.
-_inv = next(p for p in json.load(open(os.path.join(os.path.dirname(HERE), "goldenplan", "tiers.json")))["plans"] if p["key"] == "investor")
+_inv = next(p for p in TIERS["plans"] if p["key"] == "investor")
 _coupon = os.environ.get(_inv["coupon_var"], "").strip()
 for _k, _var in zip(("month", "year"), _inv["price_id_vars"]):
     _pid = os.environ.get(_var, "").strip()

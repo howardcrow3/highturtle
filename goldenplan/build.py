@@ -9,14 +9,14 @@ Paddle asks for). Only payment happens on turtlebox.studio, whose shared checkou
 the buyer back to goldenplan.ai/thanks.html:
 
   ?buy=golden                         Golden, $39.99 once
-  ?buy=goldenplusmonth / goldenplusyear   Golden and the Turtle AI add-on together (the add-on is always on top of the
-                                      purchase, never instead of it)
-  ?buy=goldenaimonth / goldenaiyear   the add-on alone, for people who already own Golden
+  ?buy=goldenaimonth / goldenaiyear   Golden Pro, which includes Golden itself while subscribed
+  ?buy=goldeninvestormonth / goldeninvestoryear   Golden Investor, the same with more in it
+  (?buy=goldenplusmonth / goldenplusyear, Basic and Pro in one checkout, is not linked any more; old links still work)
 
 Orders and keys are in the Turtlebox account (turtlebox.studio/account/).
 
 The words come from the same places as turtlebox.studio/golden/: APP_PAGES["golden"] in turtlebox/build.py, turtlebox/apps.json
-(price and add-on), the chapters in turtlebox/motion.py, and the policy text in legal/build.py (site key "golden"). The look is
+(prices), the chapters in turtlebox/motion.py, and the policy text in legal/build.py (site key "golden"). The look is
 backer.live's: the Turtlebox UI web layer in DARK mode, with backer.live's stylesheet (backerlive/site.css), ceevee.jobs'
 additions (ceeveejobs/site.css) and a few Golden ones in goldenplan/site.css.
 """
@@ -64,10 +64,7 @@ G = APP_PAGES["golden"]
 A = next(a for a in json.load(open(os.path.join(TB, "apps.json"))) if a["slug"] == "golden")
 PRICE = A["price"]
 PLANS = [p for p in A["plans"] if p.get("price_id")]
-assert [p["label"] for p in PLANS] == ["Monthly", "Yearly"], "Golden's add-on plans changed: update the checkout keys"
-KEY = {"Monthly": "month", "Yearly": "year"}
-PLUS_BUY = {p["label"]: CHECKOUT + "goldenplus" + KEY[p["label"]] for p in PLANS}   # Golden + add-on
-ADDON_BUY = {p["label"]: CHECKOUT + "goldenai" + KEY[p["label"]] for p in PLANS}    # add-on alone, for owners
+assert [p["label"] for p in PLANS] == ["Monthly", "Yearly"], "Golden Pro's plans changed: update the checkout keys"
 TIERS = json.load(open(os.path.join(HERE, "tiers.json")))
 INVESTOR = next(p for p in TIERS["plans"] if p["key"] == "investor")
 INVESTOR_ON = all(os.environ.get(v, "").strip() for v in INVESTOR["price_id_vars"])  # buttons only once Paddle has the prices
@@ -212,14 +209,6 @@ def downloads():
 {SRC_JS}'''
 
 
-def plus_buttons():
-    return "".join(f'<a class="btn btn-quiet btn-plan" href="{PLUS_BUY[p["label"]]}">Golden {e(PRICE)} + add-on <span class="num">{e(p["price"])}</span> {e(p["per"])}</a>' for p in PLANS)
-
-
-def addon_links():
-    return " or ".join(f'<a href="{ADDON_BUY[p["label"]]}">{e(p["price"])} {e(p["per"])}</a>' for p in PLANS)
-
-
 def tier_cards():
     """Basic, Pro and Investor side by side. Buttons go to turtlebox.studio's checkout; Investor waits for its prices."""
     cards = []
@@ -306,7 +295,7 @@ INDEX = f'''
 
     <section class="section" id="pricing" aria-labelledby="pricing-h"><div class="wrap">
       <h2 id="pricing-h">Pricing</h2>
-      <p class="lede">Every plan starts with a 14-day free trial of everything in Investor. Prices in US dollars; any sales tax or VAT is added at checkout. Each licence is for up to two of your computers, any mix of Mac and Windows.</p>
+      <p class="lede">Every plan starts with a 14-day free trial of everything in Investor. Prices in US dollars; any sales tax or VAT is added at checkout. Each license is for up to two of your computers, any mix of Mac and Windows.</p>
       {tier_cards()}
       <p class="fine">Basic is yours once you buy it. Pro and Investor include Golden itself while you subscribe and renew until you cancel. Already own Basic? Subscribe with the same email and Golden stays yours if you ever stop. After a trial with no plan, Golden turns read-only: you can still view and export everything.</p>
       <h3 class="matrix-h" id="compare">Compare plans</h3>
@@ -408,7 +397,7 @@ SUPPORT_BODY = f'''
       <p>Golden Basic is {e(PRICE)} once, and its AI model runs on your computer with no account. Golden Pro and Golden Investor are subscriptions that include Golden itself, so you don&rsquo;t need to buy Basic first. <a href="/#compare">Compare the plans</a>.</p>
       <ul>
         <li><b>Golden Pro</b> is {" or ".join(f"{e(p['price'])} {e(p['per'])}" for p in PLANS)}. It adds Turtle AI, a faster cloud AI you can choose in place of the built-in model, with 1,000 credits a month. If the cloud isn&rsquo;t available, Golden goes back to the model on your computer.</li>
-        <li><b>Golden Investor</b> is {e(INVESTOR["price"])} {e(INVESTOR["per"])} {e(INVESTOR["alt"])}{"" if INVESTOR_ON else ", coming soon"}. It adds your business side and portfolio tools to everything in Pro, with 2,000 credits a month.</li>
+        <li><b>Golden Investor</b> is {e(INVESTOR["price"])} {e(INVESTOR["per"])} {e(INVESTOR["alt"])}{"" if INVESTOR_ON else ", coming soon"}. It adds a side for your business and more than one home to everything in Pro, with 2,000 credits a month.</li>
         <li>Both also include automatic bank and card updates through Plaid when they arrive in Golden. Until then you import statements as usual.</li>
         <li>Already own Basic? Subscribe with the same email address, and Golden stays yours if you ever stop.</li>
         <li>To cancel, use the link in your Paddle receipt, or write to us. The plan runs to the end of the period you paid for. If you never bought Basic, Golden turns read-only after that: you can still look at and export everything.</li>
@@ -662,7 +651,7 @@ THANKS = f'''
     <div id="t-app">
       <h1>Thanks for buying Golden.</h1>
       <p class="lede">Your license key is on its way by email from Turtlebox, usually within a few minutes, with a button that activates it in Golden. Paddle, our Merchant of Record, sends the receipt separately.</p>
-      <p id="t-plus" hidden>Your Turtle AI add-on is on the same key: choose Turtle AI in Golden&rsquo;s <span class="kbd">Settings</span>, <span class="kbd">AI</span> once the key is in.</p>
+      <p id="t-plus" hidden>Golden Pro is on the same key. To use its cloud AI, choose Turtle AI in Golden&rsquo;s <span class="kbd">Settings</span>, <span class="kbd">AI</span> once the key is in.</p>
       <p>If the button does nothing:</p>
       <ol class="steps">
         <li>Open Golden, then go to <span class="kbd">Settings</span> and <span class="kbd">Licence</span>.</li>
@@ -671,19 +660,22 @@ THANKS = f'''
       <p class="lede">One key is for up to two of your computers.</p>
     </div>
     <div id="t-addon" hidden>
-      <h1>Turtle AI is on its way.</h1>
-      <p class="lede">The add-on reaches the Golden license bought with the same email address, usually within a few minutes, in a new key by email. Paddle, our Merchant of Record, sends the receipt.</p>
+      <h1>Thanks for subscribing to <span id="t-plan">Golden Pro</span>.</h1>
+      <p class="lede">Your key is on its way by email from Turtlebox, usually within a few minutes, with a button that activates it in Golden. It includes Golden itself while you subscribe, so there is nothing else to buy. Paddle, our Merchant of Record, sends the receipt separately.</p>
+      <p>If you already have a Golden key, use the new one in its place. If the button does nothing:</p>
       <ol class="steps">
-        <li>Activate the new key from the email, or paste it into Golden&rsquo;s <span class="kbd">Settings</span>, <span class="kbd">Licence</span>.</li>
-        <li>In <span class="kbd">Settings</span>, <span class="kbd">AI</span>, choose Turtle AI.</li>
+        <li>Open Golden, then go to <span class="kbd">Settings</span> and <span class="kbd">Licence</span>.</li>
+        <li>Paste the new key and choose <span class="kbd">Activate</span>.</li>
       </ol>
+      <p>To use the cloud AI, choose Turtle AI in <span class="kbd">Settings</span>, <span class="kbd">AI</span>. One key is for up to two of your computers.</p>
     </div>
     <p>See your purchases and invoices any time in <a href="{ACCOUNT}">your Turtlebox account</a> (sign in with Google).</p>
     <p>{'<a class="btn" href="/#download">Download Golden</a>' if READY else ''}</p>
     <p>Need help? Read <a href="/support.html">Golden support</a>, <a href="/report.html">report an issue</a> or write to <a href="mailto:{SUPPORT}">{SUPPORT}</a>.</p>
   </main>
 <script>
-if (/[?&]addon=1/.test(location.search)) {{ document.getElementById('t-app').hidden = true; document.getElementById('t-addon').hidden = false; }}
+if (/[?&]investor=1/.test(location.search)) document.getElementById('t-plan').textContent = 'Golden Investor';
+if (/[?&](addon|investor)=1/.test(location.search)) {{ document.getElementById('t-app').hidden = true; document.getElementById('t-addon').hidden = false; }}
 if (/[?&]plus=1/.test(location.search)) document.getElementById('t-plus').hidden = false;
 </script>'''
 
