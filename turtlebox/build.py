@@ -257,7 +257,7 @@ APP_PAGES = {
                 ("Resume check", "See which skills and tools a posting asks for and whether your resume already shows them. Skills you do not have are shown as questions and never added for you."),
                 ("Edit in plain words", "Change a document yourself, or ask for a change such as “make the opening shorter”. Every version is kept, with undo and redo. Save as PDF or Word."),
                 ("It applies for you", "When a strong match turns up, CeeVee fills in the application from your profile, attaches your tailored resume and cover letter and submits it in its own browser window. By default it asks before it submits. Turn on the switch in Settings, Job sites, and it fills in and submits by itself. Applying early to every strong match is how you get seen."),
-                ("Or fill in forms in your own browser", "Add the free CeeVee extension from the Chrome Web Store to Chrome, Edge or Brave. Press Fill with CeeVee on an application form and it is filled in from your profile, with your resume attached. You check it and press Submit."),
+                ("Fills out applications automagically in your browser", "Add the free CeeVee extension to Chrome, Edge or Brave, open a job application and press Fill with CeeVee. CeeVee fills out the form for you from your profile and attaches your tailored resume. You look it over and press Submit."),
                 ("It stops when it should", "If an answer is missing, a job site asks you to sign in or a CAPTCHA appears, CeeVee stops and tells you what it needs. Nothing it can't answer is guessed."),
                 ("A record of every application", "CeeVee keeps the answers it used, the resume and cover letter it attached and the job post as it was that day."),
             ]),
@@ -558,7 +558,7 @@ ceevee_help = f"""  <div class="wrap page-head">
         <li>In Settings, Local AI, download the AI model. It is about 2.5 GB, downloads once and runs on your computer.</li>
         <li>On the Welcome page, paste your resume. CeeVee shows what it found; tick what to keep.</li>
         <li>In Settings, add the kinds of jobs you want under Job categories and the companies you like under Companies to watch.</li>
-        <li>Add the <a href="{CEEVEE_EXTENSION_URL}">CeeVee extension</a> to Chrome, Edge or Brave, so CeeVee can fill in application forms in your own browser.</li>
+        <li>Add the <a href="{CEEVEE_EXTENSION_URL}">CeeVee extension</a> to Chrome, Edge or Brave, and CeeVee fills out job applications for you with one click.</li>
         <li>CeeVee searches in the background and shows new jobs under Jobs. It keeps running in the system tray (Windows) or menu bar (Mac) when you close the window. Quit from there.</li>
       </ol>
       <h2 id="extension">The browser extension</h2>

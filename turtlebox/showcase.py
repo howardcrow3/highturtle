@@ -170,16 +170,16 @@ def extension_section():
     return f"""  <section class="section ext" id="extension" aria-labelledby="extension-h">
     <div class="wrap ext-grid">
       <div>
-        <h2 id="extension-h">Fill in applications in your own browser</h2>
-        <p class="lede">The free CeeVee extension puts a &ldquo;Fill with CeeVee&rdquo; button on job application forms. Press it, and the form is filled in from your profile with your resume attached.</p>
+        <h2 id="extension-h">CeeVee fills out job applications for you, automagically</h2>
+        <p class="lede">Add the free browser extension, open a job application and press one button. CeeVee fills out the form for you and attaches your tailored resume.</p>
         <ul class="ext-list">
-          <li><strong>You stay in charge.</strong> It shows what it filled, what to check and what it needs from you. You press Submit.</li>
-          <li><strong>Works where you apply.</strong> Greenhouse, Lever, Ashby, Workday, Workable, iCIMS and many more. On any other site, use &ldquo;Fill this page&rdquo; from the toolbar.</li>
-          <li><strong>Saves jobs you find.</strong> Send listings from Indeed and LinkedIn to CeeVee with one click.</li>
-          <li><strong>Private.</strong> It talks only to the CeeVee app on your computer.</li>
+          <li><strong>No more retyping.</strong> Your name, contact details, links and saved answers go into the right boxes, straight from your CeeVee profile.</li>
+          <li><strong>Works where you apply.</strong> Greenhouse, Lever, Ashby, Workday, Workable, iCIMS and many more. On any other site, press &ldquo;Fill this page&rdquo; in the toolbar.</li>
+          <li><strong>You get the final say.</strong> CeeVee points out anything it needs from you. Look it over and press Submit.</li>
+          <li><strong>Private.</strong> The extension talks only to the CeeVee app on your computer.</li>
         </ul>
-        <a class="btn" href="{CEEVEE_EXTENSION_URL}">Get it from the Chrome Web Store</a>
-        <p class="fine">For Chrome, Edge and Brave. It needs the CeeVee app, which you can try free for 14 days.</p>
+        <a class="btn" href="{CEEVEE_EXTENSION_URL}">Add the free extension</a>
+        <p class="fine">In the Chrome Web Store, for Chrome, Edge and Brave. It needs the CeeVee app, which you can try free for 14 days.</p>
       </div>
       <figure class="ext-shot"><img src="{shot_url("ceevee-extension")}" width="1280" height="800" alt="A job application form filled in by the CeeVee extension, with a list showing eight answers filled, one to check and one that needs you." loading="lazy" decoding="async"></figure>
     </div>

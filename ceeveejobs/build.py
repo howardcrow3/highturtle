@@ -351,7 +351,7 @@ SUPPORT_BODY = f'''
 
     <section id="extension" class="prose">
       <h2>The browser extension</h2>
-      <p>The free CeeVee extension fills in job application forms in your own browser, from your CeeVee profile. It works in Chrome, Edge and Brave.</p>
+      <p>With the free CeeVee extension, CeeVee fills out job applications for you in your own browser, from your CeeVee profile. It works in Chrome, Edge and Brave.</p>
       <ol class="steps">
         <li>Open <a href="{CEEVEE_EXTENSION_URL}">CeeVee in the Chrome Web Store</a> and choose <span class="kbd">Add to Chrome</span>.</li>
         <li>With CeeVee running, click the CeeVee icon in your browser&rsquo;s toolbar (the puzzle piece menu lists it) and choose <span class="kbd">Connect to CeeVee</span>.</li>
@@ -495,7 +495,7 @@ THANKS = f'''
     </div>
     <p>See your purchases and invoices any time in <a href="{ACCOUNT}">your Turtlebox account</a> (sign in with Google).</p>
     <p>{'<a class="btn" href="/#download">Download CeeVee</a>' if READY else ''}</p>
-    <p>Applying in your own browser? <a href="{CEEVEE_EXTENSION_URL}">Add the CeeVee extension</a> to Chrome, Edge or Brave and it fills in the forms.</p>
+    <p>Let CeeVee fill out job applications for you: <a href="{CEEVEE_EXTENSION_URL}">add the free extension</a> to Chrome, Edge or Brave.</p>
     <p>Need help? Read <a href="/support.html">CeeVee support</a>, <a href="/report.html">report an issue</a> or write to <a href="mailto:{SUPPORT}">{SUPPORT}</a>.</p>
   </main>
 <script>if (/[?&]addon=1/.test(location.search)) {{ document.getElementById('t-app').hidden = true; document.getElementById('t-addon').hidden = false; }}</script>'''
