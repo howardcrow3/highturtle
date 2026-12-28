@@ -16,7 +16,7 @@ SIZES = {  # width, height of each file, so the browser can reserve space before
 }
 for _k in ["ceevee-chat", "ceevee-jobs", "ceevee-tailor", "ceevee-jobtypes", "ceevee-documents", "ceevee-inbox", "ceevee-applications", "ceevee-network", "ceevee-light",
            "golden-overview", "golden-goals", "golden-business", "golden-plan", "golden-whatif", "golden-retirewhen", "golden-ss", "golden-sankey", "golden-roth",
-           "golden-transactions"]:
+           "golden-transactions", "timebox-mail", "timebox-claude", "timebox-steps", "timebox-light"]:
     SIZES[_k] = (1600, 1000)
 
 SCREENS = {
@@ -53,6 +53,16 @@ SCREENS = {
          "Keep in touch with the people who can help: reminders, a weekly goal and a note to prepare for each meeting."),
         ("ceevee-light", "CeeVee's Jobs screen in the light theme.",
          "Shown here in the dark theme, CeeVee also has a light theme. Every screen comes in both."),
+    ],
+    "timebox": [
+        ("timebox-mail", "TimeBox with the For you list on the left and a starred email on the right: what needs you, and a reply ready to send.",
+         "A starred email is a task: read the conversation, write the reply and send it without leaving the list."),
+        ("timebox-claude", "A task from Claude asking which newsletter headline to use, with three answers to press.",
+         "When Claude needs you, its question joins your list. Press an answer or write your own."),
+        ("timebox-steps", "A task to plan an open studio day with a due date, two of four steps done and a note.",
+         "Your own tasks can have dates, steps, notes, lists and repeats."),
+        ("timebox-light", "TimeBox in the light theme.",
+         "TimeBox follows your computer's light or dark theme."),
     ],
     "golden": [
         ("golden-overview", "Golden's Overview with net worth, this month's cash in and out, spending so far, the chance the retirement plan works, the week's bills, the budget and goals.",

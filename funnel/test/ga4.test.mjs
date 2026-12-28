@@ -10,6 +10,7 @@ test('sessions map to apps by host and landing page; paid channels count as ad c
   assert.equal(appOfSession('backer.live', '/', slugs), 'backer');
   assert.equal(appOfSession('www.ceevee.jobs', '/', slugs), 'ceevee');
   assert.equal(appOfSession('goldenplan.ai', '/support.html', slugs), 'golden');
+  assert.equal(appOfSession('timeboxai.co', '/support.html', slugs), 'timebox');
   assert.equal(appOfSession('turtlebox.studio', '/golden/?x=1', slugs), 'golden');
   assert.equal(appOfSession('turtlebox.studio', '/checkout/', slugs), 'other');
   const rows = toSiteRows({ rows: [

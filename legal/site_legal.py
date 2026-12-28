@@ -26,6 +26,8 @@ SITES = {
     "ceevee": {"brand": "CeeVee", "domain": "ceevee.jobs", "email_key": "turtlebox_email", "trading": "Turtlebox"},
     # goldenplan.ai: Golden's own site (goldenplan/build.py), also a Turtlebox app.
     "golden": {"brand": "Golden", "domain": "goldenplan.ai", "email_key": "turtlebox_email", "trading": "Turtlebox"},
+    # timeboxai.co: TimeBox's own site (timeboxai/build.py), also a Turtlebox app.
+    "timebox": {"brand": "TimeBox", "domain": "timeboxai.co", "email_key": "turtlebox_email", "trading": "Turtlebox"},
 }
 
 

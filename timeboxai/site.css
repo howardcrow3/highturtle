@@ -1,0 +1,18 @@
+/* timeboxai.co: the few things TimeBox's site adds to backer.live's dark stylesheet (backerlive/site.css) and ceevee.jobs'
+   additions (ceeveejobs/site.css, served as app.css). Loaded last. */
+
+/* What TimeBox does with your Gmail */
+.tx .tx-gmail { background: var(--sidebar); scroll-margin-top: var(--header-h); }
+.tx .tx-gmail h2 { font-size: clamp(1.75rem, 3.5vw, 2.5rem); letter-spacing: -0.03em; line-height: 1.1; text-wrap: balance; }
+.tx .tx-gmail .lede { margin-top: var(--space-md); color: var(--body); }
+.tx .tx-gmail-top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-2xl); align-items: center; }
+.tx .tx-gmail figure { margin: 0; padding: clamp(14px, 2.4vw, 28px); border: 1px solid var(--line); border-radius: var(--r-lg); background: #1b1a18; }
+.tx .tx-gmail figure img { display: block; width: 100%; height: auto; border-radius: var(--r-md, 10px); }
+.tx .tx-points { list-style: none; margin: var(--space-xl) 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-lg); }
+.tx .tx-points li { padding-top: var(--space-md); border-top: 1px solid var(--line); }
+.tx .tx-points h3 { margin-bottom: 8px; font-size: 1.0625rem; color: var(--ink); }
+.tx .tx-points p { color: var(--body); line-height: 1.6; }
+.tx .tx-more { margin-top: var(--space-lg); }
+@media (max-width: 1000px) { .tx .tx-points { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 860px) { .tx .tx-gmail-top { grid-template-columns: minmax(0, 1fr); gap: var(--space-lg); } }
+@media (max-width: 560px) { .tx .tx-points { grid-template-columns: minmax(0, 1fr); } }

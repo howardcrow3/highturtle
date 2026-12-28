@@ -15,7 +15,7 @@
     var c = /[?&]tb_chain=([a-z.,]{1,200})(&|$)/.exec(q);
     if (m && c) {
       var hosts = c[1].split(','), next = hosts.shift();
-      var ok = ['turtlebox.studio', 'backer.live', 'ceevee.jobs', 'goldenplan.ai'];
+      var ok = ['turtlebox.studio', 'backer.live', 'ceevee.jobs', 'goldenplan.ai', 'timeboxai.co'];
       if (next === 'highturtle.com') location.replace('https://highturtle.com/dashboard/?excluded=' + m[1]);
       else if (ok.indexOf(next) >= 0) location.replace('https://' + next + '/?tb_internal=' + m[1] + (hosts.length ? '&tb_chain=' + hosts.join(',') : ''));
     }
@@ -99,8 +99,8 @@
   document.documentElement.setAttribute('data-os', os);
 })();
 </script>
-<link rel="stylesheet" href="/assets/styles.css?v=tb18">
-<link rel="stylesheet" href="/assets/store.css?v=tb18">
+<link rel="stylesheet" href="/assets/styles.css?v=tb22">
+<link rel="stylesheet" href="/assets/store.css?v=tb22">
 <link rel="stylesheet" href="/assets/backer.css?v=bk5">
 <link rel="stylesheet" href="/assets/motion.css?v=mo3">
 </head>
@@ -118,14 +118,15 @@
       <a class="nav-app" href="/backer/" aria-current="page">Backer</a>
       <a class="nav-app" href="/ceevee/">CeeVee</a>
       <a class="nav-app" href="/golden/">Golden</a>
+      <a class="nav-app" href="/timebox/">TimeBox</a>
       <a class="acct" href="/account/" data-acct><svg class="acct-icon" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="8" cy="5.5" r="2.75"/><path d="M2.5 14c.6-2.9 2.8-4.5 5.5-4.5s4.9 1.6 5.5 4.5"/></svg><span class="acct-label">Sign in</span></a>
-      <script src="/assets/account.js?v=tb18" defer></script>
+      <script src="/assets/account.js?v=tb22" defer></script>
     </nav>
   </div>
 </header>
 
   <main id="main">
-<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><g id="g-backer"><path d="M295.9 433.3A230 230 0 0 1 711.2 397" fill="none" stroke="currentColor" stroke-width="64" stroke-linecap="round"/><polygon points="746.2,457.6 764.9,366 657.5,428" fill="currentColor" stroke="currentColor" stroke-width="14" stroke-linejoin="round"/><path d="M728.1 590.7A230 230 0 0 1 312.8 627" fill="none" stroke="currentColor" stroke-width="64" stroke-linecap="round"/><polygon points="277.8,566.4 259.1,658 366.5,596" fill="currentColor" stroke="currentColor" stroke-width="14" stroke-linejoin="round"/></g><g id="g-ceevee"><path d="M712.2 385.8A220 220 0 1 0 712.2 638.2" fill="none" stroke="currentColor" stroke-width="64" stroke-linecap="round"/></g><g id="g-golden"><path d="M312 560A200 200 0 0 1 712 560" fill="none" stroke="currentColor" stroke-width="64" stroke-linecap="round"/><circle cx="512" cy="516" r="46" style="fill:var(--sun,#F0E8D8)"/></g></defs></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><g id="g-backer"><path d="M295.9 433.3A230 230 0 0 1 711.2 397" fill="none" stroke="currentColor" stroke-width="64" stroke-linecap="round"/><polygon points="746.2,457.6 764.9,366 657.5,428" fill="currentColor" stroke="currentColor" stroke-width="14" stroke-linejoin="round"/><path d="M728.1 590.7A230 230 0 0 1 312.8 627" fill="none" stroke="currentColor" stroke-width="64" stroke-linecap="round"/><polygon points="277.8,566.4 259.1,658 366.5,596" fill="currentColor" stroke="currentColor" stroke-width="14" stroke-linejoin="round"/></g><g id="g-ceevee"><path d="M712.2 385.8A220 220 0 1 0 712.2 638.2" fill="none" stroke="currentColor" stroke-width="64" stroke-linecap="round"/></g><g id="g-golden"><path d="M312 560A200 200 0 0 1 712 560" fill="none" stroke="currentColor" stroke-width="64" stroke-linecap="round"/><circle cx="512" cy="516" r="46" style="fill:var(--sun,#F0E8D8)"/></g><g id="g-timebox"><path d="M312 272H712M312 752H712M362 372A150 140 0 0 0 662 372M362 652A150 140 0 0 1 662 652" fill="none" stroke="currentColor" stroke-width="64" stroke-linecap="round" stroke-linejoin="round"/><circle cx="512" cy="382" r="46" fill="#D4A853"/></g></defs></svg>
 <div class="mo app-backer" style="--hw:23vw;--hwm:21vw;--fw:26vw">
   <section class="hero" data-scene="hero" aria-labelledby="mo-h1">
     <div class="stick">
@@ -135,7 +136,7 @@
       </div>
       <div class="intro">
         <p class="mo-price"><sup>$</sup>4.99<span class="mo-trial">Free for 14 days</span></p>
-        <p>Backups fail quietly. The NAS falls asleep, macOS blocks a folder, a video is too big, and you find out the day you need the file. Backer shows you after every run exactly what it copied, what it skipped and why, and alerts you when a backup fails. Your photos and videos go to a NAS you own as plain files, each one checked as it&#x27;s copied and again every week. No cloud, no subscription.</p>
+        <div><p>Backups fail quietly. The NAS falls asleep, macOS blocks a folder, a video is too big, and you find out the day you need the file. Backer shows you after every run exactly what it copied, what it skipped and why, and alerts you when a backup fails. Your photos and videos go to a NAS you own as plain files, each one checked as it&#x27;s copied and again every week. No cloud, no subscription.</p></div>
         <div class="cta"><a class="btn" href="#pricing" data-paddle-buy>Buy Backer <span class="arr" aria-hidden="true">→</span></a><a class="btn btn-quiet" href="#try">Try free for 14 days</a></div>
       </div>
       <aside class="works-with" aria-label="Works with AI agents">
@@ -284,7 +285,7 @@
       <div class="tile t3 card"><img src="/assets/motion/health-ok.webp?v=53f9ddbc" width="1600" height="514" alt="" loading=lazy decoding=async></div>
       <div class="tile t4 card"><img src="/assets/motion/failed-nights.webp?v=9bfe7ae4" width="1600" height="705" alt="" loading=lazy decoding=async></div>
       <div class="tile t5 card"><img src="/assets/motion/nas-down.webp?v=ca9863ad" width="1600" height="539" alt="" loading=lazy decoding=async></div>
-      <div class="tile t2 card"><img src="/assets/motion/full-jobs.webp?v=cb327758" width="1600" height="1013" alt="The whole Backer window: the Jobs screen with the weekly report, Backup health showing all 5 backups intact, and five backup jobs." loading=lazy decoding=async></div>
+      <div class="tile t2 card"><img src="/assets/motion/full-jobs.webp?v=4e39be2a" width="1600" height="1000" alt="The whole Backer window: the Jobs screen with the weekly report, Backup health showing all 5 backups intact, and five backup jobs." loading=lazy decoding=async></div>
       <p class="line">Lives in the menu bar or system tray · <b>Free for 14 days, then $4.99 once</b> · Two computers, Mac or Windows</p>
     </div>
   </section>
@@ -551,11 +552,11 @@
     var q = location.search, r = document.referrer || '', m = param('utm_medium'), h = host(), src, ch;
     if (/[?&](gclid|gbraid|wbraid|msclkid|fbclid|rdt_cid)=/.test(q) || /^(cpc|ppc|paid|display|paidsocial)$/i.test(m)) src = 'ad';
     else if (/^(social|community|forum|referral)$/i.test(m) || /reddit\.|news\.ycombinator|facebook\.|twitter\.|x\.com|t\.co\/|linkedin\.|youtube\.|discord|mastodon|bsky\./.test(r)) src = 'community';
-    else if (!r || r.indexOf(location.origin) === 0 || /turtlebox\.studio|backer\.live|ceevee\.jobs|goldenplan\.ai|highturtle\./.test(r)) src = m ? 'other' : 'direct';
+    else if (!r || r.indexOf(location.origin) === 0 || /turtlebox\.studio|backer\.live|ceevee\.jobs|goldenplan\.ai|timeboxai\.co|highturtle\./.test(r)) src = m ? 'other' : 'direct';
     else src = 'other';
     ch = param('utm_source');
     if (!ch) ch = /[?&](gclid|gbraid|wbraid)=/.test(q) ? 'google' : /[?&]msclkid=/.test(q) ? 'bing' : /[?&]fbclid=/.test(q) ? 'facebook' : /[?&]rdt_cid=/.test(q) ? 'reddit' : '';
-    if (!ch && h && !/(^|\.)(turtlebox\.studio|backer\.live|ceevee\.jobs|goldenplan\.ai|highturtle\.(com|ai))$/.test(h)) ch = h.replace(/^(old|new|m|l|lm)\./, '').replace(/\.(com|org|net|io|co|studio|live|ai)$/, '').replace(/^t$/, 'twitter').replace(/^news\.ycombinator$/, 'hackernews');
+    if (!ch && h && !/(^|\.)(turtlebox\.studio|backer\.live|ceevee\.jobs|goldenplan\.ai|timeboxai\.co|highturtle\.(com|ai))$/.test(h)) ch = h.replace(/^(old|new|m|l|lm)\./, '').replace(/\.(com|org|net|io|co|studio|live|ai)$/, '').replace(/^t$/, 'twitter').replace(/^news\.ycombinator$/, 'hackernews');
     /* i: "1" in our own browsers (marked by the Google tag snippet, turtlebox/gtag.py): the downloads counter and the
        dashboard leave those clicks and checkouts out. */
     var i = ''; try { if (localStorage.getItem('tb_internal') === '1') i = '1'; } catch (e) {}
@@ -616,11 +617,11 @@
     var q = location.search, r = document.referrer || '', m = param('utm_medium'), h = host(), src, ch;
     if (/[?&](gclid|gbraid|wbraid|msclkid|fbclid|rdt_cid)=/.test(q) || /^(cpc|ppc|paid|display|paidsocial)$/i.test(m)) src = 'ad';
     else if (/^(social|community|forum|referral)$/i.test(m) || /reddit\.|news\.ycombinator|facebook\.|twitter\.|x\.com|t\.co\/|linkedin\.|youtube\.|discord|mastodon|bsky\./.test(r)) src = 'community';
-    else if (!r || r.indexOf(location.origin) === 0 || /turtlebox\.studio|backer\.live|ceevee\.jobs|goldenplan\.ai|highturtle\./.test(r)) src = m ? 'other' : 'direct';
+    else if (!r || r.indexOf(location.origin) === 0 || /turtlebox\.studio|backer\.live|ceevee\.jobs|goldenplan\.ai|timeboxai\.co|highturtle\./.test(r)) src = m ? 'other' : 'direct';
     else src = 'other';
     ch = param('utm_source');
     if (!ch) ch = /[?&](gclid|gbraid|wbraid)=/.test(q) ? 'google' : /[?&]msclkid=/.test(q) ? 'bing' : /[?&]fbclid=/.test(q) ? 'facebook' : /[?&]rdt_cid=/.test(q) ? 'reddit' : '';
-    if (!ch && h && !/(^|\.)(turtlebox\.studio|backer\.live|ceevee\.jobs|goldenplan\.ai|highturtle\.(com|ai))$/.test(h)) ch = h.replace(/^(old|new|m|l|lm)\./, '').replace(/\.(com|org|net|io|co|studio|live|ai)$/, '').replace(/^t$/, 'twitter').replace(/^news\.ycombinator$/, 'hackernews');
+    if (!ch && h && !/(^|\.)(turtlebox\.studio|backer\.live|ceevee\.jobs|goldenplan\.ai|timeboxai\.co|highturtle\.(com|ai))$/.test(h)) ch = h.replace(/^(old|new|m|l|lm)\./, '').replace(/\.(com|org|net|io|co|studio|live|ai)$/, '').replace(/^t$/, 'twitter').replace(/^news\.ycombinator$/, 'hackernews');
     /* i: "1" in our own browsers (marked by the Google tag snippet, turtlebox/gtag.py): the downloads counter and the
        dashboard leave those clicks and checkouts out. */
     var i = ''; try { if (localStorage.getItem('tb_internal') === '1') i = '1'; } catch (e) {}
