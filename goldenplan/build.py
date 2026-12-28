@@ -26,7 +26,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 OUT = os.path.join(HERE, "site")
 TB = os.path.join(ROOT, "turtlebox")
-V = "gp1"  # cache tag for this site's CSS
+V = "gp2"  # cache tag for this site's CSS
 
 DOMAIN = "https://goldenplan.ai"
 CHECKOUT = "https://turtlebox.studio/checkout/?buy="
@@ -95,7 +95,8 @@ def header(current=""):
       {a("/#features", "Features", "features", ' class="nav-wide"')}
       {a("/#pricing", "Pricing", "pricing", ' class="nav-wide"')}
       {a("/#download", "Download", "download")}
-      {a("/support.html", "Support", "support")}
+      {a("/help.html", "Help", "help")}
+      {a("/support.html", "Support", "support", ' class="nav-wide"')}
       <a class="btn btn-small nav-buy" href="{BUY}">Buy<span class="nav-price">&middot; {e(PRICE)}</span></a>
     </nav>
   </div>
@@ -108,7 +109,7 @@ def footer():
     <p class="bk-privacy"><strong>Privacy.</strong> Golden runs on your computer: your statements, books and plan stay there, in an encrypted database, and are not sent to us. Golden checks its license and updates, and sends anonymous counts of which features are used (never amounts, names, files or anything you type). This website uses Google Analytics to count visits and see which of our ads work; in the EEA, the UK and Switzerland only if you accept. <a href="/privacy.html">Privacy notice</a></p>
     {PADDLE_FOOTNOTE}
     <div class="foot" style="margin-top:var(--space-sm)">
-      <p><a href="/#download">Download</a> &middot; <a href="/support.html">Support</a> &middot; <a href="/notes.html">Release notes</a> &middot; <a href="/report.html">Report an issue</a> &middot; <a href="{ACCOUNT}">Your orders and keys</a> &middot; <a href="https://turtlebox.studio">Turtlebox</a></p>
+      <p><a href="/#download">Download</a> &middot; <a href="/help.html">Help</a> &middot; <a href="/support.html">Support</a> &middot; <a href="/notes.html">Release notes</a> &middot; <a href="/report.html">Report an issue</a> &middot; <a href="{ACCOUNT}">Your orders and keys</a> &middot; <a href="https://turtlebox.studio">Turtlebox</a></p>
       {footer_block("golden")}
     </div>
   </div>
@@ -344,7 +345,7 @@ ASSIST_PROMPT = ("Help me connect the Golden household finance app to you, so yo
 SUPPORT_BODY = f'''
   <main id="main" class="bk-simple wrap support">
     <h1>Golden support</h1>
-    <p class="lede">Answers to the common questions, and how to reach us when they are not enough. We usually reply within two business days.</p>
+    <p class="lede">Looking for how to do something? <a href="/help.html">Read Golden&rsquo;s help</a>. Here you&rsquo;ll find installing, licenses and orders, and how to reach us when they are not enough. We usually reply within two business days.</p>
 
     <nav class="support-jump" aria-label="On this page">
       <a href="#install">Install</a><a href="#start">First steps</a><a href="#statements">Statements</a><a href="#license">License key</a><a href="#trial">Trial</a><a href="#turtle-ai">Pro, Investor and Turtle AI</a><a href="#assistants">Claude and other AI apps</a><a href="#data">Your data</a><a href="#problems">Problems</a><a href="#orders">Orders and refunds</a><a href="#help">Get help</a>
@@ -483,7 +484,170 @@ def report():
         s = s.replace(a, b)
     assert "nas" not in s.lower() and "backer" not in s.lower()
     s = bl.bp.turnstile(s, bl.CFG, "dark")
+    # Help links here with the question already typed (?about=...).
+    s += """<script>(function () { var m = new URLSearchParams(location.search).get('about'), f = document.getElementById('summary'); if (m && f && !f.value) f.value = m.slice(0, 120); })();</script>"""
     return s.replace("{{SUPPORT_EMAIL}}", SUPPORT)
+
+
+# ---------- help: the same articles the app shows ----------
+# help/articles.json and help/shots/ come from the golden repo: `npm run help:site -- <this folder>/help`, after each release.
+# Don't edit them here; the app and the website would disagree.
+HELP = json.load(open(os.path.join(HERE, "help", "articles.json")))
+released = tuple(int(x) for x in LATEST.split(".")[:2])
+number = lambda v: tuple(int(x) for x in v.split("."))
+# An article about something not released yet waits for that version.
+ARTICLES = [a for a in HELP["articles"] if not a["since"] or number(a["since"]) <= released]
+BY_SLUG = {a["slug"]: a for a in ARTICLES}
+
+
+def help_parts(parts):
+    out = []
+    for p in parts:
+        t = e(p["text"])
+        if p["kind"] == "bold":
+            t = f"<strong>{t}</strong>"
+        elif p["kind"] == "link" and p["link"]["to"] == "screen":
+            t = f'<strong class="scr">{t}</strong>'  # a screen in the app: there is nothing to open here
+        elif p["kind"] == "link" and p["link"]["slug"] in BY_SLUG:
+            t = f'<a href="/help/{p["link"]["slug"]}.html">{t}</a>'
+        out.append(t)
+    return "".join(out)
+
+
+def help_block(b):
+    if b["kind"] == "heading":
+        return f'<h2 id="{re.sub(r"[^a-z0-9]+", "-", b["text"].lower()).strip("-")}">{e(b["text"])}</h2>'
+    if b["kind"] == "text":
+        return f'<p>{help_parts(b["parts"])}</p>'
+    if b["kind"] == "list":
+        tag = "ol" if b["ordered"] else "ul"
+        return f"<{tag}>" + "".join(f"<li>{help_parts(i)}</li>" for i in b["items"]) + f"</{tag}>"
+    row = lambda cells, tag: "<tr>" + "".join(f"<{tag}>{help_parts(c)}</{tag}>" for c in cells) + "</tr>"
+    return f'<div class="help-table"><table><thead>{row(b["head"], "th")}</thead><tbody>{"".join(row(r, "td") for r in b["rows"])}</tbody></table></div>'
+
+
+def is_new(a):
+    return ' <span class="help-new">New in ' + a["since"] + "</span>" if a["since"] and number(a["since"]) == released else ""
+
+
+def help_article(a):
+    lead, rest = a["blocks"][0], a["blocks"][1:]
+    pic = ""
+    if a["picture"]:
+        w, h = HELP["size"]["width"], HELP["size"]["height"]
+        place = a["picture"].replace(" > ", ", ")
+        pic = (f'<figure class="help-shot"><a href="/assets/help/{a["slug"]}.webp"><img src="/assets/help/{a["slug"]}.webp" width="{w}" height="{h}" '
+               f'alt="{e(place)} in Golden, with a made-up household" loading="lazy"></a><figcaption>{e(place)} in Golden, with a made-up household.</figcaption></figure>')
+    same = [x for x in ARTICLES if x["section"] == a["section"]]
+    at = same.index(a)
+    more = [x for x in same[at + 1:] + same[:at]][:4]
+    related = "".join(f'<li><a href="/help/{x["slug"]}.html">{e(x["title"])}</a></li>' for x in more)
+    return f'''
+  <main id="main" class="wrap help-page">
+    <p class="help-crumb"><a href="/help.html">Help</a> <span aria-hidden="true">/</span> <a href="/help.html#{a["section"]}">{e(HELP["sections"][a["section"]])}</a></p>
+    <article>
+      <h1>{e(a["title"])}{is_new(a)}</h1>
+      {help_block(lead)}
+      {pic}
+      {"".join(help_block(b) for b in rest)}
+    </article>
+    <div class="help-vote" data-article="{a["slug"]}">
+      <p id="vote-q">Did this answer your question?</p>
+      <div class="vote-btns" role="group" aria-labelledby="vote-q"><button class="btn btn-quiet btn-small" type="button" data-v="yes">Yes</button> <button class="btn btn-quiet btn-small" type="button" data-v="no">No</button></div>
+      <p class="vote-said" role="status"></p>
+    </div>
+    <nav class="help-more" aria-labelledby="more-h">
+      <h2 id="more-h">More in {e(HELP["sections"][a["section"]])}</h2>
+      <ul>{related}</ul>
+    </nav>
+  </main>'''
+
+
+VOTE_JS = '''<script>
+document.querySelectorAll('.help-vote').forEach(function (box) {
+  box.querySelectorAll('button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var yes = b.dataset.v === 'yes', said = box.querySelector('.vote-said');
+      if (window.gtag) gtag('event', 'help_vote', { article: box.dataset.article, answer: b.dataset.v });
+      box.querySelector('.vote-btns').remove();
+      box.querySelector('#vote-q').remove();
+      said.textContent = yes ? 'Great, thanks for telling us.' : 'Sorry about that. ';
+      if (!yes) {
+        var a = document.createElement('a');
+        a.href = '/report.html?about=' + encodeURIComponent('Help: ' + document.querySelector('h1').firstChild.textContent);
+        a.textContent = 'Tell us what was missing';
+        said.appendChild(a);
+      }
+    });
+  });
+});
+</script>'''
+
+
+def help_words(a):
+    """Everything an article says, for the search on the help page."""
+    def cells(b):
+        if b["kind"] == "heading":
+            return [b["text"]]
+        rows = {"text": lambda: [b["parts"]], "list": lambda: b["items"], "table": lambda: b["head"] + [c for r in b["rows"] for c in r]}[b["kind"]]()
+        return ["".join(p["text"] for p in r) for r in rows]
+    return " ".join(t for b in a["blocks"] for t in cells(b)).lower()
+
+
+def help_index():
+    groups = ""
+    for sid, name in HELP["sections"].items():
+        mine = [a for a in ARTICLES if a["section"] == sid]
+        if mine:
+            rows = "".join(f'<li data-t="{e(a["title"].lower())}" data-w="{e(a["summary"].lower() + " " + help_words(a))}"><a href="/help/{a["slug"]}.html"><b>{e(a["title"])}{is_new(a)}</b><span>{e(a["summary"])}</span></a></li>' for a in mine)
+            groups += f'<section class="help-group" id="{sid}"><h2>{e(name)}</h2><ul class="help-list">{rows}</ul></section>'
+    return f'''
+  <main id="main" class="wrap help-page help-home">
+    <h1>How can we help?</h1>
+    <p class="lede">Short, plain answers for getting the most out of Golden.</p>
+    <form class="help-search" role="search" onsubmit="return false"><label class="sr" for="q">Search help</label><input id="q" type="search" placeholder="Try &ldquo;import a statement&rdquo;" autocomplete="off"></form>
+    <p class="help-none" role="status"></p>
+    <ul class="help-list help-found" hidden></ul>
+    <div class="help-groups">{groups}</div>
+    <p class="help-end">Can&rsquo;t find it? <a href="/support.html">Golden support</a> covers orders and license keys, or <a href="/report.html">write to us</a>.</p>
+  </main>'''
+
+
+# Matches the app's own search (searchHelp in golden's help/articles.ts): every word that matters must be there, titles first.
+SEARCH_JS = '''<script>
+(function () {
+  var q = document.getElementById('q'), found = document.querySelector('.help-found'), groups = document.querySelector('.help-groups'), none = document.querySelector('.help-none');
+  var rows = [].slice.call(groups.querySelectorAll('li'));
+  var filler = ' a an and are can do does for from get how i in is it my of on or the this to what when where which why with you your '.split(' ');
+  function stem(w) { return w.length > 5 ? w.replace(/(?:ing|ed|es|s)$/, '') : w.length > 3 ? w.replace(/s$/, '') : w; }
+  function run() {
+    var text = q.value.trim(), words = (text.toLowerCase().match(/[a-z0-9]+(?:'[a-z]+)?/g) || []).filter(function (w) { return filler.indexOf(w) < 0; }).map(stem);
+    found.textContent = ''; none.textContent = '';
+    groups.hidden = !!text; found.hidden = !text;
+    if (!text) return;
+    var hits = !words.length ? [] : rows.map(function (li) {
+      var score = 0;
+      for (var i = 0; i < words.length; i++) {
+        var at = new RegExp('(?:^|[^a-z0-9])' + words[i]);
+        var s = at.test(li.dataset.t) ? 8 : at.test(li.dataset.w) ? 1 : 0;
+        if (!s) return { li: li, score: 0 };
+        score += s;
+      }
+      return { li: li, score: score };
+    }).filter(function (x) { return x.score; }).sort(function (a, b) { return b.score - a.score; });
+    hits.forEach(function (x) { found.appendChild(x.li.cloneNode(true)); });
+    none.textContent = hits.length ? hits.length + (hits.length === 1 ? ' article' : ' articles') : 'No article matches that yet. Try fewer words, or ';
+    if (!hits.length) {
+      var a = document.createElement('a');
+      a.href = '/report.html?about=' + encodeURIComponent(text);
+      a.textContent = 'ask us';
+      none.appendChild(a); none.appendChild(document.createTextNode('.'));
+    }
+  }
+  q.addEventListener('input', run);
+  if (q.value) run();
+})();
+</script>'''
 
 
 SENT = '''
@@ -550,6 +714,8 @@ DESC = ("Golden turns your bank and card statements into household books and a r
 PAGES = [  # path, file, title, description, body, current nav, noindex
     ("/", "index.html", "Golden: see when your household can retire", DESC, INDEX, "", False),
     ("/support.html", "support.html", "Golden support", "Install Golden, import statements, activate your license key, compare plans, connecting Claude, your data and getting help.", SUPPORT_BODY, "support", False),
+    ("/help.html", "help.html", "Golden help", "Short, plain answers for Golden: setting up, importing statements, reading your numbers, planning retirement and fixing problems.", help_index(), "help", False),
+    *((f"/help/{a['slug']}.html", f"help/{a['slug']}.html", f"{a['title']} | Golden help", a["summary"], help_article(a), "help", False) for a in ARTICLES),
     ("/notes.html", "notes.html", "Golden release notes", "Every version of Golden and what is new, better or fixed in each.", notes(), "support", False),
     ("/report.html", "report.html", "Report an issue with Golden", "Tell us what went wrong with Golden.", report(), "support", False),
     ("/report-sent.html", "report-sent.html", "Report received", "", SENT, "", True),
@@ -574,8 +740,9 @@ def main():
         shutil.rmtree(OUT)
     os.makedirs(OUT)
     for path, fname, title, desc, body, cur, noindex in PAGES:
-        extra = bl.REVEAL if fname == "index.html" else (bl.COPY_JS if fname == "support.html" else "")
+        extra = bl.REVEAL if fname == "index.html" else {"support.html": bl.COPY_JS, "help.html": SEARCH_JS}.get(fname, VOTE_JS if fname.startswith("help/") else "")
         html_ = add_tag(page(path, title, desc, body, cur, noindex, extra=extra))
+        os.makedirs(os.path.dirname(os.path.join(OUT, fname)), exist_ok=True)
         open(os.path.join(OUT, fname), "w").write(html_)
     A_ = os.path.join(OUT, "assets")
     os.makedirs(A_)
@@ -590,6 +757,9 @@ def main():
     copy(os.path.join(TB, "assets", "icons", "golden.svg"), os.path.join(A_, "icons", "golden.svg"))
     for n in MOTION_SHOTS:
         copy(os.path.join(TB, "assets", "motion", n + ".webp"), os.path.join(A_, "motion", n + ".webp"))
+    for a in ARTICLES:
+        if a["picture"]:
+            copy(os.path.join(HERE, "help", "shots", a["slug"] + ".webp"), os.path.join(A_, "help", a["slug"] + ".webp"))
     static = os.path.join(HERE, "static")
     for dirpath, _, files in os.walk(static):
         for f in files:

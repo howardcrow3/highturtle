@@ -1,0 +1,7409 @@
+{
+ "size": {
+  "width": 1280,
+  "height": 800
+ },
+ "sections": {
+  "start": "Get started",
+  "accounts": "Accounts and statements",
+  "everyday": "Everyday money",
+  "worth": "Net worth, loans and investments",
+  "retirement": "Retirement and planning",
+  "taxes": "Taxes",
+  "business": "Business",
+  "ai": "AI and assistants",
+  "privacy": "Privacy and your data",
+  "billing": "License and billing",
+  "fix": "Fix a problem",
+  "how-it-works": "How Golden works it out"
+ },
+ "kinds": {
+  "how-to": "How to",
+  "how-it-works": "How it works",
+  "fix-it": "Fix it"
+ },
+ "articles": [
+  {
+   "slug": "statement-wont-import",
+   "title": "A statement won't import",
+   "kind": "fix-it",
+   "section": "fix",
+   "summary": "Golden couldn't read a file, or read it and brought nothing in.",
+   "since": "",
+   "picture": "",
+   "blocks": [
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Don't worry, there's almost always another way in, and nothing has been lost. Start by finding out what Golden thought of the file."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Open "
+      },
+      {
+       "kind": "link",
+       "text": "Documents",
+       "link": {
+        "to": "screen",
+        "target": "Documents"
+       }
+      },
+      {
+       "kind": "text",
+       "text": " and click the file's status. The reason is at the top."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "It says \"Not read\""
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Golden found no text or no figures in it."
+      }
+     ]
+    },
+    {
+     "kind": "list",
+     "ordered": false,
+     "items": [
+      [
+       {
+        "kind": "bold",
+        "text": "It's a scan or photo."
+       },
+       {
+        "kind": "text",
+        "text": " Click "
+       },
+       {
+        "kind": "bold",
+        "text": "Try reading them again"
+       },
+       {
+        "kind": "text",
+        "text": " if you see it. If that doesn't help, scan it again in better light with the whole page showing."
+       }
+      ],
+      [
+       {
+        "kind": "bold",
+        "text": "It's the wrong page."
+       },
+       {
+        "kind": "text",
+        "text": " Some downloads are only terms or notices. Look for the file with the list of transactions."
+       }
+      ],
+      [
+       {
+        "kind": "bold",
+        "text": "It has a password."
+       },
+       {
+        "kind": "text",
+        "text": " Open the file, print or save it as a new PDF without the password, and add that."
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "It says \"Needs a look\""
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Golden matched the account but something was missing or didn't add up. The reason tells you what. If the balance is off, see "
+      },
+      {
+       "kind": "link",
+       "text": "A balance doesn't match",
+       "link": {
+        "to": "article",
+        "slug": "balance-doesnt-match"
+       }
+      },
+      {
+       "kind": "text",
+       "text": "."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "It says \"Duplicate\""
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "You've added this exact file before, so its figures are already in."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "A CSV won't go in"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Golden needs a date and an amount for each line."
+      }
+     ]
+    },
+    {
+     "kind": "list",
+     "ordered": true,
+     "items": [
+      [
+       {
+        "kind": "text",
+        "text": "Open the line that starts "
+       },
+       {
+        "kind": "bold",
+        "text": "CSV files go to account"
+       },
+       {
+        "kind": "text",
+        "text": " and check that it names an account."
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "If Golden asks which column is which, see "
+       },
+       {
+        "kind": "link",
+        "text": "Match the columns in a CSV",
+        "link": {
+         "to": "article",
+         "slug": "csv-columns"
+        }
+       },
+       {
+        "kind": "text",
+        "text": "."
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "If the file came from a spreadsheet, make sure it was saved as CSV and that the headings are still in it."
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Try the other download"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "If a PDF won't work, look for QFX, OFX or CSV on the bank's website. If those won't, try the PDF. They hold the same transactions, and adding both is safe."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "It imported, but looks wrong"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Click the status, then "
+      },
+      {
+       "kind": "bold",
+       "text": "Undo this import"
+      },
+      {
+       "kind": "text",
+       "text": ". What it added comes back out."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Tell us"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "We want every bank to work. "
+      },
+      {
+       "kind": "link",
+       "text": "Send feedback",
+       "link": {
+        "to": "screen",
+        "target": "Settings > Feedback"
+       }
+      },
+      {
+       "kind": "text",
+       "text": " with the bank's name, the kind of statement and what the reason said. Please don't send the statement itself or any account numbers."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "files-golden-reads",
+   "title": "Files Golden can read",
+   "kind": "how-it-works",
+   "section": "accounts",
+   "summary": "The file types that work, what each one brings in, and which to pick.",
+   "since": "",
+   "picture": "",
+   "blocks": [
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Whatever your bank offers, there's a good chance Golden can use it. If you have a choice, pick the PDF statement: it brings in the most."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "File types"
+    },
+    {
+     "kind": "table",
+     "head": [
+      [
+       {
+        "kind": "text",
+        "text": "File"
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "What it brings in"
+       }
+      ]
+     ],
+     "rows": [
+      [
+       [
+        {
+         "kind": "text",
+         "text": "PDF statement"
+        }
+       ],
+       [
+        {
+         "kind": "text",
+         "text": "Transactions, balance, holdings, and which account it is"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "kind": "text",
+         "text": "QFX or OFX"
+        }
+       ],
+       [
+        {
+         "kind": "text",
+         "text": "Transactions, balance, and which account it is"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "kind": "text",
+         "text": "CSV"
+        }
+       ],
+       [
+        {
+         "kind": "text",
+         "text": "Transactions only. You say which account it's for"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "kind": "text",
+         "text": "Photo or scan (JPG, PNG, HEIC, TIFF)"
+        }
+       ],
+       [
+        {
+         "kind": "text",
+         "text": "The same as the paper it shows, once Golden reads the text"
+        }
+       ]
+      ]
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Banks sometimes call QFX \"Quicken\" and OFX \"Money\"."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Kinds of paper"
+    },
+    {
+     "kind": "list",
+     "ordered": false,
+     "items": [
+      [
+       {
+        "kind": "bold",
+        "text": "Bank, card, loan and brokerage statements:"
+       },
+       {
+        "kind": "text",
+        "text": " transactions, balances and holdings."
+       }
+      ],
+      [
+       {
+        "kind": "bold",
+        "text": "Bills:"
+       },
+       {
+        "kind": "text",
+        "text": " the company, amount and due date, matched to the payment."
+       }
+      ],
+      [
+       {
+        "kind": "bold",
+        "text": "Receipts:"
+       },
+       {
+        "kind": "text",
+        "text": " the store and total, matched to the charge."
+       }
+      ],
+      [
+       {
+        "kind": "bold",
+        "text": "Paystubs:"
+       },
+       {
+        "kind": "text",
+        "text": " gross pay, taxes, retirement savings and take-home pay."
+       }
+      ],
+      [
+       {
+        "kind": "bold",
+        "text": "Tax forms, such as W-2s and 1099s:"
+       },
+       {
+        "kind": "text",
+        "text": " filed under Tax by year, with their figures."
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Bills and receipts never add spending of their own. The payment counts, once."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Several papers in one file"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "If you scan a stack into one PDF, Golden cuts it into separate documents. A combined statement that covers several accounts is read for each of them."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "What doesn't work"
+    },
+    {
+     "kind": "list",
+     "ordered": false,
+     "items": [
+      [
+       {
+        "kind": "bold",
+        "text": "Spreadsheets."
+       },
+       {
+        "kind": "text",
+        "text": " Save an Excel or Numbers file as CSV first."
+       }
+      ],
+      [
+       {
+        "kind": "bold",
+        "text": "Files that need a password."
+       },
+       {
+        "kind": "text",
+        "text": " Open the file, save or print it to a new PDF without the password, and add that one."
+       }
+      ],
+      [
+       {
+        "kind": "bold",
+        "text": "Files over 25 MB."
+       },
+       {
+        "kind": "text",
+        "text": " Split them, or scan at a lower quality."
+       }
+      ],
+      [
+       {
+        "kind": "bold",
+        "text": "Pages of terms and notices."
+       },
+       {
+        "kind": "text",
+        "text": " Golden keeps them, but there's nothing in them to bring in."
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Where the reading happens"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "On your own computer, including the text in scans and photos. The original is kept in Golden's encrypted vault."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Ready? See "
+      },
+      {
+       "kind": "link",
+       "text": "Import statements",
+       "link": {
+        "to": "article",
+        "slug": "import-statements"
+       }
+      },
+      {
+       "kind": "text",
+       "text": "."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "install-golden",
+   "title": "Install Golden on a Mac or Windows PC",
+   "kind": "how-to",
+   "section": "start",
+   "summary": "Download Golden, open it for the first time, and start the free trial.",
+   "since": "",
+   "picture": "",
+   "blocks": [
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "You're a few minutes away from seeing all your money in one place. There's no account to create and no card to enter: download Golden, open it, and your 14-day trial starts with every feature unlocked."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "What you need"
+    },
+    {
+     "kind": "list",
+     "ordered": false,
+     "items": [
+      [
+       {
+        "kind": "bold",
+        "text": "Mac:"
+       },
+       {
+        "kind": "text",
+        "text": " Apple silicon (M1 or newer) with macOS 13 or newer."
+       }
+      ],
+      [
+       {
+        "kind": "bold",
+        "text": "Windows PC:"
+       },
+       {
+        "kind": "text",
+        "text": " Windows 10 or 11, 64-bit."
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "On a Mac"
+    },
+    {
+     "kind": "list",
+     "ordered": true,
+     "items": [
+      [
+       {
+        "kind": "text",
+        "text": "Download Golden from goldenplan.ai and open the file."
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "Drag Golden to your Applications folder."
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "Open it from there. If your Mac says it can't check the app, open System Settings, then Privacy & Security, and choose Open Anyway beside Golden's name."
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "On Windows"
+    },
+    {
+     "kind": "list",
+     "ordered": true,
+     "items": [
+      [
+       {
+        "kind": "text",
+        "text": "Download the setup file from goldenplan.ai and run it."
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "If Windows shows a blue warning, choose More info, then Run anyway. It appears because the installer isn't signed yet."
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "The first time you open it"
+    },
+    {
+     "kind": "list",
+     "ordered": true,
+     "items": [
+      [
+       {
+        "kind": "text",
+        "text": "Read the terms, check the box that starts "
+       },
+       {
+        "kind": "bold",
+        "text": "I have read and agree"
+       },
+       {
+        "kind": "text",
+        "text": ", and click "
+       },
+       {
+        "kind": "bold",
+        "text": "Accept and continue"
+       },
+       {
+        "kind": "text",
+        "text": "."
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "Choose how Golden's AI should work. You can change this any time in "
+       },
+       {
+        "kind": "link",
+        "text": "Settings, AI",
+        "link": {
+         "to": "screen",
+         "target": "Settings > AI"
+        }
+       },
+       {
+        "kind": "text",
+        "text": "."
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "Click "
+       },
+       {
+        "kind": "bold",
+        "text": "Add your accounts"
+       },
+       {
+        "kind": "text",
+        "text": " to begin, or "
+       },
+       {
+        "kind": "bold",
+        "text": "Look around first"
+       },
+       {
+        "kind": "text",
+        "text": "."
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Next, "
+      },
+      {
+       "kind": "link",
+       "text": "set up Golden in three stages",
+       "link": {
+        "to": "article",
+        "slug": "set-up-golden"
+       }
+      },
+      {
+       "kind": "text",
+       "text": "."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "A second computer"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "One license key works on two of your computers, in any mix of Mac and Windows. Install Golden there the same way, then enter the key in "
+      },
+      {
+       "kind": "link",
+       "text": "Settings, Licence",
+       "link": {
+        "to": "screen",
+        "target": "Settings > Licence"
+       }
+      },
+      {
+       "kind": "text",
+       "text": ". Each computer keeps its own data."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "When the trial ends"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Everything you added stays. Without a license, Golden becomes read-only: you can still look at and export all of it, but not import or edit."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "set-up-golden",
+   "title": "Set up Golden in three stages",
+   "kind": "how-to",
+   "section": "start",
+   "summary": "Three short stages take you from a few statements to your net worth and a first plan.",
+   "since": "",
+   "picture": "",
+   "blocks": [
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Golden does most of the setup for you. You hand it some statements, it fills in what it can, and you check its work. Every stage ends with something new to see about your own money."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "You can stop at any point. Your answers are kept, and "
+      },
+      {
+       "kind": "link",
+       "text": "Set up Golden",
+       "link": {
+        "to": "screen",
+        "target": "Set up Golden"
+       }
+      },
+      {
+       "kind": "text",
+       "text": " picks up where you left off."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Stage 1: Add your accounts"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Add statements for your bank accounts and cards, your investments and retirement accounts, and your loans. One account is enough to start. A year of statements gives you the best picture."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "When you click "
+      },
+      {
+       "kind": "bold",
+       "text": "See what Golden found"
+      },
+      {
+       "kind": "text",
+       "text": ", you see your net worth."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Stage 2: Tidy what came in"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Check three things Golden found: your pay, your bills and spending, and the money you move between accounts. Click any line to see where it came from, and change what's wrong."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "At the end, you see what an average month looks like."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Stage 3: Your household"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Say who is in your household, and what your home is worth or that you rent. Then click "
+      },
+      {
+       "kind": "bold",
+       "text": "See your plan"
+      },
+      {
+       "kind": "text",
+       "text": " for a first look at the years ahead."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Leave parts for later"
+    },
+    {
+     "kind": "list",
+     "ordered": false,
+     "items": [
+      [
+       {
+        "kind": "bold",
+        "text": "Do it later"
+       },
+       {
+        "kind": "text",
+        "text": " moves on and keeps the question on your list."
+       }
+      ],
+      [
+       {
+        "kind": "bold",
+        "text": "It's just me"
+       },
+       {
+        "kind": "text",
+        "text": " and "
+       },
+       {
+        "kind": "bold",
+        "text": "We rent"
+       },
+       {
+        "kind": "text",
+        "text": " answer a question in one click."
+       }
+      ],
+      [
+       {
+        "kind": "bold",
+        "text": "Skip setup and open everything"
+       },
+       {
+        "kind": "text",
+        "text": " opens all of Golden at once. You can still come back."
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Why some screens are locked"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Each stage opens the screens it has enough information to fill. A screen that just opened is marked "
+      },
+      {
+       "kind": "bold",
+       "text": "New"
+      },
+      {
+       "kind": "text",
+       "text": " in the sidebar."
+      }
+     ]
+    },
+    {
+     "kind": "table",
+     "head": [
+      [
+       {
+        "kind": "text",
+        "text": "After"
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "These open"
+       }
+      ]
+     ],
+     "rows": [
+      [
+       [
+        {
+         "kind": "text",
+         "text": "Stage 1"
+        }
+       ],
+       [
+        {
+         "kind": "text",
+         "text": "Dashboard, Net worth, Transactions, Recurring, Portfolio, Loans, Real estate and Ask"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "kind": "text",
+         "text": "Stage 2"
+        }
+       ],
+       [
+        {
+         "kind": "text",
+         "text": "Cash flow, Budget and Reports"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "kind": "text",
+         "text": "Stage 3"
+        }
+       ],
+       [
+        {
+         "kind": "text",
+         "text": "Retirement and everything else"
+        }
+       ]
+      ]
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Bring setup back"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Finished, or clicked "
+      },
+      {
+       "kind": "bold",
+       "text": "I'm done with setup"
+      },
+      {
+       "kind": "text",
+       "text": " too soon? Go to "
+      },
+      {
+       "kind": "link",
+       "text": "Settings, About",
+       "link": {
+        "to": "screen",
+        "target": "Settings > About"
+       }
+      },
+      {
+       "kind": "text",
+       "text": " and turn on "
+      },
+      {
+       "kind": "bold",
+       "text": "Show Set up Golden in the sidebar"
+      },
+      {
+       "kind": "text",
+       "text": "."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "account-missing",
+   "title": "An account is missing",
+   "kind": "fix-it",
+   "section": "fix",
+   "summary": "You added a statement, but its account isn't in the list.",
+   "since": "",
+   "picture": "",
+   "blocks": [
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "It's most likely closer than you think. Accounts sometimes appear under a different name, or are waiting for one more file. These steps usually find it."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "1. Look for the last four digits"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Open "
+      },
+      {
+       "kind": "link",
+       "text": "All accounts",
+       "link": {
+        "to": "screen",
+        "target": "All accounts"
+       }
+      },
+      {
+       "kind": "text",
+       "text": " and look for the last four digits of the account number, not its name. A bank's formal name for an account can be quite different from what you call it."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "The list is in groups: cash, investments, retirement, property, credit cards, and loans. Your account may be in a different group than you'd expect."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "2. See what the statement did"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Open "
+      },
+      {
+       "kind": "link",
+       "text": "Documents",
+       "link": {
+        "to": "screen",
+        "target": "Documents"
+       }
+      },
+      {
+       "kind": "text",
+       "text": " and click the statement's status. "
+      },
+      {
+       "kind": "bold",
+       "text": "What Golden brought in"
+      },
+      {
+       "kind": "text",
+       "text": " names the account it went to. If the company or number is wrong, click "
+      },
+      {
+       "kind": "bold",
+       "text": "Fix details"
+      },
+      {
+       "kind": "text",
+       "text": "."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "3. Read your statements again"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "At the bottom of All accounts, look at "
+      },
+      {
+       "kind": "bold",
+       "text": "Statements that brought in nothing"
+      },
+      {
+       "kind": "text",
+       "text": ". If your statement is there, the reason is beside it. Then click "
+      },
+      {
+       "kind": "bold",
+       "text": "read them again now"
+      },
+      {
+       "kind": "text",
+       "text": ". This can bring in an account that was missed the first time."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "4. Was it a CSV?"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "A CSV doesn't say which account it's from. Its lines went to whichever account was named on the line that starts "
+      },
+      {
+       "kind": "bold",
+       "text": "CSV files go to account"
+      },
+      {
+       "kind": "text",
+       "text": ". If that was the wrong one, click the file's status, then "
+      },
+      {
+       "kind": "bold",
+       "text": "Undo this import"
+      },
+      {
+       "kind": "text",
+       "text": ", and add it again with the right name."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "5. Try a different file"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "A summary page may not list the account number. Download the full statement instead."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "No statement at all?"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Add the account yourself:"
+      }
+     ]
+    },
+    {
+     "kind": "list",
+     "ordered": true,
+     "items": [
+      [
+       {
+        "kind": "text",
+        "text": "Open "
+       },
+       {
+        "kind": "link",
+        "text": "Add an account or asset",
+        "link": {
+         "to": "screen",
+         "target": "Add account"
+        }
+       },
+       {
+        "kind": "text",
+        "text": "."
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "Pick "
+       },
+       {
+        "kind": "bold",
+        "text": "Account balance"
+       },
+       {
+        "kind": "text",
+        "text": "."
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "Enter the name, the kind and the balance."
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "For a loan or card, use "
+      },
+      {
+       "kind": "link",
+       "text": "Add a debt",
+       "link": {
+        "to": "screen",
+        "target": "Add debt"
+       }
+      },
+      {
+       "kind": "text",
+       "text": ". Put the last four digits of the account number in the name. If you add a statement later, Golden sees it's the same account."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "The missing one is a person's"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "If an account is there but under the wrong person, open "
+      },
+      {
+       "kind": "link",
+       "text": "Net worth",
+       "link": {
+        "to": "screen",
+        "target": "Net worth"
+       }
+      },
+      {
+       "kind": "text",
+       "text": ", then "
+      },
+      {
+       "kind": "bold",
+       "text": "Edit balances, holdings, groups and owners"
+      },
+      {
+       "kind": "text",
+       "text": "."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "first-statements",
+   "title": "Bring in your first statements",
+   "kind": "how-to",
+   "section": "start",
+   "summary": "Which statements to download first, and how to get a full picture quickly.",
+   "since": "",
+   "picture": "",
+   "blocks": [
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "A handful of files is all it takes for Golden to start being useful. Begin with the accounts you use most, and add the rest whenever you like."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "What to download"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Sign in to each bank's website and look for a page called something like Statements, Documents or Download activity."
+      }
+     ]
+    },
+    {
+     "kind": "list",
+     "ordered": true,
+     "items": [
+      [
+       {
+        "kind": "bold",
+        "text": "Your main checking account."
+       },
+       {
+        "kind": "text",
+        "text": " Your pay and most bills go through it, so it tells Golden the most."
+       }
+      ],
+      [
+       {
+        "kind": "bold",
+        "text": "The cards you use every week."
+       },
+       {
+        "kind": "text",
+        "text": " This is where your spending is."
+       }
+      ],
+      [
+       {
+        "kind": "bold",
+        "text": "Savings, investment and retirement accounts."
+       },
+       {
+        "kind": "text",
+        "text": " The newest statement gives the balance. Older ones add history."
+       }
+      ],
+      [
+       {
+        "kind": "bold",
+        "text": "Your mortgage and other loans."
+       },
+       {
+        "kind": "text",
+        "text": " One recent statement each is enough to show what you owe."
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "A PDF statement is the best choice. It says which account it is, shows the balance, and Golden keeps it so you can look at it later."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "How far back to go"
+    },
+    {
+     "kind": "list",
+     "ordered": false,
+     "items": [
+      [
+       {
+        "kind": "bold",
+        "text": "One month:"
+       },
+       {
+        "kind": "text",
+        "text": " shows your balances and where the money went."
+       }
+      ],
+      [
+       {
+        "kind": "bold",
+        "text": "Three months:"
+       },
+       {
+        "kind": "text",
+        "text": " lets Golden spot regular bills and pay."
+       }
+      ],
+      [
+       {
+        "kind": "bold",
+        "text": "A year:"
+       },
+       {
+        "kind": "text",
+        "text": " catches yearly bills, and gives your retirement plan a realistic spending figure."
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Many banks let you download several statements at once. Don't worry about putting them in order."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Add them to Golden"
+    },
+    {
+     "kind": "list",
+     "ordered": true,
+     "items": [
+      [
+       {
+        "kind": "text",
+        "text": "Open "
+       },
+       {
+        "kind": "link",
+        "text": "Documents",
+        "link": {
+         "to": "screen",
+         "target": "Documents"
+        }
+       },
+       {
+        "kind": "text",
+        "text": "."
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "Drag all the files onto "
+       },
+       {
+        "kind": "bold",
+        "text": "Drop files here"
+       },
+       {
+        "kind": "text",
+        "text": ", from every bank together."
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "Look down the list under "
+       },
+       {
+        "kind": "bold",
+        "text": "Statements and documents"
+       },
+       {
+        "kind": "text",
+        "text": ". Anything marked "
+       },
+       {
+        "kind": "bold",
+        "text": "Needs a look"
+       },
+       {
+        "kind": "text",
+        "text": " says why."
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "You can't break anything by adding a file twice, or by adding months that overlap. "
+      },
+      {
+       "kind": "link",
+       "text": "Nothing is counted twice",
+       "link": {
+        "to": "article",
+        "slug": "nothing-counted-twice"
+       }
+      },
+      {
+       "kind": "text",
+       "text": "."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "See your results"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Open "
+      },
+      {
+       "kind": "link",
+       "text": "Net worth",
+       "link": {
+        "to": "screen",
+        "target": "Net worth"
+       }
+      },
+      {
+       "kind": "text",
+       "text": " for your balances and "
+      },
+      {
+       "kind": "link",
+       "text": "Transactions",
+       "link": {
+        "to": "screen",
+        "target": "Transactions"
+       }
+      },
+      {
+       "kind": "text",
+       "text": " for every line. If an account isn't there, see "
+      },
+      {
+       "kind": "link",
+       "text": "An account is missing",
+       "link": {
+        "to": "article",
+        "slug": "account-missing"
+       }
+      },
+      {
+       "kind": "text",
+       "text": "."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Paper statements"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Use a scanner, or take pictures with your phone or computer. See "
+      },
+      {
+       "kind": "link",
+       "text": "Scan paper bills and statements",
+       "link": {
+        "to": "article",
+        "slug": "scan-paper"
+       }
+      },
+      {
+       "kind": "text",
+       "text": "."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "csv-columns",
+   "title": "Match the columns in a CSV",
+   "kind": "how-to",
+   "section": "accounts",
+   "summary": "What to pick when Golden asks which column is which.",
+   "since": "",
+   "picture": "",
+   "blocks": [
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Every bank lays out its CSV files a little differently. Golden knows the common ones. When it meets a new one, it shows you the first rows and asks, and it only takes a moment to answer."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Pick the columns"
+    },
+    {
+     "kind": "list",
+     "ordered": true,
+     "items": [
+      [
+       {
+        "kind": "text",
+        "text": "Look at the sample rows under "
+       },
+       {
+        "kind": "bold",
+        "text": "Which column is which in"
+       },
+       {
+        "kind": "text",
+        "text": " and the file's name."
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "Choose the column that holds the "
+       },
+       {
+        "kind": "bold",
+        "text": "date"
+       },
+       {
+        "kind": "text",
+        "text": "."
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "Choose the column with the "
+       },
+       {
+        "kind": "bold",
+        "text": "description"
+       },
+       {
+        "kind": "text",
+        "text": ": the store or the person paid."
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "Choose the column with the "
+       },
+       {
+        "kind": "bold",
+        "text": "amount"
+       },
+       {
+        "kind": "text",
+        "text": ". If the file has one column for money out and another for money in, check "
+       },
+       {
+        "kind": "bold",
+        "text": "Money out and money in are in separate columns"
+       },
+       {
+        "kind": "text",
+        "text": " and choose both."
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "Click "
+       },
+       {
+        "kind": "bold",
+        "text": "Import with these columns"
+       },
+       {
+        "kind": "text",
+        "text": "."
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Leave anything the file doesn't have on "
+      },
+      {
+       "kind": "bold",
+       "text": "None"
+      },
+      {
+       "kind": "text",
+       "text": "."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Check it"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Open "
+      },
+      {
+       "kind": "link",
+       "text": "Transactions",
+       "link": {
+        "to": "screen",
+        "target": "Transactions"
+       }
+      },
+      {
+       "kind": "text",
+       "text": ", choose the account in the filter, and look at a purchase you remember. It should be money out. A paycheck or a refund should be money in."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "If money in and out are swapped"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Some card companies list purchases as positive numbers. Golden usually notices. If it didn't:"
+      }
+     ]
+    },
+    {
+     "kind": "list",
+     "ordered": true,
+     "items": [
+      [
+       {
+        "kind": "text",
+        "text": "Open "
+       },
+       {
+        "kind": "link",
+        "text": "Net worth",
+        "link": {
+         "to": "screen",
+         "target": "Net worth"
+        }
+       },
+       {
+        "kind": "text",
+        "text": ", then "
+       },
+       {
+        "kind": "bold",
+        "text": "Edit balances, holdings, groups and owners"
+       },
+       {
+        "kind": "text",
+        "text": "."
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "Click "
+       },
+       {
+        "kind": "bold",
+        "text": "Set starting balances and groups"
+       },
+       {
+        "kind": "text",
+        "text": "."
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "Set "
+       },
+       {
+        "kind": "bold",
+        "text": "CSV amounts for"
+       },
+       {
+        "kind": "text",
+        "text": " that card to "
+       },
+       {
+        "kind": "bold",
+        "text": "Charges are positive (Amex, Discover)"
+       },
+       {
+        "kind": "text",
+        "text": "."
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "If you picked the wrong columns"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "On "
+      },
+      {
+       "kind": "link",
+       "text": "Documents",
+       "link": {
+        "to": "screen",
+        "target": "Documents"
+       }
+      },
+      {
+       "kind": "text",
+       "text": ", click the file's status, then "
+      },
+      {
+       "kind": "bold",
+       "text": "Undo this import"
+      },
+      {
+       "kind": "text",
+       "text": ". The lines it added come back out, and you can add the file again."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "If a balance is missing"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "A CSV has no balance in it. Set the account's starting balance as described in "
+      },
+      {
+       "kind": "link",
+       "text": "A balance doesn't match",
+       "link": {
+        "to": "article",
+        "slug": "balance-doesnt-match"
+       }
+      },
+      {
+       "kind": "text",
+       "text": ", or add one PDF statement for that account."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "number-looks-wrong",
+   "title": "A number looks wrong",
+   "kind": "fix-it",
+   "section": "fix",
+   "summary": "Trace a figure back to the lines behind it and put it right.",
+   "since": "",
+   "picture": "Settings > Number check",
+   "blocks": [
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Good instinct to check. Every number in Golden comes from lines you can see, so you can follow it back to the cause. Find the question that fits."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Is spending or income too high?"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Open "
+      },
+      {
+       "kind": "link",
+       "text": "Transactions",
+       "link": {
+        "to": "screen",
+        "target": "Transactions"
+       }
+      },
+      {
+       "kind": "text",
+       "text": " for the same dates and sort by amount. Look for these:"
+      }
+     ]
+    },
+    {
+     "kind": "list",
+     "ordered": false,
+     "items": [
+      [
+       {
+        "kind": "bold",
+        "text": "A transfer counted as spending."
+       },
+       {
+        "kind": "text",
+        "text": " Money sent to savings, a loan or another bank should have a transfer category."
+       }
+      ],
+      [
+       {
+        "kind": "bold",
+        "text": "One big purchase."
+       },
+       {
+        "kind": "text",
+        "text": " A car or a new roof makes a month look unusual, and that's correct."
+       }
+      ],
+      [
+       {
+        "kind": "bold",
+        "text": "Money that isn't pay."
+       },
+       {
+        "kind": "text",
+        "text": " A refund or money from selling something can look like income. Change its category."
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Fix the category and every screen updates."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Is spending too low?"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "A card may be missing, or its newest statement isn't in yet. Look at each account's date on "
+      },
+      {
+       "kind": "link",
+       "text": "All accounts",
+       "link": {
+        "to": "screen",
+        "target": "All accounts"
+       }
+      },
+      {
+       "kind": "text",
+       "text": "."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Is net worth off?"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Open All accounts and look for warning signs. An account may need a statement, or be a debt listed as savings. See "
+      },
+      {
+       "kind": "link",
+       "text": "Change an account's type",
+       "link": {
+        "to": "article",
+        "slug": "change-account-type"
+       }
+      },
+      {
+       "kind": "text",
+       "text": "."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Is it the same number on two screens, but different?"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "First check that both screens are set to the same dates. If you use the business side, check that both are set to the same choice of Personal or Business."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Then open "
+      },
+      {
+       "kind": "link",
+       "text": "Settings, Number check",
+       "link": {
+        "to": "screen",
+        "target": "Settings > Number check"
+       }
+      },
+      {
+       "kind": "text",
+       "text": ". Golden works out its figures the way each page does and compares them. If two pages disagree, it shows which. That's a mistake in Golden and not in your books, and we'd like to hear about it."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Is the retirement plan surprising?"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Open "
+      },
+      {
+       "kind": "link",
+       "text": "Retirement",
+       "link": {
+        "to": "screen",
+        "target": "Retirement"
+       }
+      },
+      {
+       "kind": "text",
+       "text": " and check the "
+      },
+      {
+       "kind": "bold",
+       "text": "Spending"
+      },
+      {
+       "kind": "text",
+       "text": " card first. A one-time cost can make a normal year look expensive."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Still wrong?"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "link",
+       "text": "Send feedback",
+       "link": {
+        "to": "screen",
+        "target": "Settings > Feedback"
+       }
+      },
+      {
+       "kind": "text",
+       "text": " with the screen, the name of the figure and what you expected. Round numbers are fine. Please leave out account numbers and statements."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "read-your-dashboard",
+   "title": "Read your Dashboard",
+   "kind": "how-to",
+   "section": "start",
+   "summary": "See where your money stands today, and choose what the Dashboard shows.",
+   "since": "",
+   "picture": "Dashboard",
+   "blocks": [
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Your "
+      },
+      {
+       "kind": "link",
+       "text": "Dashboard",
+       "link": {
+        "to": "screen",
+        "target": "Dashboard"
+       }
+      },
+      {
+       "kind": "text",
+       "text": " answers \"how are we doing?\" at a glance. It's made of widgets, and you decide which ones are there."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "What the widgets tell you"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "These are on to begin with."
+      }
+     ]
+    },
+    {
+     "kind": "table",
+     "head": [
+      [
+       {
+        "kind": "text",
+        "text": "Widget"
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "What it shows"
+       }
+      ]
+     ],
+     "rows": [
+      [
+       [
+        {
+         "kind": "text",
+         "text": "Weekly recap"
+        }
+       ],
+       [
+        {
+         "kind": "text",
+         "text": "Last week's spending, bills due and savings found"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "kind": "text",
+         "text": "Spending"
+        }
+       ],
+       [
+        {
+         "kind": "text",
+         "text": "This month day by day, against last month"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "kind": "text",
+         "text": "Investments"
+        }
+       ],
+       [
+        {
+         "kind": "text",
+         "text": "What you hold, the change, and your largest holdings"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "kind": "text",
+         "text": "Net worth"
+        }
+       ],
+       [
+        {
+         "kind": "text",
+         "text": "What you own minus what you owe, over time"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "kind": "text",
+         "text": "Budget"
+        }
+       ],
+       [
+        {
+         "kind": "text",
+         "text": "Income and spending against this month's budget"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "kind": "text",
+         "text": "Goals"
+        }
+       ],
+       [
+        {
+         "kind": "text",
+         "text": "How far along each goal is"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "kind": "text",
+         "text": "Recurring"
+        }
+       ],
+       [
+        {
+         "kind": "text",
+         "text": "Bills and subscriptions coming up"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "kind": "text",
+         "text": "Retirement plan"
+        }
+       ],
+       [
+        {
+         "kind": "text",
+         "text": "Your plan in one sentence"
+        }
+       ]
+      ]
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Each widget is a summary of a full screen. When something catches your eye, open that screen to see the lines behind it."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Make it yours"
+    },
+    {
+     "kind": "list",
+     "ordered": true,
+     "items": [
+      [
+       {
+        "kind": "text",
+        "text": "Click "
+       },
+       {
+        "kind": "bold",
+        "text": "Customize"
+       },
+       {
+        "kind": "text",
+        "text": " at the top right."
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "Check the widgets you want and uncheck the rest."
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "Drag them into the order you like."
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "Click "
+       },
+       {
+        "kind": "bold",
+        "text": "Done"
+       },
+       {
+        "kind": "text",
+        "text": "."
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "There's more to choose from, such as "
+      },
+      {
+       "kind": "bold",
+       "text": "Safe to spend"
+      },
+      {
+       "kind": "text",
+       "text": ", "
+      },
+      {
+       "kind": "bold",
+       "text": "Budget left"
+      },
+      {
+       "kind": "text",
+       "text": ", "
+      },
+      {
+       "kind": "bold",
+       "text": "Daily spending"
+      },
+      {
+       "kind": "text",
+       "text": " and "
+      },
+      {
+       "kind": "bold",
+       "text": "Next weeks"
+      },
+      {
+       "kind": "text",
+       "text": ". If you change your mind, "
+      },
+      {
+       "kind": "bold",
+       "text": "Reset to default"
+      },
+      {
+       "kind": "text",
+       "text": " brings back the original set."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Shortcuts at the top"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "bold",
+       "text": "Ask about your money"
+      },
+      {
+       "kind": "text",
+       "text": ", "
+      },
+      {
+       "kind": "bold",
+       "text": "Try a what if"
+      },
+      {
+       "kind": "text",
+       "text": " and "
+      },
+      {
+       "kind": "bold",
+       "text": "Import a statement"
+      },
+      {
+       "kind": "text",
+       "text": " take you straight there."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "If a widget looks empty"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "It's usually waiting for information. Spending needs a card or bank statement, Budget needs a budget, and Retirement plan needs "
+      },
+      {
+       "kind": "link",
+       "text": "your plan",
+       "link": {
+        "to": "article",
+        "slug": "first-retirement-plan"
+       }
+      },
+      {
+       "kind": "text",
+       "text": ". A widget also looks low early in a month, before your newest statement is in. Adding it on "
+      },
+      {
+       "kind": "link",
+       "text": "Documents",
+       "link": {
+        "to": "screen",
+        "target": "Documents"
+       }
+      },
+      {
+       "kind": "text",
+       "text": " updates everything at once."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "scan-paper",
+   "title": "Scan paper bills and statements",
+   "kind": "how-to",
+   "section": "accounts",
+   "summary": "Use a scanner, your phone or your computer's camera, and let Golden sort the pile.",
+   "since": "",
+   "picture": "",
+   "blocks": [
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "That pile of paper is easier than it looks. Put the whole stack through at once if you like. Golden splits it into separate documents, names each one, files it and reads its figures."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Start on "
+      },
+      {
+       "kind": "link",
+       "text": "Documents",
+       "link": {
+        "to": "screen",
+        "target": "Documents"
+       }
+      },
+      {
+       "kind": "text",
+       "text": ", then pick the way that suits you."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "With a scanner"
+    },
+    {
+     "kind": "list",
+     "ordered": true,
+     "items": [
+      [
+       {
+        "kind": "text",
+        "text": "Turn the scanner on. It can be plugged in, or on the same Wi-Fi as your computer."
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "Click "
+       },
+       {
+        "kind": "bold",
+        "text": "Find scanners"
+       },
+       {
+        "kind": "text",
+        "text": " and choose yours."
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "Choose "
+       },
+       {
+        "kind": "bold",
+        "text": "Feeder"
+       },
+       {
+        "kind": "text",
+        "text": " for a stack or "
+       },
+       {
+        "kind": "bold",
+        "text": "Glass"
+       },
+       {
+        "kind": "text",
+        "text": " for one page. Check "
+       },
+       {
+        "kind": "bold",
+        "text": "Both sides"
+       },
+       {
+        "kind": "text",
+        "text": " if the paper is printed on both."
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "Click "
+       },
+       {
+        "kind": "bold",
+        "text": "Scan"
+       },
+       {
+        "kind": "text",
+        "text": "."
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "With a camera"
+    },
+    {
+     "kind": "list",
+     "ordered": true,
+     "items": [
+      [
+       {
+        "kind": "text",
+        "text": "Click "
+       },
+       {
+        "kind": "bold",
+        "text": "Scan with camera"
+       },
+       {
+        "kind": "text",
+        "text": ". On a Mac you can choose your iPhone as the camera."
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "Hold the page flat in good light so it fills the picture, then click "
+       },
+       {
+        "kind": "bold",
+        "text": "Take page"
+       },
+       {
+        "kind": "text",
+        "text": "."
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "Repeat for each page, then finish. The pages are filed together."
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "With your scanner's own app"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Some scanners, such as ScanSnap, only work with their own app. Click "
+      },
+      {
+       "kind": "bold",
+       "text": "Open scanner app"
+      },
+      {
+       "kind": "text",
+       "text": ", and set that app to save into Golden's Inbox folder."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "You can find the Inbox in "
+      },
+      {
+       "kind": "link",
+       "text": "Settings, Folders",
+       "link": {
+        "to": "screen",
+        "target": "Settings > Folders"
+       }
+      },
+      {
+       "kind": "text",
+       "text": " with "
+      },
+      {
+       "kind": "bold",
+       "text": "Show Inbox"
+      },
+      {
+       "kind": "text",
+       "text": ". Golden looks in it every 30 seconds while it's open. "
+      },
+      {
+       "kind": "bold",
+       "text": "Check Inbox now"
+      },
+      {
+       "kind": "text",
+       "text": " looks right away."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "With your phone"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Take a photo or use your phone's scan feature, send the file to your computer, and drop it on Documents."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Get a clear scan"
+    },
+    {
+     "kind": "list",
+     "ordered": false,
+     "items": [
+      [
+       {
+        "kind": "text",
+        "text": "Use a flat page, good light and no shadows."
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "Keep the whole page in the picture, with the account number and dates showing."
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "If a file says "
+       },
+       {
+        "kind": "bold",
+        "text": "Not read"
+       },
+       {
+        "kind": "text",
+        "text": ", scan it again or download that statement from the bank."
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Afterward"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Check anything marked "
+      },
+      {
+       "kind": "bold",
+       "text": "Needs a look"
+      },
+      {
+       "kind": "text",
+       "text": ". If Golden got the company or date wrong, click the status, then "
+      },
+      {
+       "kind": "bold",
+       "text": "Fix details"
+      },
+      {
+       "kind": "text",
+       "text": "."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "screen-empty-or-locked",
+   "title": "A screen is empty or locked",
+   "kind": "fix-it",
+   "section": "fix",
+   "summary": "Why a screen has nothing on it, and how to open it up.",
+   "since": "",
+   "picture": "",
+   "blocks": [
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Nothing's broken. An empty screen is usually waiting for one thing from you, and it's quick to give."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "It's gray in the sidebar"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Setup opens screens as it goes, so each one has something to show when you get there. To open them all now, go to "
+      },
+      {
+       "kind": "link",
+       "text": "Set up Golden",
+       "link": {
+        "to": "screen",
+        "target": "Set up Golden"
+       }
+      },
+      {
+       "kind": "text",
+       "text": " and click "
+      },
+      {
+       "kind": "bold",
+       "text": "Skip setup and open everything"
+      },
+      {
+       "kind": "text",
+       "text": "."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "It says it needs your plan"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Screens such as What if, Tax estimate and Simulated futures are built on your retirement plan. Click "
+      },
+      {
+       "kind": "bold",
+       "text": "Make a plan"
+      },
+      {
+       "kind": "text",
+       "text": " and check the draft. It takes about five minutes: see "
+      },
+      {
+       "kind": "link",
+       "text": "Make your first retirement plan",
+       "link": {
+        "to": "article",
+        "slug": "first-retirement-plan"
+       }
+      },
+      {
+       "kind": "text",
+       "text": "."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "To peek first, click "
+      },
+      {
+       "kind": "bold",
+       "text": "Show the draft anyway"
+      },
+      {
+       "kind": "text",
+       "text": "."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "It has no numbers"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "It's waiting for a statement."
+      }
+     ]
+    },
+    {
+     "kind": "table",
+     "head": [
+      [
+       {
+        "kind": "text",
+        "text": "Screen"
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "What fills it"
+       }
+      ]
+     ],
+     "rows": [
+      [
+       [
+        {
+         "kind": "text",
+         "text": "Cash flow, Budget, Reports"
+        }
+       ],
+       [
+        {
+         "kind": "text",
+         "text": "Bank and card statements"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "kind": "text",
+         "text": "Recurring"
+        }
+       ],
+       [
+        {
+         "kind": "text",
+         "text": "About three months of statements"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "kind": "text",
+         "text": "Portfolio"
+        }
+       ],
+       [
+        {
+         "kind": "text",
+         "text": "An investment or retirement statement"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "kind": "text",
+         "text": "Loans"
+        }
+       ],
+       [
+        {
+         "kind": "text",
+         "text": "A loan statement, or a debt you add"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "kind": "text",
+         "text": "Real estate"
+        }
+       ],
+       [
+        {
+         "kind": "text",
+         "text": "A home you add"
+        }
+       ]
+      ]
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "The list is empty, but you know there are lines"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "A filter is probably on. On "
+      },
+      {
+       "kind": "link",
+       "text": "Transactions",
+       "link": {
+        "to": "screen",
+        "target": "Transactions"
+       }
+      },
+      {
+       "kind": "text",
+       "text": ", check the dates, the account and the search box, and turn off "
+      },
+      {
+       "kind": "bold",
+       "text": "Needs a category"
+      },
+      {
+       "kind": "text",
+       "text": "."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Amounts show as dots"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "bold",
+       "text": "Hide amounts"
+      },
+      {
+       "kind": "text",
+       "text": " is on. Click it at the bottom of the sidebar to turn it off."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "You can look but not change anything"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Your trial has ended. Your data is safe, and you can still look at and export everything. Enter a license key in "
+      },
+      {
+       "kind": "link",
+       "text": "Settings, Licence",
+       "link": {
+        "to": "screen",
+        "target": "Settings > Licence"
+       }
+      },
+      {
+       "kind": "text",
+       "text": " to edit again."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "There's no Business screen"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "It's part of Golden Investor, and it's included in the free trial. Turn it on in "
+      },
+      {
+       "kind": "link",
+       "text": "Settings, Business",
+       "link": {
+        "to": "screen",
+        "target": "Settings > Business"
+       }
+      },
+      {
+       "kind": "text",
+       "text": "."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Still empty?"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Close Golden and open it again. If that doesn't help, "
+      },
+      {
+       "kind": "link",
+       "text": "send feedback",
+       "link": {
+        "to": "screen",
+        "target": "Settings > Feedback"
+       }
+      },
+      {
+       "kind": "text",
+       "text": " and tell us which screen it is."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "how-files-are-filed",
+   "title": "How files are named and filed",
+   "kind": "how-it-works",
+   "section": "accounts",
+   "summary": "Where Golden puts your statements, what it calls them, and how to change that.",
+   "since": "",
+   "picture": "Settings > Folders",
+   "blocks": [
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "No more files called statement(4).pdf. Golden gives every paper a clear name and puts it in a tidy folder you can open any time, with or without Golden."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "The names"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "A name starts with the date, then says who it's from and what it is."
+      }
+     ]
+    },
+    {
+     "kind": "list",
+     "ordered": false,
+     "items": [
+      [
+       {
+        "kind": "text",
+        "text": "2026 January 31 Fidelity Brokerage 1236.pdf"
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "2026 November 14 Puget Sound Energy Electric bill 5678.pdf"
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "2026 October 17 Trader Joe's receipt.jpg"
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "The number at the end is the last four digits of the account. Golden reads all of this from the paper itself, not from the name the file came with."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "The folder"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Everything goes into your Golden folder, which starts out inside Documents on your computer. In it are Statements, Bills, Receipts, Paystubs and Tax, sorted by year. Statements and bills are sorted by company too."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "To open it, go to "
+      },
+      {
+       "kind": "link",
+       "text": "Settings, Folders",
+       "link": {
+        "to": "screen",
+        "target": "Settings > Folders"
+       }
+      },
+      {
+       "kind": "text",
+       "text": " and click "
+      },
+      {
+       "kind": "bold",
+       "text": "Show in folder"
+      },
+      {
+       "kind": "text",
+       "text": ". To keep it somewhere else, click "
+      },
+      {
+       "kind": "bold",
+       "text": "Choose folder…"
+      },
+      {
+       "kind": "text",
+       "text": "."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Two copies, on purpose"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "The folder is for you: ordinary files you can print or send to an accountant. Golden also keeps its own copy in an encrypted vault, which is what you see on "
+      },
+      {
+       "kind": "link",
+       "text": "Documents",
+       "link": {
+        "to": "screen",
+        "target": "Documents"
+       }
+      },
+      {
+       "kind": "text",
+       "text": "."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "The files in the folder aren't encrypted. If it's inside a folder that iCloud, OneDrive or Dropbox syncs, those services get copies too."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Correct a name"
+    },
+    {
+     "kind": "list",
+     "ordered": true,
+     "items": [
+      [
+       {
+        "kind": "text",
+        "text": "On Documents, click the file's status."
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "Click "
+       },
+       {
+        "kind": "bold",
+        "text": "Fix details"
+       },
+       {
+        "kind": "text",
+        "text": " and enter the right company, last four digits or date."
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "Click "
+       },
+       {
+        "kind": "bold",
+        "text": "File it again"
+       },
+       {
+        "kind": "text",
+        "text": "."
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Golden remembers a corrected company for that account, so its next statements are filed right. You can see and forget these under "
+      },
+      {
+       "kind": "bold",
+       "text": "Statement corrections"
+      },
+      {
+       "kind": "text",
+       "text": " in Settings, Folders."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Your original file"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "When you add a file by hand, Golden copies it and leaves yours alone. For a watched folder, you choose "
+      },
+      {
+       "kind": "bold",
+       "text": "Copy"
+      },
+      {
+       "kind": "text",
+       "text": " or "
+      },
+      {
+       "kind": "bold",
+       "text": "Move"
+      },
+      {
+       "kind": "text",
+       "text": "."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "first-retirement-plan",
+   "title": "Make your first retirement plan",
+   "kind": "how-to",
+   "section": "start",
+   "summary": "Check three things and Golden shows how long your money could last.",
+   "since": "",
+   "picture": "Retirement",
+   "blocks": [
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "You can have a real answer about retirement in about five minutes, and you've already done most of the work. Golden drafts a plan from your statements. You check three things."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Check the draft"
+    },
+    {
+     "kind": "list",
+     "ordered": true,
+     "items": [
+      [
+       {
+        "kind": "text",
+        "text": "Open "
+       },
+       {
+        "kind": "link",
+        "text": "Retirement",
+        "link": {
+         "to": "screen",
+         "target": "Retirement"
+        }
+       },
+       {
+        "kind": "text",
+        "text": "."
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "Click "
+       },
+       {
+        "kind": "bold",
+        "text": "When you retire"
+       },
+       {
+        "kind": "text",
+        "text": ", and enter each person's birth date and the age they plan to stop working."
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "Click "
+       },
+       {
+        "kind": "bold",
+        "text": "Where you live"
+       },
+       {
+        "kind": "text",
+        "text": " and check the state and filing status. They decide your taxes."
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "Click "
+       },
+       {
+        "kind": "bold",
+        "text": "What you spend"
+       },
+       {
+        "kind": "text",
+        "text": " and check the yearly amount. It matters more than anything else you type. If it looks too high, a one-time purchase or a transfer may be counted in it."
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "Click "
+       },
+       {
+        "kind": "bold",
+        "text": "This plan looks right"
+       },
+       {
+        "kind": "text",
+        "text": "."
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "There's no Save button. Changes save as you type, and the graph moves with them."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Until you finish the last step, Net worth and the other planning screens hold off on projecting anything, so an unchecked draft can't mislead you."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Read the result"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "The big number is the chance that your money lasts. It comes from running your plan through many possible futures, good and bad. See "
+      },
+      {
+       "kind": "link",
+       "text": "Chance of success",
+       "link": {
+        "to": "article",
+        "slug": "chance-of-success"
+       }
+      },
+      {
+       "kind": "text",
+       "text": " for what it means and what counts as on track."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "The graph shows your savings each year, with your retirement dates and other big events marked."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Make it more yours"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Under "
+      },
+      {
+       "kind": "bold",
+       "text": "What's in your plan"
+      },
+      {
+       "kind": "text",
+       "text": ", every part has its own card: savings, income, Social Security, your home, healthcare and more. A card marked "
+      },
+      {
+       "kind": "bold",
+       "text": "Assumed"
+      },
+      {
+       "kind": "text",
+       "text": " holds a value Golden chose. Click it to put in your own, or read "
+      },
+      {
+       "kind": "link",
+       "text": "What Golden assumes until you tell it",
+       "link": {
+        "to": "article",
+        "slug": "what-golden-assumes"
+       }
+      },
+      {
+       "kind": "text",
+       "text": "."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Prefer to be asked?"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Open the "
+      },
+      {
+       "kind": "bold",
+       "text": "More"
+      },
+      {
+       "kind": "text",
+       "text": " card and click "
+      },
+      {
+       "kind": "bold",
+       "text": "Walk through it step by step"
+      },
+      {
+       "kind": "text",
+       "text": ". Golden asks one question at a time."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Try another idea"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Click "
+      },
+      {
+       "kind": "bold",
+       "text": "New plan"
+      },
+      {
+       "kind": "text",
+       "text": " at the top to test an idea, such as retiring at 60, without touching your main plan. "
+      },
+      {
+       "kind": "bold",
+       "text": "Compare plans"
+      },
+      {
+       "kind": "text",
+       "text": " shows them side by side."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "A plan is an estimate for learning and thinking ahead. It isn't financial advice."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "all-accounts",
+   "title": "All accounts and what \"needs a statement\" means",
+   "kind": "how-it-works",
+   "section": "accounts",
+   "summary": "See every account Golden knows about, and clear the warning signs.",
+   "since": "",
+   "picture": "All accounts",
+   "blocks": [
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "link",
+       "text": "All accounts",
+       "link": {
+        "to": "screen",
+        "target": "All accounts"
+       }
+      },
+      {
+       "kind": "text",
+       "text": " is the best place to check that Golden has your whole picture. Everything you own and owe is in one list, and anything that needs you is marked and explained."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "What each account shows"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "You see the company, the type, the last four digits, whose it is, and the balance with the date it's from. Golden updates the balance whenever you add a newer statement."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Click an account to open it. You can change its type, see its transactions, or open its newest statement."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "The warning sign"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Click the sign beside an account to see what it needs. These are the usual ones."
+      }
+     ]
+    },
+    {
+     "kind": "list",
+     "ordered": false,
+     "items": [
+      [
+       {
+        "kind": "bold",
+        "text": "No statement yet."
+       },
+       {
+        "kind": "text",
+        "text": " Golden doesn't know the account's value. Add a statement, or set the balance yourself."
+       }
+      ],
+      [
+       {
+        "kind": "bold",
+        "text": "The statement and Golden differ."
+       },
+       {
+        "kind": "text",
+        "text": " See "
+       },
+       {
+        "kind": "link",
+        "text": "A balance doesn't match",
+        "link": {
+         "to": "article",
+         "slug": "balance-doesnt-match"
+        }
+       },
+       {
+        "kind": "text",
+        "text": "."
+       }
+      ],
+      [
+       {
+        "kind": "bold",
+        "text": "You owe an unknown amount."
+       },
+       {
+        "kind": "text",
+        "text": " Golden saw payments to a loan but has no balance for it. Open the account and fill in "
+       },
+       {
+        "kind": "bold",
+        "text": "What you owe today"
+       },
+       {
+        "kind": "text",
+        "text": "."
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Accounts you never added"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "If your checking account sends money to an account Golden hasn't seen, it makes a placeholder for it, so the money shows as moved and not spent. Add a statement for that account and the placeholder fills in."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "If Golden isn't sure where money went, it asks under "
+      },
+      {
+       "kind": "bold",
+       "text": "Needs your choice"
+      },
+      {
+       "kind": "text",
+       "text": ". Accept its suggestion, pick another of your accounts, or say "
+      },
+      {
+       "kind": "bold",
+       "text": "Not a transfer"
+      },
+      {
+       "kind": "text",
+       "text": "."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Statements that brought in nothing"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "At the bottom, "
+      },
+      {
+       "kind": "bold",
+       "text": "Statements that brought in nothing"
+      },
+      {
+       "kind": "text",
+       "text": " lists files with no figures in them, and why. Often it's a page of terms and there's nothing to do."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "If a figure still looks wrong"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Click "
+      },
+      {
+       "kind": "bold",
+       "text": "read them again now"
+      },
+      {
+       "kind": "text",
+       "text": " at the bottom. Golden goes through your saved statements again. Your categories and edits stay, and nothing is counted twice."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "what-golden-assumes",
+   "title": "What Golden assumes until you tell it",
+   "kind": "how-it-works",
+   "section": "start",
+   "summary": "The starting values in a new plan, where they come from, and how to change them.",
+   "since": "",
+   "picture": "",
+   "blocks": [
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "You don't need to know everything to get a useful plan. Golden fills the gaps with sensible starting values and marks each one "
+      },
+      {
+       "kind": "bold",
+       "text": "Assumed"
+      },
+      {
+       "kind": "text",
+       "text": ", so you always know which numbers are yours and which are its best guess."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "From your statements"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Golden looks here first."
+      }
+     ]
+    },
+    {
+     "kind": "list",
+     "ordered": false,
+     "items": [
+      [
+       {
+        "kind": "bold",
+        "text": "Savings:"
+       },
+       {
+        "kind": "text",
+        "text": " the balances of your accounts."
+       }
+      ],
+      [
+       {
+        "kind": "bold",
+        "text": "Spending:"
+       },
+       {
+        "kind": "text",
+        "text": " your last 12 months, leaving out income tax, transfers, loans the plan already pays, and one-time costs of $25,000 or more."
+       }
+      ],
+      [
+       {
+        "kind": "bold",
+        "text": "Pay:"
+       },
+       {
+        "kind": "text",
+        "text": " the paychecks it found."
+       }
+      ],
+      [
+       {
+        "kind": "bold",
+        "text": "State:"
+       },
+       {
+        "kind": "text",
+        "text": " the address on your statements."
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "These follow your statements until you type your own figure. After that, yours stays."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Starting values for the rest"
+    },
+    {
+     "kind": "table",
+     "head": [
+      [
+       {
+        "kind": "text",
+        "text": "What"
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "Golden starts with"
+       }
+      ]
+     ],
+     "rows": [
+      [
+       [
+        {
+         "kind": "text",
+         "text": "Retirement age"
+        }
+       ],
+       [
+        {
+         "kind": "text",
+         "text": "65"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "kind": "text",
+         "text": "Plan until"
+        }
+       ],
+       [
+        {
+         "kind": "text",
+         "text": "Age 95"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "kind": "text",
+         "text": "Social Security"
+        }
+       ],
+       [
+        {
+         "kind": "text",
+         "text": "Claimed at 67"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "kind": "text",
+         "text": "Investments"
+        }
+       ],
+       [
+        {
+         "kind": "text",
+         "text": "Balanced: about 60% stocks, growing 4% a year above inflation"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "kind": "text",
+         "text": "Inflation"
+        }
+       ],
+       [
+        {
+         "kind": "text",
+         "text": "2.5% a year"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "kind": "text",
+         "text": "Spending in retirement"
+        }
+       ],
+       [
+        {
+         "kind": "text",
+         "text": "The same each year, in today's dollars"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "kind": "text",
+         "text": "Healthcare"
+        }
+       ],
+       [
+        {
+         "kind": "text",
+         "text": "About $9,600 a year each before 65 and $5,500 after, plus Medicare premiums"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "kind": "text",
+         "text": "Long-term care"
+        }
+       ],
+       [
+        {
+         "kind": "text",
+         "text": "Half the chance of three years of care from age 82"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "kind": "text",
+         "text": "Drawing money"
+        }
+       ],
+       [
+        {
+         "kind": "text",
+         "text": "Cash and taxable accounts first, then 401(k) and IRA, then Roth"
+        }
+       ]
+      ]
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "If Golden can't tell your state or how you file taxes, it uses Texas and married filing jointly, and asks you to check."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Change them"
+    },
+    {
+     "kind": "list",
+     "ordered": false,
+     "items": [
+      [
+       {
+        "kind": "bold",
+        "text": "One at a time:"
+       },
+       {
+        "kind": "text",
+        "text": " open "
+       },
+       {
+        "kind": "link",
+        "text": "Retirement",
+        "link": {
+         "to": "screen",
+         "target": "Retirement"
+        }
+       },
+       {
+        "kind": "text",
+        "text": " and click a card marked "
+       },
+       {
+        "kind": "bold",
+        "text": "Assumed"
+       },
+       {
+        "kind": "text",
+        "text": "."
+       }
+      ],
+      [
+       {
+        "kind": "bold",
+        "text": "All in one list:"
+       },
+       {
+        "kind": "text",
+        "text": " scroll down to "
+       },
+       {
+        "kind": "bold",
+        "text": "Refine your plan"
+       },
+       {
+        "kind": "text",
+        "text": ". Each value says why it matters. Click "
+       },
+       {
+        "kind": "bold",
+        "text": "Keep"
+       },
+       {
+        "kind": "text",
+        "text": " if it's fine, or "
+       },
+       {
+        "kind": "bold",
+        "text": "Change"
+       },
+       {
+        "kind": "text",
+        "text": "."
+       }
+      ],
+      [
+       {
+        "kind": "bold",
+        "text": "Return rates:"
+       },
+       {
+        "kind": "text",
+        "text": " set your own low, middle and high rates in "
+       },
+       {
+        "kind": "link",
+        "text": "Settings, Plan assumptions",
+        "link": {
+         "to": "screen",
+         "target": "Settings > Plan assumptions"
+        }
+       },
+       {
+        "kind": "text",
+        "text": "."
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Which ones matter most"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Spending, retirement ages and investment return move the result the most. If you only check a few, start with those."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "change-account-type",
+   "title": "Change an account's type",
+   "kind": "how-to",
+   "section": "accounts",
+   "summary": "Tell Golden that an account is really a loan, a card, savings or something else.",
+   "since": "",
+   "picture": "",
+   "blocks": [
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "If Golden guessed an account's type wrong, you can put it right in a few clicks, and change it back just as easily. Nothing you've entered is lost."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "The type matters because it decides whether an account counts as money you have or money you owe, and which part of your retirement plan it belongs to."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Change it"
+    },
+    {
+     "kind": "list",
+     "ordered": true,
+     "items": [
+      [
+       {
+        "kind": "text",
+        "text": "Open "
+       },
+       {
+        "kind": "link",
+        "text": "All accounts",
+        "link": {
+         "to": "screen",
+         "target": "All accounts"
+        }
+       },
+       {
+        "kind": "text",
+        "text": " and click the account."
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "Under "
+       },
+       {
+        "kind": "bold",
+        "text": "Type"
+       },
+       {
+        "kind": "text",
+        "text": ", pick the right one. The list has two groups: "
+       },
+       {
+        "kind": "bold",
+        "text": "Money you hold"
+       },
+       {
+        "kind": "text",
+        "text": " and "
+       },
+       {
+        "kind": "bold",
+        "text": "Money you owe"
+       },
+       {
+        "kind": "text",
+        "text": "."
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Net worth, Loans and your plan update right away."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "When it becomes a debt"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Money you send to a loan or card pays it down. It isn't savings, and it isn't spending. So Golden needs to know what's left to pay."
+      }
+     ]
+    },
+    {
+     "kind": "list",
+     "ordered": true,
+     "items": [
+      [
+       {
+        "kind": "text",
+        "text": "Fill in "
+       },
+       {
+        "kind": "bold",
+        "text": "What you owe today"
+       },
+       {
+        "kind": "text",
+        "text": ". Until you do, the debt isn't counted in your net worth, and Golden says so."
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "Add its interest rate and monthly payment on "
+       },
+       {
+        "kind": "link",
+        "text": "Loans",
+        "link": {
+         "to": "screen",
+         "target": "Loans"
+        }
+       },
+       {
+        "kind": "text",
+        "text": ", or add a statement for it."
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "An example"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Alex sends $900 a month to an account at another bank. Golden has never seen a statement for it, so it lists the account as savings. It's really a car loan. Alex changes the type to "
+      },
+      {
+       "kind": "bold",
+       "text": "Auto loan"
+      },
+      {
+       "kind": "text",
+       "text": " and enters what's still owed. Now the payments bring the debt down, and net worth is right."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Change it back"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Open the account again. Golden shows what it had before, with a "
+      },
+      {
+       "kind": "bold",
+       "text": "Change back"
+      },
+      {
+       "kind": "text",
+       "text": " button."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Retirement accounts"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "If a 401(k) or IRA is listed as "
+      },
+      {
+       "kind": "bold",
+       "text": "Brokerage"
+      },
+      {
+       "kind": "text",
+       "text": ", change it to "
+      },
+      {
+       "kind": "bold",
+       "text": "Retirement"
+      },
+      {
+       "kind": "text",
+       "text": ". Your plan taxes the two differently, so the right type gives you a better answer. Golden can tell a Roth account by its name."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "move-from-another-app",
+   "title": "Move from another app",
+   "kind": "how-to",
+   "section": "start",
+   "summary": "Bring your history from another budgeting app, spreadsheet or bank download.",
+   "since": "",
+   "picture": "",
+   "blocks": [
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Welcome! You can bring your history with you, and you don't have to do it all at once. Your other app stays just as it is while you try Golden."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "The best way: bank statements"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Statements give Golden more than an export from an app can. They carry the balance, your holdings and the account's details, and Golden checks its figures against them."
+      }
+     ]
+    },
+    {
+     "kind": "list",
+     "ordered": true,
+     "items": [
+      [
+       {
+        "kind": "text",
+        "text": "Download a year of statements from each bank."
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "Drop them all on "
+       },
+       {
+        "kind": "link",
+        "text": "Documents",
+        "link": {
+         "to": "screen",
+         "target": "Documents"
+        }
+       },
+       {
+        "kind": "text",
+        "text": "."
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Add earlier years later if you want more history."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Transactions from the other app"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "If a bank no longer offers old statements, use the app's own export instead."
+      }
+     ]
+    },
+    {
+     "kind": "list",
+     "ordered": true,
+     "items": [
+      [
+       {
+        "kind": "text",
+        "text": "In the other app, export transactions as a CSV file, "
+       },
+       {
+        "kind": "bold",
+        "text": "one account at a time."
+       },
+       {
+        "kind": "text",
+        "text": " Golden reads a CSV as a single account, so a file that mixes accounts would put them all together."
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "In Documents, open the line that starts "
+       },
+       {
+        "kind": "bold",
+        "text": "CSV files go to account"
+       },
+       {
+        "kind": "text",
+        "text": " and enter the account's name and type."
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "Add the file. If Golden asks which column is which, see "
+       },
+       {
+        "kind": "link",
+        "text": "Match the columns in a CSV",
+        "link": {
+         "to": "article",
+         "slug": "csv-columns"
+        }
+       },
+       {
+        "kind": "text",
+        "text": "."
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "QFX and OFX files work too, and they say which account they belong to."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "If an export and a statement cover the same months, each transaction still counts once."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Categories"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Your old categories don't come across. Golden sorts each line itself. When you correct one, it can remember the merchant and fix the rest. You can make and rename categories in "
+      },
+      {
+       "kind": "link",
+       "text": "Settings, Categories",
+       "link": {
+        "to": "screen",
+        "target": "Settings > Categories"
+       }
+      },
+      {
+       "kind": "text",
+       "text": "."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Your net worth history"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Have monthly net worth figures from before your first statement? Paste them in."
+      }
+     ]
+    },
+    {
+     "kind": "list",
+     "ordered": true,
+     "items": [
+      [
+       {
+        "kind": "text",
+        "text": "Open "
+       },
+       {
+        "kind": "link",
+        "text": "Net worth",
+        "link": {
+         "to": "screen",
+         "target": "Net worth"
+        }
+       },
+       {
+        "kind": "text",
+        "text": " and open "
+       },
+       {
+        "kind": "bold",
+        "text": "Past net worth: paste from a spreadsheet or copy out"
+       },
+       {
+        "kind": "text",
+        "text": "."
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "Paste one month per line: the month, then the amount, such as 2019-06, 150000."
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "Click "
+       },
+       {
+        "kind": "bold",
+        "text": "Add these months"
+       },
+       {
+        "kind": "text",
+        "text": "."
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Budgets and goals"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Enter these again in Golden. "
+      },
+      {
+       "kind": "link",
+       "text": "Budget",
+       "link": {
+        "to": "screen",
+        "target": "Budget"
+       }
+      },
+      {
+       "kind": "text",
+       "text": " can suggest amounts from what you actually spend."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "keychain-password",
+   "title": "My Mac asks for a keychain password",
+   "kind": "fix-it",
+   "section": "fix",
+   "summary": "What the keychain message is, and how to answer it.",
+   "since": "",
+   "picture": "",
+   "blocks": [
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "This message is normal, and it's a sign your data is protected. Your Mac is asking whether Golden may use the key that unlocks your own information."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "What to do"
+    },
+    {
+     "kind": "list",
+     "ordered": true,
+     "items": [
+      [
+       {
+        "kind": "text",
+        "text": "Check that the message names Golden."
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "Type the password you use to log in to your Mac."
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "Click Always Allow, so your Mac doesn't ask again."
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "You may see it two or three times in a row, because Golden keeps more than one key there."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Why it appears"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Golden keeps your data in an encrypted file. The key to that file is stored in your Mac's keychain, the same safe place where your Mac keeps Wi-Fi and website passwords. Your Mac asks before it lets an app open something from there."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "It's most likely after an update, because your Mac sees the new version as an app it hasn't met. Golden then saves the key again under the new version, so later updates shouldn't ask."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Your password goes to your Mac. Golden never sees it and doesn't store it."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "If it keeps asking"
+    },
+    {
+     "kind": "list",
+     "ordered": false,
+     "items": [
+      [
+       {
+        "kind": "text",
+        "text": "Make sure you click Always Allow and not Allow."
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "Install the newest version. Open "
+       },
+       {
+        "kind": "link",
+        "text": "Settings, About",
+        "link": {
+         "to": "screen",
+         "target": "Settings > About"
+        }
+       },
+       {
+        "kind": "text",
+        "text": " and click "
+       },
+       {
+        "kind": "bold",
+        "text": "Check for updates"
+       },
+       {
+        "kind": "text",
+        "text": "."
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "If your Mac doesn't accept your password, your keychain may still have an older one from before you changed it. Apple's support site explains how to update it."
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "If you clicked Deny"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Golden can't open your data without the key. Nothing is lost. Quit Golden, open it again, and click Always Allow this time."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Don't delete the key"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "In the Keychain Access app, the key is listed as app.golden.desktop. Please leave it there. Without it, nobody can open your data, and that includes us."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "On Windows"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Windows keeps the key in Credential Manager and doesn't usually ask."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "add-home-car-asset",
+   "title": "Add a home, car or other asset",
+   "kind": "how-to",
+   "section": "accounts",
+   "summary": "Count the things you own that don't come with a statement.",
+   "since": "",
+   "picture": "Net worth",
+   "blocks": [
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Your net worth is more than your bank accounts. Add your home, your car and anything else of value, and see the whole picture. A good guess is fine, and you can change it whenever you like."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Add something you own"
+    },
+    {
+     "kind": "list",
+     "ordered": true,
+     "items": [
+      [
+       {
+        "kind": "text",
+        "text": "Open "
+       },
+       {
+        "kind": "link",
+        "text": "Add an account or asset",
+        "link": {
+         "to": "screen",
+         "target": "Add account"
+        }
+       },
+       {
+        "kind": "text",
+        "text": "."
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "Pick what it is."
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "Give it a name, enter what it's worth today, and click "
+       },
+       {
+        "kind": "bold",
+        "text": "Add to what I own"
+       },
+       {
+        "kind": "text",
+        "text": "."
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "table",
+     "head": [
+      [
+       {
+        "kind": "text",
+        "text": "Pick this"
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "For"
+       }
+      ]
+     ],
+     "rows": [
+      [
+       [
+        {
+         "kind": "text",
+         "text": "Real estate"
+        }
+       ],
+       [
+        {
+         "kind": "text",
+         "text": "Your home, a rental or land"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "kind": "text",
+         "text": "Vehicles"
+        }
+       ],
+       [
+        {
+         "kind": "text",
+         "text": "Cars, trucks, boats and RVs"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "kind": "text",
+         "text": "Metals and collectibles"
+        }
+       ],
+       [
+        {
+         "kind": "text",
+         "text": "Gold, art, watches and cards"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "kind": "text",
+         "text": "Stocks and funds"
+        }
+       ],
+       [
+        {
+         "kind": "text",
+         "text": "Shares, by ticker and price"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "kind": "text",
+         "text": "Account balance"
+        }
+       ],
+       [
+        {
+         "kind": "text",
+         "text": "An account you have no statement for"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "kind": "text",
+         "text": "Something else"
+        }
+       ],
+       [
+        {
+         "kind": "text",
+         "text": "A private company, or money you lent"
+        }
+       ]
+      ]
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Not sure what it's worth?"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Pick "
+      },
+      {
+       "kind": "bold",
+       "text": "AI estimate"
+      },
+      {
+       "kind": "text",
+       "text": " and describe the item in a few words, such as \"2019 Honda Civic, 60,000 miles, good shape\". You get a low, likely and high figure to choose from. It's a rough range and not an appraisal. Only the words you type are used, by the AI you chose in "
+      },
+      {
+       "kind": "link",
+       "text": "Settings, AI",
+       "link": {
+        "to": "screen",
+        "target": "Settings > AI"
+       }
+      },
+      {
+       "kind": "text",
+       "text": "."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Stocks and funds"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Golden doesn't look up prices, so type today's. Holdings you add this way show on "
+      },
+      {
+       "kind": "link",
+       "text": "Portfolio",
+       "link": {
+        "to": "screen",
+        "target": "Portfolio"
+       }
+      },
+      {
+       "kind": "text",
+       "text": " but don't add to net worth by themselves. If the account isn't in Golden yet, add its total under "
+      },
+      {
+       "kind": "bold",
+       "text": "Account balance"
+      },
+      {
+       "kind": "text",
+       "text": " as well."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Homes"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "link",
+       "text": "Real estate",
+       "link": {
+        "to": "screen",
+        "target": "Real estate"
+       }
+      },
+      {
+       "kind": "text",
+       "text": " gives each home its own page with its value, loans and equity. Add the mortgage as "
+      },
+      {
+       "kind": "link",
+       "text": "a debt",
+       "link": {
+        "to": "article",
+        "slug": "add-a-debt"
+       }
+      },
+      {
+       "kind": "text",
+       "text": " and Golden subtracts what you owe."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Change a value later"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Open "
+      },
+      {
+       "kind": "link",
+       "text": "Net worth",
+       "link": {
+        "to": "screen",
+        "target": "Net worth"
+       }
+      },
+      {
+       "kind": "text",
+       "text": ", then "
+      },
+      {
+       "kind": "bold",
+       "text": "Edit balances, holdings, groups and owners"
+      },
+      {
+       "kind": "text",
+       "text": "."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "If you import a statement later"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Put the last four digits of the account number in the name you type, such as Ally savings 4410. Golden then knows a statement for 4410 belongs to it, and keeps one account."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "find-your-way-around",
+   "title": "Find your way around",
+   "kind": "how-to",
+   "section": "start",
+   "summary": "The sidebar, search, help and the handy switches at the bottom.",
+   "since": "0.25",
+   "picture": "",
+   "blocks": [
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Here's a one-minute tour, so you always know where to look."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "The sidebar"
+    },
+    {
+     "kind": "table",
+     "head": [
+      [
+       {
+        "kind": "text",
+        "text": "Section"
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "What's there"
+       }
+      ]
+     ],
+     "rows": [
+      [
+       [
+        {
+         "kind": "text",
+         "text": "Overview"
+        }
+       ],
+       [
+        {
+         "kind": "text",
+         "text": "Your Dashboard, net worth, accounts and transactions"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "kind": "text",
+         "text": "Insights"
+        }
+       ],
+       [
+        {
+         "kind": "text",
+         "text": "Where money goes: cash flow, reports, bills, suggestions"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "kind": "text",
+         "text": "Planning"
+        }
+       ],
+       [
+        {
+         "kind": "text",
+         "text": "Budget, goals, loans, retirement and taxes"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "kind": "text",
+         "text": "Investments"
+        }
+       ],
+       [
+        {
+         "kind": "text",
+         "text": "Portfolio, real estate and, with Investor, your business"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "kind": "text",
+         "text": "Files"
+        }
+       ],
+       [
+        {
+         "kind": "text",
+         "text": "Your statements and estate documents"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "kind": "text",
+         "text": "Ask"
+        }
+       ],
+       [
+        {
+         "kind": "text",
+         "text": "Questions in your own words"
+        }
+       ]
+      ]
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Click a section's name to fold it away. Golden remembers how you left it."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Search for anything"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Press ⌘K on a Mac or Ctrl+K on Windows. Type part of a screen, a setting, a store or a help article, and press Enter. It's the fastest way to get anywhere."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Get help where you are"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Click "
+      },
+      {
+       "kind": "bold",
+       "text": "Help"
+      },
+      {
+       "kind": "text",
+       "text": " at the top right of any screen to see articles about that screen. In Settings, click the question mark."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Ask Golden"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Click "
+      },
+      {
+       "kind": "bold",
+       "text": "Ask Golden"
+      },
+      {
+       "kind": "text",
+       "text": " at the top right to open a chat beside the screen you're on. Click "
+      },
+      {
+       "kind": "bold",
+       "text": "Hide chat"
+      },
+      {
+       "kind": "text",
+       "text": " to close it."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "At the bottom of the sidebar"
+    },
+    {
+     "kind": "list",
+     "ordered": false,
+     "items": [
+      [
+       {
+        "kind": "bold",
+        "text": "Hide amounts"
+       },
+       {
+        "kind": "text",
+        "text": " covers every dollar figure. Use it when someone can see your screen."
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "The privacy line says whether Golden is in Private mode. Click it to see what goes over the internet."
+       }
+      ],
+      [
+       {
+        "kind": "bold",
+        "text": "Account"
+       },
+       {
+        "kind": "text",
+        "text": " opens Settings, your license, help, and light or dark theme."
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Clicking through"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Names of stores, categories and accounts usually open the lines behind them. A row in a list opens its details at the side, and Esc closes them."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Changes save themselves"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "You won't find a Save button on most forms. Golden saves as you type and tells you when it has."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "wont-open-or-update",
+   "title": "Golden won't open or update",
+   "kind": "fix-it",
+   "section": "fix",
+   "summary": "Get Golden running again. Your data is safe while you do.",
+   "since": "",
+   "picture": "Settings > About",
+   "blocks": [
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Your data is kept apart from the app, so you can update or reinstall Golden without losing anything. Start with the step that matches what you see."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Your Mac says it can't check the app"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Open System Settings, then Privacy & Security. Scroll down to Golden's name and choose Open Anyway."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Also make sure Golden is in your Applications folder. It won't update properly from the download window."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Windows shows a blue warning"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Choose More info, then Run anyway. The installer isn't signed yet, so Windows doesn't recognize it."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Nothing happens when you open it"
+    },
+    {
+     "kind": "list",
+     "ordered": true,
+     "items": [
+      [
+       {
+        "kind": "text",
+        "text": "Restart your computer."
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "Download the newest version from goldenplan.ai and install it over the old one. You don't need to uninstall first."
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "On a Mac, check that you have an M1 chip or newer and macOS 13 or newer."
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "It says the encryption key is missing"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Golden found your data, but not the key that opens it. This can happen after moving your files to a new computer, or resetting the keychain. Don't delete anything. If you still have the old computer, open Golden there, go to "
+      },
+      {
+       "kind": "link",
+       "text": "Settings, Backups",
+       "link": {
+        "to": "screen",
+        "target": "Settings > Backups"
+       }
+      },
+      {
+       "kind": "text",
+       "text": " and click "
+      },
+      {
+       "kind": "bold",
+       "text": "Back up everything to a file"
+      },
+      {
+       "kind": "text",
+       "text": ". That file opens in Golden on any computer."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "If you don't have it, write to us before trying anything else."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "An update won't install"
+    },
+    {
+     "kind": "list",
+     "ordered": true,
+     "items": [
+      [
+       {
+        "kind": "text",
+        "text": "Open "
+       },
+       {
+        "kind": "link",
+        "text": "Settings, About",
+        "link": {
+         "to": "screen",
+         "target": "Settings > About"
+        }
+       },
+       {
+        "kind": "text",
+        "text": " and click "
+       },
+       {
+        "kind": "bold",
+        "text": "Check for updates"
+       },
+       {
+        "kind": "text",
+        "text": "."
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "Click "
+       },
+       {
+        "kind": "bold",
+        "text": "Install and restart"
+       },
+       {
+        "kind": "text",
+        "text": ". Golden closes, updates and opens again."
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "If it fails, check your internet connection and try again."
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "Still stuck? Download it from goldenplan.ai and install it over the old one."
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Golden never installs an update by itself. It waits for you."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "If none of that works"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Write to info@turtlebox.studio, or use the report form at goldenplan.ai. Say whether you use a Mac or Windows, which version you have, and the exact words of any message. Please don't send statements, account numbers or your license key."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "add-a-debt",
+   "title": "Add a debt",
+   "kind": "how-to",
+   "section": "accounts",
+   "summary": "Add a mortgage, loan or card balance so Golden can work out when it's paid off.",
+   "since": "",
+   "picture": "Loans",
+   "blocks": [
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Once Golden knows what you owe, it can show you the good part: the date each debt is gone. Adding one takes about a minute."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "The easy way"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Add a statement for the loan or card on "
+      },
+      {
+       "kind": "link",
+       "text": "Documents",
+       "link": {
+        "to": "screen",
+        "target": "Documents"
+       }
+      },
+      {
+       "kind": "text",
+       "text": ". Golden creates the debt and keeps its balance up to date each time you add a newer one. Then check the rate and payment on "
+      },
+      {
+       "kind": "link",
+       "text": "Loans",
+       "link": {
+        "to": "screen",
+        "target": "Loans"
+       }
+      },
+      {
+       "kind": "text",
+       "text": "."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "By hand"
+    },
+    {
+     "kind": "list",
+     "ordered": true,
+     "items": [
+      [
+       {
+        "kind": "text",
+        "text": "Open "
+       },
+       {
+        "kind": "link",
+        "text": "Add a debt",
+        "link": {
+         "to": "screen",
+         "target": "Add debt"
+        }
+       },
+       {
+        "kind": "text",
+        "text": " and pick the kind."
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "Enter what's "
+       },
+       {
+        "kind": "bold",
+        "text": "Owed now"
+       },
+       {
+        "kind": "text",
+        "text": ", the "
+       },
+       {
+        "kind": "bold",
+        "text": "Interest rate %"
+       },
+       {
+        "kind": "text",
+        "text": " and the "
+       },
+       {
+        "kind": "bold",
+        "text": "Monthly payment"
+       },
+       {
+        "kind": "text",
+        "text": "."
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "Click "
+       },
+       {
+        "kind": "bold",
+        "text": "Add debt"
+       },
+       {
+        "kind": "text",
+        "text": "."
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Don't know the payment? Leave it blank and fill in "
+      },
+      {
+       "kind": "bold",
+       "text": "Months left"
+      },
+      {
+       "kind": "text",
+       "text": ", and Golden works it out."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "You can add credit cards, auto, student and personal loans, home equity lines, medical debt, money from family or friends, and anything else you owe."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "A mortgage"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Pick "
+      },
+      {
+       "kind": "bold",
+       "text": "Mortgage"
+      },
+      {
+       "kind": "text",
+       "text": " for a form of its own. It asks which home the loan is on, and can include property tax and insurance if they're part of your payment. You can also fill it in from a mortgage statement."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "A home can have more than one loan, such as a mortgage and a home equity line. Add each one."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Cards you pay off every month"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "You don't need to add these as debts. Import the card's statements and Golden counts each purchase once, and treats the payment as money moved."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "A debt Golden found by itself"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "If your bank statement shows payments to a lender, Golden may already have the debt, marked as an unknown balance. Open it on "
+      },
+      {
+       "kind": "link",
+       "text": "All accounts",
+       "link": {
+        "to": "screen",
+        "target": "All accounts"
+       }
+      },
+      {
+       "kind": "text",
+       "text": " and fill in "
+      },
+      {
+       "kind": "bold",
+       "text": "What you owe today"
+      },
+      {
+       "kind": "text",
+       "text": ", so you don't add it a second time."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "What you'll see"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "link",
+       "text": "Loans",
+       "link": {
+        "to": "screen",
+        "target": "Loans"
+       }
+      },
+      {
+       "kind": "text",
+       "text": " shows the payoff date and the interest left to pay, and lets you try paying extra. "
+      },
+      {
+       "kind": "link",
+       "text": "Net worth",
+       "link": {
+        "to": "screen",
+        "target": "Net worth"
+       }
+      },
+      {
+       "kind": "text",
+       "text": " subtracts what you owe."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "contact-support",
+   "title": "Contact support",
+   "kind": "how-to",
+   "section": "fix",
+   "summary": "How to reach us, and what to include so we can help quickly.",
+   "since": "",
+   "picture": "Settings > Feedback",
+   "blocks": [
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "We're glad to help, and we read every message. We usually reply within two business days."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "From inside Golden"
+    },
+    {
+     "kind": "list",
+     "ordered": true,
+     "items": [
+      [
+       {
+        "kind": "text",
+        "text": "Open "
+       },
+       {
+        "kind": "link",
+        "text": "Settings, Feedback",
+        "link": {
+         "to": "screen",
+         "target": "Settings > Feedback"
+        }
+       },
+       {
+        "kind": "text",
+        "text": "."
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "Choose what it's about, and tell us what happened or what you'd like to see."
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "Add your email address if you want a reply."
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "Click "
+       },
+       {
+        "kind": "bold",
+        "text": "Send"
+       },
+       {
+        "kind": "text",
+        "text": "."
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Only what you write there is sent. Golden never attaches your financial data."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "If Golden won't open"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Write to info@turtlebox.studio, or use the report form at goldenplan.ai."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "What helps us most"
+    },
+    {
+     "kind": "list",
+     "ordered": false,
+     "items": [
+      [
+       {
+        "kind": "text",
+        "text": "What you were doing, and what you expected to happen."
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "The exact words of any message you saw."
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "Whether you use a Mac or Windows."
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "Your version and build number. They're in "
+       },
+       {
+        "kind": "link",
+        "text": "Settings, About",
+        "link": {
+         "to": "screen",
+         "target": "Settings > About"
+        }
+       },
+       {
+        "kind": "text",
+        "text": "."
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "An example: \"On Documents, I added a credit card PDF from Discover. It says Not read. I'm on a Mac with version 0.25.\""
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Please don't send"
+    },
+    {
+     "kind": "list",
+     "ordered": false,
+     "items": [
+      [
+       {
+        "kind": "text",
+        "text": "Statements, tax forms or pictures that show them"
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "Account numbers or Social Security numbers"
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "Passwords or your license key"
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "We don't need any of these to help you. If a picture of the screen would help, turn on "
+      },
+      {
+       "kind": "bold",
+       "text": "Hide amounts"
+      },
+      {
+       "kind": "text",
+       "text": " at the bottom of the sidebar first, and check that no names or account numbers show."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "The log"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "If we ask for it, open Settings, About and click "
+      },
+      {
+       "kind": "bold",
+       "text": "Copy log"
+      },
+      {
+       "kind": "text",
+       "text": ", then paste it into your message. The log records what Golden did and what went wrong. Amounts, account numbers and keys are never written to it, and it never leaves your computer unless you send it."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "About an order"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "For a receipt, a refund or a lost license key, write to info@turtlebox.studio with your order number."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "nothing-counted-twice",
+   "title": "Why nothing is counted twice",
+   "kind": "how-it-works",
+   "section": "accounts",
+   "summary": "How Golden handles overlapping files, card payments, transfers and receipts.",
+   "since": "",
+   "picture": "Transactions",
+   "blocks": [
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Go ahead and add everything you have. Golden is built to handle the same money showing up in several places, so you can be generous with files and still trust the totals."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "The same file again"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Golden recognizes a file it already has and marks it "
+      },
+      {
+       "kind": "bold",
+       "text": "Duplicate"
+      },
+      {
+       "kind": "text",
+       "text": ". Nothing is added."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "The same month from two files"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "You might have a PDF statement and a CSV download for the same month. Golden compares the account, the amount, the date and the store's name. A match counts once, even when the two files spell the store differently or date it a day or two apart."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Two real purchases of the same amount on the same day both count, because both are on the statement."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Card payments"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Say Sam spends $400 on a card, then pays the card from checking. The purchases are the spending. The payment only moves money, so your spending is $400 and not $800."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Transfers"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Moving money to savings, an IRA or another bank isn't spending, and money arriving that way isn't income. Golden pairs the two sides when it can see both. When it can only see one, it keeps the other account as a placeholder."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Bills and receipts"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "These are matched to the payment that settled them. They add detail, and never a second expense."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Something you typed in"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "If you enter a purchase by hand and the statement arrives later, the statement's line takes its place. Your category and note stay."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "If something still looks doubled"
+    },
+    {
+     "kind": "list",
+     "ordered": true,
+     "items": [
+      [
+       {
+        "kind": "text",
+        "text": "Open "
+       },
+       {
+        "kind": "link",
+        "text": "Transactions",
+        "link": {
+         "to": "screen",
+         "target": "Transactions"
+        }
+       },
+       {
+        "kind": "text",
+        "text": " and search for the store."
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "Check whether both lines are in the same account. If they're in two accounts, one may be a transfer. Give that line a transfer category."
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "If a line really is extra, delete it. You can bring it back within 30 days under "
+       },
+       {
+        "kind": "bold",
+        "text": "Recently deleted"
+       },
+       {
+        "kind": "text",
+        "text": " in the "
+       },
+       {
+        "kind": "bold",
+        "text": "More"
+       },
+       {
+        "kind": "text",
+        "text": " menu."
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "We'd love to hear about it too: "
+      },
+      {
+       "kind": "link",
+       "text": "send feedback",
+       "link": {
+        "to": "screen",
+        "target": "Settings > Feedback"
+       }
+      },
+      {
+       "kind": "text",
+       "text": ", without account numbers or statements."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "open-the-statement",
+   "title": "Open the statement behind a transaction",
+   "kind": "how-to",
+   "section": "accounts",
+   "summary": "Go from any line to the page it was printed on.",
+   "since": "",
+   "picture": "",
+   "blocks": [
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Ever looked at a charge and wondered what on earth it was? Golden can take you straight to the statement it came from, and tell you which page to look on."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Find it"
+    },
+    {
+     "kind": "list",
+     "ordered": true,
+     "items": [
+      [
+       {
+        "kind": "text",
+        "text": "Open "
+       },
+       {
+        "kind": "link",
+        "text": "Transactions",
+        "link": {
+         "to": "screen",
+         "target": "Transactions"
+        }
+       },
+       {
+        "kind": "text",
+        "text": " and click the line."
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "Look for "
+       },
+       {
+        "kind": "bold",
+        "text": "Statement"
+       },
+       {
+        "kind": "text",
+        "text": " in the details at the side. You see the file's name, the page, and the words as the bank printed them."
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "Click "
+       },
+       {
+        "kind": "bold",
+        "text": "Open"
+       },
+       {
+        "kind": "text",
+        "text": " to see the statement itself."
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "What's printed there often explains the charge. Statements can include a check number, a city or a longer company name."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "From other screens"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Lists of transactions in Reports and in a category's details have a statement button beside each line. It opens the same page."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "If there's no statement"
+    },
+    {
+     "kind": "list",
+     "ordered": false,
+     "items": [
+      [
+       {
+        "kind": "bold",
+        "text": "No statement prints this line."
+       },
+       {
+        "kind": "text",
+        "text": " The line came from a CSV, QFX or OFX file. Add the PDF statement for that month on "
+       },
+       {
+        "kind": "link",
+        "text": "Documents",
+        "link": {
+         "to": "screen",
+         "target": "Documents"
+        }
+       },
+       {
+        "kind": "text",
+        "text": ", and it's linked by itself. The line won't be added twice."
+       }
+      ],
+      [
+       {
+        "kind": "bold",
+        "text": "You typed this one in."
+       },
+       {
+        "kind": "text",
+        "text": " There's nothing to open until the statement arrives."
+       }
+      ],
+      [
+       {
+        "kind": "bold",
+        "text": "The amount is there, but on another date."
+       },
+       {
+        "kind": "text",
+        "text": " Golden found the same amount and couldn't match the day. Check that it's the right one."
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Add a receipt"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Want to remember what you bought? Add the receipt on Documents as a photo or PDF. Golden matches it to the charge. You can also type a note on the line."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Handy at tax time"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "If you need proof of a payment, open its statement from here, then use "
+      },
+      {
+       "kind": "bold",
+       "text": "Export a copy"
+      },
+      {
+       "kind": "text",
+       "text": " on Documents to save the file somewhere you can send it from."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "balance-doesnt-match",
+   "title": "A balance doesn't match",
+   "kind": "fix-it",
+   "section": "fix",
+   "summary": "Golden and your statement show different balances for an account.",
+   "since": "",
+   "picture": "",
+   "blocks": [
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Good news: this is usually a quick fix, and most often it's just a missing statement. You're in the right place if Golden's balance is different from the one on your statement, or you see a warning sign beside an account on "
+      },
+      {
+       "kind": "link",
+       "text": "All accounts",
+       "link": {
+        "to": "screen",
+        "target": "All accounts"
+       }
+      },
+      {
+       "kind": "text",
+       "text": "."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Start at the top and stop as soon as the two agree. You may only need the first step."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "1. Add the missing month"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Open "
+      },
+      {
+       "kind": "link",
+       "text": "Documents",
+       "link": {
+        "to": "screen",
+        "target": "Documents"
+       }
+      },
+      {
+       "kind": "text",
+       "text": " and choose the account in the filter above the list. If a month is missing, download it from your bank and add it."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "2. Set the starting balance"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Golden takes the starting balance from your first statement. If the account began with a CSV file, there may be no balance in it to take."
+      }
+     ]
+    },
+    {
+     "kind": "list",
+     "ordered": true,
+     "items": [
+      [
+       {
+        "kind": "text",
+        "text": "Note the \"off by\" amount in the message."
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "Open "
+       },
+       {
+        "kind": "link",
+        "text": "Net worth",
+        "link": {
+         "to": "screen",
+         "target": "Net worth"
+        }
+       },
+       {
+        "kind": "text",
+        "text": ", then "
+       },
+       {
+        "kind": "bold",
+        "text": "Edit balances, holdings, groups and owners"
+       },
+       {
+        "kind": "text",
+        "text": "."
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "Click "
+       },
+       {
+        "kind": "bold",
+        "text": "Set starting balances and groups"
+       },
+       {
+        "kind": "text",
+        "text": "."
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "If the statement's balance is higher than Golden's, add the \"off by\" amount to the account's starting balance. If it's lower, take it away."
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "A card balance you owe is a negative number here."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "3. Turn card charges the right way round"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Some card companies, such as Amex and Discover, list charges as positive numbers in their CSV files. Golden usually notices. If a card's purchases show as money in, open the same place as step 2 and set "
+      },
+      {
+       "kind": "bold",
+       "text": "CSV amounts for"
+      },
+      {
+       "kind": "text",
+       "text": " that card to "
+      },
+      {
+       "kind": "bold",
+       "text": "Charges are positive (Amex, Discover)"
+      },
+      {
+       "kind": "text",
+       "text": "."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "4. Look for a line that's missing or extra"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Compare the statement with the account's lines in "
+      },
+      {
+       "kind": "link",
+       "text": "Transactions",
+       "link": {
+        "to": "screen",
+        "target": "Transactions"
+       }
+      },
+      {
+       "kind": "text",
+       "text": ". To see lines you deleted in the last 30 days, open "
+      },
+      {
+       "kind": "bold",
+       "text": "More"
+      },
+      {
+       "kind": "text",
+       "text": " there and choose "
+      },
+      {
+       "kind": "bold",
+       "text": "Recently deleted"
+      },
+      {
+       "kind": "text",
+       "text": ". Click "
+      },
+      {
+       "kind": "bold",
+       "text": "Restore"
+      },
+      {
+       "kind": "text",
+       "text": " to put one back."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "If the statement is right and Golden's lines are wrong, go to All accounts and click "
+      },
+      {
+       "kind": "bold",
+       "text": "read them again now"
+      },
+      {
+       "kind": "text",
+       "text": " at the bottom. Your categories and edits stay."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Not the cause"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "A transaction's category never changes a balance, and neither does marking it as a transfer."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Still different?"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "link",
+       "text": "Send feedback",
+       "link": {
+        "to": "screen",
+        "target": "Settings > Feedback"
+       }
+      },
+      {
+       "kind": "text",
+       "text": " with the kind of account, the company and what you tried. Please don't include statements, account numbers or your license key."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "chance-of-success",
+   "title": "Chance of success",
+   "kind": "how-it-works",
+   "section": "how-it-works",
+   "summary": "What the percentage on Retirement means, how Golden works it out, and what it leaves out.",
+   "since": "",
+   "picture": "Simulated futures",
+   "blocks": [
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Will your money last? No one can promise that, but Golden can give you a good feel for it. It runs your plan through hundreds of possible futures, some with great markets and some with rough ones. The percentage is how often your money covered your spending all the way to the end of the plan, usually age 95."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "An example"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Alex and Sam Rivera's plan runs through 500 simulated futures. In 430 of them, their money lasts to age 95. In the other 70, it runs out earlier. 430 out of 500 is 86%, so "
+      },
+      {
+       "kind": "link",
+       "text": "Retirement",
+       "link": {
+        "to": "screen",
+        "target": "Retirement"
+       }
+      },
+      {
+       "kind": "text",
+       "text": " shows an 86% chance the money lasts."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "It isn't a grade, and 86% doesn't mean they fall 14% short. It means 14% of the futures had markets bad enough, early enough, to run them out of money."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "How each future is made"
+    },
+    {
+     "kind": "list",
+     "ordered": true,
+     "items": [
+      [
+       {
+        "kind": "text",
+        "text": "Golden draws a different investment return for every year of the plan, at random. Good and bad years fall in a different order each time, and that order matters a great deal in the years around retirement."
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "It runs your whole plan through those years: pay, saving, spending, taxes, Social Security, required withdrawals and the costs you planned."
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "If there is a year your money can't cover, that future counts as running out."
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "The returns center on the rate in your plan and swing around it. These are Golden's starting choices, after inflation:"
+      }
+     ]
+    },
+    {
+     "kind": "table",
+     "head": [
+      [
+       {
+        "kind": "text",
+        "text": "Your investments"
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "Average return"
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "Typical yearly swing"
+       }
+      ]
+     ],
+     "rows": [
+      [
+       [
+        {
+         "kind": "text",
+         "text": "Mostly bonds (about 30% stocks)"
+        }
+       ],
+       [
+        {
+         "kind": "text",
+         "text": "2%"
+        }
+       ],
+       [
+        {
+         "kind": "text",
+         "text": "7%"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "kind": "text",
+         "text": "Balanced (about 60% stocks)"
+        }
+       ],
+       [
+        {
+         "kind": "text",
+         "text": "4%"
+        }
+       ],
+       [
+        {
+         "kind": "text",
+         "text": "11%"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "kind": "text",
+         "text": "Mostly stocks (about 90% stocks)"
+        }
+       ],
+       [
+        {
+         "kind": "text",
+         "text": "6%"
+        }
+       ],
+       [
+        {
+         "kind": "text",
+         "text": "16%"
+        }
+       ]
+      ]
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "You can change the rates in "
+      },
+      {
+       "kind": "link",
+       "text": "Settings, Plan assumptions",
+       "link": {
+        "to": "screen",
+        "target": "Settings > Plan assumptions"
+       }
+      },
+      {
+       "kind": "text",
+       "text": "."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "What the labels mean"
+    },
+    {
+     "kind": "list",
+     "ordered": false,
+     "items": [
+      [
+       {
+        "kind": "bold",
+        "text": "On track"
+       },
+       {
+        "kind": "text",
+        "text": ": 85% or more."
+       }
+      ],
+      [
+       {
+        "kind": "bold",
+        "text": "Close, worth a look"
+       },
+       {
+        "kind": "text",
+        "text": ": 65% up to 85%."
+       }
+      ],
+      [
+       {
+        "kind": "bold",
+        "text": "At risk"
+       },
+       {
+        "kind": "text",
+        "text": ": below 65%."
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "These cut-offs are Golden's own. A lower number can be reasonable if you would spend less after a bad stretch."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Why it moves by a point or two"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "500 futures are a sample. A plan near 85% could read about two points higher or lower with a different set. Golden uses the same set each time, so when your number changes, it's because your plan changed. For a steadier figure, set "
+      },
+      {
+       "kind": "bold",
+       "text": "Simulated futures"
+      },
+      {
+       "kind": "text",
+       "text": " on Retirement to 5,000."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "What it leaves out"
+    },
+    {
+     "kind": "list",
+     "ordered": false,
+     "items": [
+      [
+       {
+        "kind": "bold",
+        "text": "Only markets vary."
+       },
+       {
+        "kind": "text",
+        "text": " How long you live, your spending and tax law stay as you set them. Try other versions in "
+       },
+       {
+        "kind": "link",
+        "text": "What if",
+        "link": {
+         "to": "screen",
+         "target": "What if"
+        }
+       },
+       {
+        "kind": "text",
+        "text": "."
+       }
+      ],
+      [
+       {
+        "kind": "bold",
+        "text": "Each year is drawn on its own."
+       },
+       {
+        "kind": "text",
+        "text": " Real markets can string bad years together. To see your plan in real markets since 1928, open "
+       },
+       {
+        "kind": "bold",
+        "text": "Explore your plan"
+       },
+       {
+        "kind": "text",
+        "text": " on Retirement and click "
+       },
+       {
+        "kind": "bold",
+        "text": "Replay history"
+       },
+       {
+        "kind": "text",
+        "text": "."
+       }
+      ],
+      [
+       {
+        "kind": "bold",
+        "text": "It's an estimate, not a promise."
+       },
+       {
+        "kind": "text",
+        "text": " Golden is educational and is not financial advice."
+       }
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "import-statements",
+   "title": "Import statements",
+   "kind": "how-to",
+   "section": "accounts",
+   "summary": "Add bank, card, loan and brokerage files, and Golden names, files and reads each one.",
+   "since": "",
+   "picture": "Documents",
+   "blocks": [
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Hand Golden your statements and it does the paperwork. Drop the files on Documents, and each one is named, filed and read for you, with its transactions and balance ready to use. It all happens on your own computer."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Add your files"
+    },
+    {
+     "kind": "list",
+     "ordered": true,
+     "items": [
+      [
+       {
+        "kind": "text",
+        "text": "Download statements from your bank's website. Golden reads PDF, CSV, OFX and QFX files, and photos or scans of paper statements."
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "Open "
+       },
+       {
+        "kind": "link",
+        "text": "Documents",
+        "link": {
+         "to": "screen",
+         "target": "Documents"
+        }
+       },
+       {
+        "kind": "text",
+        "text": "."
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "Drag the files onto "
+       },
+       {
+        "kind": "bold",
+        "text": "Drop files here"
+       },
+       {
+        "kind": "text",
+        "text": ", or click "
+       },
+       {
+        "kind": "bold",
+        "text": "Choose files…"
+       },
+       {
+        "kind": "text",
+        "text": ". You can add many at once."
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "For CSV files, open the line that starts "
+       },
+       {
+        "kind": "bold",
+        "text": "CSV files go to account"
+       },
+       {
+        "kind": "text",
+        "text": " first, and enter the account's name and type. A CSV file doesn't say which account it's from. The other kinds do."
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "If Golden doesn't recognize a CSV file's headings, it shows the first rows and asks which column is which. Pick them, then click "
+      },
+      {
+       "kind": "bold",
+       "text": "Import with these columns"
+      },
+      {
+       "kind": "text",
+       "text": "."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Check what came in"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Each file appears under "
+      },
+      {
+       "kind": "bold",
+       "text": "Statements and documents"
+      },
+      {
+       "kind": "text",
+       "text": " with a status. Click the status to see what the file brought in."
+      }
+     ]
+    },
+    {
+     "kind": "list",
+     "ordered": false,
+     "items": [
+      [
+       {
+        "kind": "bold",
+        "text": "Imported"
+       },
+       {
+        "kind": "text",
+        "text": ": its figures are in Golden."
+       }
+      ],
+      [
+       {
+        "kind": "bold",
+        "text": "Needs a look"
+       },
+       {
+        "kind": "text",
+        "text": ": something didn't add up. The reason is shown."
+       }
+      ],
+      [
+       {
+        "kind": "bold",
+        "text": "Not read"
+       },
+       {
+        "kind": "text",
+        "text": ": Golden kept the file but found no text or figures in it."
+       }
+      ],
+      [
+       {
+        "kind": "bold",
+        "text": "Duplicate"
+       },
+       {
+        "kind": "text",
+        "text": ": you had already added this exact file, so nothing was added again."
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Overlapping files are safe. If you add the same month as a PDF and as a CSV, each transaction counts once."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "If something is wrong"
+    },
+    {
+     "kind": "list",
+     "ordered": false,
+     "items": [
+      [
+       {
+        "kind": "bold",
+        "text": "Wrong company, account or date:"
+       },
+       {
+        "kind": "text",
+        "text": " click the file's status, then "
+       },
+       {
+        "kind": "bold",
+        "text": "Fix details"
+       },
+       {
+        "kind": "text",
+        "text": ". Golden remembers a corrected company for that account's next statements."
+       }
+      ],
+      [
+       {
+        "kind": "bold",
+        "text": "You added the wrong file:"
+       },
+       {
+        "kind": "text",
+        "text": " click its status, then "
+       },
+       {
+        "kind": "bold",
+        "text": "Undo this import"
+       },
+       {
+        "kind": "text",
+        "text": ". The transactions and accounts it added are taken back out."
+       }
+      ],
+      [
+       {
+        "kind": "bold",
+        "text": "The balance is different from the statement's:"
+       },
+       {
+        "kind": "text",
+        "text": " see "
+       },
+       {
+        "kind": "link",
+        "text": "A balance doesn't match",
+        "link": {
+         "to": "article",
+         "slug": "balance-doesnt-match"
+        }
+       },
+       {
+        "kind": "text",
+        "text": "."
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Next time"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Golden can watch a folder, such as Downloads, and import new statements while it's open. Set it up in "
+      },
+      {
+       "kind": "link",
+       "text": "Settings, Folders",
+       "link": {
+        "to": "screen",
+        "target": "Settings > Folders"
+       }
+      },
+      {
+       "kind": "text",
+       "text": "."
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
