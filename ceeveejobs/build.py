@@ -24,7 +24,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 OUT = os.path.join(HERE, "site")
 TB = os.path.join(ROOT, "turtlebox")
-V = "cv2"  # cache tag for this site's CSS
+V = "cv3"  # cache tag for this site's CSS
 
 DOMAIN = "https://ceevee.jobs"
 CHECKOUT = "https://turtlebox.studio/checkout/?buy="
@@ -45,7 +45,7 @@ lp = bl.lp                                                                   # l
 import motion                                   # noqa: E402  (turtlebox/, on sys.path via backer/build.py)
 from site_legal import footer_block, PADDLE_FOOTNOTE  # noqa: E402
 from gtag import add_tag  # noqa: E402  Google tag and consent banner, the same as turtlebox.studio and backer.live
-from showcase import feature_groups  # noqa: E402
+from showcase import feature_groups, extension_section, CEEVEE_EXTENSION_URL  # noqa: E402
 from dlcount import dl_url, SRC_JS  # noqa: E402  counted downloads and checkout attribution for the funnel dashboard
 
 
@@ -237,6 +237,8 @@ INDEX = f'''
       <h2 id="features-h">What CeeVee does</h2>{feature_rows()}
     </div></section>
 
+{extension_section()}
+
     <section class="section" id="everything" aria-labelledby="everything-h"><div class="wrap">
       <h2 id="everything-h">Everything in CeeVee</h2>
       <details class="cv-all">
@@ -319,7 +321,7 @@ SUPPORT_BODY = f'''
     <p class="lede">Answers to the common questions, and how to reach us when they are not enough. We usually reply within two business days.</p>
 
     <nav class="support-jump" aria-label="On this page">
-      <a href="#install">Install</a><a href="#start">First steps</a><a href="#license">License key</a><a href="#trial">Trial</a><a href="#turtle-ai">Turtle AI</a><a href="#email">Email and Google</a><a href="#assistants">Claude and other AI apps</a><a href="#data">Your data</a><a href="#problems">Problems</a><a href="#orders">Orders and refunds</a><a href="#help">Get help</a>
+      <a href="#install">Install</a><a href="#start">First steps</a><a href="#extension">Browser extension</a><a href="#license">License key</a><a href="#trial">Trial</a><a href="#turtle-ai">Turtle AI</a><a href="#email">Email and Google</a><a href="#assistants">Claude and other AI apps</a><a href="#data">Your data</a><a href="#problems">Problems</a><a href="#orders">Orders and refunds</a><a href="#help">Get help</a>
     </nav>
 
     <section id="install" class="prose">
@@ -345,6 +347,18 @@ SUPPORT_BODY = f'''
         <li>Upload or paste your resume on the Welcome page. CeeVee shows what it found; tick what to keep.</li>
         <li>Add the kinds of jobs you want and the companies you like, or just tell the chat: &ldquo;product manager jobs in Denver or remote, at least 120k&rdquo;.</li>
       </ol>
+    </section>
+
+    <section id="extension" class="prose">
+      <h2>The browser extension</h2>
+      <p>With the free CeeVee extension, CeeVee fills out job applications for you in your own browser, from your CeeVee profile. It works in Chrome, Edge and Brave.</p>
+      <ol class="steps">
+        <li>Open <a href="{CEEVEE_EXTENSION_URL}">CeeVee in the Chrome Web Store</a> and choose <span class="kbd">Add to Chrome</span>.</li>
+        <li>With CeeVee running, click the CeeVee icon in your browser&rsquo;s toolbar (the puzzle piece menu lists it) and choose <span class="kbd">Connect to CeeVee</span>.</li>
+        <li>In CeeVee, open <span class="kbd">Settings</span>, <span class="kbd">Browser</span> and choose <span class="kbd">Connect</span> to approve that browser.</li>
+        <li>On a job application page, press <span class="kbd">Fill with CeeVee</span> at the bottom right. Check the form, then press Submit yourself.</li>
+      </ol>
+      <p>If the button is not there, click the CeeVee icon and choose <span class="kbd">Fill this page</span>. If you loaded the extension from a folder before, remove that copy on your browser&rsquo;s extensions page first.</p>
     </section>
 
     <section id="license" class="prose">
@@ -481,6 +495,7 @@ THANKS = f'''
     </div>
     <p>See your purchases and invoices any time in <a href="{ACCOUNT}">your Turtlebox account</a> (sign in with Google).</p>
     <p>{'<a class="btn" href="/#download">Download CeeVee</a>' if READY else ''}</p>
+    <p>Let CeeVee fill out job applications for you: <a href="{CEEVEE_EXTENSION_URL}">add the free extension</a> to Chrome, Edge or Brave.</p>
     <p>Need help? Read <a href="/support.html">CeeVee support</a>, <a href="/report.html">report an issue</a> or write to <a href="mailto:{SUPPORT}">{SUPPORT}</a>.</p>
   </main>
 <script>if (/[?&]addon=1/.test(location.search)) {{ document.getElementById('t-app').hidden = true; document.getElementById('t-addon').hidden = false; }}</script>'''
@@ -560,6 +575,7 @@ def main():
     for f in os.listdir(os.path.join(TB, "assets", "fonts")):
         copy(os.path.join(TB, "assets", "fonts", f), os.path.join(A_, "fonts", f))
     copy(os.path.join(TB, "assets", "icons", "ceevee.svg"), os.path.join(A_, "icons", "ceevee.svg"))
+    copy(os.path.join(TB, "assets", "screens", "ceevee-extension.webp"), os.path.join(A_, "screens", "ceevee-extension.webp"))
     for n in MOTION_SHOTS:
         # ceevee.jobs is a dark site, so it gets the light-theme screens (the dark ones are for the light turtlebox.studio)
         copy(os.path.join(TB, "assets", "motion", n + "-light.webp"), os.path.join(A_, "motion", n + ".webp"))
