@@ -4,6 +4,27 @@
  "footnote": "Golden is educational and is not financial, tax or legal advice.",
  "versions": [
   {
+   "version": "0.26.1", "date": "2026-12-29",
+   "summary": "A fix release: Golden opens right away again after an update, files dragged in from Finder or File Explorer come in, and you can delete an account.",
+   "groups": [
+    {"h": "Fixed", "items": [
+     "The first opening after an update shows what Golden is doing instead of looking frozen, and is much faster.",
+     "Drag files or a whole folder from Finder or File Explorer onto any part of Documents.",
+     "Paystubs that mention a W-2 or say take-home pay are filed as paystubs.",
+     "A 401(k) history is never filed under another person's account on a guess.",
+     "The warning beside an account on All accounts shows in full."
+    ]},
+    {"h": "New", "items": [
+     "Delete an account, and bring it back later from Deleted accounts.",
+     "Open an account from wherever its name shows.",
+     "Golden asks before bringing in very old statements."
+    ]},
+    {"h": "Improved", "items": [
+     "The Net worth chart is drawn as stacked areas with a gold net worth line."
+    ]}
+   ]
+  },
+  {
    "version": "0.26.0", "date": "2026-12-29",
    "summary": "A fix release: loan balances can be typed in full again, each card and bank account shows once, statements go into their own accounts, and the newest statement sets each balance.",
    "groups": [
