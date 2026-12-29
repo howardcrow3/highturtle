@@ -1,4 +1,4 @@
-"""Motion design for the Turtlebox home page and the Backer, CeeVee and Golden pages. Not published (the deploy skips *.py).
+"""Motion design for the Turtlebox home page and the Backer, CeeVee, Golden and TimeBox pages. Not published (the deploy skips *.py).
 
 Each page opens with pinned scroll scenes: a hero with the app's name as a giant word, one chapter per group of
 benefits (each paired with a screenshot or, on CeeVee and Golden, an animated moment from moments.py), a collage of
@@ -33,7 +33,8 @@ SIZES = {'assistants': (1600, 370), 'by-folder': (1600, 249), 'ceevee-ask-change
          'golden-transactions': (1100, 393), 'golden-whatif-ask': (1100, 76), 'golden-whatif-result': (1100, 445), 'integrity': (1600, 358), 'job-actions': (1600, 74),
          'jobs-table': (1600, 342), 'last-backup': (1600, 182), 'nas-dialog': (1192, 820), 'needs-attention': (1600, 336), 'run-stats': (1600, 487),
          'nas-down': (1600, 539), 'skipped-why': (1600, 651), 'failed-nights': (1600, 705),
-         'health-problems': (1600, 479), 'health-ok': (1600, 514), 'stalled': (1600, 410), 'icloud': (1600, 267)}
+         'health-problems': (1600, 479), 'health-ok': (1600, 514), 'stalled': (1600, 410), 'icloud': (1600, 267),
+         'full-timebox': (1600, 1000), 'timebox-hero': (2528, 840), 'timebox-list': (1208, 1188), 'timebox-mail': (1280, 1188), 'timebox-draft': (1224, 520), 'timebox-claude': (1280, 1140), 'timebox-steps': (1280, 870), 'timebox-ai': (990, 1160), 'timebox-gmail': (990, 542), 'timebox-remind': (990, 374)}
 
 
 def ar(name):
@@ -65,8 +66,11 @@ GLYPHS = {
     "ceevee": '<path d="M712.2 385.8A220 220 0 1 0 712.2 638.2" fill="none" stroke="currentColor" stroke-width="64" stroke-linecap="round"/>',
     "golden": '<path d="M312 560A200 200 0 0 1 712 560" fill="none" stroke="currentColor" stroke-width="64" stroke-linecap="round"/>'
               '<circle cx="512" cy="516" r="46" style="fill:var(--sun,#F0E8D8)"/>',
+    # the hourglass turns over as the page scrolls, with its gold dot inside
+    "timebox": '<path d="M312 272H712M312 752H712M362 372A150 140 0 0 0 662 372M362 652A150 140 0 0 1 662 652" fill="none" stroke="currentColor" stroke-width="64" stroke-linecap="round" stroke-linejoin="round"/>'
+               '<circle cx="512" cy="382" r="46" fill="#D4A853"/>',
 }
-TILE = {"backer": ('#F0E8D8', ' stroke="#D9D2C5" stroke-width="6"'), "ceevee": ("#1C1C1C", ""), "golden": ("#D4A853", "")}
+TILE = {"backer": ('#F0E8D8', ' stroke="#D9D2C5" stroke-width="6"'), "ceevee": ("#1C1C1C", ""), "golden": ("#D4A853", ""), "timebox": ("#F0E8D8", ' stroke="#D9D2C5" stroke-width="6"')}
 STATIC = {"golden": '<path d="M252 660H772" fill="none" stroke="#1C1C1C" stroke-width="64" stroke-linecap="round"/>'}
 DOT = {"backer": (512, 512), "ceevee": (532, 512)}  # golden's dot is the sun, inside the moving glyph
 SPRITES = ('<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>'
@@ -149,7 +153,7 @@ def scenes(slug, cta, finale_buttons, badge_href):
     spans = "".join(f"<span>{c}</span>" for c in word)
     if slug == "home":
         lock = '<svg class="hero-mark" viewBox="0 0 426 225" aria-hidden="true"><use href="#mark"/></svg>'
-        band = '<div class="trio">' + "".join(icon(a) for a in ("backer", "ceevee", "golden")) + "</div>"
+        band = '<div class="trio">' + "".join(icon(a) for a in ("backer", "ceevee", "golden", "timebox")) + "</div>"
         fin_icon = band
         badge_icon = '<svg class="bk-icon" viewBox="-60 -150 546 525" aria-hidden="true" style="color:var(--ink)"><use href="#mark"/></svg>'
     else:
@@ -163,6 +167,7 @@ def scenes(slug, cta, finale_buttons, badge_href):
     chapters = "".join(chapter(i, c, app) for i, c in enumerate(P["chapters"]))
     C = P["collage"]
     tiles = "".join(f'\n      <div class="tile t{n} card">{img(c, "")}</div>' for n, c in zip((1, 3, 4, 5), C["corners"]))
+    pitch = f'<p class="mo-pitch">{e(P["pitch"])}</p>' if P.get("pitch") else ""
     style = f'--hw:{P.get("hw", "23vw")};--hwm:{P.get("hwm", "21vw")};--fw:{P.get("fw", "26vw")}'
     return f'''{SPRITES}
 <div class="mo app-{app}" style="{style}">
@@ -174,7 +179,7 @@ def scenes(slug, cta, finale_buttons, badge_href):
       </div>
       <div class="intro">
         <p class="mo-price">{P["hero_price"]}<span class="mo-trial">{e(P.get("trial_note", "Free for 14 days"))}</span></p>
-        <p>{e(P["intro"])}</p>
+        <div>{pitch}<p>{e(P["intro"])}</p></div>
         <div class="cta">{cta_html}</div>
       </div>{works_with(P)}
     </div>
@@ -313,7 +318,8 @@ PAGES = {
         "name": "Golden", "word": "golden",
         "float": ("golden-plan-fan", "A 94% chance the money lasts to 95, with a fan chart of outcomes."),
         "hero_price": "<sup>$</sup>39.99",
-        "intro": "Golden turns the statement files your bank and card companies already give you into household books and a retirement plan. It shows the month each of you can retire and what would move that date. Your statements and plan stay on your computer, encrypted.",
+        "pitch": "Budget for your dream retirement.",
+        "intro": "Your spending, investments and retirement plan in one place, private on your computer.",
         "chapters": [
             {"eyebrow": "Your books", "word": "your books",
              "benefits": [("Statements in, books out", "Import CSV, OFX or PDF statements, a whole folder at once, or from a folder Golden watches. Each import is checked against the statement's closing balance."),
@@ -358,14 +364,49 @@ PAGES = {
         "collage": {"head": "Your household and your plan in one place", "center": ("full-golden", "The whole Golden window: the Overview with net worth, this month's cash, spending and the plan."),
                     "corners": ["golden-plan-fan", "golden-ss", "golden-roth", "golden-transactions"],
                     "line": "Encrypted on your computer · <b>Free for 14 days, then $39.99 once</b> · Mac or Windows"},
-        "finale": "One-time purchase. Your statements and plan stay on your computer. Try every feature free for 14 days.",
+        "finale": "Golden Basic is a one-time purchase. Your statements and plan stay on your computer. Try every feature free for 14 days.",
+    },
+    "timebox": {
+        "name": "TimeBox", "word": "timebox",
+        "hw": "19vw", "hwm": "17vw", "fw": "22vw",
+        "float": ("timebox-hero", "The TimeBox window: a list of tasks sorted by what to do first, beside an email that needs a reply."),
+        "hero_price": "Coming soon",
+        "trial_note": "For Mac and Windows",
+        "intro": "Your to-dos are in one app, your email is in another and your AI is waiting for an answer in a third. TimeBox puts everything that needs you in one list, on your own computer, and lets you deal with each thing right there.",
+        "chapters": [
+            {"eyebrow": "One list", "word": "for you",
+             "benefits": [("Know what to do first", "Your own tasks, starred emails and questions from Claude, together and sorted: Do first, This week and When you have time."),
+                          ("Nothing to connect", "TimeBox is a complete to-do list by itself. Add Gmail or Claude only if you want them.")],
+             "a": ("timebox-list", "The For you list with tasks under Do first, This week and When you have time.")},
+            {"eyebrow": "Email", "word": "starred",
+             "benefits": [("Star an email and it is a task", "The whole conversation comes with it, and one line on top says what needs you."),
+                          ("Reply right there", "Write the reply yourself, or have the AI on your computer draft it. You see who it goes to before it sends, and then the task is done.")],
+             "a": ("timebox-mail", "An email from Priya Raman about a kitchen walkthrough, what needs you, and a reply ready to send.")},
+            {"eyebrow": "Claude", "word": "answered",
+             "benefits": [("Claude asks, you answer", "When Claude is stuck on a question, it lands in your list with answers you can press. Claude picks up your answer the next time it looks."),
+                          ("It sees only what it should", "Claude can read your tasks and notes, not the text of your emails. It can't delete anything or send email.")],
+             "a": ("timebox-claude", "A question from Claude about a newsletter headline, with three answers to press.")},
+            {"eyebrow": "Your own tasks", "word": "step by step",
+             "benefits": [("As much detail as the job needs", "Due dates and times, steps, notes, lists, and tasks that repeat. Snooze what can wait."),
+                          ("A nudge when it is time", "TimeBox reminds you when a task is due, even with its window closed.")],
+             "a": ("timebox-steps", "A task to plan an open studio day, with a due date, four steps and a note."),
+             "b": ("timebox-remind", "Settings for reminders and for starting TimeBox at login.")},
+            {"eyebrow": "On your computer", "word": "yours",
+             "benefits": [("The AI runs here, not in the cloud", "A local model finds things to do in new email and drafts replies. Another writes down what you say. Your email and your voice are not sent anywhere for this."),
+                          ("Off until you turn it on", "Mail, the local model, voice and Claude each have their own switch.")],
+             "a": ("timebox-ai", "The AI services: On this computer, Voice and Claude, each switched on.")},
+        ],
+        "collage": {"head": "Everything that needs you, in one list", "center": ("full-timebox", "The whole TimeBox window: the list, an email and a reply being written."),
+                    "corners": ["timebox-draft", "timebox-steps", "timebox-gmail", "timebox-remind"],
+                    "line": "Kept on your computer · <b>Coming soon</b> · Mac and Windows"},
+        "finale": "TimeBox is almost ready. Leave your email and we will tell you the day it is out.",
     },
     "home": {
         "name": "Turtlebox", "word": "turtlebox", "app": "backer",
         "hw": "15vw", "hwm": "13.5vw", "fw": "17vw",
-        "hero_price": "3 apps",
-        "trial_note": "Each one free for 14 days",
-        "intro": "Small, calm apps that run on your own computer: backups to a NAS you own, a job search that stays private, and a household plan that shows when you can retire. Each one is a one-time purchase.",
+        "hero_price": "4 apps",
+        "trial_note": "Three to try free, one coming soon",
+        "intro": "Small, calm apps that run on your own computer: backups to a NAS you own, a job search that stays private, a budget that leads to your retirement and, soon, one list for everything that needs you.",
         "chapters": [
             {"eyebrow": "Backer", "icon": "backer", "word": "backer",
              "benefits": [("Backups that tell you when they fail.", "Backer copies your photos and videos to a NAS you own, lists anything it skipped, checks every copy twice and never deletes anything without asking.")],
@@ -376,14 +417,18 @@ PAGES = {
              "price": ("$19.99", "once · 2 computers"), "link": ("See CeeVee", "/ceevee/"), "try": "/ceevee/#try",
              "a": ("full-ceevee", "The CeeVee window with jobs and their fit."), "b": ("ceevee-tailor", "A tailored resume in CeeVee.")},
             {"eyebrow": "Golden", "icon": "golden", "word": "golden",
-             "benefits": [("See when your household can retire.", "Golden turns your bank and card statements into household books and a retirement plan, and shows what would move the date. Everything stays on your computer.")],
+             "benefits": [("Budget for your dream retirement.", "Your spending, investments and retirement plan in one place, private on your computer.")],
              "price": ("$39.99", "once · Mac and Windows"), "link": ("See Golden", "/golden/"), "try": "/golden/#try",
              "a": ("full-golden-plan", "Golden's retirement plan with a 94% chance of success."), "b": ("golden-overview-cards", "Golden's monthly overview.")},
+            {"eyebrow": "TimeBox", "icon": "timebox", "word": "timebox",
+             "benefits": [("Everything that needs you, in one list.", "Your own tasks, the emails you star and the questions Claude has for you, sorted by what to do first and kept on your computer.")],
+             "price": ("Coming soon", "Mac and Windows"), "link": ("See TimeBox", "/timebox/"),
+             "a": ("full-timebox", "The TimeBox window with a list of tasks and an email being answered."), "b": ("timebox-draft", "A reply in TimeBox, ready to send.")},
         ],
-        "collage": {"head": "Three apps, one way of working", "center": ("full-golden", "The Golden window."),
-                    "corners": ["full-jobs", "full-ceevee", "golden-plan-fan", "ceevee-waiting"],
+        "collage": {"head": "Four apps, one way of working", "center": ("full-golden", "The Golden window."),
+                    "corners": ["full-jobs", "full-ceevee", "golden-plan-fan", "full-timebox"],
                     "line": "Runs on your computer · <b>Free for 14 days, then one-time purchases</b> · No subscription needed"},
-        "finale": "Try any app free for 14 days, with every feature. Then it is a one-time purchase that runs on your computer, and your files stay with you.",
+        "finale": "Try Backer, CeeVee or Golden free for 14 days, with every feature. Then it is a one-time purchase that runs on your computer, and your files stay with you.",
     },
 }
 for _slug, _order in MOMENT_ORDER.items():

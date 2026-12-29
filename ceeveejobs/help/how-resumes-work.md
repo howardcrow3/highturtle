@@ -5,7 +5,7 @@ group: Profile and documents
 order: 1
 ---
 
-CeeVee keeps your details in one place and makes documents from them. There are four pieces.
+CeeVee keeps your details in one place and makes documents from them. There are four pieces, and you do not need all of them for every job: your own resume is fine for most.
 
 | Piece | What it is | Where it is |
 |---|---|---|
@@ -43,7 +43,9 @@ A good habit: tailor for **Strong fit** jobs, and send your own resume to the ot
 | How you apply | Resume | Cover letter |
 |---|---|---|
 | **Start application** | The one for this job. If there is none, CeeVee writes it first. | The one for this job. If there is none, CeeVee writes it first. |
+| **Add to batch** | The one for this job. If there is none, CeeVee writes it first. | The one for this job. If there is none, CeeVee writes it first. |
 | **Prepare application** | The one for this job, or your own resume if there is none | The one for this job, or none |
-| The browser extension | Always your own resume | None. Attach it yourself. |
+| The browser extension, on a job saved in CeeVee | The one for this job, or your own resume if there is none | The one for this job, or none |
+| The browser extension, on any other job | Your own resume | None |
 
 Next: [Tailor a resume to a job](tailor-resume.md) and [Write a cover letter](cover-letter.md).

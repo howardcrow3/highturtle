@@ -3,6 +3,7 @@ title: Choose where the AI runs
 summary: Your own computer or Turtle AI cloud: what each is good at, costs and sends.
 group: Get started
 order: 5
+asked: internet offline
 ---
 
 CeeVee uses AI to read your resume, write, chat and practice interviews. You choose where that happens.

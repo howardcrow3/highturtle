@@ -2,7 +2,7 @@
 title: Fill in an application with the extension
 summary: One button fills in the form. Here is what to check before you press Submit.
 group: Apply
-order: 3
+order: 4
 ---
 
 1. Open the job's application page in your browser.
@@ -23,7 +23,14 @@ If the button is not there, click the CeeVee icon in the toolbar and press **Fil
 
 ## Which resume it attaches
 
-It attaches your own resume from **Documents**, the one under **Your resume**. To send a copy you tailored for this job, open it in **Documents**, press **Export PDF**, and attach that file in place of the other. Attach a cover letter the same way.
+It depends on whether the job is saved in CeeVee.
+
+| The job | Resume | Cover letter |
+|---|---|---|
+| Saved in CeeVee | The one written for this job, or your own resume if there is none | The one written for this job, if there is one |
+| Not saved in CeeVee | Your own resume | None |
+
+So to send a tailored resume, [add the job](add-a-job.md) and write its documents before you fill the form. If CeeVee does not recognize the page as your saved job, attach the file yourself: open it in **Documents** and press **Export PDF**.
 
 ## Good to know
 

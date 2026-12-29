@@ -80,10 +80,11 @@ jobs:
           sleep 20
           for u in https://ceevee.jobs/ https://www.ceevee.jobs/ https://ceevee.jobs/support.html https://ceevee.jobs/terms.html \
                    https://ceevee.jobs/refund.html https://ceevee.jobs/privacy.html https://ceevee.jobs/contact.html \
-                   https://ceevee.jobs/assets/styles.css https://ceevee.jobs/nope; do
+                   https://ceevee.jobs/assets/styles.css https://ceevee.jobs/help https://ceevee.jobs/help/ https://ceevee.jobs/help/how-resumes-work.html \
+                   https://ceevee.jobs/nope; do
             echo "$(curl -s -o /dev/null -w '%{http_code}' "$u") $u"
           done
-          echo "::notice title=smoke test::$(for u in https://ceevee.jobs/ https://www.ceevee.jobs/ https://ceevee.jobs/nope; do printf '%s %s; ' "$(curl -s -o /dev/null -w '%{http_code}' "$u")" "$u"; done)"
+          echo "::notice title=smoke test::$(for u in https://ceevee.jobs/ https://www.ceevee.jobs/ https://ceevee.jobs/help https://ceevee.jobs/help/ https://ceevee.jobs/help/how-resumes-work.html https://ceevee.jobs/nope; do printf '%s %s; ' "$(curl -s -o /dev/null -w '%{http_code}' "$u")" "$u"; done)"
       - name: Show the end of the log as an annotation (readable without the Actions log)
         if: failure()
         run: |

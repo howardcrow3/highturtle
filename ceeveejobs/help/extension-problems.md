@@ -3,6 +3,7 @@ title: The extension will not connect or show its button
 summary: Checks for each message the extension shows.
 group: Fix a problem
 order: 3
+asked: extension not filling form button missing not working
 ---
 
 Click the CeeVee icon in your browser's toolbar and see what it says.

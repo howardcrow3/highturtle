@@ -1,19 +1,20 @@
 #!/usr/bin/env python3
 """Generates the Turtlebox store pages from apps.json. Run from the repo root: python3 turtlebox/build.py
 
-turtlebox.studio is the store for three desktop apps: Backer, CeeVee and Golden. This script writes the home page (the store),
-/apps/, the CeeVee and Golden pages (plus the /ceevee/buy, /ceevee/license and /ceevee/help pages the CeeVee app links to),
+turtlebox.studio is the store for the desktop apps: Backer, CeeVee, Golden and TimeBox (not out yet). This script writes the home page (the store),
+/apps/, the CeeVee, Golden and TimeBox pages (plus the /ceevee/buy, /ceevee/license and /ceevee/help pages the CeeVee app links to),
 404 and the download confirmation pages. The Backer pages come from backer/build.py and the policy pages from legal/build.py.
 
 apps.json fields: slug, name, status, kind, tagline, description, price, price_note, platforms, url, on_sale, buy_url.
 An app with "on_sale": true shows a Buy button that goes to buy_url (its page's checkout). An app that is not on sale shows
-its price, a "Not on sale yet" note and a form to hear when it goes on sale.
+its price (or "Coming soon" when price is empty), a "Not on sale yet" note and a form to hear when it goes on sale.
 """
 import html, json, os, re, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "legal"))
 sys.path.insert(0, HERE)
+from timebox_notice import NOTICE as timebox_privacy  # the same notice as timeboxai.co/app-privacy.html
 from site_legal import footer_block, PADDLE_FOOTNOTE  # policy links and legal name (Paddle requirements)
 from nav import nav_links
 from gtag import add_tag  # Google tag on every page
@@ -24,7 +25,7 @@ from dlcount import dl_url, SRC_JS, ATTR_JS, PADDLE_CUSTOM_DATA, PURCHASE_JS  # 
 mark = open(os.path.join(HERE, "..", "assets", "mark.svg")).read()
 mark_path = re.search(r'<path[^>]*/>', mark).group(0)
 mark_vb = re.search(r'viewBox="([^"]+)"', mark).group(1)
-V = "tb19"
+V = "tb22"
 e = html.escape
 
 
@@ -101,7 +102,7 @@ def page(title, desc, body, path, robots=True, nav_current=""):
 </main>
 <footer class="site-footer">
 {('  <div class="wrap">' + PADDLE_FOOTNOTE + '</div>' + chr(10)) if 'data-paddle-price' in body else ''}  <div class="wrap foot">
-    <p>Turtlebox makes Backer, CeeVee and Golden. Also from us: <a href="https://highturtle.com">High Turtle</a>.</p>
+    <p>Turtlebox makes Backer, CeeVee, Golden and TimeBox. Also from us: <a href="https://highturtle.com">High Turtle</a>.</p>
       {footer_block("turtlebox")}
   </div>
 </footer>
@@ -116,32 +117,54 @@ def notify_form(a, hid):
     """Release news signup for an app that is not on sale. Posts to the High Turtle list (confirmation email, then a
     confirmation page on highturtle.com). Works without JavaScript."""
     return f"""<form class="notify-form" action="https://highturtle.com/api/subscribe" method="POST">
-          <label for="n-{hid}">Email me when {e(a["name"])} is on sale</label>
+          <label for="n-{hid}">Email me when {e(a["name"])} is {"on sale" if a["price"] else "out"}</label>
           <div class="notify-row">
             <input id="n-{hid}" name="email" type="email" autocomplete="email" required placeholder="you@company.com">
             <button class="btn btn-small" type="submit">Email me</button>
           </div>
           <p class="hp" aria-hidden="true"><label>Leave this empty <input type="text" name="_gotcha" tabindex="-1" autocomplete="off"></label></p>
-          <p class="fine">You join the High Turtle list for release news, including when {e(a["name"])} goes on sale. We confirm your address first, and you can unsubscribe any time. <a href="/privacy.html">Privacy</a></p>
+          <p class="fine">You join the High Turtle list for release news, including when {e(a["name"])} {"goes on sale" if a["price"] else "is out"}. We confirm your address first, and you can unsubscribe any time. <a href="/privacy.html">Privacy</a></p>
         </form>"""
 
 
 def buy_plate(a, hid, compact=False):
     """Price and the one action that matters: Buy when on sale, otherwise the date-free 'not on sale yet' and a signup."""
-    price = f'<p class="price-big"><span class="num">{e(a["price"])}</span> <span class="price-note">{e(a["price_note"])}</span></p>'
+    price = '<p class="price-big">Coming soon</p>' if not a["price"] else f'<p class="price-big"><span class="num">{e(a["price"])}</span> <span class="price-note">{e(a["price_note"])}</span></p>'
     plats = f'<p class="plats">{e(a["platforms"])}</p>'
-    if a.get("on_sale"):
-        action = (f'<a class="btn btn-buy" href="{e(a["url"])}#buy" data-paddle-price="{e(a["price_id"])}" data-success="{e(a["success_url"])}">Buy {e(a["name"])}</a>'
+    if a.get("on_sale") and compact and a["slug"] == "golden":  # several plans: choose on the app's page, not at checkout
+        action = (f'<a class="btn btn-buy" href="{e(a["url"])}#buy">See plans</a>'
+                  f'<p class="fine"><a href="{e(a.get("try_url", a["url"] + "#try"))}">Try it free for 14 days</a>, with every feature.</p>')
+    elif a.get("on_sale"):
+        action = (f'<a class="btn btn-buy" href="{e(a["url"])}#buy" data-paddle-price="{e(a["price_id"])}" data-success="{e(a["success_url"])}">Buy {e(a.get("buy_name", a["name"]))}</a>'
                   f'<p class="fine"><a href="{e(a.get("try_url", a["url"] + "#try"))}">Try it free for 14 days</a>, with every feature.</p>')
     else:
-        action = f'<p class="soon">Not on sale yet</p>' + (
+        action = ('<p class="soon">Not on sale yet</p>' if a["price"] else "") + (
             f'<a class="btn btn-small btn-quiet" href="{e(a["url"])}#buy">Get notified</a>' if compact else notify_form(a, hid))
-    return f'<div class="buy-plate">{price}{plats}{action}{plans_block(a, compact)}</div>'
+    plans = golden_plans(a, compact) if a["slug"] == "golden" else plans_block(a, compact)
+    return f'<div class="buy-plate">{price}{plats}{action}{plans}</div>'
+
+
+def golden_plans(a, compact=False):
+    """Golden's subscriptions, Pro and Investor (goldenplan/tiers.json). Each includes the app, so neither is sold on top of the
+    one-time price. Buttons open the shared checkout; Investor has none until Paddle has its prices."""
+    subs = [p for p in TIERS["plans"] if p.get("alt")]
+    if compact:
+        line = ", or ".join(f'{e(p["name"])} at <span class="num">{e(p["price"])}</span> {e(p["per"])}' for p in subs)
+        return f'<p class="plans-line">Or subscribe: {line}. Both include the app.</p>'
+    rows = ""
+    for p in subs:
+        on = all(os.environ.get(v, "").strip() for v in p.get("price_id_vars", []))
+        yearly = p["alt"].removeprefix("or ")
+        btns = (f'<a class="btn btn-quiet btn-plan" href="/checkout/?buy={p["buy"]}" aria-label="{e(p["name"])}, {e(p["price"])} {e(p["per"])}">{e(p["price"])} {e(p["per"])}</a>'
+                f'<a class="btn btn-quiet btn-plan" href="/checkout/?buy={p["buy_alt"]}" aria-label="{e(p["name"])}, {e(yearly)}">{e(yearly)}</a>') if on else '<p class="soon">Coming soon</p>'
+        rows += f'<p class="plans-note"><strong>{e(p["name"])}.</strong> {e(p["blurb"])}</p><div class="plans-row">{btns}</div>'
+    return (f'<div class="plans"><p class="plans-title">{e(a["plans_title"])}</p><p class="plans-note">{e(a["plans_note"])}</p>{rows}'
+            f'<p class="fine">Pro and Investor renew until you cancel. <a href="https://goldenplan.ai/#compare">Compare the plans</a></p></div>')
 
 
 def plans_block(a, compact=False):
-    """An app's subscription add-on (Turtle AI), sold on top of the one-time price and never instead of it.
-    New buyers check out Golden and the add-on together; owners can buy the add-on alone. A plan without a price_id yet
+    """CeeVee's subscription add-on (Turtle AI), sold on top of the one-time price and never instead of it.
+    New buyers check out the app and the add-on together; owners can buy the add-on alone. A plan without a price_id yet
     is left out, so nothing shows until Paddle has the price."""
     plans = [p for p in a.get("plans", []) if p.get("price_id")]
     if not plans or not a.get("on_sale"):
@@ -181,6 +204,7 @@ def store_row(a, level="h2"):
 
 
 apps = json.load(open(os.path.join(HERE, "apps.json")))
+TIERS = json.load(open(os.path.join(os.path.dirname(HERE), "goldenplan", "tiers.json")))  # Golden Basic, Pro and Investor
 for _a in apps:  # a plan's Paddle price can come from a GitHub Actions variable named in price_id_var (set in the deploy)
     for _p in _a.get("plans", []):
         if not _p.get("price_id") and _p.get("price_id_var"):
@@ -192,7 +216,7 @@ HOW_TO_BUY = """  <section class="section" aria-labelledby="buying-h">
     <div class="wrap">
       <h2 id="buying-h">How buying works</h2>
       <ul class="points">
-        <li><h3>Try free, then pay once</h3><p>Every app is free for 14 days with every feature. After that, each app has a one-time price. CeeVee and Golden each have their own optional Turtle AI add-on (CeeVee $4.97 a month or $49.97 a year, Golden $9.97 a month or $99.97 a year). It is not part of the one-time price, and you pay for each app&rsquo;s add-on on top of that app.</p></li>
+        <li><h3>Try free, then pay once</h3><p>Backer, CeeVee and Golden are each free for 14 days with every feature. After that, each has a one-time price. CeeVee has an optional Turtle AI add-on, $4.97 a month or $49.97 a year on top of the app. Golden also comes as a subscription that includes the app: Golden Pro, $9.97 a month or $99.97 a year, and Golden Investor, $19.97 a month or $199.97 a year.</p></li>
         <li><h3>Key by email</h3><p>Your license key arrives by email a few minutes after checkout. It is also in <a href="/account/">your account</a> when you sign in with Google.</p></li>
         <li><h3>14 days to change your mind</h3><p>Paddle, our Merchant of Record, takes payment and adds any tax. Ask for a refund within 14 days. <a href="/refund.html">Refund policy</a></p></li>
       </ul>
@@ -200,10 +224,10 @@ HOW_TO_BUY = """  <section class="section" aria-labelledby="buying-h">
   </section>"""
 
 home = motion.scenes("home", [("See the apps", "#c1", ""), ("Try an app free", "#store", "")],
-                     [("See Backer", "/backer/", ""), ("See CeeVee", "/ceevee/", ""), ("See Golden", "/golden/", "")], "#store") + f"""  <section class="hero store-hero" id="store">
+                     [("See Backer", "/backer/", ""), ("See CeeVee", "/ceevee/", ""), ("See Golden", "/golden/", ""), ("See TimeBox", "/timebox/", "")], "#store") + f"""  <section class="hero store-hero" id="store">
     <div class="wrap">
       <h2 class="display">Desktop apps that keep your files on your computer.</h2>
-      <p class="lede">Turtlebox makes three apps for Mac and Windows. Backer backs up your photos and videos, CeeVee runs your job search and Golden plans your retirement. Each one is a single purchase, and your files stay with you.</p>
+      <p class="lede">Turtlebox makes apps for Mac and Windows. Backer backs up your photos and videos, CeeVee runs your job search and Golden plans your retirement. Each of those is a single purchase, and your files stay with you. TimeBox, a to-do list for everything that needs you, is coming soon.</p>
     </div>
   </section>
   <section class="section store-section" aria-label="The apps">
@@ -215,7 +239,7 @@ home = motion.scenes("home", [("See the apps", "#c1", ""), ("Try an app free", "
 
 apps_page = f"""  <div class="wrap page-head">
     <h1>Apps</h1>
-    <p>Three desktop apps for Mac and Windows. Each one is a single purchase, and your files stay on your computer.</p>
+    <p>Desktop apps for Mac and Windows that keep your files on your computer. Backer, CeeVee and Golden are each a single purchase. TimeBox is coming soon.</p>
   </div>
   <section class="section store-section" aria-label="The apps">
     <div class="wrap">
@@ -255,7 +279,7 @@ APP_PAGES = {
             ("Applying", [
                 ("A tailored resume for each job", "CeeVee lists what the job asks for, shows where you match and where you don't, and drafts a resume and cover letter. Changes are highlighted, anything it could not find in your profile or the posting is flagged, and it never invents experience."),
                 ("Resume check", "See which skills and tools a posting asks for and whether your resume already shows them. Skills you do not have are shown as questions and never added for you."),
-                ("Edit in plain words", "Change a document yourself, or ask for a change such as “make the opening shorter”. Every version is kept, with undo and redo. Save as a PDF when it's ready."),
+                ("Edit in plain words", "Change a document yourself, or ask for a change such as “make the opening shorter”. Every version is kept, with undo and redo. Save as PDF or Word."),
                 ("It applies for you", "When a strong match turns up, CeeVee fills in the application from your profile, attaches your tailored resume and cover letter and submits it in its own browser window. By default it asks before it submits. Turn on the switch in Settings, Job search, and it fills in and submits by itself. Applying early to every strong match is how you get seen."),
                 ("Fills out applications automagically in your browser", "Add the free CeeVee extension to Chrome, Edge or Brave, open a job application and press Fill with CeeVee. CeeVee fills out the form for you from your profile and attaches your tailored resume. You look it over and press Submit."),
                 ("It stops when it should", "If an answer is missing, a job site asks you to sign in or a CAPTCHA appears, CeeVee stops and tells you what it needs. Nothing it can't answer is guessed."),
@@ -275,7 +299,7 @@ APP_PAGES = {
             ("Your AI, your choice", [
                 ("The AI runs on your computer", "A one-time model download of about 2.5 GB. There is no AI account or key, and your resume never leaves your computer."),
                 ("Optional Turtle AI", "An optional add-on that writes stronger resumes and cover letters in seconds. You choose which features use it, see what is sent before it is, can hide your phone number and home address, and CeeVee falls back to your computer if the cloud is busy or out of credits."),
-                ("Yours to keep", "Your data is one folder on your computer. Save applications as a spreadsheet and documents as PDFs, any time. CeeVee also backs up your data on a schedule you choose, to a folder you pick, and catches up if your computer was off."),
+                ("Yours to keep", "Your data is one folder on your computer. Save applications as a spreadsheet and documents as PDF or Word, any time. CeeVee backs up your data on a schedule you choose, to a folder you pick. Restore a backup on this computer or a new one, or delete everything, from Settings."),
                 ("Downloads in one place", "A Downloads button shows progress, size, speed and time left for the AI model, with pause, cancel and retry."),
                 ("Works with your other AI apps", "Let Claude Desktop, Claude Code or another AI app on your computer read your jobs, applications, companies, documents and profile through a connection that needs a secret and never leaves your computer. Turn it off any time in Settings, Claude & ChatGPT. An AI app can only ask for changes, such as adding a job or running a search, and each request waits for your approval in CeeVee."),
             ]),
@@ -297,9 +321,29 @@ APP_PAGES = {
                   "win_note": "Windows may warn you about an unrecognized app. If it does, choose More info, then Run anyway. CeeVee 0.2.1 and later are code-signed; earlier versions are not."},
     },
     "golden": {
+        # Bank linking, shown on both sites. When it opens to customers: set "soon" to "", put the text in the present tense, and
+        # change the bank rows in goldenplan/tiers.json.
+        "banks": {
+            "soon": "Coming to Golden Pro and Golden Investor",
+            "h": "Link your banks. Skip the downloads.",
+            "lede": "Connect your bank and card accounts through Plaid, and your balances and transactions will arrive in Golden on their own. No more signing in to every bank to download statements.",
+            "steps": [
+                ("Pick your bank", "Press Link a bank in Golden. Plaid opens in your browser, and you find your bank there."),
+                ("Sign in with your bank", "You sign in through Plaid, never in Golden. Golden doesn't see your password."),
+                ("Get on with your day", "Golden checks for new transactions about once a day, or whenever you press Sync now, and sorts them into your categories."),
+            ],
+            "points": [
+                ("Your books stay on your computer", "Transactions pass through our sync service on their way to you. It keeps no copy, and Golden saves them in the encrypted database on your computer. Plaid makes the connection under its own privacy policy."),
+                ("Nothing counted twice", "Use linked banks and statement files together. When a statement covers the same month, it replaces the bank's lines."),
+                ("You're in charge", "Pause or unlink any bank whenever you like. Unlinking takes out the lines it brought in and leaves your statements alone."),
+                ("Always optional", "Golden starts in Private mode and sends no bank data until you link a bank. Statement files work in every plan."),
+            ],
+            "alt": "Linked banks in Golden: three made-up banks, each syncing, with buttons to pause or unlink.",
+            "now": "Until it opens, you can import statements in any plan. Pro and Investor include bank linking at no extra cost when it arrives.",
+        },
         "title": "Golden household finance and retirement app",
-        "h1": "See when your household can retire.",
-        "lede": "Golden turns the statement files your bank and card companies already give you into household books and a retirement plan. It shows the month each of you can retire and what would move that date. Your statements and plan stay on your computer.",
+        "h1": "Budget for your dream retirement.",
+        "lede": "Your spending, investments and retirement plan in one place, private on your computer.",
         "features": [
             ("Your books", [
                 ("Statements in, books out", "Import CSV, OFX or text PDF statements one at a time, a whole folder at once, or from a folder Golden watches. A CSV with unfamiliar columns shows its first rows so you can pick which column is which. Each import is checked against the closing balance the statement prints."),
@@ -365,7 +409,7 @@ APP_PAGES = {
             ]),
             ("Your AI, your choice", [
                 ("AI that stays home", "The built-in AI model runs on your computer. It suggests categories, names and files your statements, explains plan results and answers your what-if questions, and an activity log shows what it did."),
-                ("Optional Turtle AI", "A faster cloud model, offered as an add-on and used only after you choose it. If the cloud isn't available, Golden goes back to the model on your computer."),
+                ("Optional Turtle AI", "A faster cloud model, included in Golden Pro and Golden Investor and used only after you choose it. If the cloud isn't available, Golden goes back to the model on your computer."),
                 ("Works with your AI assistant", "Turn on assistant access and Claude Desktop, or any assistant app that supports MCP, can look at your books and plan, try a what-if and check your tax estimate, all read from Golden on your computer. One click adds Golden to Claude Desktop. Access is off until you turn it on, every request is logged, and the Privacy page shows that your assistant app can now send what it reads to its own service."),
                 ("Suggestions you approve", "Let an assistant suggest changes too, and it can propose a category, a note, a budget, a goal, a scenario or a subscription to cancel. Nothing changes until you press Approve in Golden."),
             ]),
@@ -382,14 +426,14 @@ APP_PAGES = {
             ]),
         ],
         "facts": [
-            ("Price", "$39.99 once for Golden. One license is for up to 2 of your computers."),
-            ("Add-on", "Turtle AI is optional and not included in the $39.99: $9.97 a month or $99.97 a year on top, renewing until you cancel. It adds faster cloud AI and, when they arrive, automatic bank and card updates through Plaid."),
+            ("Golden Basic", "$39.99 once. One license, of any kind, is for up to 2 of your computers."),
+            ("Golden Pro", "$9.97 a month or $99.97 a year, renewing until you cancel. It includes Golden itself and adds Turtle AI, a faster cloud AI, with 1,000 credits a month and, when they arrive, automatic bank and card updates through Plaid."),
+            ("Golden Investor", "$19.97 a month or $199.97 a year, renewing until you cancel. Everything in Pro, plus a side for your business, more than one home, rebalancing for your investments, and 2,000 credits a month."),
             ("Trial", "14 days with every feature, no account and no card."),
             ("Computers", "A Mac with Apple silicon running macOS 13 or newer, or Windows 10 or 11 (64-bit)."),
             ("Where it works", "United States households. Five states' income tax (AR, MD, MN, NY and VT) is approximate for now."),
             ("What goes over the internet", "Update and license checks, and anonymous counts of which features are used (never amounts, names, files or anything you type). Anything more, such as Turtle AI or a backup folder in cloud storage, only after you turn it on. Your statements and plan never leave your computer on their own."),
             ("What it installs", "The Golden app and nothing else. It runs only while it is open and does not start at login."),
-            ("Uninstall", "Mac: quit Golden and drag it from Applications to the Trash; to remove your data too, delete ~/Library/Application Support/com.highturtle.golden. Windows: Settings, Apps, Installed apps, Golden, Uninstall, and tick Delete the application data to remove your data too. Back up your plan first if you want to keep it."),
             ("Before you rely on it", "Golden is an educational planning tool, not tax, legal or investment advice. You accept its terms when you first open it."),
         ],
         "help": "",
@@ -400,6 +444,42 @@ APP_PAGES = {
                   "mac_url": "https://dl.turtlebox.studio/golden/latest/Golden-macOS-arm64.dmg", "win_url": "https://dl.turtlebox.studio/golden/latest/Golden-Windows-x64-setup.exe",
                   "mac_file": "Golden for Mac (.dmg)", "win_file": "Golden for Windows (setup .exe)",
                   "note": "This is the latest release of Golden. Once it's installed, Golden offers each new release from inside the app."},
+    },
+    "timebox": {
+        # Not out yet. When the first release is at dl.turtlebox.studio/timebox/, add "trial" (see CeeVee's), and when it has a
+        # price, set price, price_note, on_sale, price_id and success_url in apps.json. See timeboxai/README.md.
+        "h1": "Everything that needs you, in one list.",
+        "lede": "Your own tasks, the emails you starred and the questions Claude is waiting on, sorted by what to do first. TimeBox works by itself as a to-do list. Connect Gmail or Claude if you want to, and their tasks join yours. Your tasks are kept on your computer, not in an account with us.",
+        "features": [
+            ("Your list", [
+                ("Sorted by what to do first", "For you shows what needs you in three groups: Do first, This week and When you have time. Mark a task important and it moves up."),
+                ("Details when you need them", "Give a task a due date and time, steps, notes and a list. Repeat it every day, weekday, week, month or year."),
+                ("Out of sight until later", "Snooze a task until tomorrow, for three days or for a week, and it comes back at 8 in the morning."),
+                ("Reminders", "Get a notification when a task is due. TimeBox keeps running in the menu bar or tray after you close its window, and can start when you log in."),
+            ]),
+            ("Email", [
+                ("Star an email, get a task", "Sign in with Google and the emails you star in Gmail become tasks, with the whole conversation. If someone writes again after you finish, the task comes back."),
+                ("Reply from the task", "Write your reply where you read the email. TimeBox shows who it goes to before it sends, and then marks the task done."),
+                ("Asks before it can send", "Signing in lets TimeBox read your mail and nothing else. Google asks you again the first time you send a reply. TimeBox never changes or deletes an email."),
+            ]),
+            ("AI on your computer", [
+                ("Finds things to do in new email", "Turn on the local model and TimeBox looks through the last week of your inbox and each new email, and adds a task when something needs you."),
+                ("Drafts replies", "Say what you want in a few words and it writes the reply for you to change and send. It never sends by itself."),
+                ("Speak instead of typing", "Say a task, a note or a reply and it is written down, on your computer. You can change the words before you save them."),
+            ]),
+            ("Claude", [
+                ("Claude asks, you answer", "Claude Desktop and Claude Code on the same computer can add tasks, ask you a question with answers to press, and read what you said."),
+                ("With limits", "Claude sees your tasks and notes, but not the text of your emails. It can't delete anything or send email. You turn it on, and off, under Connections."),
+            ]),
+        ],
+        "facts": [
+            ("Price", "Not announced yet. Leave your email and we will tell you when TimeBox is out."),
+            ("Computers", "A Mac with Apple silicon running macOS 13 or newer, or Windows (64-bit)."),
+            ("Local AI", "Optional. Reading email and drafting replies needs additional components of 2.5 GB, or 5 GB on a computer with 16 GB of memory or more, and voice needs 1 GB. They are shared with your other Turtlebox apps, so you may have them already."),
+            ("What goes over the internet", "Update checks. If you turn them on: Gmail, directly between your computer and Google, and a one-time download for the local AI. If you connect Claude, it reads your tasks and notes when you ask it to. If you turn on sync, your tasks, encrypted on your computer first."),
+            ("Account", "None needed. TimeBox works without connecting anything."),
+        ],
+        "help": "",
     },
 }
 
@@ -461,16 +541,43 @@ def trial_section(a, t):
 """
 
 
+def banks_section(b):
+    """Golden's bank linking: what it does, how it works and who sees what (the same words as goldenplan.ai)."""
+    if not b:
+        return ""
+    soon = f'<p class="soon">{e(b["soon"])}</p>' if b["soon"] else ""
+    steps = "".join(f"<li><h3>{e(h)}</h3><p>{e(t)}</p></li>" for h, t in b["steps"])
+    points = "".join(f"<li><h3>{e(h)}</h3><p>{e(t)}</p></li>" for h, t in b["points"])
+    return f"""  <section class="section" id="banks" aria-labelledby="banks-h">
+    <div class="wrap">
+      {soon}
+      <h2 id="banks-h">{e(b["h"])}</h2>
+      <p class="lede">{e(b["lede"])}</p>
+      <ol class="points bank-steps">{steps}</ol>
+      <figure class="bank-shot"><img src="/assets/screens/golden-banks.webp" width="1568" height="1040" alt="{e(b["alt"])}" loading="lazy" decoding="async"></figure>
+      <ul class="points bank-points">{points}</ul>
+      <p class="fine">{e(b["now"])} <a href="#buy">See plans</a></p>
+    </div>
+  </section>"""
+
+
 def app_page(slug):
     a, p = by_slug[slug], APP_PAGES[slug]
     facts = "\n".join(f'        <div><dt>{e(k)}</dt><dd>{e(v)}</dd></div>' for k, v in p["facts"])
     help_link = f' &middot; <a href="{p["help"]}">Help</a>' if p["help"] else ""
-    help_link += f' &middot; <a href="/{slug}/notes/">Release notes</a>'
+    if slug == "golden":
+        help_link += ' &middot; <a href="https://goldenplan.ai/help.html">Help</a> &middot; <a href="https://goldenplan.ai/support.html#uninstall">Uninstalling</a>'
+    if slug == "timebox":
+        help_link += ' &middot; <a href="/timebox/privacy/">TimeBox privacy notice</a> &middot; <a href="https://timeboxai.co/support.html">Support</a>'
+    else:  # TimeBox gets its notes with its first release
+        help_link += f' &middot; <a href="/{slug}/notes/">Release notes</a>'
     trial = p.get("trial") or {}
     paddle = f' data-paddle-price="{e(a["price_id"])}" data-success="{e(a["success_url"])}"' if a.get("on_sale") else ""
-    buy = (f"Buy {a['name']}", a["url"] + "#buy", paddle) if a.get("on_sale") else (f"Get notified when {a['name']} is on sale", "#buy", "")
+    buy = (f"Buy {a['name']}", a["url"] + "#buy", paddle) if a.get("on_sale") else (f"Tell me when {a['name']} is out", "#buy", "")
+    if slug == "golden":  # three plans: the buttons go to them, and only a plan's own button opens checkout
+        buy = ("See plans and prices", "#buy", "")
     cta = [buy, ("Try free for 14 days", "#try", "") if trial.get("ready") else ("See how it works", "#c1", "")]
-    fin = [(f"{buy[0]} · {a['price']}", buy[1], buy[2]) if a.get("on_sale") else buy]
+    fin = [(f"{buy[0]} · {a['price']}", buy[1], buy[2]) if a.get("on_sale") and slug != "golden" else buy]
     if trial.get("ready"):
         fin += [("Download for macOS", "#try", ""), ("Download for Windows", "#try", "")]
     if slug == "ceevee":
@@ -488,7 +595,7 @@ def app_page(slug):
     </div>
   </section>
 {trial_section(a, p.get("trial"))}
-{extension_section() if slug == "ceevee" else ""}
+{extension_section() if slug == "ceevee" else ""}{banks_section(p.get("banks"))}
   <section class="section" aria-labelledby="what-h">
     <div class="wrap">
       <h2 id="what-h">What {e(a["name"])} does</h2>
@@ -533,7 +640,7 @@ ceevee_buy = ceevee_simple("Buy CeeVee", f"""    <p>{e(ceevee["price"])} once. O
 ceevee_turtle_ai = ceevee_simple("Turtle AI for CeeVee", f"""    <p>Turtle AI is optional cloud AI for CeeVee. It writes stronger resumes and cover letters, in seconds, in place of the built-in model on your computer. You get 1,000 credits a month: tailoring a resume or writing a cover letter takes about 40, scoring a job about 1. When credits run out, CeeVee switches back to the built-in model until the month resets.</p>
     <p>It is an add-on to CeeVee, not included in the {e(ceevee["price"])} purchase, and renews until you cancel. Check out with the same email you bought CeeVee with, so the add-on reaches your license.</p>
     <div class="plans-row">{"".join(f'<a class="btn btn-buy btn-plan" href="/ceevee/turtle-ai/" data-paddle-price="{e(p["price_id"])}" data-success="{e(p["success_url"])}">{e(p["price"])} {e(p["per"])}</a>' for p in ceevee["plans"])}</div>
-    <p class="fine">Each Turtlebox app has its own Turtle AI add-on, so this one is for CeeVee only; Golden&rsquo;s add-on does not include CeeVee. New to Turtle AI? Choose Turtle AI cloud in CeeVee&rsquo;s Settings, AI, and you get 100 free credits to try it first, enough for one application.</p>
+    <p class="fine">This add-on is for CeeVee only. Golden Pro and Golden Investor have Turtle AI for Golden, and do not include CeeVee. New to Turtle AI? Choose Turtle AI cloud in CeeVee&rsquo;s Settings, AI, and you get 100 free credits to try it first, enough for one application.</p>
     <h2 style="margin-top:2.5rem">What is sent</h2>
     <p>Only what a request needs, usually your resume and the job listing, goes to ai.turtlebox.studio and Amazon Bedrock in the US. Nothing is kept after the reply, and nothing is used to train AI models. You can hide your phone number and home address from anything sent. See the <a href="/ceevee/privacy/">CeeVee privacy notice</a>.</p>""")
 ceevee_license = ceevee_simple("Your CeeVee license", """    <p>Sign in with Google using the email address you bought with. Your account page shows your license key and your orders.</p>
@@ -561,11 +668,11 @@ CHECKOUT_BUY = {"backer": {"price": next(a["price_id"] for a in apps if a["slug"
                 "ceeveeaiyear": {"price": by_slug["ceevee"]["plans"][1]["price_id"], "app": "ceevee",
                                  "success": "https://ceevee.jobs/thanks.html?addon=1", "back": "https://ceevee.jobs/#turtle-ai"}}
 assert [p["label"] for p in by_slug["ceevee"]["plans"]] == ["Monthly", "Yearly"]
-# goldenplan.ai, Golden's own site (goldenplan/build.py): Golden alone, Golden together with the Turtle AI add-on (two
-# items in one checkout: the add-on is always on top of the purchase, never instead of it), and the add-on alone for owners.
+# goldenplan.ai, Golden's own site (goldenplan/build.py): Golden Basic, and Golden Pro ("goldenai", which includes the app).
+# "goldenplus" (Basic and Pro in one checkout) is not linked any more, but old links still work.
 _g = by_slug["golden"]
 assert [p["label"] for p in _g["plans"]] == ["Monthly", "Yearly"]
-CHECKOUT_BUY["golden"] = {"price": _g["price_id"], "app": "golden", "success": "https://goldenplan.ai/thanks.html", "back": "https://goldenplan.ai/"}
+CHECKOUT_BUY["golden"] = {"price": _g["price_id"], "app": "golden", "success": "https://goldenplan.ai/thanks.html", "back": "https://goldenplan.ai/#pricing"}
 for _k, _p in zip(("month", "year"), _g["plans"]):
     if _p.get("price_id"):
         CHECKOUT_BUY["goldenplus" + _k] = {"price": _g["price_id"], "prices": [_g["price_id"], _p["price_id"]], "app": "golden",
@@ -573,7 +680,7 @@ for _k, _p in zip(("month", "year"), _g["plans"]):
         CHECKOUT_BUY["goldenai" + _k] = {"price": _p["price_id"], "app": "golden",
                                          "success": "https://goldenplan.ai/thanks.html?addon=1", "back": "https://goldenplan.ai/#pricing"}
 # Golden Investor (goldenplan/tiers.json): monthly and yearly, from repository variables, with the launch coupon when set.
-_inv = next(p for p in json.load(open(os.path.join(os.path.dirname(HERE), "goldenplan", "tiers.json")))["plans"] if p["key"] == "investor")
+_inv = next(p for p in TIERS["plans"] if p["key"] == "investor")
 _coupon = os.environ.get(_inv["coupon_var"], "").strip()
 for _k, _var in zip(("month", "year"), _inv["price_id_vars"]):
     _pid = os.environ.get(_var, "").strip()
@@ -734,11 +841,12 @@ ceevee_terms = """  <div class="wrap page-head">
     </div>
   </section>"""
 
-desc_home = "Turtlebox makes Backer, CeeVee and Golden: desktop apps for Mac and Windows that keep your files on your computer. Each is a single purchase."
-w("index.html", page("Turtlebox | Backer, CeeVee and Golden", desc_home, home, "/"))
-w("apps/index.html", page("Apps | Turtlebox", "Backer, CeeVee and Golden: desktop apps for Mac and Windows from Turtlebox.", apps_page, "/apps/", nav_current="apps"))
+desc_home = "Turtlebox makes Backer, CeeVee, Golden and TimeBox: desktop apps for Mac and Windows that keep your files on your computer."
+w("index.html", page("Turtlebox | Backer, CeeVee, Golden and TimeBox", desc_home, home, "/"))
+w("apps/index.html", page("Apps | Turtlebox", "Backer, CeeVee, Golden and TimeBox: desktop apps for Mac and Windows from Turtlebox.", apps_page, "/apps/", nav_current="apps"))
 w("ceevee/index.html", page("CeeVee job search app | Turtlebox", by_slug["ceevee"]["tagline"] + " " + by_slug["ceevee"]["description"], app_page("ceevee"), "/ceevee/", nav_current="ceevee"))
-w("golden/index.html", page("Golden retirement planning app | Turtlebox", by_slug["golden"]["tagline"] + " " + by_slug["golden"]["description"], app_page("golden"), "/golden/", nav_current="golden"))
+w("golden/index.html", page("Golden: budgeting app and retirement planner | Turtlebox", f"Budget for your dream retirement. A private budgeting app, portfolio tracker and retirement planner for Mac and Windows. {by_slug['golden']['price']} once, 14-day free trial.", app_page("golden"), "/golden/", nav_current="golden"))
+w("timebox/index.html", page("TimeBox to-do app | Turtlebox", by_slug["timebox"]["tagline"] + " " + by_slug["timebox"]["description"], app_page("timebox"), "/timebox/", nav_current="timebox"))
 w("ceevee/notes/index.html", page("CeeVee release notes | Turtlebox", "Every version of CeeVee and what is new, better or fixed in each.", notes_page("ceevee"), "/ceevee/notes/", nav_current="ceevee"))
 w("golden/notes/index.html", page("Golden release notes | Turtlebox", "Every version of Golden and what is new, better or fixed in each.", notes_page("golden"), "/golden/notes/", nav_current="golden"))
 w("ceevee/buy/index.html", page("Buy CeeVee | Turtlebox", "Buy CeeVee: $19.99 once for 2 computers.", ceevee_buy, "/ceevee/buy/", robots=False, nav_current="ceevee"))
@@ -747,12 +855,13 @@ w("ceevee/license/index.html", page("Your CeeVee license | Turtlebox", "Find you
 w("ceevee/help/index.html", page("CeeVee help | Turtlebox", "Install CeeVee, get started, manage your license and fix common problems.", ceevee_help, "/ceevee/help/", nav_current="ceevee", robots=False))
 w("ceevee/privacy/index.html", page("CeeVee privacy notice | Turtlebox", "What CeeVee keeps on your computer, what it sends, and how its optional Google sign-in uses your Gmail.", ceevee_privacy, "/ceevee/privacy/", nav_current="ceevee"))
 w("ceevee/terms/index.html", page("CeeVee terms of use | Turtlebox", "Terms for using CeeVee.", ceevee_terms, "/ceevee/terms/", nav_current="ceevee"))
+w("timebox/privacy/index.html", page("TimeBox privacy notice | Turtlebox", "What TimeBox keeps on your computer, what sync and Claude receive, and how it uses your Gmail if you connect it.", timebox_privacy, "/timebox/privacy/", nav_current="timebox"))
 w("checkout/index.html", page("Checkout | Turtlebox", "Paddle checkout for Turtlebox apps.", checkout_body, "/checkout/", robots=False))
 w("download-sent.html", page("Check your inbox | Turtlebox", "Download link sent.", sent, "/download-sent.html", robots=False))
 w("download-problem.html", page("Download problem | Turtlebox", "Download problem.", prob, "/download-problem.html", robots=False))
 w("404.html", page("Page not found | Turtlebox", "Page not found.", nf, "/404.html", robots=False))
 w("robots.txt", "User-agent: *\nAllow: /\n\nSitemap: https://turtlebox.studio/sitemap.xml\n")
-urls = ["/", "/apps/", "/backer/", "/backer/releases.html", "/backer/notes.html", "/ceevee/", "/ceevee/notes/", "/golden/notes/", "/ceevee/turtle-ai/", "/ceevee/privacy/", "/ceevee/terms/", "/golden/",
+urls = ["/", "/apps/", "/backer/", "/backer/releases.html", "/backer/notes.html", "/ceevee/", "/ceevee/notes/", "/golden/notes/", "/ceevee/turtle-ai/", "/ceevee/privacy/", "/ceevee/terms/", "/golden/", "/timebox/", "/timebox/privacy/",
         "/terms.html", "/refund.html", "/privacy.html", "/contact.html"]
 w("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
   + "".join(f"  <url><loc>https://turtlebox.studio{u}</loc></url>\n" for u in urls) + "</urlset>\n")

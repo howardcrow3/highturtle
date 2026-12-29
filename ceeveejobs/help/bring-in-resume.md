@@ -3,6 +3,7 @@ title: Bring in your resume
 summary: Which files work, what CeeVee reads from them, and how to fix what it got wrong.
 group: Get started
 order: 4
+asked: put upload add import resume file
 ---
 
 CeeVee reads PDF, Word, plain text and Markdown files up to 8 MB.

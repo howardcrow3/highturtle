@@ -30,6 +30,7 @@ It is in **Documents** under **Written for a job**, and in that job's details in
 
 - CeeVee reorders, trims and rewords. It does not add skills or jobs you do not have. If you ask for something that is not in your resume, add it to your **Profile** first if it is true.
 - **Resume check** in the job's details shows which skills the posting asks for that your resume does not mention. Try it before you tailor.
+- **Export PDF** and **Save as Word** put a copy in your Documents folder, in a folder named CeeVee.
 - Change it later by typing in **Documents**, or by telling chat what to change. Every version is kept.
 
 Not sure how this relates to your main resume? Read [How your profile, resume and job copies fit together](how-resumes-work.md).

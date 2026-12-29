@@ -385,8 +385,9 @@ SUPPORT_BODY = f'''
       <h2>Your data</h2>
       <p>Everything CeeVee keeps is in one folder on your computer. Windows: <code>%APPDATA%\\studio.turtlebox.ceevee</code>. Mac: <code>~/Library/Application Support/studio.turtlebox.ceevee</code>.</p>
       <ul>
-        <li>CeeVee can back up that data on a schedule, to a folder you pick. Or copy the folder yourself while CeeVee is closed.</li>
-        <li>Save your applications as a spreadsheet (Applications, <span class="kbd">Export CSV</span>) and any document as a PDF. To delete everything, quit CeeVee and delete that folder.</li>
+        <li>CeeVee can back up that data on a schedule, to a folder you pick, and <a href="/help/back-up.html">restore a backup</a> on this computer or a new one.</li>
+        <li>Save your applications as a spreadsheet (Applications, <span class="kbd">Export CSV</span>) and any document as a PDF or Word file.</li>
+        <li>To delete everything, open <span class="kbd">Settings</span>, then <span class="kbd">Privacy and about</span>. <a href="/help/uninstall.html">How it works</a>.</li>
       </ul>
     </section>
 

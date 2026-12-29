@@ -15,7 +15,7 @@
     var c = /[?&]tb_chain=([a-z.,]{1,200})(&|$)/.exec(q);
     if (m && c) {
       var hosts = c[1].split(','), next = hosts.shift();
-      var ok = ['turtlebox.studio', 'backer.live', 'ceevee.jobs', 'goldenplan.ai'];
+      var ok = ['turtlebox.studio', 'backer.live', 'ceevee.jobs', 'goldenplan.ai', 'timeboxai.co'];
       if (next === 'highturtle.com') location.replace('https://highturtle.com/dashboard/?excluded=' + m[1]);
       else if (ok.indexOf(next) >= 0) location.replace('https://' + next + '/?tb_internal=' + m[1] + (hosts.length ? '&tb_chain=' + hosts.join(',') : ''));
     }
@@ -99,8 +99,8 @@
   document.documentElement.setAttribute('data-os', os);
 })();
 </script>
-<link rel="stylesheet" href="/assets/styles.css?v=tb18">
-<link rel="stylesheet" href="/assets/store.css?v=tb18">
+<link rel="stylesheet" href="/assets/styles.css?v=tb22">
+<link rel="stylesheet" href="/assets/store.css?v=tb22">
 <link rel="stylesheet" href="/assets/backer.css?v=bk5">
 </head>
 <body>
@@ -117,8 +117,9 @@
       <a class="nav-app" href="/backer/" aria-current="page">Backer</a>
       <a class="nav-app" href="/ceevee/">CeeVee</a>
       <a class="nav-app" href="/golden/">Golden</a>
+      <a class="nav-app" href="/timebox/">TimeBox</a>
       <a class="acct" href="/account/" data-acct><svg class="acct-icon" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="8" cy="5.5" r="2.75"/><path d="M2.5 14c.6-2.9 2.8-4.5 5.5-4.5s4.9 1.6 5.5 4.5"/></svg><span class="acct-label">Sign in</span></a>
-      <script src="/assets/account.js?v=tb18" defer></script>
+      <script src="/assets/account.js?v=tb22" defer></script>
     </nav>
   </div>
 </header>
@@ -172,11 +173,11 @@
     var q = location.search, r = document.referrer || '', m = param('utm_medium'), h = host(), src, ch;
     if (/[?&](gclid|gbraid|wbraid|msclkid|fbclid|rdt_cid)=/.test(q) || /^(cpc|ppc|paid|display|paidsocial)$/i.test(m)) src = 'ad';
     else if (/^(social|community|forum|referral)$/i.test(m) || /reddit\.|news\.ycombinator|facebook\.|twitter\.|x\.com|t\.co\/|linkedin\.|youtube\.|discord|mastodon|bsky\./.test(r)) src = 'community';
-    else if (!r || r.indexOf(location.origin) === 0 || /turtlebox\.studio|backer\.live|ceevee\.jobs|goldenplan\.ai|highturtle\./.test(r)) src = m ? 'other' : 'direct';
+    else if (!r || r.indexOf(location.origin) === 0 || /turtlebox\.studio|backer\.live|ceevee\.jobs|goldenplan\.ai|timeboxai\.co|highturtle\./.test(r)) src = m ? 'other' : 'direct';
     else src = 'other';
     ch = param('utm_source');
     if (!ch) ch = /[?&](gclid|gbraid|wbraid)=/.test(q) ? 'google' : /[?&]msclkid=/.test(q) ? 'bing' : /[?&]fbclid=/.test(q) ? 'facebook' : /[?&]rdt_cid=/.test(q) ? 'reddit' : '';
-    if (!ch && h && !/(^|\.)(turtlebox\.studio|backer\.live|ceevee\.jobs|goldenplan\.ai|highturtle\.(com|ai))$/.test(h)) ch = h.replace(/^(old|new|m|l|lm)\./, '').replace(/\.(com|org|net|io|co|studio|live|ai)$/, '').replace(/^t$/, 'twitter').replace(/^news\.ycombinator$/, 'hackernews');
+    if (!ch && h && !/(^|\.)(turtlebox\.studio|backer\.live|ceevee\.jobs|goldenplan\.ai|timeboxai\.co|highturtle\.(com|ai))$/.test(h)) ch = h.replace(/^(old|new|m|l|lm)\./, '').replace(/\.(com|org|net|io|co|studio|live|ai)$/, '').replace(/^t$/, 'twitter').replace(/^news\.ycombinator$/, 'hackernews');
     /* i: "1" in our own browsers (marked by the Google tag snippet, turtlebox/gtag.py): the downloads counter and the
        dashboard leave those clicks and checkouts out. */
     var i = ''; try { if (localStorage.getItem('tb_internal') === '1') i = '1'; } catch (e) {}

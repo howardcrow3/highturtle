@@ -3,6 +3,7 @@ title: Get Indeed and LinkedIn jobs through email alerts
 summary: These sites do not let other apps read them, so their own alert emails bring the jobs to CeeVee.
 group: Find jobs
 order: 5
+asked: email job alerts linkedin indeed
 ---
 
 You turn on job alerts at Indeed or LinkedIn. They email you new jobs, CeeVee reads those emails, and the jobs that fit appear in your list.

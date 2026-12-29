@@ -14,6 +14,7 @@ CeeVee asks before it does certain things, such as submitting an application. A 
 
 ## Good to know
 
+- Applications in a batch wait on their own page: **Jobs**, then **Batch**. See [Apply to many jobs at once](apply-to-many.md).
 - Nothing happens until you press **Approve**. There is no time limit.
 - Chat also tells you when something is waiting.
 - To let CeeVee submit complete applications without asking, there is **Apply automatically** in **Settings**, **Job search**. It is off to begin with, and job sites limit automated use, so read the note beside it first.

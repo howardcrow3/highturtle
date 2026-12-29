@@ -9,14 +9,14 @@ Paddle asks for). Only payment happens on turtlebox.studio, whose shared checkou
 the buyer back to goldenplan.ai/thanks.html:
 
   ?buy=golden                         Golden, $39.99 once
-  ?buy=goldenplusmonth / goldenplusyear   Golden and the Turtle AI add-on together (the add-on is always on top of the
-                                      purchase, never instead of it)
-  ?buy=goldenaimonth / goldenaiyear   the add-on alone, for people who already own Golden
+  ?buy=goldenaimonth / goldenaiyear   Golden Pro, which includes Golden itself while subscribed
+  ?buy=goldeninvestormonth / goldeninvestoryear   Golden Investor, the same with more in it
+  (?buy=goldenplusmonth / goldenplusyear, Basic and Pro in one checkout, is not linked any more; old links still work)
 
 Orders and keys are in the Turtlebox account (turtlebox.studio/account/).
 
 The words come from the same places as turtlebox.studio/golden/: APP_PAGES["golden"] in turtlebox/build.py, turtlebox/apps.json
-(price and add-on), the chapters in turtlebox/motion.py, and the policy text in legal/build.py (site key "golden"). The look is
+(prices), the chapters in turtlebox/motion.py, and the policy text in legal/build.py (site key "golden"). The look is
 backer.live's: the Turtlebox UI web layer in DARK mode, with backer.live's stylesheet (backerlive/site.css), ceevee.jobs'
 additions (ceeveejobs/site.css) and a few Golden ones in goldenplan/site.css.
 """
@@ -26,11 +26,11 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 OUT = os.path.join(HERE, "site")
 TB = os.path.join(ROOT, "turtlebox")
-V = "gp1"  # cache tag for this site's CSS
+V = "gp3"  # cache tag for this site's CSS
 
 DOMAIN = "https://goldenplan.ai"
 CHECKOUT = "https://turtlebox.studio/checkout/?buy="
-BUY = CHECKOUT + "golden"
+BUY = "/#pricing"  # every general Buy button goes to the plans; only a plan's own button opens checkout
 ACCOUNT = "https://turtlebox.studio/account/"
 SUPPORT = "info@turtlebox.studio"
 
@@ -64,10 +64,7 @@ G = APP_PAGES["golden"]
 A = next(a for a in json.load(open(os.path.join(TB, "apps.json"))) if a["slug"] == "golden")
 PRICE = A["price"]
 PLANS = [p for p in A["plans"] if p.get("price_id")]
-assert [p["label"] for p in PLANS] == ["Monthly", "Yearly"], "Golden's add-on plans changed: update the checkout keys"
-KEY = {"Monthly": "month", "Yearly": "year"}
-PLUS_BUY = {p["label"]: CHECKOUT + "goldenplus" + KEY[p["label"]] for p in PLANS}   # Golden + add-on
-ADDON_BUY = {p["label"]: CHECKOUT + "goldenai" + KEY[p["label"]] for p in PLANS}    # add-on alone, for owners
+assert [p["label"] for p in PLANS] == ["Monthly", "Yearly"], "Golden Pro's plans changed: update the checkout keys"
 TIERS = json.load(open(os.path.join(HERE, "tiers.json")))
 INVESTOR = next(p for p in TIERS["plans"] if p["key"] == "investor")
 INVESTOR_ON = all(os.environ.get(v, "").strip() for v in INVESTOR["price_id_vars"])  # buttons only once Paddle has the prices
@@ -93,10 +90,12 @@ def header(current=""):
     <a class="brand" href="/" aria-label="Golden home">{ICON}<span class="brand-name">Golden</span></a>
     <nav aria-label="Main">
       {a("/#features", "Features", "features", ' class="nav-wide"')}
+      {a("/#banks", "Bank linking", "banks", ' class="nav-wide"')}
       {a("/#pricing", "Pricing", "pricing", ' class="nav-wide"')}
       {a("/#download", "Download", "download")}
-      {a("/support.html", "Support", "support")}
-      <a class="btn btn-small nav-buy" href="{BUY}">Buy<span class="nav-price">&middot; {e(PRICE)}</span></a>
+      {a("/help.html", "Help", "help")}
+      {a("/support.html", "Support", "support", ' class="nav-wide"')}
+      <a class="btn btn-small nav-buy" href="{BUY}">See plans</a>
     </nav>
   </div>
 </header>'''
@@ -108,7 +107,7 @@ def footer():
     <p class="bk-privacy"><strong>Privacy.</strong> Golden runs on your computer: your statements, books and plan stay there, in an encrypted database, and are not sent to us. Golden checks its license and updates, and sends anonymous counts of which features are used (never amounts, names, files or anything you type). This website uses Google Analytics to count visits and see which of our ads work; in the EEA, the UK and Switzerland only if you accept. <a href="/privacy.html">Privacy notice</a></p>
     {PADDLE_FOOTNOTE}
     <div class="foot" style="margin-top:var(--space-sm)">
-      <p><a href="/#download">Download</a> &middot; <a href="/support.html">Support</a> &middot; <a href="/notes.html">Release notes</a> &middot; <a href="/report.html">Report an issue</a> &middot; <a href="{ACCOUNT}">Your orders and keys</a> &middot; <a href="https://turtlebox.studio">Turtlebox</a></p>
+      <p><a href="/#download">Download</a> &middot; <a href="/help.html">Help</a> &middot; <a href="/support.html">Support</a> &middot; <a href="/notes.html">Release notes</a> &middot; <a href="/report.html">Report an issue</a> &middot; <a href="{ACCOUNT}">Your orders and keys</a> &middot; <a href="https://turtlebox.studio">Turtlebox</a></p>
       {footer_block("golden")}
     </div>
   </div>
@@ -211,12 +210,33 @@ def downloads():
 {SRC_JS}'''
 
 
-def plus_buttons():
-    return "".join(f'<a class="btn btn-quiet btn-plan" href="{PLUS_BUY[p["label"]]}">Golden {e(PRICE)} + add-on <span class="num">{e(p["price"])}</span> {e(p["per"])}</a>' for p in PLANS)
-
-
-def addon_links():
-    return " or ".join(f'<a href="{ADDON_BUY[p["label"]]}">{e(p["price"])} {e(p["per"])}</a>' for p in PLANS)
+def banks():
+    """Linking banks and cards through Plaid (APP_PAGES["golden"]["banks"] in turtlebox/build.py), with a signup while it's on its way."""
+    b = G["banks"]
+    chip = f'<p class="gp-soon">{e(b["soon"])}</p>' if b["soon"] else ""
+    steps = "".join(f'<li><span class="num">{i}</span><h3>{e(h)}</h3><p>{e(t)}</p></li>' for i, (h, t) in enumerate(b["steps"], 1))
+    points = "".join(f"<li><h3>{e(h)}</h3><p>{e(t)}</p></li>" for h, t in b["points"])
+    signup = f"""<form class="notify-form gp-tell" action="https://highturtle.com/api/subscribe" method="POST">
+        <label for="n-banks">Email me when bank linking opens</label>
+        <div class="notify-row">
+          <input id="n-banks" name="email" type="email" autocomplete="email" required placeholder="you@example.com">
+          <button class="btn btn-small" type="submit">Email me</button>
+        </div>
+        <p class="hp" aria-hidden="true"><label>Leave this empty <input type="text" name="_gotcha" tabindex="-1" autocomplete="off"></label></p>
+        <p class="fine">You join the High Turtle list for release news. We confirm your address first, and you can unsubscribe any time. <a href="/privacy.html">Privacy</a></p>
+      </form>""" if b["soon"] else ""
+    return f"""<div class="gp-banks-top">
+        <div>{chip}
+          <h2 id="banks-h">{e(b["h"])}</h2>
+          <p class="lede">{e(b["lede"])}</p>
+          <div class="bl-cta"><a class="btn btn-quiet btn-lg" href="{BUY}">See Pro and Investor</a></div>
+        </div>
+        <figure><img src="/assets/banks.webp" width="1568" height="1040" alt="{e(b["alt"])}" loading="lazy" decoding="async"></figure>
+      </div>
+      <h3 class="gp-banks-h">How it works</h3>
+      <ol class="gp-steps">{steps}</ol>
+      <ul class="gp-points">{points}</ul>
+      <div class="gp-banks-end"><p>{e(b["now"])}</p>{signup}</div>"""
 
 
 def tier_cards():
@@ -268,10 +288,10 @@ INDEX = f'''
         <h1 id="bl-h1">{e(G["h1"])}</h1>
         <p class="lede">{e(P["intro"])}</p>
         <div class="bl-cta">
-          <a class="btn btn-buy" href="{BUY}">Buy Golden &middot; {e(PRICE)}</a>
+          <a class="btn btn-buy" href="{BUY}">See plans and prices</a>
           <a class="btn btn-quiet btn-lg" href="{TRY[1]}">{TRY[0]}</a>
         </div>
-        <p class="bl-note"><strong>14-day free trial</strong>, every feature, no account and no card. Then {e(PRICE)} once, for up to two of your computers, Mac or Windows.</p>
+        <p class="bl-note"><strong>14-day free trial</strong>, every feature, no account and no card. Then {e(PRICE)} once, or a plan from {e(TIERS["plans"][1]["price"])} a month with more in it. For up to two of your computers, Mac or Windows.</p>
       </div>
       <figure class="bl-hero-shot">{shot(P["collage"]["center"][0], P["collage"]["center"][1], eager=True)}</figure>
     </div></section>
@@ -283,6 +303,10 @@ INDEX = f'''
         <li><b>Encrypted on your computer</b><span>Your books and plan are never sent to us</span></li>
         <li><b>{e(PRICE)} once</b><span>No subscription needed; the AI runs on your computer</span></li>
       </ul>
+    </div></section>
+
+    <section class="section gp-banks" id="banks" aria-labelledby="banks-h"><div class="wrap">
+      {banks()}
     </div></section>
 
     <section class="section bl-features" id="features" aria-labelledby="features-h"><div class="wrap">
@@ -305,7 +329,7 @@ INDEX = f'''
 
     <section class="section" id="pricing" aria-labelledby="pricing-h"><div class="wrap">
       <h2 id="pricing-h">Pricing</h2>
-      <p class="lede">Every plan starts with a 14-day free trial of everything in Investor. Prices in US dollars; any sales tax or VAT is added at checkout. Each licence is for up to two of your computers, any mix of Mac and Windows.</p>
+      <p class="lede">Every plan starts with a 14-day free trial of everything in Investor. Prices in US dollars; any sales tax or VAT is added at checkout. Each license is for up to two of your computers, any mix of Mac and Windows.</p>
       {tier_cards()}
       <p class="fine">Basic is yours once you buy it. Pro and Investor include Golden itself while you subscribe and renew until you cancel. Already own Basic? Subscribe with the same email and Golden stays yours if you ever stop. After a trial with no plan, Golden turns read-only: you can still view and export everything.</p>
       <h3 class="matrix-h" id="compare">Compare plans</h3>
@@ -317,14 +341,14 @@ INDEX = f'''
       <dl class="facts">
 {FACTS}
       </dl>
-      <p class="fine facts-fine"><a href="/support.html">Support</a> &middot; <a href="/privacy.html">Privacy notice</a> &middot; <a href="/refund.html">Refund policy</a> &middot; <a href="/terms.html">Terms</a></p>
+      <p class="fine facts-fine"><a href="/support.html">Support</a> &middot; <a href="/support.html#uninstall">Uninstalling</a> &middot; <a href="/privacy.html">Privacy notice</a> &middot; <a href="/refund.html">Refund policy</a> &middot; <a href="/terms.html">Terms</a></p>
     </div></section>
 
     <section class="bl-end" aria-labelledby="end-h"><div class="wrap">
       <img src="/assets/icons/golden.svg" width="72" height="72" alt="">
       <h2 id="end-h">{e(P["collage"]["head"])}.</h2>
       <p>{e(P["finale"])}</p>
-      <div class="bl-cta"><a class="btn btn-buy" href="{BUY}">Buy Golden &middot; {e(PRICE)}</a><a class="btn btn-quiet btn-lg" href="{TRY[1]}">{TRY[0]}</a></div>
+      <div class="bl-cta"><a class="btn btn-buy" href="{BUY}">See plans and prices</a><a class="btn btn-quiet btn-lg" href="{TRY[1]}">{TRY[0]}</a></div>
     </div></section>
   </main>'''
 
@@ -344,7 +368,7 @@ ASSIST_PROMPT = ("Help me connect the Golden household finance app to you, so yo
 SUPPORT_BODY = f'''
   <main id="main" class="bk-simple wrap support">
     <h1>Golden support</h1>
-    <p class="lede">Answers to the common questions, and how to reach us when they are not enough. We usually reply within two business days.</p>
+    <p class="lede">Looking for how to do something? <a href="/help.html">Read Golden&rsquo;s help</a>. Here you&rsquo;ll find installing, licenses and orders, and how to reach us when they are not enough. We usually reply within two business days.</p>
 
     <nav class="support-jump" aria-label="On this page">
       <a href="#install">Install</a><a href="#start">First steps</a><a href="#statements">Statements</a><a href="#license">License key</a><a href="#trial">Trial</a><a href="#turtle-ai">Pro, Investor and Turtle AI</a><a href="#assistants">Claude and other AI apps</a><a href="#data">Your data</a><a href="#problems">Problems</a><a href="#orders">Orders and refunds</a><a href="#help">Get help</a>
@@ -390,7 +414,7 @@ SUPPORT_BODY = f'''
       <h2>Your license key</h2>
       <p>After you buy, your key arrives by email from Turtlebox, usually within a few minutes, with a button that activates it in Golden. If the button does nothing:</p>
       <ol class="steps">
-        <li>In Golden, open <span class="kbd">Settings</span>, then <span class="kbd">Licence</span>.</li>
+        <li>In Golden, open <span class="kbd">Settings</span>, then <span class="kbd">License</span>.</li>
         <li>Paste the key and choose <span class="kbd">Activate</span>.</li>
       </ol>
       <p>One key is for up to two of your computers, any mix of Mac and Windows.</p>
@@ -407,7 +431,7 @@ SUPPORT_BODY = f'''
       <p>Golden Basic is {e(PRICE)} once, and its AI model runs on your computer with no account. Golden Pro and Golden Investor are subscriptions that include Golden itself, so you don&rsquo;t need to buy Basic first. <a href="/#compare">Compare the plans</a>.</p>
       <ul>
         <li><b>Golden Pro</b> is {" or ".join(f"{e(p['price'])} {e(p['per'])}" for p in PLANS)}. It adds Turtle AI, a faster cloud AI you can choose in place of the built-in model, with 1,000 credits a month. If the cloud isn&rsquo;t available, Golden goes back to the model on your computer.</li>
-        <li><b>Golden Investor</b> is {e(INVESTOR["price"])} {e(INVESTOR["per"])} {e(INVESTOR["alt"])}{"" if INVESTOR_ON else ", coming soon"}. It adds your business side and portfolio tools to everything in Pro, with 2,000 credits a month.</li>
+        <li><b>Golden Investor</b> is {e(INVESTOR["price"])} {e(INVESTOR["per"])} {e(INVESTOR["alt"])}{"" if INVESTOR_ON else ", coming soon"}. It adds a side for your business, more than one home and rebalancing for your investments to everything in Pro, with 2,000 credits a month.</li>
         <li>Both also include automatic bank and card updates through Plaid when they arrive in Golden. Until then you import statements as usual.</li>
         <li>Already own Basic? Subscribe with the same email address, and Golden stays yours if you ever stop.</li>
         <li>To cancel, use the link in your Paddle receipt, or write to us. The plan runs to the end of the period you paid for. If you never bought Basic, Golden turns read-only after that: you can still look at and export everything.</li>
@@ -449,7 +473,7 @@ SUPPORT_BODY = f'''
       <ul>
         <li><strong>A statement won&rsquo;t import.</strong> Try the CSV or OFX download instead of a PDF, and check the columns Golden shows for a CSV. Scanned PDFs need to be clear enough for your computer&rsquo;s text recognition.</li>
         <li><strong>The balance doesn&rsquo;t match the statement.</strong> Golden checks each import against the closing balance the statement prints and says when they differ. A missing month is the usual cause. A transaction&rsquo;s category never changes a balance.</li>
-        <li><strong>The activation button does nothing.</strong> Paste the key into <span class="kbd">Settings</span>, <span class="kbd">Licence</span> instead.</li>
+        <li><strong>The activation button does nothing.</strong> Paste the key into <span class="kbd">Settings</span>, <span class="kbd">License</span> instead.</li>
         <li><strong>Something else went wrong.</strong> Open <span class="kbd">Settings</span>, <span class="kbd">About</span> for the version, build number and log folder, and <a href="/report.html">report an issue</a> or send them to <a href="mailto:{SUPPORT}">{SUPPORT}</a>.</li>
       </ul>
     </section>
@@ -483,7 +507,170 @@ def report():
         s = s.replace(a, b)
     assert "nas" not in s.lower() and "backer" not in s.lower()
     s = bl.bp.turnstile(s, bl.CFG, "dark")
+    # Help links here with the question already typed (?about=...).
+    s += """<script>(function () { var m = new URLSearchParams(location.search).get('about'), f = document.getElementById('summary'); if (m && f && !f.value) f.value = m.slice(0, 120); })();</script>"""
     return s.replace("{{SUPPORT_EMAIL}}", SUPPORT)
+
+
+# ---------- help: the same articles the app shows ----------
+# help/articles.json and help/shots/ come from the golden repo: `npm run help:site -- <this folder>/help`, after each release.
+# Don't edit them here; the app and the website would disagree.
+HELP = json.load(open(os.path.join(HERE, "help", "articles.json")))
+released = tuple(int(x) for x in LATEST.split(".")[:2])
+number = lambda v: tuple(int(x) for x in v.split("."))
+# An article about something not released yet waits for that version.
+ARTICLES = [a for a in HELP["articles"] if not a["since"] or number(a["since"]) <= released]
+BY_SLUG = {a["slug"]: a for a in ARTICLES}
+
+
+def help_parts(parts):
+    out = []
+    for p in parts:
+        t = e(p["text"])
+        if p["kind"] == "bold":
+            t = f"<strong>{t}</strong>"
+        elif p["kind"] == "link" and p["link"]["to"] == "screen":
+            t = f'<strong class="scr">{t}</strong>'  # a screen in the app: there is nothing to open here
+        elif p["kind"] == "link" and p["link"]["slug"] in BY_SLUG:
+            t = f'<a href="/help/{p["link"]["slug"]}.html">{t}</a>'
+        out.append(t)
+    return "".join(out)
+
+
+def help_block(b):
+    if b["kind"] == "heading":
+        return f'<h2 id="{re.sub(r"[^a-z0-9]+", "-", b["text"].lower()).strip("-")}">{e(b["text"])}</h2>'
+    if b["kind"] == "text":
+        return f'<p>{help_parts(b["parts"])}</p>'
+    if b["kind"] == "list":
+        tag = "ol" if b["ordered"] else "ul"
+        return f"<{tag}>" + "".join(f"<li>{help_parts(i)}</li>" for i in b["items"]) + f"</{tag}>"
+    row = lambda cells, tag: "<tr>" + "".join(f"<{tag}>{help_parts(c)}</{tag}>" for c in cells) + "</tr>"
+    return f'<div class="help-table"><table><thead>{row(b["head"], "th")}</thead><tbody>{"".join(row(r, "td") for r in b["rows"])}</tbody></table></div>'
+
+
+def is_new(a):
+    return ' <span class="help-new">New in ' + a["since"] + "</span>" if a["since"] and number(a["since"]) == released else ""
+
+
+def help_article(a):
+    lead, rest = a["blocks"][0], a["blocks"][1:]
+    pic = ""
+    if a["picture"]:
+        w, h = HELP["size"]["width"], HELP["size"]["height"]
+        place = a["picture"].replace(" > ", ", ")
+        pic = (f'<figure class="help-shot"><a href="/assets/help/{a["slug"]}.webp"><img src="/assets/help/{a["slug"]}.webp" width="{w}" height="{h}" '
+               f'alt="{e(place)} in Golden, with a made-up household" loading="lazy"></a><figcaption>{e(place)} in Golden, with a made-up household.</figcaption></figure>')
+    same = [x for x in ARTICLES if x["section"] == a["section"]]
+    at = same.index(a)
+    more = [x for x in same[at + 1:] + same[:at]][:4]
+    related = "".join(f'<li><a href="/help/{x["slug"]}.html">{e(x["title"])}</a></li>' for x in more)
+    return f'''
+  <main id="main" class="wrap help-page">
+    <p class="help-crumb"><a href="/help.html">Help</a> <span aria-hidden="true">/</span> <a href="/help.html#{a["section"]}">{e(HELP["sections"][a["section"]])}</a></p>
+    <article>
+      <h1>{e(a["title"])}{is_new(a)}</h1>
+      {help_block(lead)}
+      {pic}
+      {"".join(help_block(b) for b in rest)}
+    </article>
+    <div class="help-vote" data-article="{a["slug"]}">
+      <p id="vote-q">Did this answer your question?</p>
+      <div class="vote-btns" role="group" aria-labelledby="vote-q"><button class="btn btn-quiet btn-small" type="button" data-v="yes">Yes</button> <button class="btn btn-quiet btn-small" type="button" data-v="no">No</button></div>
+      <p class="vote-said" role="status"></p>
+    </div>
+    <nav class="help-more" aria-labelledby="more-h">
+      <h2 id="more-h">More in {e(HELP["sections"][a["section"]])}</h2>
+      <ul>{related}</ul>
+    </nav>
+  </main>'''
+
+
+VOTE_JS = '''<script>
+document.querySelectorAll('.help-vote').forEach(function (box) {
+  box.querySelectorAll('button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var yes = b.dataset.v === 'yes', said = box.querySelector('.vote-said');
+      if (window.gtag) gtag('event', 'help_vote', { article: box.dataset.article, answer: b.dataset.v });
+      box.querySelector('.vote-btns').remove();
+      box.querySelector('#vote-q').remove();
+      said.textContent = yes ? 'Great, thanks for telling us.' : 'Sorry about that. ';
+      if (!yes) {
+        var a = document.createElement('a');
+        a.href = '/report.html?about=' + encodeURIComponent('Help: ' + document.querySelector('h1').firstChild.textContent);
+        a.textContent = 'Tell us what was missing';
+        said.appendChild(a);
+      }
+    });
+  });
+});
+</script>'''
+
+
+def help_words(a):
+    """Everything an article says, for the search on the help page."""
+    def cells(b):
+        if b["kind"] == "heading":
+            return [b["text"]]
+        rows = {"text": lambda: [b["parts"]], "list": lambda: b["items"], "table": lambda: b["head"] + [c for r in b["rows"] for c in r]}[b["kind"]]()
+        return ["".join(p["text"] for p in r) for r in rows]
+    return " ".join(t for b in a["blocks"] for t in cells(b)).lower()
+
+
+def help_index():
+    groups = ""
+    for sid, name in HELP["sections"].items():
+        mine = [a for a in ARTICLES if a["section"] == sid]
+        if mine:
+            rows = "".join(f'<li data-t="{e(a["title"].lower())}" data-w="{e(a["summary"].lower() + " " + help_words(a))}"><a href="/help/{a["slug"]}.html"><b>{e(a["title"])}{is_new(a)}</b><span>{e(a["summary"])}</span></a></li>' for a in mine)
+            groups += f'<section class="help-group" id="{sid}"><h2>{e(name)}</h2><ul class="help-list">{rows}</ul></section>'
+    return f'''
+  <main id="main" class="wrap help-page help-home">
+    <h1>How can we help?</h1>
+    <p class="lede">Short, plain answers for getting the most out of Golden.</p>
+    <form class="help-search" role="search" onsubmit="return false"><label class="sr" for="q">Search help</label><input id="q" type="search" placeholder="Try &ldquo;import a statement&rdquo;" autocomplete="off"></form>
+    <p class="help-none" role="status"></p>
+    <ul class="help-list help-found" hidden></ul>
+    <div class="help-groups">{groups}</div>
+    <p class="help-end">Can&rsquo;t find it? <a href="/support.html">Golden support</a> covers orders and license keys, or <a href="/report.html">write to us</a>.</p>
+  </main>'''
+
+
+# Matches the app's own search (searchHelp in golden's help/articles.ts): every word that matters must be there, titles first.
+SEARCH_JS = '''<script>
+(function () {
+  var q = document.getElementById('q'), found = document.querySelector('.help-found'), groups = document.querySelector('.help-groups'), none = document.querySelector('.help-none');
+  var rows = [].slice.call(groups.querySelectorAll('li'));
+  var filler = ' a an and are can do does for from get how i in is it my of on or the this to what when where which why with you your '.split(' ');
+  function stem(w) { return w.length > 5 ? w.replace(/(?:ing|ed|es|s)$/, '') : w.length > 3 ? w.replace(/s$/, '') : w; }
+  function run() {
+    var text = q.value.trim(), words = (text.toLowerCase().match(/[a-z0-9]+(?:'[a-z]+)?/g) || []).filter(function (w) { return filler.indexOf(w) < 0; }).map(stem);
+    found.textContent = ''; none.textContent = '';
+    groups.hidden = !!text; found.hidden = !text;
+    if (!text) return;
+    var hits = !words.length ? [] : rows.map(function (li) {
+      var score = 0;
+      for (var i = 0; i < words.length; i++) {
+        var at = new RegExp('(?:^|[^a-z0-9])' + words[i]);
+        var s = at.test(li.dataset.t) ? 8 : at.test(li.dataset.w) ? 1 : 0;
+        if (!s) return { li: li, score: 0 };
+        score += s;
+      }
+      return { li: li, score: score };
+    }).filter(function (x) { return x.score; }).sort(function (a, b) { return b.score - a.score; });
+    hits.forEach(function (x) { found.appendChild(x.li.cloneNode(true)); });
+    none.textContent = hits.length ? hits.length + (hits.length === 1 ? ' article' : ' articles') : 'No article matches that yet. Try fewer words, or ';
+    if (!hits.length) {
+      var a = document.createElement('a');
+      a.href = '/report.html?about=' + encodeURIComponent(text);
+      a.textContent = 'ask us';
+      none.appendChild(a); none.appendChild(document.createTextNode('.'));
+    }
+  }
+  q.addEventListener('input', run);
+  if (q.value) run();
+})();
+</script>'''
 
 
 SENT = '''
@@ -498,28 +685,31 @@ THANKS = f'''
     <div id="t-app">
       <h1>Thanks for buying Golden.</h1>
       <p class="lede">Your license key is on its way by email from Turtlebox, usually within a few minutes, with a button that activates it in Golden. Paddle, our Merchant of Record, sends the receipt separately.</p>
-      <p id="t-plus" hidden>Your Turtle AI add-on is on the same key: choose Turtle AI in Golden&rsquo;s <span class="kbd">Settings</span>, <span class="kbd">AI</span> once the key is in.</p>
+      <p id="t-plus" hidden>Golden Pro is on the same key. To use its cloud AI, choose Turtle AI in Golden&rsquo;s <span class="kbd">Settings</span>, <span class="kbd">AI</span> once the key is in.</p>
       <p>If the button does nothing:</p>
       <ol class="steps">
-        <li>Open Golden, then go to <span class="kbd">Settings</span> and <span class="kbd">Licence</span>.</li>
+        <li>Open Golden, then go to <span class="kbd">Settings</span> and <span class="kbd">License</span>.</li>
         <li>Paste the key and choose <span class="kbd">Activate</span>.</li>
       </ol>
       <p class="lede">One key is for up to two of your computers.</p>
     </div>
     <div id="t-addon" hidden>
-      <h1>Turtle AI is on its way.</h1>
-      <p class="lede">The add-on reaches the Golden license bought with the same email address, usually within a few minutes, in a new key by email. Paddle, our Merchant of Record, sends the receipt.</p>
+      <h1>Thanks for subscribing to <span id="t-plan">Golden Pro</span>.</h1>
+      <p class="lede">Your key is on its way by email from Turtlebox, usually within a few minutes, with a button that activates it in Golden. It includes Golden itself while you subscribe, so there is nothing else to buy. Paddle, our Merchant of Record, sends the receipt separately.</p>
+      <p>If you already have a Golden key, use the new one in its place. If the button does nothing:</p>
       <ol class="steps">
-        <li>Activate the new key from the email, or paste it into Golden&rsquo;s <span class="kbd">Settings</span>, <span class="kbd">Licence</span>.</li>
-        <li>In <span class="kbd">Settings</span>, <span class="kbd">AI</span>, choose Turtle AI.</li>
+        <li>Open Golden, then go to <span class="kbd">Settings</span> and <span class="kbd">License</span>.</li>
+        <li>Paste the new key and choose <span class="kbd">Activate</span>.</li>
       </ol>
+      <p>To use the cloud AI, choose Turtle AI in <span class="kbd">Settings</span>, <span class="kbd">AI</span>. One key is for up to two of your computers.</p>
     </div>
     <p>See your purchases and invoices any time in <a href="{ACCOUNT}">your Turtlebox account</a> (sign in with Google).</p>
     <p>{'<a class="btn" href="/#download">Download Golden</a>' if READY else ''}</p>
     <p>Need help? Read <a href="/support.html">Golden support</a>, <a href="/report.html">report an issue</a> or write to <a href="mailto:{SUPPORT}">{SUPPORT}</a>.</p>
   </main>
 <script>
-if (/[?&]addon=1/.test(location.search)) {{ document.getElementById('t-app').hidden = true; document.getElementById('t-addon').hidden = false; }}
+if (/[?&]investor=1/.test(location.search)) document.getElementById('t-plan').textContent = 'Golden Investor';
+if (/[?&](addon|investor)=1/.test(location.search)) {{ document.getElementById('t-app').hidden = true; document.getElementById('t-addon').hidden = false; }}
 if (/[?&]plus=1/.test(location.search)) document.getElementById('t-plus').hidden = false;
 </script>'''
 
@@ -544,12 +734,14 @@ def notes():
     return f'<main id="main" class="rn-page wrap">{inner}</main>'
 
 
-DESC = ("Golden turns your bank and card statements into household books and a retirement plan that shows when each of you "
-        f"can retire and what would move the date. Everything stays on your computer. {PRICE} once, 14-day free trial.")
+DESC = ("Budget for your dream retirement. A private budgeting app, portfolio tracker and retirement planner for Mac "
+        f"and Windows. {PRICE} once, 14-day free trial.")
 
 PAGES = [  # path, file, title, description, body, current nav, noindex
-    ("/", "index.html", "Golden: see when your household can retire", DESC, INDEX, "", False),
+    ("/", "index.html", "Golden: budgeting app and retirement planner for Mac and Windows", DESC, INDEX, "", False),
     ("/support.html", "support.html", "Golden support", "Install Golden, import statements, activate your license key, compare plans, connecting Claude, your data and getting help.", SUPPORT_BODY, "support", False),
+    ("/help.html", "help.html", "Golden help", "Short, plain answers for Golden: setting up, importing statements, reading your numbers, planning retirement and fixing problems.", help_index(), "help", False),
+    *((f"/help/{a['slug']}.html", f"help/{a['slug']}.html", f"{a['title']} | Golden help", a["summary"], help_article(a), "help", False) for a in ARTICLES),
     ("/notes.html", "notes.html", "Golden release notes", "Every version of Golden and what is new, better or fixed in each.", notes(), "support", False),
     ("/report.html", "report.html", "Report an issue with Golden", "Tell us what went wrong with Golden.", report(), "support", False),
     ("/report-sent.html", "report-sent.html", "Report received", "", SENT, "", True),
@@ -574,8 +766,9 @@ def main():
         shutil.rmtree(OUT)
     os.makedirs(OUT)
     for path, fname, title, desc, body, cur, noindex in PAGES:
-        extra = bl.REVEAL if fname == "index.html" else (bl.COPY_JS if fname == "support.html" else "")
+        extra = bl.REVEAL if fname == "index.html" else {"support.html": bl.COPY_JS, "help.html": SEARCH_JS}.get(fname, VOTE_JS if fname.startswith("help/") else "")
         html_ = add_tag(page(path, title, desc, body, cur, noindex, extra=extra))
+        os.makedirs(os.path.dirname(os.path.join(OUT, fname)), exist_ok=True)
         open(os.path.join(OUT, fname), "w").write(html_)
     A_ = os.path.join(OUT, "assets")
     os.makedirs(A_)
@@ -590,6 +783,9 @@ def main():
     copy(os.path.join(TB, "assets", "icons", "golden.svg"), os.path.join(A_, "icons", "golden.svg"))
     for n in MOTION_SHOTS:
         copy(os.path.join(TB, "assets", "motion", n + ".webp"), os.path.join(A_, "motion", n + ".webp"))
+    for a in ARTICLES:
+        if a["picture"]:
+            copy(os.path.join(HERE, "help", "shots", a["slug"] + ".webp"), os.path.join(A_, "help", a["slug"] + ".webp"))
     static = os.path.join(HERE, "static")
     for dirpath, _, files in os.walk(static):
         for f in files:

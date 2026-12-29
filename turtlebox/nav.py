@@ -1,7 +1,7 @@
 """Turtlebox header navigation, shared by turtlebox/build.py, backer/build.py and legal/build.py so every page has the same menu.
 Not published (the deploy skips *.py)."""
 
-APPS = [("backer", "Backer"), ("ceevee", "CeeVee"), ("golden", "Golden")]
+APPS = [("backer", "Backer"), ("ceevee", "CeeVee"), ("golden", "Golden"), ("timebox", "TimeBox")]
 ACCT_ICON = ('<svg class="acct-icon" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.3">'
              '<circle cx="8" cy="5.5" r="2.75"/><path d="M2.5 14c.6-2.9 2.8-4.5 5.5-4.5s4.9 1.6 5.5 4.5"/></svg>')
 

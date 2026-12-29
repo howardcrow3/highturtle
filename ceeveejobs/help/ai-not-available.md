@@ -3,6 +3,7 @@ title: Chat or the AI is not available
 summary: What to do when chat will not answer or writing will not start.
 group: Fix a problem
 order: 2
+asked: ai not working answering
 ---
 
 ## The AI is on your computer

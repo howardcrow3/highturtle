@@ -11,7 +11,31 @@ Most applications ask the same questions. Answer them once and CeeVee fills them
 2. Pick an answer for each question you want CeeVee to handle.
 3. Leave the rest on **Not answered**.
 
-They cover work authorization, visa sponsorship, citizenship or visa status, military and veteran status, and the voluntary questions about gender, race, ethnicity and disability.
+They cover:
+
+- Work authorization, visa sponsorship, and citizenship or visa status.
+- Being 18 or older, relocating, and working from the office.
+- How you usually hear about jobs.
+- Military and veteran status, and the voluntary questions about gender, race, ethnicity and disability.
+
+Your name, city, state, country and current job come from the rest of your **Profile**, so you do not answer those here.
+
+## Worked there before
+
+Some forms ask if you worked at that company before. Pick **Answer from my work history** and CeeVee checks the jobs in your **Profile**. Keep that list complete, or the answer may be wrong.
+
+## Boxes you have to agree to
+
+CeeVee can tick two kinds for you. Both are off until you pick **Accept it for me**.
+
+| Question in Profile | What CeeVee ticks |
+|---|---|
+| **When asked to accept an employer's privacy notice** | The box saying you read or accept their privacy notice |
+| **When asked to confirm your answers are true** | The box saying your answers are true and complete |
+
+Each one is still listed for you to check before you submit. Read your answers first, because you are the one confirming them.
+
+Every other agreement is left for you, such as arbitration, text messages, background checks, or a promise not to use AI.
 
 ## What CeeVee does with them
 

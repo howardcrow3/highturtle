@@ -3,6 +3,7 @@ title: Your trial and buying CeeVee
 summary: What the trial includes, what happens after 14 days, and what it costs.
 group: License and your data
 order: 1
+asked: cost price pay much buy subscription
 ---
 
 ## The trial

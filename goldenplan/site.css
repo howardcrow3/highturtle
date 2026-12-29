@@ -1,10 +1,6 @@
 /* goldenplan.ai: the few things Golden's site adds to backer.live's dark stylesheet (backerlive/site.css) and ceevee.jobs'
    additions (ceeveejobs/site.css, served as app.css). Loaded last. */
 
-/* The add-on buttons read "Golden $39.99 + add-on $9.97 a month", so they are wider than CeeVee's */
-.gp .cv-addon .btn-plan { min-width: 17rem; }
-@media (max-width: 860px) { .gp .cv-addon .plans-row { flex-direction: column; align-items: stretch; } .gp .cv-addon .btn-plan { min-width: 0; } }
-
 /* Golden's grouped feature list has eight groups */
 .gp .cv-all .fgroups { margin-top: var(--space-lg); }
 
@@ -26,6 +22,70 @@
 .gp .matrix thead th { color: var(--ink); font-weight: 500; }
 .gp .matrix tr.area th { text-align: left; padding-top: var(--space-md); color: var(--ink); font-size: 0.75rem; letter-spacing: 0.12em; text-transform: uppercase; }
 .gp .matrix td.yes { color: var(--gold, #d4a853); }
-.gp .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.gp .sr, .help-page .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 @media (max-width: 860px) { .gp .tiers { grid-template-columns: minmax(0, 1fr); } }
 .gp #pricing .tiers + .fine { margin-top: var(--space-md); }
+
+/* Bank linking (Plaid): its own section above the features */
+.gp .gp-banks { background: var(--sidebar); scroll-margin-top: var(--header-h); }
+.gp .gp-banks-top { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--space-2xl); align-items: center; }
+.gp .gp-banks h2 { font-size: clamp(2rem, 4.4vw, 3.25rem); font-weight: 600; letter-spacing: -0.035em; line-height: 1.05; text-wrap: balance; }
+.gp .gp-banks .lede { margin-top: var(--space-md); color: var(--body); }
+.gp .gp-banks figure { margin: 0; padding: clamp(14px, 2.4vw, 28px); border: 1px solid var(--line); border-radius: var(--r-lg); background: #1b1a18; }
+.gp .gp-banks figure img { display: block; width: 100%; height: auto; }
+.gp .gp-soon { display: inline-block; margin-bottom: var(--space-sm); padding: 6px 12px; border-radius: var(--r-pill); background: var(--accent); color: var(--on-accent); font: 500 0.8125rem/1.3 var(--sans); }
+.gp .gp-banks-h { margin-top: var(--space-2xl); font-size: 1.375rem; color: var(--ink); }
+.gp .gp-steps, .gp .gp-points { list-style: none; margin: var(--space-md) 0 0; padding: 0; display: grid; gap: var(--space-lg); }
+.gp .gp-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.gp .gp-steps li { padding-top: var(--space-md); border-top: 1px solid var(--accent); }
+.gp .gp-steps .num { font: 600 0.8125rem/1.4 var(--sans); color: var(--accent); }
+.gp .gp-points { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: var(--space-xl); padding-top: var(--space-lg); border-top: 1px solid var(--line); }
+.gp .gp-steps h3, .gp .gp-points h3 { margin: 6px 0 8px; font-size: 1.125rem; color: var(--ink); }
+.gp .gp-steps p, .gp .gp-points p, .gp .gp-banks-end p { color: var(--body); line-height: 1.6; }
+.gp .gp-banks-end { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-2xl); align-items: start; margin-top: var(--space-xl); padding-top: var(--space-lg); border-top: 1px solid var(--line); }
+@media (max-width: 860px) {
+  .gp .gp-banks-top, .gp .gp-steps, .gp .gp-banks-end { grid-template-columns: minmax(0, 1fr); gap: var(--space-lg); }
+  .gp .gp-points { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) { .gp .gp-points { grid-template-columns: minmax(0, 1fr); } }
+
+/* Help (goldenplan/help/): an index with search, and one page per article. */
+.help-page { padding-block: var(--space-2xl, 64px); max-width: 46rem; }
+.help-page h1 { font-size: clamp(2rem, 4vw, 2.625rem); font-weight: 600; letter-spacing: -0.03em; line-height: 1.1; color: var(--ink); text-wrap: balance; }
+.help-home { max-width: 62rem; }
+.help-home .lede { margin-top: var(--space-sm); }
+.help-search { margin-top: var(--space-lg); }
+.help-search input { width: 100%; max-width: 36rem; height: 52px; padding: 0 18px; font: 400 1.0625rem/1 var(--sans); color: var(--ink); background: var(--surface); border: 1px solid var(--control); border-radius: var(--r-md); }
+.help-search input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.help-none { min-height: 1.5em; margin-top: var(--space-sm); color: var(--body); }
+.help-group { margin-top: var(--space-xl); scroll-margin-top: calc(var(--header-h) + 16px); }
+.help-group h2 { font-size: 1.25rem; letter-spacing: -0.01em; color: var(--ink); }
+.help-list { list-style: none; margin: var(--space-sm) 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--space-lg); }
+.help-list[hidden], .help-groups[hidden] { display: none; }
+.help-list a { display: grid; gap: 4px; padding: 14px 0; border-top: 1px solid var(--line); text-decoration: none; height: 100%; align-content: start; }
+.help-list b { font-weight: 500; color: var(--ink); }
+.help-list a:hover b { color: var(--accent); }
+.help-list span { font-size: 0.9375rem; line-height: 1.5; color: var(--body); }
+.help-list .help-new, .help-page .help-new { display: inline-block; vertical-align: middle; padding: 3px 9px; border-radius: var(--r-pill); background: var(--accent); color: var(--on-accent); font: 500 0.75rem/1.2 var(--sans); letter-spacing: 0; }
+.help-end { margin-top: var(--space-xl); color: var(--body); }
+.help-crumb { margin-bottom: var(--space-md); font-size: 0.9375rem; color: var(--muted); }
+.help-page article { display: grid; gap: var(--space-sm); color: var(--body); line-height: 1.65; }
+.help-page article > * { min-width: 0; }
+.help-page article h1 + p { font-size: 1.125rem; }
+.help-page article h2 { margin-top: var(--space-md); font-size: 1.375rem; letter-spacing: -0.02em; color: var(--ink); }
+.help-page article ol, .help-page article ul { margin: 0; padding-left: 1.4em; display: grid; gap: 10px; }
+.help-page article strong { font-weight: 600; color: var(--ink); }
+.help-table { overflow-x: auto; }
+.help-table table { width: 100%; border-collapse: collapse; }
+.help-table th, .help-table td { padding: 10px 16px 10px 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+.help-table th { font-weight: 500; color: var(--ink); }
+.help-shot { margin: var(--space-sm) 0; }
+.help-shot img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: var(--r-lg); }
+.help-shot figcaption { margin-top: 10px; font-size: 0.875rem; color: var(--muted); }
+.help-vote { margin-top: var(--space-xl); padding-top: var(--space-md); border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; color: var(--ink); }
+.vote-btns { display: flex; gap: 10px; }
+.help-vote .vote-said:empty { display: none; }
+.help-more { margin-top: var(--space-xl); }
+.help-more h2 { font-size: 1.125rem; color: var(--ink); }
+.help-more ul { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 10px; }
+@media (max-width: 720px) { .help-list { grid-template-columns: minmax(0, 1fr); } }

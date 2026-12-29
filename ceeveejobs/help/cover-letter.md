@@ -30,4 +30,4 @@ Only some applications ask. If the form has no place for a letter, skip it.
 
 ## Good to know
 
-Writing a letter again for the same job adds a new version to the letter you have. To send it as a file, press **Export PDF**.
+Writing a letter again for the same job adds a new version to the letter you have. To send it as a file, open it in **Documents** and press **Export PDF** or **Save as Word**.

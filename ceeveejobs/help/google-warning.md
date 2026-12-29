@@ -3,6 +3,7 @@ title: Google's warning, and what CeeVee can read
 summary: Why Google says the app is not verified, how to continue, and how to remove access.
 group: Track
 order: 4
+asked: google not verified unsafe blocked
 ---
 
 When you sign in with Google you will see "Google hasn't verified this app". Google is still reviewing CeeVee's access to Gmail, and it shows this until the review ends.

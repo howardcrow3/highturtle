@@ -3,7 +3,12 @@ title: Get help or report a problem
 summary: How to reach us, and what to send so we can fix it quickly.
 group: Fix a problem
 order: 6
+asked: contact support bug refund
 ---
+
+## Look it up
+
+Press **Help** at the top right of CeeVee and type a word or two under **Search help**. Or press **Ask CeeVee** and ask in your own words.
 
 ## Tell us in the app
 

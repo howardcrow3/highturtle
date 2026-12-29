@@ -3,6 +3,7 @@ title: What stays on your computer and what is sent
 summary: A plain list of what leaves your computer, when, and to whom.
 group: License and your data
 order: 3
+asked: private data safe secure share
 ---
 
 Your resume, profile, jobs, applications, documents, mail and chats are kept on your computer. We do not have a copy.

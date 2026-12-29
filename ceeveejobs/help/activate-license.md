@@ -24,7 +24,7 @@ A license works on two computers. To swap one:
 
 If you no longer have the old computer, press **Manage my license** on one you do have, or use [turtlebox.studio/ceevee/license](https://turtlebox.studio/ceevee/license/).
 
-This moves the license only. Your jobs and documents stay on the old computer.
+This moves the license only. To bring your jobs and documents too, see [Back up and restore](back-up.md).
 
 ## Lost your key?
 
