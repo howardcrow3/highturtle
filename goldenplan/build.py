@@ -431,7 +431,7 @@ SUPPORT_BODY = f'''
       <p>Golden Basic is {e(PRICE)} once, and its AI model runs on your computer with no account. Golden Pro and Golden Investor are subscriptions that include Golden itself, so you don&rsquo;t need to buy Basic first. <a href="/#compare">Compare the plans</a>.</p>
       <ul>
         <li><b>Golden Pro</b> is {" or ".join(f"{e(p['price'])} {e(p['per'])}" for p in PLANS)}. It adds Turtle AI, a faster cloud AI you can choose in place of the built-in model, with 1,000 credits a month. If the cloud isn&rsquo;t available, Golden goes back to the model on your computer.</li>
-        <li><b>Golden Investor</b> is {e(INVESTOR["price"])} {e(INVESTOR["per"])} {e(INVESTOR["alt"])}{"" if INVESTOR_ON else ", coming soon"}. It adds a side for your business and more than one home to everything in Pro, with 2,000 credits a month.</li>
+        <li><b>Golden Investor</b> is {e(INVESTOR["price"])} {e(INVESTOR["per"])} {e(INVESTOR["alt"])}{"" if INVESTOR_ON else ", coming soon"}. It adds a side for your business, more than one home and rebalancing for your investments to everything in Pro, with 2,000 credits a month.</li>
         <li>Both also include automatic bank and card updates through Plaid when they arrive in Golden. Until then you import statements as usual.</li>
         <li>Already own Basic? Subscribe with the same email address, and Golden stays yours if you ever stop.</li>
         <li>To cancel, use the link in your Paddle receipt, or write to us. The plan runs to the end of the period you paid for. If you never bought Basic, Golden turns read-only after that: you can still look at and export everything.</li>
