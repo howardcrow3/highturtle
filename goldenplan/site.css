@@ -115,3 +115,28 @@
 .help-more h2 { font-size: 1.125rem; color: var(--ink); }
 .help-more ul { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 10px; }
 @media (max-width: 720px) { .help-list { grid-template-columns: minmax(0, 1fr); } }
+
+/* Tutorial videos (goldenplan/videos.json): our own picture until someone presses play, then YouTube's player in its place */
+.help-video { margin: var(--space-sm) 0; min-width: 0; scroll-margin-top: calc(var(--header-h) + 16px); }
+.help-video .hv-play, .help-video iframe { display: block; position: relative; width: 100%; aspect-ratio: 16 / 9; border: 1px solid var(--line); border-radius: var(--r-lg); overflow: hidden; background: #000; }
+.help-video img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.help-video .hv-play:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.hv-btn { position: absolute; right: 12px; bottom: 12px; display: flex; align-items: center; gap: 5px; padding: 9px 15px 9px 10px; border-radius: var(--r-pill); background: var(--accent); color: var(--on-accent); font: 600 0.9375rem/1.2 var(--sans); font-variant-numeric: tabular-nums; box-shadow: 0 4px 18px rgb(0 0 0 / 0.5); transition: transform 0.15s ease; }
+.hv-play:hover .hv-btn { transform: scale(1.08); }
+.help-video figcaption { margin-top: 12px; display: grid; gap: 6px; line-height: 1.45; }
+.help-video figcaption :is(h2, h3, strong) { margin: 0; font-size: 1rem; font-weight: 500; letter-spacing: 0; line-height: 1.4; color: var(--ink); text-wrap: pretty; }
+.help-video figcaption a { font-size: 0.9375rem; justify-self: start; }
+.hv-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-flow: dense; gap: var(--space-lg); margin-top: var(--space-md); }
+.hv-grid .help-video { margin: 0; }
+.hv-grid .help-video.is-on { grid-column: 1 / -1; }
+.hv-grid .hv-btn { right: 8px; bottom: 8px; padding: 7px 12px 7px 8px; font-size: 0.8125rem; }
+.hv-note { margin-top: var(--space-md); font-size: 0.875rem; line-height: 1.55; color: var(--muted); }
+.help-page article .hv-note { margin-top: 0; }
+.help-watch { margin-top: var(--space-xl); }
+.help-watch[hidden] { display: none; }
+.help-watch-top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 20px; }
+.help-watch h2 { font-size: 1.25rem; letter-spacing: -0.01em; color: var(--ink); }
+.help-list .help-tag { display: inline-block; vertical-align: middle; padding: 2px 8px; border: 1px solid var(--control); border-radius: var(--r-pill); font: 500 0.75rem/1.2 var(--sans); color: var(--body); }
+@media (max-width: 860px) { .hv-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .help-watch .help-video:nth-child(n+3) { display: none; } }
+@media (max-width: 560px) { .hv-grid { grid-template-columns: minmax(0, 1fr); } .help-watch .help-video:nth-child(n+2) { display: none; } }
+@media (prefers-reduced-motion: reduce) { .hv-btn { transition: none; } }

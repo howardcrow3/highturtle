@@ -26,7 +26,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 OUT = os.path.join(HERE, "site")
 TB = os.path.join(ROOT, "turtlebox")
-V = "gp4"  # cache tag for this site's CSS
+V = "gp5"  # cache tag for this site's CSS
 
 DOMAIN = "https://goldenplan.ai"
 CHECKOUT = "https://turtlebox.studio/checkout/?buy="
@@ -593,7 +593,77 @@ def is_new(a):
     return ' <span class="help-new">New in ' + a["since"] + "</span>" if a["since"] and number(a["since"]) == released else ""
 
 
+# ---------- tutorial videos (videos.json, pictures in videos/) ----------
+# One line per video, in the order to watch them. "published" is the day it went public on YouTube: a video without one is left
+# out, so leave it empty until the video is public. "golden" is the version it was filmed in: a video also waits until that
+# version is in the release notes, so it never shows something people can't download. "articles" are the help articles that show it, the main one first.
+# Nothing is loaded from YouTube until someone presses play: the picture is ours, and VIDEO_JS swaps it for YouTube's player.
+VIDEOS = [v for v in json.load(open(os.path.join(HERE, "videos.json"))) if v["published"] and number(v["golden"]) <= number(LATEST)]
+for v in VIDEOS:
+    for gone in [s for s in v["articles"] if s not in BY_SLUG]:
+        print(f"videos.json: {v['name']} names the help article {gone}, which is not on the site")
+    v["articles"] = [s for s in v["articles"] if s in BY_SLUG]
+VIDEO_NOTE = ('Videos play from YouTube, and nothing loads from YouTube until you press play. <a href="/privacy.html#videos">Privacy</a>. '
+              "The people in them are made up, and the presenter and voice are AI-generated.")
+clock = lambda s: f"{s // 60}:{s % 60:02d}"
+
+
+def video(v, h="", steps=False):
+    """The picture is a plain link to the video, so it works without JavaScript. h: heading tag for the title, if it is not above."""
+    title, m, s = e(v["title"]), v["seconds"] // 60, v["seconds"] % 60
+    more = f'<a href="/help/{v["articles"][0]}.html">Read the steps</a>' if steps and v["articles"] else ""
+    return (f'<figure class="help-video"><a class="hv-play" href="https://www.youtube.com/watch?v={v["youtube"]}" data-yt="{v["youtube"]}" data-title="{title}" '
+            f'aria-label="Play video: {title}, {m} min {s} sec"><img src="/assets/videos/{v["name"]}.webp" width="1280" height="720" alt="" loading="lazy" decoding="async">'
+            f'<span class="hv-btn" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>Play {clock(v["seconds"])}</span></a>'
+            f'<figcaption>{f"<{h}>{title}</{h}>" if h else f"<strong>{title}</strong>"}{more}</figcaption></figure>')
+
+
+def video_data(videos):
+    """What search engines read, so a page can show up as a video result."""
+    data = [{"@context": "https://schema.org", "@type": "VideoObject", "name": v["title"], "description": v["summary"],
+             "thumbnailUrl": f"{DOMAIN}/assets/videos/{v['name']}.webp", "uploadDate": v["published"],
+             "duration": f"PT{v['seconds'] // 60}M{v['seconds'] % 60}S", "embedUrl": f"https://www.youtube-nocookie.com/embed/{v['youtube']}"} for v in videos]
+    return f'<script type="application/ld+json">{json.dumps(data).replace("<", chr(92) + "u003c")}</script>' if data else ""
+
+
+VIDEO_JS = '''<script>
+(function () {
+  var open = null;
+  document.addEventListener('click', function (ev) {
+    var a = ev.target.closest && ev.target.closest('.hv-play');
+    if (!a || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
+    ev.preventDefault();
+    if (open) { open.frame.replaceWith(open.link); open.link.closest('.help-video').classList.remove('is-on'); }
+    var f = document.createElement('iframe');
+    f.src = 'https://www.youtube-nocookie.com/embed/' + a.dataset.yt + '?autoplay=1&rel=0&playsinline=1';
+    f.title = a.dataset.title;
+    f.allow = 'autoplay; encrypted-media; fullscreen; picture-in-picture';
+    f.allowFullscreen = true;
+    f.referrerPolicy = 'strict-origin-when-cross-origin';  // YouTube refuses to play without the site's address (error 153)
+    var box = a.closest('.help-video');
+    box.classList.add('is-on');
+    a.replaceWith(f);
+    open = { frame: f, link: a };
+    f.focus({ preventScroll: true });
+    box.scrollIntoView({ block: 'nearest' });
+  });
+})();
+</script>'''
+
+
+def help_videos():
+    return f'''
+  <main id="main" class="wrap help-page help-home">
+    <p class="help-crumb"><a href="/help.html">Help</a></p>
+    <h1>Golden tutorial videos</h1>
+    <p class="lede">Two or three minutes each. Follow the Riveras, a made-up household, as they sort out their money in Golden.</p>
+    <div class="hv-grid">{"".join(video(v, "h2", steps=True) for v in VIDEOS)}</div>
+    <p class="hv-note">{VIDEO_NOTE}</p>
+  </main>{video_data(VIDEOS)}'''
+
+
 def help_article(a):
+    vids = [v for v in VIDEOS if a["slug"] in v["articles"]]
     lead, rest = a["blocks"][0], a["blocks"][1:]
     pic = ""
     if a["picture"]:
@@ -611,6 +681,7 @@ def help_article(a):
     <article>
       <h1>{e(a["title"])}{is_new(a)}</h1>
       {help_block(lead)}
+      {"".join(video(v) for v in vids)}{f'<p class="hv-note">{VIDEO_NOTE}</p>' if vids else ""}
       {pic}
       {"".join(help_block(b) for b in rest)}
     </article>
@@ -623,7 +694,7 @@ def help_article(a):
       <h2 id="more-h">More in {e(HELP["sections"][a["section"]])}</h2>
       <ul>{related}</ul>
     </nav>
-  </main>'''
+  </main>{video_data(vids)}'''
 
 
 VOTE_JS = '''<script>
@@ -658,11 +729,17 @@ def help_words(a):
 
 
 def help_index():
+    has_video = {s for v in VIDEOS for s in v["articles"]}
+    tag = lambda a: ' <span class="help-tag">Video</span>' if a["slug"] in has_video else ""
+    watch = (f'''<section class="help-watch" aria-labelledby="watch-h">
+      <div class="help-watch-top"><h2 id="watch-h">Watch how it works</h2><a href="/help/videos.html">See all {len(VIDEOS)} videos</a></div>
+      <div class="hv-grid">{"".join(video(v, "h3", steps=True) for v in VIDEOS[:3])}</div>
+      <p class="hv-note">{VIDEO_NOTE}</p></section>''' if VIDEOS else "")
     groups = ""
     for sid, name in HELP["sections"].items():
         mine = [a for a in ARTICLES if a["section"] == sid]
         if mine:
-            rows = "".join(f'<li data-t="{e(a["title"].lower())}" data-w="{e(a["summary"].lower() + " " + help_words(a))}"><a href="/help/{a["slug"]}.html"><b>{e(a["title"])}{is_new(a)}</b><span>{e(a["summary"])}</span></a></li>' for a in mine)
+            rows = "".join(f'<li data-t="{e(a["title"].lower())}" data-w="{e(a["summary"].lower() + " " + help_words(a))}"><a href="/help/{a["slug"]}.html"><b>{e(a["title"])}{is_new(a)}{tag(a)}</b><span>{e(a["summary"])}</span></a></li>' for a in mine)
             groups += f'<section class="help-group" id="{sid}"><h2>{e(name)}</h2><ul class="help-list">{rows}</ul></section>'
     return f'''
   <main id="main" class="wrap help-page help-home">
@@ -671,7 +748,7 @@ def help_index():
     <form class="help-search" role="search" onsubmit="return false"><label class="sr" for="q">Search help</label><input id="q" type="search" placeholder="Try &ldquo;import a statement&rdquo;" autocomplete="off"></form>
     <p class="help-none" role="status"></p>
     <ul class="help-list help-found" hidden></ul>
-    <div class="help-groups">{groups}</div>
+    {watch}<div class="help-groups">{groups}</div>
     <p class="help-end">Can&rsquo;t find it? <a href="/support.html">Golden support</a> covers orders and license keys, or <a href="/report.html">write to us</a>.</p>
   </main>'''
 
@@ -679,14 +756,14 @@ def help_index():
 # Matches the app's own search (searchHelp in golden's help/articles.ts): every word that matters must be there, titles first.
 SEARCH_JS = '''<script>
 (function () {
-  var q = document.getElementById('q'), found = document.querySelector('.help-found'), groups = document.querySelector('.help-groups'), none = document.querySelector('.help-none');
+  var q = document.getElementById('q'), found = document.querySelector('.help-found'), groups = document.querySelector('.help-groups'), none = document.querySelector('.help-none'), watch = document.querySelector('.help-watch');
   var rows = [].slice.call(groups.querySelectorAll('li'));
   var filler = ' a an and are can do does for from get how i in is it my of on or the this to what when where which why with you your '.split(' ');
   function stem(w) { return w.length > 5 ? w.replace(/(?:ing|ed|es|s)$/, '') : w.length > 3 ? w.replace(/s$/, '') : w; }
   function run() {
     var text = q.value.trim(), words = (text.toLowerCase().match(/[a-z0-9]+(?:'[a-z]+)?/g) || []).filter(function (w) { return filler.indexOf(w) < 0; }).map(stem);
     found.textContent = ''; none.textContent = '';
-    groups.hidden = !!text; found.hidden = !text;
+    groups.hidden = !!text; if (watch) watch.hidden = !!text; found.hidden = !text;
     if (!text) return;
     var hits = !words.length ? [] : rows.map(function (li) {
       var score = 0;
@@ -781,6 +858,7 @@ PAGES = [  # path, file, title, description, body, current nav, noindex
     ("/", "index.html", "Golden: budgeting app and retirement planner for Mac and Windows", DESC, INDEX, "", False),
     ("/support.html", "support.html", "Golden support", "Install Golden, import statements, activate your license key, compare plans, connecting Claude, your data and getting help.", SUPPORT_BODY, "support", False),
     ("/help.html", "help.html", "Golden help", "Short, plain answers for Golden: setting up, importing statements, reading your numbers, planning retirement and fixing problems.", help_index(), "help", False),
+    *([("/help/videos.html", "help/videos.html", "Golden tutorial videos | Golden help", "Short videos that show Golden step by step: your net worth, spending, budget, goals, debts, investments, retirement and taxes.", help_videos(), "help", False)] if VIDEOS else []),
     *((f"/help/{a['slug']}.html", f"help/{a['slug']}.html", f"{a['title']} | Golden help", a["summary"], help_article(a), "help", False) for a in ARTICLES),
     ("/notes.html", "notes.html", "Golden release notes", "Every version of Golden and what is new, better or fixed in each.", notes(), "support", False),
     ("/report.html", "report.html", "Report an issue with Golden", "Tell us what went wrong with Golden.", report(), "support", False),
@@ -807,6 +885,8 @@ def main():
     os.makedirs(OUT)
     for path, fname, title, desc, body, cur, noindex in PAGES:
         extra = bl.REVEAL if fname == "index.html" else {"support.html": bl.COPY_JS, "help.html": SEARCH_JS}.get(fname, VOTE_JS if fname.startswith("help/") else "")
+        if 'class="hv-play"' in body:
+            extra += VIDEO_JS
         html_ = add_tag(page(path, title, desc, body, cur, noindex, extra=extra))
         os.makedirs(os.path.dirname(os.path.join(OUT, fname)), exist_ok=True)
         open(os.path.join(OUT, fname), "w").write(html_)
@@ -826,6 +906,8 @@ def main():
     for a in ARTICLES:
         if a["picture"]:
             copy(os.path.join(HERE, "help", "shots", a["slug"] + ".webp"), os.path.join(A_, "help", a["slug"] + ".webp"))
+    for v in VIDEOS:
+        copy(os.path.join(HERE, "videos", v["name"] + ".webp"), os.path.join(A_, "videos", v["name"] + ".webp"))
     static = os.path.join(HERE, "static")
     for dirpath, _, files in os.walk(static):
         for f in files:

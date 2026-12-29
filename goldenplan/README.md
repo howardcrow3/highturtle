@@ -25,6 +25,11 @@ Orders and keys stay in the Turtlebox account (`turtlebox.studio/account/`).
 - `help/` holds the help articles (`articles.json`) and their pictures (`shots/`), written by `npm run help:site` in the golden
   repo after each release. Change articles there, never here. `/help.html` lists and searches them, `/help/<article>.html` shows one,
   and an article marked `since` a version waits until that version is in the release notes.
+- `videos.json` lists the tutorial videos, with their pictures in `videos/<name>.webp` (1280 x 720). They show at the top of the help
+  articles they name, on `/help.html` (the first three) and on `/help/videos.html` (all). To add one, add its line and picture;
+  to put it on the site, fill in `published` with the day it went public on YouTube, never before.
+  A video filmed in a version (`golden`) that is not in the release notes yet also waits for it. `npm run help:site` does not
+  touch these files. Nothing loads from YouTube until someone presses play, as the privacy notice says (`legal/build.py`).
 - `static/` is copied as is (touch icon, social preview image `assets/og.png`).
 - Report an issue posts to the AWS feedback service (`feedback/`) as app `golden`, category `issue`; goldenplan.ai is on its
   website origin allowlist.
