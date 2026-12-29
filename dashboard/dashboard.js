@@ -708,9 +708,9 @@
   function renderByApp() {
     const rows = snap.apps.map((a) => {
       const L = [a.slug];
-      return { name: a.name, dl: total('downloads_requested', L), co: total('checkout_opened', L), paid: total('paid_new', L), net: total('net_cents', L), ref: total('refunds', L), act: latest('active_installs', L) };
-    }).filter((r) => r.dl || r.co || r.paid || r.act || r.ref);
-    $('by-app').innerHTML = rows.length ? `<table class="dash-table"><thead><tr><th>App</th><th class="n">Downloads</th><th class="n">Checkouts</th><th class="n">Paid</th><th class="n">Conv.</th><th class="n">Net</th><th class="n">Refunds</th><th class="n">Active</th></tr></thead><tbody>${rows.map((r) => `<tr><td>${esc(r.name)}</td><td class="n">${num(r.dl)}</td><td class="n">${num(r.co)}</td><td class="n">${num(r.paid)}</td><td class="n">${pct(r.paid || 0, r.co)}</td><td class="n">${money(r.net)}</td><td class="n">${num(r.ref)}</td><td class="n">${num(r.act)}</td></tr>`).join('')}</tbody></table>` : '<p class="dash-empty">No activity in this range yet.</p>';
+      return { slug: a.slug, name: a.name, vis: total('visits', L), dl: total('downloads_requested', L), co: total('checkout_opened', L), paid: total('paid_new', L), net: total('net_cents', L), ref: total('refunds', L), act: latest('active_installs', L) };
+    }).filter((r) => r.slug !== 'other' || r.vis || r.dl || r.co || r.paid || r.act || r.ref); // every app in the catalog has a row, a new one included
+    $('by-app').innerHTML = rows.length ? `<table class="dash-table"><thead><tr><th>App</th><th class="n">Visits</th><th class="n">Downloads</th><th class="n">Checkouts</th><th class="n">Paid</th><th class="n">Conv.</th><th class="n">Net</th><th class="n">Refunds</th><th class="n">Active</th></tr></thead><tbody>${rows.map((r) => `<tr><td>${esc(r.name)}</td><td class="n">${num(r.vis)}</td><td class="n">${num(r.dl)}</td><td class="n">${num(r.co)}</td><td class="n">${num(r.paid)}</td><td class="n">${pct(r.paid || 0, r.co)}</td><td class="n">${money(r.net)}</td><td class="n">${num(r.ref)}</td><td class="n">${num(r.act)}</td></tr>`).join('')}</tbody></table>` : '<p class="dash-empty">No activity in this range yet.</p>';
   }
 
   function renderSources() {
