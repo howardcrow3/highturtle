@@ -4,6 +4,31 @@
  "footnote": "Golden is educational and is not financial, tax or legal advice.",
  "versions": [
   {
+   "version": "0.27.0", "date": "2026-12-29",
+   "summary": "Accounts tell one story everywhere: close an account, one account panel on every screen, a Tax-free section, your own order, and a way back after every drill-down. Every file you add says what happened to it, and Ask answers more everyday questions.",
+   "groups": [
+    {"h": "New", "items": [
+     "Turn off anonymous usage statistics in Settings, Privacy; the terms changed to match, so Golden asks you to accept them again.",
+     "Close an account, and open any account in one panel from every screen.",
+     "Your own account order, and a Tax-free section for HSAs and Roth accounts.",
+     "Back to… after every drill-down, also with ⌘[ or Alt+Left.",
+     "Every file you add says what happened to it, and the dashboard shows the file being read.",
+     "Loans and cards list the payments made to them; every transaction keeps its account number."
+    ]},
+    {"h": "Improved", "items": [
+     "Loan payments are split into interest and pay down; interest counts as spending.",
+     "Loans are recognized by their payments, and accounts are made only from what Golden knows.",
+     "Ask knows your loans, more kinds of dates, one card or person, and finds Amazon purchases.",
+     "What if understands spending changes and both people's Social Security ages.",
+     "Renaming is quick, every box keeps what you type, and column widths can be dragged."
+    ]},
+    {"h": "Fixed", "items": [
+     "An account changed to a mortgage tells one story on Net worth.",
+     "Loan statements in any order, a second 401(k), split lines and one PDF with several accounts."
+    ]}
+   ]
+  },
+  {
    "version": "0.26.1", "date": "2026-12-29",
    "summary": "A fix release: Golden opens right away again after an update, files dragged in from Finder or File Explorer come in, and you can delete an account.",
    "groups": [
