@@ -149,3 +149,15 @@ test('a video with no date stays private and creates no public playlist', async 
   assert.equal(s.videos.vid1.status.privacyStatus, 'private');
   s.close();
 });
+
+test('two videos with one title: stops, unless told the id, and only takes ids on this channel', async () => {
+  const s = await fake(); const v = await video(2000, { publish_at: undefined });
+  await yt.post(s.yt, ch, v); s.videos.vid2 = { ...s.videos.vid1, id: 'vid2' }; s.uploads.push('vid2');
+  const me = await yt.channel(s.yt, ch);
+  await assert.rejects(yt.findVideo(s.yt, me, v.title), /vid1, vid2.*--id/);
+  await assert.rejects(yt.post(s.yt, ch, v), /--id/);
+  assert.equal(await yt.findVideo(s.yt, me, undefined, 'vid2'), 'vid2');
+  await assert.rejects(yt.findVideo(s.yt, me, v.title, 'other'), /not on this channel/);
+  assert.equal(s.inserts, 1);
+  s.close();
+});

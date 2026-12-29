@@ -168,9 +168,16 @@ export async function channel(yt, ch) {
   return found;
 }
 
-export async function findVideo(yt, me, title) {
-  const hit = (await yt.pages('playlistItems', { part: 'snippet', playlistId: me.uploads })).find((i) => i.snippet.title === title);
-  return hit?.snippet.resourceId.videoId;
+// By title, or by id when two versions share a title. Never guesses between two, and only finds videos on this channel.
+export async function findVideo(yt, me, title, id) {
+  const all = (await yt.pages('playlistItems', { part: 'snippet', playlistId: me.uploads })).map((i) => ({ id: i.snippet.resourceId.videoId, title: i.snippet.title }));
+  if (id) {
+    if (!all.some((x) => x.id === id)) throw new Error(`Video ${id} is not on this channel.`);
+    return id;
+  }
+  const hits = all.filter((x) => x.title === title);
+  if (hits.length > 1) throw new Error(`Stopped: ${hits.length} videos on the channel are called "${title}" (${hits.map((x) => x.id).join(', ')}). Say which one with --id.`);
+  return hits[0]?.id;
 }
 
 // The playlist is public, so a video joins it only once it has a publish date.
@@ -194,9 +201,9 @@ export async function setDate(yt, ch, id, at) {
 
 // Upload private, add the extras, and only then set the date: a video missing its thumbnail or captions never goes public.
 // Safe to run again: a video already on the channel is not uploaded twice, and only what is missing is added.
-export async function post(yt, ch, v, { log = () => {} } = {}) {
+export async function post(yt, ch, v, { log = () => {}, id: known } = {}) {
   const me = await channel(yt, ch);
-  let id = await findVideo(yt, me, v.title);
+  let id = await findVideo(yt, me, v.title, known);
   if (id) log(`already on the channel (${id}); adding what is missing`);
   else {
     const made = await yt.send('videos', { part: 'snippet,status' }, videoBody(v, ch), v.file, 'video/*');

@@ -18,6 +18,8 @@ node youtube/post.mjs schedule path/video.json --at 2027-02-02T09:00:00-08:00
   private and out of the public playlist; `schedule` adds it to the playlist when you give it a date.
 - **Order:** upload private, add thumbnail, captions and playlist, then set the date. If any of those fail, the video stays
   private with no date. Run the same command again: it carries on and does not upload twice (it matches on the title).
+- **Two versions with one title:** `post` and `schedule` stop rather than guess. Name the video with `--id`, for example
+  `node youtube/post.mjs schedule --id VIDEO_ID --at 2027-02-02T09:00:00-08:00`.
 - **Right channel only:** it stops if the sign-in is for a channel other than `channel_id` in `channels.json`.
 - **AI answer:** `ai_made: true` answers Yes to YouTube's altered or synthetic content question.
 - It never deletes a video, and never makes a public one private.
