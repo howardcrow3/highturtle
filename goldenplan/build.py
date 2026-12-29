@@ -26,7 +26,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 OUT = os.path.join(HERE, "site")
 TB = os.path.join(ROOT, "turtlebox")
-V = "gp3"  # cache tag for this site's CSS
+V = "gp4"  # cache tag for this site's CSS
 
 DOMAIN = "https://goldenplan.ai"
 CHECKOUT = "https://turtlebox.studio/checkout/?buy="
@@ -90,6 +90,7 @@ def header(current=""):
     <a class="brand" href="/" aria-label="Golden home">{ICON}<span class="brand-name">Golden</span></a>
     <nav aria-label="Main">
       {a("/#features", "Features", "features", ' class="nav-wide"')}
+      {a("/#privacy", "Privacy", "privacy", ' class="nav-wide"')}
       {a("/#banks", "Bank linking", "banks", ' class="nav-wide"')}
       {a("/#pricing", "Pricing", "pricing", ' class="nav-wide"')}
       {a("/#download", "Download", "download")}
@@ -210,6 +211,41 @@ def downloads():
 {SRC_JS}'''
 
 
+# The privacy panel. Every line has to match the app's own list of outside services (connections.rs in the golden repo, shown
+# in Settings, Privacy) and the help articles private-mode, where-data-is-kept and what-ai-can-see.
+PRIVACY_WHY = [
+    ("Not stored in the cloud", "There is no Golden account and no online copy of your finances with us. Your accounts, transactions and plan are in a database on your own computer."),
+    ("Nothing here for hackers", "Break into our servers and you would not find your balances, because we don't have them. The database on your computer is encrypted, and the key stays in your Mac's keychain or Windows Credential Manager."),
+    ("AI answers to you", "Golden's own AI runs on your computer, even with the internet off. Nothing you ask it is sent out or used to train anyone's AI. Cloud AI stays off unless you choose it."),
+]
+PRIVACY_ALL = [
+    ("Private mode from the start", "Bank linking, cloud AI, assistants and sharing are all off until you turn them on."),
+    ("Every connection listed", "One screen shows each outside service, what it is sent and whether it's in use."),
+    ("No AI, if you prefer", "Pick AI on your computer, in the cloud, or none. Golden does the math itself either way."),
+    ("Names masked for cloud AI", "If you choose cloud AI, names, emails and phone numbers are swapped out first by default. Account numbers are never sent."),
+    ("Assistants ask first", "An assistant you connect can suggest changes, never make them. Golden has no way to move your money."),
+    ("Encrypted backups", "A backup every week, to a folder you pick. It stays encrypted wherever you keep it."),
+    ("Share, and still keep some private", "Changes you share with a partner are sealed with a key only your two computers have."),
+    ("Delete everything", "Clear all your data from Golden in one step, whenever you like."),
+]
+
+
+def privacy():
+    why = "".join(f"<li><h3>{e(h)}</h3><p>{e(t)}</p></li>" for h, t in PRIVACY_WHY)
+    every = "".join(f"<div><dt>{e(h)}</dt><dd>{e(t)}</dd></div>" for h, t in PRIVACY_ALL)
+    return f"""<div class="gp-priv-head">
+        <h2 id="privacy-h">Completely private, completely secure.</h2>
+        <p class="lede">Many money apps keep your finances on their servers. Golden keeps them on your computer, out of reach of hackers who go after big online databases and AI companies that want your data.</p>
+      </div>
+      <div class="gp-priv-main">
+        <ul class="gp-priv-why">{why}</ul>
+        <figure><img src="/assets/privacy.webp" width="1828" height="1180" alt="The Privacy screen in Golden's settings. It says your data stays on this computer, and lists outside services, each one off." loading="lazy" decoding="async"></figure>
+      </div>
+      <h3 class="gp-priv-h">Every privacy feature, in every plan</h3>
+      <dl class="gp-priv-all">{every}</dl>
+      <p class="fine gp-priv-fine">Two things still go online in Private mode: a check for updates, which you can turn off, and an anonymous daily summary of which features are used, with basics such as your Golden version, type of computer and type of license. Neither includes your name, amounts, files or anything you type. <a href="/help/private-mode.html">See everything that can go online</a></p>"""
+
+
 def banks():
     """Linking banks and cards through Plaid (APP_PAGES["golden"]["banks"] in turtlebox/build.py), with a signup while it's on its way."""
     b = G["banks"]
@@ -303,6 +339,10 @@ INDEX = f'''
         <li><b>Encrypted on your computer</b><span>Your books and plan are never sent to us</span></li>
         <li><b>{e(PRICE)} once</b><span>No subscription needed; the AI runs on your computer</span></li>
       </ul>
+    </div></section>
+
+    <section class="section gp-priv" id="privacy" aria-labelledby="privacy-h"><div class="wrap">
+      {privacy()}
     </div></section>
 
     <section class="section gp-banks" id="banks" aria-labelledby="banks-h"><div class="wrap">
