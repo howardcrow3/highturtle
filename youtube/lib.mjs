@@ -173,7 +173,8 @@ export async function findVideo(yt, me, title) {
   return hit?.snippet.resourceId.videoId;
 }
 
-async function addToPlaylist(yt, ch, id) {
+// The playlist is public, so a video joins it only once it has a publish date.
+export async function addToPlaylist(yt, ch, id) {
   let list = (await yt.pages('playlists', { part: 'snippet', mine: 'true' })).find((p) => p.snippet.title === ch.playlist);
   list ||= await yt.call('POST', 'playlists', { part: 'snippet,status' }, { snippet: { title: ch.playlist, description: ch.playlist_description || '' }, status: { privacyStatus: 'public' } });
   const there = (await yt.pages('playlistItems', { part: 'snippet', playlistId: list.id })).some((i) => i.snippet.resourceId.videoId === id);
@@ -209,7 +210,7 @@ export async function post(yt, ch, v, { log = () => {} } = {}) {
     const has = ((await yt.call('GET', 'captions', { part: 'snippet', videoId: id })).items || []).some((c) => c.snippet.trackKind !== 'asr' && c.snippet.trackKind !== 'ASR');
     if (!has) await yt.send('captions', { part: 'snippet' }, { snippet: { videoId: id, language: ch.language, name: 'English' } }, v.captions, 'application/octet-stream');
   });
-  if (ch.playlist) await step(`playlist "${ch.playlist}"`, () => addToPlaylist(yt, ch, id));
+  if (ch.playlist && v.publish_at) await step(`playlist "${ch.playlist}"`, () => addToPlaylist(yt, ch, id));
   if (failed.length) return { id, failed, publishAt: null };
   if (!v.publish_at) return { id, failed, publishAt: null };
   try { return { id, failed, publishAt: await setDate(yt, ch, id, v.publish_at) }; }

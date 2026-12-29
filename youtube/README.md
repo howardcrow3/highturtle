@@ -14,7 +14,8 @@ node youtube/post.mjs post     path/video.json  # upload it and set the date
 node youtube/post.mjs schedule path/video.json --at 2027-02-02T09:00:00-08:00
 ```
 
-- **With `publish_at`**, `post` makes the video public at that time. **Without it**, the video stays private.
+- **With `publish_at`**, `post` makes the video public at that time. **Without it**, the video stays
+  private and out of the public playlist; `schedule` adds it to the playlist when you give it a date.
 - **Order:** upload private, add thumbnail, captions and playlist, then set the date. If any of those fail, the video stays
   private with no date. Run the same command again: it carries on and does not upload twice (it matches on the title).
 - **Right channel only:** it stops if the sign-in is for a channel other than `channel_id` in `channels.json`.

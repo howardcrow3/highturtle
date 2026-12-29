@@ -43,14 +43,16 @@ async function main() {
     const c = await connect(app);
     const id = await yt.findVideo(c, await yt.channel(c, ch), v.title);
     if (!id) throw new Error(`"${v.title}" is not on the channel yet. Post it first.`);
-    console.log(`https://youtu.be/${id} goes public at ${await yt.setDate(c, ch, id, opt.at)}`);
+    const at = await yt.setDate(c, ch, id, opt.at);
+    console.log(`https://youtu.be/${id} goes public at ${at}`);
+    if (ch.playlist) await yt.addToPlaylist(c, ch, id);
     return;
   }
   const wrong = [...yt.problems(v, ch), ...(cmd === 'post' ? await yt.missingFiles(v) : [])];
   if (wrong.length) throw new Error(`Not ready:\n- ${wrong.join('\n- ')}`);
   if (cmd === 'preview') {
     const { snippet, status } = yt.videoBody(v, ch);
-    console.log(`${snippet.title}\n\n${snippet.description}\n\nTags: ${snippet.tags.join(', ')}\nPlaylist: ${ch.playlist}\nMade with AI: ${status.containsSyntheticMedia ? 'Yes' : 'No'}\nGoes public: ${v.publish_at || 'no date, stays private'}`);
+    console.log(`${snippet.title}\n\n${snippet.description}\n\nTags: ${snippet.tags.join(', ')}\nPlaylist: ${v.publish_at ? ch.playlist : 'none until it has a date'}\nMade with AI: ${status.containsSyntheticMedia ? 'Yes' : 'No'}\nGoes public: ${v.publish_at || 'no date, stays private'}`);
     return;
   }
   const r = await yt.post(await connect(app), ch, v, { log: console.log });

@@ -141,3 +141,11 @@ test('a video already public is never pulled back to private by a new date', asy
   await assert.rejects(yt.setDate(s.yt, ch, 'vid1', soon()), /already public/);
   s.close();
 });
+
+test('a video with no date stays private and creates no public playlist', async () => {
+  const s = await fake(); const r = await yt.post(s.yt, ch, await video(2000, { publish_at: undefined }));
+  assert.deepEqual(r, { id: 'vid1', failed: [], publishAt: null });
+  assert.deepEqual([s.playlists.length, s.items.length, s.thumbs, s.captions.length], [0, 0, 1, 1]);
+  assert.equal(s.videos.vid1.status.privacyStatus, 'private');
+  s.close();
+});
