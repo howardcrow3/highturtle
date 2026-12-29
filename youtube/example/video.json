@@ -1,0 +1,19 @@
+{
+  "channel": "golden",
+  "slug": "add-your-first-statements",
+  "title": "Add your first statements | Golden finance app",
+  "summary": "One drag and drop turns a year of bank statements into one number: where you stand.",
+  "help": "first-statements",
+  "chapters": [
+    ["0:00", "What you'll have by the end"],
+    ["0:17", "What you need"],
+    ["0:35", "Add the files"],
+    ["3:15", "If a statement won't import"],
+    ["3:35", "What to do next"]
+  ],
+  "tags": ["import bank statements"],
+  "file": "video.mp4",
+  "thumbnail": "thumbnail.png",
+  "captions": "captions.srt",
+  "publish_at": "2027-02-02T09:00:00-08:00"
+}

@@ -1,0 +1,143 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { createServer } from 'node:http';
+import { mkdtemp, readFile, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import * as yt from '../lib.mjs';
+
+const ch = { ...JSON.parse(await readFile(new URL('../channels.json', import.meta.url))).golden, channel_id: 'UCgolden' };
+const example = JSON.parse(await readFile(new URL('../example/video.json', import.meta.url)));
+const NOW = Date.parse('2027-01-01T00:00:00Z');
+const soon = () => new Date(Date.now() + 86400e3).toISOString().replace(/\.\d+Z/, 'Z');
+
+// A small stand-in for YouTube that keeps what it is sent.
+async function fake({ me = 'UCgolden', dropAt = 0, thumbFails = false } = {}) {
+  const s = { videos: {}, uploads: [], playlists: [], items: [], captions: [], thumbs: 0, bytes: 0, inserts: 0, sessions: {} };
+  let drop = dropAt;
+  const server = createServer(async (req, res) => {
+    const u = new URL(req.url, 'http://x');
+    const chunks = []; for await (const c of req) chunks.push(c);
+    const raw = Buffer.concat(chunks);
+    const json = (o, code = 200, h = {}) => { res.writeHead(code, { 'content-type': 'application/json', ...h }); res.end(JSON.stringify(o)); };
+    const p = u.pathname.replace('/youtube/v3/', '');
+    if (u.pathname.startsWith('/resumable/upload/')) {
+      const what = u.pathname.split('/youtube/v3/')[1];
+      if (what === 'thumbnails/set' && thumbFails) return json({ error: { message: 'Not allowed', errors: [{ reason: 'forbidden' }] } }, 403);
+      const sid = String(Object.keys(s.sessions).length + 1);
+      s.sessions[sid] = { what, meta: raw.length ? JSON.parse(raw) : null, got: 0 };
+      return json({}, 200, { location: `http://127.0.0.1:${server.address().port}/session/${sid}` });
+    }
+    if (u.pathname.startsWith('/session/')) {
+      const ses = s.sessions[u.pathname.split('/')[2]];
+      const m = /bytes (?:(\d+)-(\d+)|\*)\/(\d+)/.exec(req.headers['content-range']);
+      const kept = () => json({}, 308, ses.got ? { range: `bytes=0-${ses.got - 1}` } : {});
+      if (m[1] !== undefined) {
+        assert.equal(Number(m[1]), ses.got);
+        if (drop && ses.what === 'videos' && ses.got >= drop) { drop = 0; ses.got += 1024 * 1024; return json({}, 503); }
+        ses.got += raw.length;
+      }
+      if (ses.got < Number(m[3])) return kept();
+      if (ses.what === 'videos') {
+        s.inserts++; s.bytes = ses.got; const id = `vid${s.inserts}`;
+        s.videos[id] = { id, ...ses.meta }; s.uploads.push(id);
+        return json(s.videos[id]);
+      }
+      if (ses.what === 'captions') s.captions.push(ses.meta); else s.thumbs++;
+      return json({});
+    }
+    const body = raw.length ? JSON.parse(raw) : null;
+    if (p === 'channels') return json({ items: [{ id: me, snippet: { title: 'Golden' }, contentDetails: { relatedPlaylists: { uploads: 'UU' } } }] });
+    if (p === 'playlistItems' && req.method === 'GET') return json({ items: u.searchParams.get('playlistId') === 'UU' ? s.uploads.map((id) => ({ snippet: { title: s.videos[id].snippet.title, resourceId: { videoId: id } } })) : s.items });
+    if (p === 'playlistItems') { s.items.push(body); return json(body); }
+    if (p === 'playlists' && req.method === 'GET') return json({ items: s.playlists });
+    if (p === 'playlists') { s.playlists.push({ id: 'PL1', ...body }); return json(s.playlists[0]); }
+    if (p === 'captions') return json({ items: s.captions });
+    if (p === 'videos' && req.method === 'GET') return json({ items: [s.videos[u.searchParams.get('id')]].filter(Boolean) });
+    if (p === 'videos') { s.videos[body.id].status = body.status; return json(s.videos[body.id]); }
+    json({ error: { message: `no ${p}` } }, 404);
+  });
+  await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
+  s.yt = yt.client('t', { base: `http://127.0.0.1:${server.address().port}`, sleep: async () => {} });
+  s.close = () => { server.closeAllConnections(); server.close(); };
+  return s;
+}
+
+async function video(size = 2000, extra = {}) {
+  const dir = await mkdtemp(join(tmpdir(), 'yt-'));
+  const v = { ...example, publish_at: soon(), file: join(dir, 'v.mp4'), thumbnail: join(dir, 't.png'), captions: join(dir, 'c.srt'), ...extra };
+  await writeFile(v.file, Buffer.alloc(size, 1)); await writeFile(v.thumbnail, 'png!'); await writeFile(v.captions, '1\n');
+  return v;
+}
+
+test('the example is valid, and its description has chapters, tagged links and the AI and advice lines', () => {
+  assert.deepEqual(yt.problems(example, ch, { now: NOW }), []);
+  const d = yt.description(example, ch);
+  assert.match(d, /^00:00 What/m);
+  assert.match(d, /goldenplan\.ai\/help\/first-statements\.html\?utm_source=youtube/);
+  assert.match(d, /not financial advice/);
+  assert.match(d, /made with AI/);
+});
+
+test('mistakes are caught before anything is sent', () => {
+  const bad = (x) => yt.problems({ ...example, ...x }, ch, { now: NOW }).join();
+  assert.match(bad({ title: 'Add statements' }), /must include/);
+  assert.match(bad({ title: `Golden finance app ${'x'.repeat(100)}` }), /allows 100/);
+  assert.match(bad({ chapters: [['0:05', 'a'], ['0:20', 'b'], ['0:40', 'c']] }), /start at 0:00/);
+  assert.match(bad({ chapters: [['0:00', 'a'], ['0:05', 'b'], ['0:40', 'c']] }), /10 seconds/);
+  assert.match(bad({ publish_at: '2027-02-02T09:00:00' }), /time zone/);
+  assert.match(bad({ publish_at: '2026-12-01T09:00:00Z' }), /15 minutes/);
+  assert.match(bad({ summary: 'a < b' }), /cannot contain/);
+});
+
+test('posts private first, adds everything, then sets the date with embedding and the AI answer kept on', async () => {
+  const s = await fake(); const v = await video();
+  const r = await yt.post(s.yt, ch, v);
+  assert.deepEqual(r.failed, []);
+  assert.equal(s.sessions[1].meta.status.privacyStatus, 'private');
+  assert.equal(s.sessions[1].meta.status.publishAt, undefined);
+  const st = s.videos.vid1.status;
+  assert.equal(Date.parse(st.publishAt), Date.parse(v.publish_at));
+  assert.ok(st.privacyStatus === 'private' && st.embeddable && st.publicStatsViewable && st.containsSyntheticMedia && !st.selfDeclaredMadeForKids);
+  assert.deepEqual([s.thumbs, s.captions.length, s.items.length, s.playlists.length], [1, 1, 1, 1]);
+  s.close();
+});
+
+test('running again does not upload, caption or list twice', async () => {
+  const s = await fake(); const v = await video();
+  await yt.post(s.yt, ch, v); await yt.post(s.yt, ch, v);
+  assert.deepEqual([s.inserts, s.captions.length, s.items.length, s.playlists.length], [1, 1, 1, 1]);
+  s.close();
+});
+
+test('a dropped upload carries on from what YouTube kept', async () => {
+  const s = await fake({ dropAt: 1 }); const size = 40 * 1024 * 1024;
+  const r = await yt.post(s.yt, ch, await video(size));
+  assert.deepEqual(r.failed, []);
+  assert.deepEqual([s.bytes, s.inserts], [size, 1]);
+  s.close();
+});
+
+test('stops before uploading when the sign-in is another channel, or none is set', async () => {
+  const s = await fake({ me: 'UCpersonal' }); const v = await video();
+  await assert.rejects(yt.post(s.yt, ch, v), /Stopped/);
+  await assert.rejects(yt.post(s.yt, { ...ch, channel_id: '' }, v), /UCpersonal/);
+  assert.equal(s.inserts, 0);
+  s.close();
+});
+
+test('a failed thumbnail leaves the video private with no date', async () => {
+  const s = await fake({ thumbFails: true });
+  const r = await yt.post(s.yt, ch, await video());
+  assert.match(r.failed.join(), /thumbnail/);
+  assert.equal(r.publishAt, null);
+  assert.equal(s.videos.vid1.status.publishAt, undefined);
+  s.close();
+});
+
+test('a video already public is never pulled back to private by a new date', async () => {
+  const s = await fake(); const v = await video();
+  await yt.post(s.yt, ch, v); s.videos.vid1.status = { privacyStatus: 'public' };
+  await assert.rejects(yt.setDate(s.yt, ch, 'vid1', soon()), /already public/);
+  s.close();
+});

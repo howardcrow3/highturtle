@@ -1,0 +1,21 @@
+name: YouTube poster tests
+
+# Runs against a stand-in for YouTube. No sign-in, nothing is posted.
+
+on:
+  pull_request:
+    paths: ["youtube/**", ".github/workflows/youtube-test.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test youtube/test/*.test.mjs

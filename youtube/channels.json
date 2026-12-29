@@ -1,0 +1,20 @@
+{
+  "golden": {
+    "name": "Golden",
+    "channel_id": "",
+    "playlist": "Learn Golden",
+    "playlist_description": "Short tutorials for Golden, the personal finance app for Mac and Windows. Help articles: https://goldenplan.ai/help",
+    "title_must_include": "Golden finance app",
+    "category_id": "27",
+    "language": "en-US",
+    "ai_made": true,
+    "help_url": "https://goldenplan.ai/help/",
+    "site_url": "https://goldenplan.ai/",
+    "campaign": "learn-golden",
+    "footer": [
+      "Golden is educational and gives estimates. It is not financial advice.",
+      "The presenter and voice in this video are made with AI. The household shown is made up."
+    ],
+    "tags": ["Golden finance app", "personal finance", "budgeting", "net worth", "retirement planning"]
+  }
+}
