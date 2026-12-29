@@ -428,7 +428,7 @@ APP_PAGES = {
         "facts": [
             ("Golden Basic", "$39.99 once. One license, of any kind, is for up to 2 of your computers."),
             ("Golden Pro", "$9.97 a month or $99.97 a year, renewing until you cancel. It includes Golden itself and adds Turtle AI, a faster cloud AI, with 1,000 credits a month and, when they arrive, automatic bank and card updates through Plaid."),
-            ("Golden Investor", "$19.97 a month or $199.97 a year, renewing until you cancel. Everything in Pro, plus a side for your business, more than one home, and 2,000 credits a month."),
+            ("Golden Investor", "$19.97 a month or $199.97 a year, renewing until you cancel. Everything in Pro, plus a side for your business, more than one home, rebalancing for your investments, and 2,000 credits a month."),
             ("Trial", "14 days with every feature, no account and no card."),
             ("Computers", "A Mac with Apple silicon running macOS 13 or newer, or Windows 10 or 11 (64-bit)."),
             ("Where it works", "United States households. Five states' income tax (AR, MD, MN, NY and VT) is approximate for now."),
