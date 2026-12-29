@@ -1,0 +1,62 @@
+name: Golden domain redirects
+
+# Sends Golden's spare domains (and www) to goldenplan.ai with infra/setup-domain-redirects.sh.
+# To add a domain: give it a Route 53 zone in this account, then add it to DOMAINS below.
+# Runs when this file or the script changes on main, or by hand. Safe to re-run.
+# Uses the AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY secrets, like deploy-goldenplan-ai.yml.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "infra/setup-domain-redirects.sh"
+      - ".github/workflows/golden-redirects-setup.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: golden-redirects
+  cancel-in-progress: false
+
+env:
+  DOMAINS: mygolden.app goldenapp.co goldenplan.co goldenfinance.io
+
+jobs:
+  setup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: us-east-1
+      - name: Certificate, CloudFront redirect and DNS
+        shell: bash
+        run: |
+          set -o pipefail
+          bash infra/setup-domain-redirects.sh golden goldenplan.ai $DOMAINS 2>&1 | tee /tmp/log.txt
+      - name: Every address must redirect to goldenplan.ai
+        shell: bash
+        run: |
+          bad=0
+          for d in $DOMAINS; do
+            for h in "$d" "www.$d"; do
+              for try in $(seq 1 10); do
+                r=$(curl -s -m 15 -o /dev/null -w '%{http_code} %{redirect_url}' "https://$h/help?x=1" || true)
+                [ "$r" = "301 https://goldenplan.ai/help?x=1" ] && break
+                [ "$try" = 10 ] || sleep 15
+              done
+              if [ "$r" = "301 https://goldenplan.ai/help?x=1" ]; then echo "::notice title=$h::$r"
+              else echo "::error title=$h::got '$r'"; bad=1; fi
+            done
+          done
+          exit $bad
+      - name: Show the end of the log as an annotation (readable without the Actions log)
+        if: failure()
+        run: |
+          touch /tmp/log.txt
+          echo "::error title=setup log::$(tail -30 /tmp/log.txt | sed -e 's/%/%25/g' | sed -e ':a;N;$!ba;s/\n/%0A/g')"

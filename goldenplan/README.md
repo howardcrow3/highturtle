@@ -32,3 +32,6 @@ Orders and keys stay in the Turtlebox account (`turtlebox.studio/account/`).
 Hosting: `infra/setup-goldenplan-ai.sh` (certificate, S3 bucket `goldenplan.ai` in us-east-2, CloudFront, apex and www
 records in the existing Route 53 zone). `.github/workflows/deploy-goldenplan-ai.yml` runs it, builds and uploads on every
 relevant push to main.
+
+Spare domains: mygolden.app, goldenapp.co, goldenplan.co and goldenfinance.io (and www) redirect here, keeping the path and
+query. `.github/workflows/golden-redirects-setup.yml` lists them and runs `infra/setup-domain-redirects.sh`.
