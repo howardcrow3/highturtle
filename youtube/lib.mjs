@@ -17,6 +17,12 @@ const stamp = (s) => {
   return h ? `${h}:${String(m).padStart(2, '0')}:${x}` : `${String(m).padStart(2, '0')}:${x}`;
 };
 
+// Which version of the app a video shows: a tag, plus a line viewers can read, because YouTube hides tags.
+const goodVersion = (n) => /^\d+\.\d+(\.\d+)?$/.test(n || '');
+const versionTag = (ch, n) => `${ch.name} ${n}`;
+const versionLine = (ch, n) => `Filmed in ${ch.name} ${n}.`;
+const allTags = (v, ch) => [...new Set([...(ch.tags || []), ...(v.tags || []), ...(v.app_version ? [versionTag(ch, v.app_version)] : [])])];
+
 export function description(v, ch) {
   const link = (u) => {
     const url = new URL(u);
@@ -28,6 +34,7 @@ export function description(v, ch) {
   parts.push(`Try ${ch.name}: ${link(ch.site_url)}`);
   if (v.chapters?.length) parts.push(['Chapters', ...v.chapters.map(([t, name]) => `${stamp(seconds(t))} ${name}`)].join('\n'));
   if (ch.footer?.length) parts.push(ch.footer.join('\n'));
+  if (v.app_version) parts.push(versionLine(ch, v.app_version));
   return parts.join('\n\n');
 }
 
@@ -37,6 +44,7 @@ export function problems(v, ch, { now = Date.now() } = {}) {
   for (const k of ['slug', 'title', 'summary', 'file']) if (!v[k]) out.push(`"${k}" is missing`);
   if (out.length) return out;
   if (!/^[a-z0-9-]+$/.test(v.slug)) out.push('"slug" may only use a-z, 0-9 and dashes');
+  if (!goodVersion(v.app_version)) out.push('"app_version" must be the version the video was filmed in, like 0.26.0');
   if ([...v.title].length > 100) out.push(`title is ${[...v.title].length} characters; YouTube allows 100`);
   if (ch.title_must_include && !v.title.toLowerCase().includes(ch.title_must_include.toLowerCase())) out.push(`title must include "${ch.title_must_include}"`);
   if (v.chapters?.length) {
@@ -51,7 +59,7 @@ export function problems(v, ch, { now = Date.now() } = {}) {
   const d = out.length ? '' : description(v, ch);
   if (/[<>]/.test(v.title + d)) out.push('title and description cannot contain < or >');
   if ([...d].length > 5000) out.push('description is over 5,000 characters');
-  const tags = [...(ch.tags || []), ...(v.tags || [])];
+  const tags = allTags(v, ch);
   if (tags.reduce((n, t) => n + t.length + 1 + (t.includes(' ') ? 2 : 0), 0) > 500) out.push('tags are over 500 characters');
   if (v.publish_at) out.push(...dateProblems(v.publish_at, now));
   return out;
@@ -67,7 +75,7 @@ export function videoBody(v, ch) {
     snippet: {
       title: v.title,
       description: description(v, ch),
-      tags: [...new Set([...(ch.tags || []), ...(v.tags || [])])],
+      tags: allTags(v, ch),
       categoryId: ch.category_id,
       defaultLanguage: ch.language,
       defaultAudioLanguage: ch.language,
@@ -180,7 +188,7 @@ export async function findVideo(yt, me, title, id) {
   return hits[0]?.id;
 }
 
-// The playlist is public, so a video joins it only once it has a publish date.
+// The playlist is public, so a video joins it only once it has a publish date or is public.
 export async function addToPlaylist(yt, ch, id) {
   let list = (await yt.pages('playlists', { part: 'snippet', mine: 'true' })).find((p) => p.snippet.title === ch.playlist);
   list ||= await yt.call('POST', 'playlists', { part: 'snippet,status' }, { snippet: { title: ch.playlist, description: ch.playlist_description || '' }, status: { privacyStatus: 'public' } });
@@ -197,6 +205,29 @@ export async function setDate(yt, ch, id, at) {
   const res = await yt.call('PUT', 'videos', { part: 'status' }, { id, status: status(ch, { publishAt: new Date(at).toISOString() }) });
   if (!res.status?.publishAt) throw new Error(`YouTube did not keep the publish date for ${id}. It is still private.`);
   return res.status.publishAt;
+}
+
+// Now, instead of on a date. A video that is already public only joins the playlist.
+export async function publish(yt, ch, id) {
+  const [now] = (await yt.call('GET', 'videos', { part: 'status', id })).items || [];
+  if (!now) throw new Error(`No video ${id} on this channel.`);
+  if (now.status.privacyStatus !== 'public') await yt.call('PUT', 'videos', { part: 'status' }, { id, status: status(ch, { privacyStatus: 'public' }) });
+  if (ch.playlist) await addToPlaylist(yt, ch, id);
+}
+
+// For a video already up. A snippet update drops whatever is left out, so everything else is sent back as it was.
+export async function setVersion(yt, ch, id, n) {
+  if (!goodVersion(n)) throw new Error('app_version must look like 0.26.0');
+  const [now] = (await yt.call('GET', 'videos', { part: 'snippet', id })).items || [];
+  if (!now) throw new Error(`No video ${id} on this channel.`);
+  const { title, categoryId, defaultLanguage, defaultAudioLanguage } = now.snippet;
+  const oldTag = (t) => t.startsWith(`${ch.name} `) && goodVersion(t.slice(ch.name.length + 1));
+  const oldLine = (p) => p.startsWith(`Filmed in ${ch.name} `);
+  const tags = [...(now.snippet.tags || []).filter((t) => !oldTag(t)), versionTag(ch, n)];
+  const text = [...now.snippet.description.split('\n\n').filter((p) => !oldLine(p)), versionLine(ch, n)].join('\n\n');
+  if (text === now.snippet.description && now.snippet.tags?.includes(versionTag(ch, n))) return false;
+  await yt.call('PUT', 'videos', { part: 'snippet' }, { id, snippet: { title, description: text, tags, categoryId, defaultLanguage, defaultAudioLanguage } });
+  return true;
 }
 
 // Upload private, add the extras, and only then set the date: a video missing its thumbnail or captions never goes public.

@@ -13,7 +13,7 @@ const soon = () => new Date(Date.now() + 86400e3).toISOString().replace(/\.\d+Z/
 
 // A small stand-in for YouTube that keeps what it is sent.
 async function fake({ me = 'UCgolden', dropAt = 0, thumbFails = false } = {}) {
-  const s = { videos: {}, uploads: [], playlists: [], items: [], captions: [], thumbs: 0, bytes: 0, inserts: 0, sessions: {} };
+  const s = { videos: {}, uploads: [], playlists: [], items: [], captions: [], thumbs: 0, bytes: 0, inserts: 0, puts: 0, sessions: {} };
   let drop = dropAt;
   const server = createServer(async (req, res) => {
     const u = new URL(req.url, 'http://x');
@@ -54,7 +54,7 @@ async function fake({ me = 'UCgolden', dropAt = 0, thumbFails = false } = {}) {
     if (p === 'playlists') { s.playlists.push({ id: 'PL1', ...body }); return json(s.playlists[0]); }
     if (p === 'captions') return json({ items: s.captions });
     if (p === 'videos' && req.method === 'GET') return json({ items: [s.videos[u.searchParams.get('id')]].filter(Boolean) });
-    if (p === 'videos') { s.videos[body.id].status = body.status; return json(s.videos[body.id]); }
+    if (p === 'videos') { s.puts++; for (const part of u.searchParams.get('part').split(',')) s.videos[body.id][part] = body[part]; return json(s.videos[body.id]); }
     json({ error: { message: `no ${p}` } }, 404);
   });
   await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
@@ -159,5 +159,55 @@ test('two videos with one title: stops, unless told the id, and only takes ids o
   assert.equal(await yt.findVideo(s.yt, me, undefined, 'vid2'), 'vid2');
   await assert.rejects(yt.findVideo(s.yt, me, v.title, 'other'), /not on this channel/);
   assert.equal(s.inserts, 1);
+  s.close();
+});
+
+test('the app version goes in the tags and on the last line of the description', () => {
+  const { snippet } = yt.videoBody({ ...example, app_version: '0.26.1' }, ch);
+  assert.ok(snippet.tags.includes('Golden 0.26.1'));
+  assert.match(snippet.description, /\n\nFilmed in Golden 0\.26\.1\.$/);
+});
+
+test('a video without a proper app version is caught before anything is sent', () => {
+  assert.match(yt.problems({ ...example, app_version: undefined }, ch, { now: NOW }).join(), /app_version/);
+  assert.match(yt.problems({ ...example, app_version: 'latest' }, ch, { now: NOW }).join(), /app_version/);
+});
+
+test('setting the version on a video already up changes only its tags and description', async () => {
+  const s = await fake(); const v = await video(); await yt.post(s.yt, ch, v);
+  s.videos.vid1.snippet = { title: 'T', description: 'About it.\n\nThe end.', tags: ['a'], categoryId: '27', defaultLanguage: 'en-US', defaultAudioLanguage: 'en-US' };
+  const status = { ...s.videos.vid1.status };
+  await yt.setVersion(s.yt, ch, 'vid1', '0.26.1');
+  assert.deepEqual(s.videos.vid1.snippet, { title: 'T', description: 'About it.\n\nThe end.\n\nFilmed in Golden 0.26.1.', tags: ['a', 'Golden 0.26.1'], categoryId: '27', defaultLanguage: 'en-US', defaultAudioLanguage: 'en-US' });
+  assert.deepEqual(s.videos.vid1.status, status);
+  s.close();
+});
+
+test('setting the version again replaces the old one, and the same one writes nothing', async () => {
+  const s = await fake(); await yt.post(s.yt, ch, await video());
+  await yt.setVersion(s.yt, ch, 'vid1', '0.26.1'); await yt.setVersion(s.yt, ch, 'vid1', '0.27.0');
+  const { tags, description } = s.videos.vid1.snippet; const puts = s.puts;
+  assert.deepEqual(tags.filter((t) => /^Golden \d/.test(t)), ['Golden 0.27.0']);
+  assert.deepEqual(description.match(/Filmed in .*/g), ['Filmed in Golden 0.27.0.']);
+  await yt.setVersion(s.yt, ch, 'vid1', '0.27.0');
+  assert.equal(s.puts, puts);
+  await assert.rejects(yt.setVersion(s.yt, ch, 'vid1', 'new'), /app_version/);
+  s.close();
+});
+
+test('publish makes a private video public with its other settings kept, and adds it to the playlist', async () => {
+  const s = await fake(); await yt.post(s.yt, ch, await video(2000, { publish_at: undefined }));
+  await yt.publish(s.yt, ch, 'vid1');
+  const st = s.videos.vid1.status;
+  assert.ok(st.privacyStatus === 'public' && st.embeddable && st.publicStatsViewable && st.containsSyntheticMedia && !st.selfDeclaredMadeForKids);
+  assert.deepEqual([s.playlists[0].snippet.title, s.items.map((i) => i.snippet.resourceId.videoId)], ['Learn Golden', ['vid1']]);
+  s.close();
+});
+
+test('publishing a video that is already public only adds it to the playlist, once', async () => {
+  const s = await fake(); await yt.post(s.yt, ch, await video(2000, { publish_at: undefined }));
+  s.videos.vid1.status = { privacyStatus: 'public' };
+  await yt.publish(s.yt, ch, 'vid1'); await yt.publish(s.yt, ch, 'vid1');
+  assert.deepEqual([s.puts, s.items.length], [0, 1]);
   s.close();
 });

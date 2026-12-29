@@ -3,6 +3,7 @@
   "slug": "add-your-first-statements",
   "title": "Add your first statements | Golden finance app",
   "summary": "One drag and drop turns a year of bank statements into one number: where you stand.",
+  "app_version": "0.26.0",
   "help": "first-statements",
   "chapters": [
     ["0:00", "What you'll have by the end"],
