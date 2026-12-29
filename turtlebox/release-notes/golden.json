@@ -4,6 +4,46 @@
  "footnote": "Golden is educational and is not financial, tax or legal advice.",
  "versions": [
   {
+   "version": "0.26.1", "date": "2026-12-29",
+   "summary": "A fix release: Golden opens right away again after an update, files dragged in from Finder or File Explorer come in, and you can delete an account.",
+   "groups": [
+    {"h": "Fixed", "items": [
+     "The first opening after an update shows what Golden is doing instead of looking frozen, and is much faster.",
+     "Drag files or a whole folder from Finder or File Explorer onto any part of Documents.",
+     "Paystubs that mention a W-2 or say take-home pay are filed as paystubs.",
+     "A 401(k) history is never filed under another person's account on a guess.",
+     "The warning beside an account on All accounts shows in full."
+    ]},
+    {"h": "New", "items": [
+     "Delete an account, and bring it back later from Deleted accounts.",
+     "Open an account from wherever its name shows.",
+     "Golden asks before bringing in very old statements."
+    ]},
+    {"h": "Improved", "items": [
+     "The Net worth chart is drawn as stacked areas with a gold net worth line."
+    ]}
+   ]
+  },
+  {
+   "version": "0.26.0", "date": "2026-12-29",
+   "summary": "A fix release: loan balances can be typed in full again, each card and bank account shows once, statements go into their own accounts, and the newest statement sets each balance.",
+   "groups": [
+    {"h": "Fixed", "items": [
+     "What you owe today keeps the whole amount you type and stays so you can correct it.",
+     "Statements from two accounts at one bank go into their own accounts.",
+     "The newest statement sets each balance, whatever order files are added in.",
+     "Accounts that showed twice are joined into one, after Golden saves a backup.",
+     "Buttons stay readable when you point at them, and amounts line up in card lists.",
+     "IRAs, workplace plans and HSAs are never shown as joint."
+    ]},
+    {"h": "Improved", "items": [
+     "Business? is asked once per merchant and remembered.",
+     "Reinvested dividends show the shares they bought.",
+     "Rebalancing is part of Golden Investor."
+    ]}
+   ]
+  },
+  {
    "version": "0.25.0", "date": "2026-12-28",
    "summary": "Help inside the app, a Dashboard with a full net worth chart and budget widgets, a regrouped sidebar, friendly account names, and a download for your tax accountant.",
    "groups": [

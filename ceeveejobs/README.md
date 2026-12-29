@@ -24,3 +24,10 @@ pages Paddle asks for. Only payment happens elsewhere: Buy buttons go to `https:
 Hosting: `infra/setup-ceevee-jobs.sh` (certificate, S3 bucket `ceevee.jobs` in us-east-2, CloudFront, apex and www records
 in the existing Route 53 zone). `.github/workflows/deploy-ceevee-jobs.yml` runs it, builds and uploads on every relevant
 push to main.
+
+## Help center
+
+`ceevee.jobs/help` is built from `ceeveejobs/help/*.md` by `help_pages.py`. The articles are written in the CeeVee repo (`docs/help`).
+After each CeeVee release, copy them here and merge:
+
+    python3 ceeveejobs/sync_help.py ../CeeVee vX.Y.Z
