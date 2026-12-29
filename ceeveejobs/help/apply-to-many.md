@@ -17,7 +17,8 @@ CeeVee then sends them one at a time. Each one it sends moves to Sent in **Appli
 
 - *Written by CeeVee* marks a drafted answer. Read it as you would a letter.
 - *Not in your profile, so check it* means a draft says something CeeVee could not find in your Profile. The button at the top skips these jobs, so open each one.
-- Agreements, such as arbitration, are for you to read and tick. CeeVee never ticks those for you.
+- Agreements, such as arbitration, are for you to read and tick. If one links to a document, press **Open posting** to read it on the site.
+- Where it says *tick all that fit*, pick as many as are true, such as the cities you could work in.
 
 ## If a job is under Needs you
 
