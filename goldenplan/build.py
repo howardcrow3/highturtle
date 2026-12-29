@@ -243,7 +243,7 @@ def privacy():
       </div>
       <h3 class="gp-priv-h">Every privacy feature, in every plan</h3>
       <dl class="gp-priv-all">{every}</dl>
-      <p class="fine gp-priv-fine">Two things still go online in Private mode: a check for updates, which you can turn off, and anonymous counts of which features are used. Neither includes your name, amounts, files or anything you type. <a href="/help/private-mode.html">See everything that can go online</a></p>"""
+      <p class="fine gp-priv-fine">Two things still go online in Private mode: a check for updates, which you can turn off, and an anonymous daily summary of which features are used, with basics such as your Golden version, type of computer and type of license. Neither includes your name, amounts, files or anything you type. <a href="/help/private-mode.html">See everything that can go online</a></p>"""
 
 
 def banks():
