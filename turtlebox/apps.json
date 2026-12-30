@@ -88,12 +88,13 @@
   {
     "slug": "timebox",
     "name": "TimeBox",
-    "status": "Coming soon",
+    "status": "Free trial",
     "kind": "To-do list with email and AI",
     "tagline": "Everything that needs you, in one list.",
     "description": "TimeBox keeps your own tasks, the emails you star in Gmail and the questions Claude has for you in one list on your computer. Write a reply or give an answer from the task, and it is done.",
     "price": "",
     "price_note": "",
+    "free_trial": true,
     "platforms": "Mac (Apple silicon) and Windows",
     "url": "/timebox/",
     "on_sale": false

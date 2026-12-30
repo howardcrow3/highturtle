@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Release notes pages for Backer, CeeVee and Golden: every version we have shipped and what changed in it.
+"""Release notes pages for Backer, CeeVee, Golden and TimeBox: every version we have shipped and what changed in it.
 
 The words live in turtlebox/release-notes/<app>.json, written for the people who use the app (plain language, no
 internal details). One file feeds every site that shows that app's notes:
@@ -7,6 +7,7 @@ internal details). One file feeds every site that shows that app's notes:
   Backer   turtlebox.studio/backer/notes.html (backer/build.py) and backer.live/notes.html (backerlive/build.py)
   CeeVee   turtlebox.studio/ceevee/notes/ (turtlebox/build.py) and ceevee.jobs/notes.html (ceeveejobs/build.py)
   Golden   turtlebox.studio/golden/notes/ (turtlebox/build.py)
+  TimeBox  turtlebox.studio/timebox/notes/ (turtlebox/build.py) and timeboxai.co/notes.html (timeboxai/build.py)
 
 When an app ships a new version, add it at the top of its file and merge: the deploys rebuild the pages.
   {"version": "1.2.0", "date": "2026-12-20", "summary": "One line on the release (optional).",
@@ -111,10 +112,11 @@ def shipped():
                          if not r.get("draft") and not r.get("prerelease")]
     except Exception as ex:  # a check only: never fail the deploy
         print(f"Golden releases not checked: {ex}")
-    try:
-        out["ceevee"] = [_get("https://dl.turtlebox.studio/ceevee/updates/v1/stable.json")["version"]]
-    except Exception as ex:
-        print(f"CeeVee update feed not checked: {ex}")
+    for app in ("ceevee", "timebox"):
+        try:
+            out[app] = [_get(f"https://dl.turtlebox.studio/{app}/updates/v1/stable.json")["version"]]
+        except Exception as ex:
+            print(f"{app} update feed not checked: {ex}")
     return out
 
 
@@ -133,5 +135,5 @@ if __name__ == "__main__":
     if "--check" in sys.argv:
         check()
     else:
-        for a in ("backer", "ceevee", "golden"):
+        for a in ("backer", "ceevee", "golden", "timebox"):
             print(a, ", ".join(v["version"] for v in versions(a)))

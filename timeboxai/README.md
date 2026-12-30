@@ -1,8 +1,7 @@
 # timeboxai.co
 
 TimeBox's own website, made the same way as backer.live (`backerlive/`), ceevee.jobs (`ceeveejobs/`) and goldenplan.ai
-(`goldenplan/`). TimeBox is not out and has no price yet, so the site has no Buy button and no download. It takes an email
-address to tell people when TimeBox is out.
+(`goldenplan/`). TimeBox is a free 14-day trial with no price yet, so the site has downloads and no Buy button.
 
 - `build.py` writes the site into `site/` (not committed).
 - The look is the shared dark one: `backerlive/build.py` `dark_css()`, `backerlive/site.css`, `ceeveejobs/site.css` (served as
@@ -14,17 +13,20 @@ address to tell people when TimeBox is out.
 - `static/` is copied as is (touch icon, social preview image `assets/og.png`).
 - Report an issue posts to the AWS feedback service (`feedback/`) as app `timebox`.
 
-## When TimeBox is out
+## With each TimeBox release
 
-Add `"trial"` to `APP_PAGES["timebox"]` in `turtlebox/build.py`, like CeeVee's: `ready`, `macos`, `windows`, `mac_url`, `win_url`,
-`mac_file`, `win_file`, `win_note`, `note`. Both sites then show the downloads. Take "Coming soon" out of `turtlebox/apps.json` and
-`turtlebox/motion.py` too.
-TimeBox's release workflow does not write fixed `latest/` file names yet, which these links need. The shared trial section
-says "14 days", so check it if TimeBox has no trial.
+1. Change the version in the links and file names of `"trial"` in `APP_PAGES["timebox"]` (`turtlebox/build.py`). Both sites use it.
+   Releases after 0.1.3 also write `timebox/latest/TimeBox.dmg` and `timebox/latest/TimeBox-setup.exe` at dl.turtlebox.studio. Once one
+   is out, link to those and take the version out of the file names, and this step is no longer needed.
+2. Add the version to `turtlebox/release-notes/timebox.json`. The turtlebox.studio deploy warns when a shipped version is missing there.
+
+When Google has approved the Gmail access, take the sentence about its review out of the trial's `note` and the Gmail part of
+`SUPPORT_BODY` in `build.py`.
 
 ## When it has a price
 
-1. In `turtlebox/apps.json`, set `price`, `price_note`, `on_sale`, `price_id` and `success_url`. Buy buttons then show on both sites.
+1. In `turtlebox/apps.json`, set `price`, `price_note`, `on_sale`, `price_id` and `success_url`. Buy buttons then show on both sites. Take out
+   `free_trial` there, and `lede` in the trial.
 2. Add `timebox` to `CHECKOUT_BUY` in `turtlebox/build.py`, and add a `thanks.html` page here for the buyer to come back to.
 3. Change the Price fact in `APP_PAGES["timebox"]`, and the `timebox` part of `products()` in `legal/build.py`.
 
