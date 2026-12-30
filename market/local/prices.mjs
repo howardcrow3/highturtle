@@ -61,7 +61,7 @@ export function keptPrices({ vendor, load = () => null, save = () => {}, now = (
       log(`${list.length} tickers updated, ${left(t)} more allowed now`);
     } catch (e) {
       heldUntil = t + HELD_BACK;
-      log(`Prices not updated: ${e.message}`);
+      log(`Prices not updated: ${e.message}${/\b401\b/.test(e.message) ? ". The saved key isn't accepted. Press Ctrl-C and run: npm run local:key" : ""}`);
     }
   }
 
