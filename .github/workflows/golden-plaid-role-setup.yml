@@ -55,3 +55,7 @@ jobs:
           aws iam get-role-policy --role-name "$ROLE" --policy-name update-code --query PolicyDocument.Statement --output json
           [ "$(aws iam list-role-policies --role-name "$ROLE" --query 'length(PolicyNames)' --output text)" = 1 ]
           [ "$(aws iam list-attached-role-policies --role-name "$ROLE" --query 'length(AttachedPolicies)' --output text)" = 0 ]
+          # Exactly one thing allowed: new code on this one function.
+          aws iam get-role-policy --role-name "$ROLE" --policy-name update-code --query PolicyDocument.Statement --output json |
+            jq -e --arg fn ":function:$FN" 'length==1 and .[0].Action=="lambda:UpdateFunctionCode" and (.[0].Resource|endswith($fn))' >/dev/null
+          echo "Golden's main branch can put new code on $FN, and nothing else." >> "$GITHUB_STEP_SUMMARY"
