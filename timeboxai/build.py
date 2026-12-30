@@ -11,8 +11,8 @@ turtlebox/apps.json, the chapters in turtlebox/motion.py, and the policy text in
 The TimeBox privacy notice (app-privacy.html) is legal/timebox_notice.py. Google's review of the app's Gmail access reads the home
 page and that notice, so keep both true to what the app does.
 
-TimeBox is not out and has no price yet, so there is no Buy button and no download, only a form to hear when it is out.
-README.md says what to change when it has either.
+TimeBox is a free trial with no price yet, so there are downloads but no Buy button. README.md says what to change with each
+release, and when it has a price.
 """
 import ast, html, importlib.util, json, os, re, shutil
 
@@ -36,6 +36,7 @@ def load(name, path):
 
 bl = load("backerlive_build", os.path.join(ROOT, "backerlive", "build.py"))  # dark stylesheet, reveal script
 lp = bl.lp                                                                   # legal/build.py (policy text)
+import release_notes  # noqa: E402  (turtlebox/)
 import motion                                   # noqa: E402  (turtlebox/, on sys.path via backer/build.py)
 from site_legal import footer_block, PADDLE_FOOTNOTE  # noqa: E402
 from timebox_notice import NOTICE  # noqa: E402  legal/, the same notice as turtlebox.studio/timebox/privacy/
@@ -86,7 +87,7 @@ def footer():
     <p class="bk-privacy"><strong>Privacy.</strong> TimeBox runs on your computer. Your email and voice are never sent to us. Your tasks stay on your computer too, unless you turn on sync, which encrypts them so that only your devices can read them. If you connect Claude on the web, our service also opens the tasks you share with it, while it answers Claude. This website uses Google Analytics to count visits and see which of our ads work; in the EEA, the UK and Switzerland only if you accept. <a href="/app-privacy.html">TimeBox privacy notice</a> &middot; <a href="/privacy.html#website">Website privacy</a></p>
     {PADDLE_FOOTNOTE if ON_SALE else ""}
     <div class="foot" style="margin-top:var(--space-sm)">
-      <p><a href="/support.html">Support</a> &middot; <a href="/report.html">Report an issue</a> &middot; <a href="/app-privacy.html">TimeBox privacy notice</a> &middot; <a href="https://turtlebox.studio">Turtlebox</a></p>
+      <p><a href="/support.html">Support</a> &middot; <a href="/notes.html">Release notes</a> &middot; <a href="/report.html">Report an issue</a> &middot; <a href="/app-privacy.html">TimeBox privacy notice</a> &middot; <a href="https://turtlebox.studio">Turtlebox</a></p>
       {footer_block("timebox")}
     </div>
   </div>
@@ -158,12 +159,14 @@ def downloads():
         <div class="dl dl-{os_}">
           <h2>{name} <span class="rec">For this computer</span></h2>
           <p class="req">{e(TRIAL[req])}</p>
+          <p class="note">{e(TRIAL[os_ + "_note"])}</p>
           <a class="btn" data-dl="{os_}" href="{e(dl_url("timebox", os_, TRIAL[os_ + "_url"]))}">Download for {name}</a>
           <p class="file">{e(TRIAL[os_ + "_file"])}</p>
         </div>'''
         return f'''      <h2 id="download-h">Download TimeBox</h2>
       <div class="downloads downloads-trial">{card("mac", "macOS", "macos", "mac")}{card("win", "Windows", "windows", "win")}
       </div>
+      <div class="meta"><p>{e(TRIAL["lede"])} <a href="/notes.html">What&rsquo;s new</a></p><p>{e(TRIAL["note"])}</p></div>
 {SRC_JS}'''
     return '''      <h2 id="download-h">Coming soon</h2>
       <div class="cv-soon">
@@ -211,7 +214,7 @@ INDEX = f'''
         <div class="bl-cta">
           {MAIN_CTA}{"" if ON_SALE else '<a class="btn btn-quiet btn-lg" href="#features">See what it does</a>'}
         </div>
-        <p class="bl-note">{"" if READY else "<strong>Coming soon</strong> for Mac and Windows. "}Works by itself as a to-do list. Gmail, Claude and the AI are yours to turn on.</p>
+        <p class="bl-note">{"" if READY else "<strong>Coming soon</strong> for Mac and Windows. "}{"<strong>Free for 14 days</strong> on Mac and Windows. " if READY and not ON_SALE else ""}Works by itself as a to-do list. Gmail, Claude and the AI are yours to turn on.</p>
       </div>
       <figure class="bl-hero-shot">{shot(P["collage"]["center"][0], P["collage"]["center"][1], eager=True)}</figure>
     </div></section>
@@ -287,6 +290,7 @@ SUPPORT_BODY = f'''
 
     <section id="start" class="prose">
       <h2>First steps</h2>
+      <p><a href="/#download">Download TimeBox</a>. On a Mac, open the file and drag TimeBox to Applications. On Windows, run the installer.</p>
       <p>Open TimeBox and add a task. You do not need an account, and nothing has to be connected. TimeBox needs a Mac with Apple silicon and macOS 13 or newer, or 64-bit Windows.</p>
       <p><strong>For you</strong> shows what needs you, in three groups: Do first, This week and When you have time. Open a task to give it a due date, steps, notes or a list.</p>
     </section>
@@ -298,6 +302,7 @@ SUPPORT_BODY = f'''
         <li>Star an email in Gmail. It becomes a task with the whole conversation. To look right away, press <span class="kbd">Check now</span>.</li>
         <li>Write your reply in the task and press <span class="kbd">Send</span>. The first time, Google asks if TimeBox may send email for you.</li>
       </ol>
+      <p>Google has not finished reviewing TimeBox, so it may warn you or stop you when you sign in. Everything else in TimeBox works without Gmail.</p>
       <p>To disconnect, choose <span class="kbd">Sign out</span> in the same place. The tasks stay until you delete them. You can also remove TimeBox at <a href="https://myaccount.google.com/permissions">myaccount.google.com/permissions</a>.</p>
     </section>
 
@@ -361,6 +366,13 @@ def report():
     return bl.bp.turnstile(s, bl.CFG, "dark").replace("{{SUPPORT_EMAIL}}", SUPPORT)
 
 
+def notes():
+    """Every shipped TimeBox version and what changed, from turtlebox/release-notes/timebox.json (shared with turtlebox.studio)."""
+    latest = release_notes.versions("timebox")[0]["version"]
+    inner = release_notes.body("timebox", download=lambda v: "/#download" if READY and v == latest else None, back=("/", "Back to TimeBox"))
+    return f'<main id="main" class="rn-page wrap">\n{inner}\n</main>'
+
+
 SENT = '''
   <main id="main" class="bk-simple wrap">
     <h1>Thanks, we have your report.</h1>
@@ -387,6 +399,7 @@ PAGES = [  # path, file, title, description, body, current nav, noindex
     ("/", "index.html", "TimeBox: everything that needs you, in one list", DESC, INDEX, "", False),
     ("/support.html", "support.html", "TimeBox support", "How to use TimeBox with Gmail, the AI on your computer and Claude, where your data is, and how to get help.", SUPPORT_BODY, "support", False),
     ("/report.html", "report.html", "Report an issue with TimeBox", "Tell us what went wrong with TimeBox.", report(), "support", False),
+    ("/notes.html", "notes.html", "TimeBox release notes", "Every version of TimeBox and what is new, better or fixed in each.", notes(), "support", False),
     ("/report-sent.html", "report-sent.html", "Report received", "", SENT, "", True),
     ("/app-privacy.html", "app-privacy.html", "TimeBox privacy notice", "What TimeBox keeps on your computer, what it sends, and how it uses your Gmail if you connect it.", APP_PRIVACY, "privacy", False),
     ("/terms.html", "terms.html", "Terms of service | TimeBox", "The terms for using timeboxai.co and TimeBox.", legal(lp.terms), "", False),

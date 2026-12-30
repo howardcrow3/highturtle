@@ -1,0 +1,39 @@
+{
+ "app": "timebox",
+ "name": "TimeBox",
+ "versions": [
+  {
+   "version": "0.1.2",
+   "date": "2026-12-28",
+   "summary": "The same tasks on all your computers, Claude on the web, and a free trial.",
+   "groups": [
+    {
+     "h": "New",
+     "items": [
+      "Keep the same tasks on all your computers. They are encrypted before they leave, so only your devices can read them, and nothing your emails say is sent. Turn it on under Connections, and keep the recovery code it shows.",
+      "Connect Claude on the web and your phone. It sees the tasks it adds and the ones you share with it.",
+      "TimeBox is free to try for 14 days, counted from the first time you open this version. The days left are at the bottom of the side bar. After that TimeBox is view only: you can still look at everything and export it.",
+      "Export every task, with its history, as a table for Excel, Numbers or Google Sheets. It is under Connections."
+     ]
+    }
+   ]
+  },
+  {
+   "version": "0.1.1",
+   "date": "2026-12-28",
+   "summary": "The first release: your own tasks, lists, steps and repeats, and the Gmail emails you star, kept on your computer.",
+   "groups": [
+    {
+     "h": "New",
+     "items": [
+      "Reply to an email from its task. TimeBox shows who it goes to, sends it, and marks the task done.",
+      "Claude Desktop and Claude Code on your computer can add tasks, ask you things and read your answers. Turn it on under Connections.",
+      "Speak a task, a note or a reply instead of typing it. What you say is turned into text on your computer.",
+      "Get a reminder when a task is due. TimeBox keeps running in the menu bar or tray, and can start when you log in.",
+      "TimeBox looks for a newer version on its own and shows a banner when there is one."
+     ]
+    }
+   ]
+  }
+ ]
+}
