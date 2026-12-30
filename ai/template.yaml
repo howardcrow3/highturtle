@@ -52,6 +52,11 @@ Parameters:
     Default: /highturtle/ai/mode
     Description: SSM parameter holding on, paid-only or off. The workflow creates it as "on" if missing; edit it to pause.
 
+  NewsUrl:
+    Type: String
+    Default: ''
+    Description: BlackUmber's address, https only, for company news. Empty keeps company news off.
+
 Resources:
   # Credits used: <customer>#<yyyy-mm> for paid plans, <customer>#trial for the one-time trial. No content is stored.
   UsageTable:
@@ -95,6 +100,14 @@ Resources:
       Description: Shared header value between the Turtle AI CloudFront distribution and its Lambda.
       GenerateSecretString: { PasswordLength: 48, ExcludePunctuation: true }
 
+  # The token BlackUmber checks, one per app. It is made here and copied to the BlackUmber server, never typed or chatted.
+  NewsSecret:
+    Type: AWS::SecretsManager::Secret
+    Properties:
+      Name: highturtle/company-news
+      Description: Tokens the Turtlebox apps' company news requests carry to BlackUmber, one per app.
+      GenerateSecretString: { SecretStringTemplate: '{}', GenerateStringKey: ceevee, PasswordLength: 48, ExcludePunctuation: true }
+
   FunctionLogs:
     Type: AWS::Logs::LogGroup
     Properties:
@@ -124,6 +137,8 @@ Resources:
           CEEVEE_LICENSES_TABLE: highturtle-ceevee-licenses
           SESSION_SECRET: !Ref SessionSecret
           ORIGIN_SECRET: !Ref OriginSecret
+          NEWS_URL: !Ref NewsUrl
+          NEWS_SECRET: !Ref NewsSecret
           MODE_PARAM: !Ref ModeParameterName
           GOLDEN_LICENSE_PUBKEY: !Ref GoldenLicensePublicKey
           CEEVEE_LICENSE_PUBKEY: !Ref CeeveeLicensePublicKey
@@ -151,7 +166,7 @@ Resources:
                 - !Sub arn:aws:dynamodb:${AWS::Region}:${AWS::AccountId}:table/highturtle-ceevee-licenses
             - Effect: Allow
               Action: secretsmanager:GetSecretValue
-              Resource: [!Ref SessionSecret, !Ref OriginSecret]
+              Resource: [!Ref SessionSecret, !Ref OriginSecret, !Ref NewsSecret]
             - Effect: Allow
               Action: ssm:GetParameter
               Resource: !Sub arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter${ModeParameterName}

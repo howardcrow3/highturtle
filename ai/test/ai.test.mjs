@@ -426,3 +426,83 @@ test('Golden Investor gets 2,000 credits on the same monthly row as Golden Pro',
   assert.equal(b.limit, 2000);
   assert.equal(bucketFor('turtle-ai', 'c', NOW).limit, 1000);
 });
+
+// ---------- company news ----------
+
+const NEWS_ID = '0f8fad5b-d9cb-469f-a165-70867728950e';
+const newsBody = { request_id: NEWS_ID, name: ' Orbit Labs ', website: 'https://orbitlabs.com/careers?ref=dana', months: 12 };
+const newsAnswer = {
+  status: 'ready', as_of: '2026-11-28T12:00:00Z', secret: 'x', company: { name: 'Orbit Labs', website: 'https://orbitlabs.com/', press_page: 'javascript:alert(1)' },
+  stories: [
+    { headline: 'New office', summary: 'They opened one.', date: '2026-11-04', kind: 'odd', sources: [{ title: 'T', outlet: 'Post', url: 'https://post.test/a', date: '2026-11-04', from: 'search', raw: 1 }] },
+    { headline: 'No link', summary: 'x', date: '2026-11-04', kind: 'growth', sources: [{ title: 'T', url: 'javascript:alert(1)' }] },
+  ],
+  note: '',
+};
+const askNews = (handle, body = newsBody, opts = {}) => handle(req('POST', '/v1/company-news', body, { app: 'ceevee', ...opts }));
+
+test('company news passes on only the company, and only known fields come back', async () => {
+  const sent = [];
+  const logs = [];
+  const handle = makeApp(memDeps({ news: async (app, body) => { sent.push([app, body]); return { status: 200, body: newsAnswer }; }, log: (o) => logs.push(o) }));
+  const res = await askNews(handle);
+  assert.equal(res.statusCode, 200);
+  const [app, body] = sent[0];
+  assert.equal(app, 'ceevee');
+  assert.deepEqual({ ...body, request_id: 0 }, { request_id: 0, name: 'Orbit Labs', website: 'https://orbitlabs.com/', months: 12 });
+  assert.notEqual(body.request_id, NEWS_ID);
+  const out = parse(res);
+  assert.equal(out.secret, undefined);
+  assert.equal(out.company.press_page, '');
+  assert.equal(out.stories.length, 1);
+  assert.equal(out.stories[0].kind, 'other');
+  assert.equal(out.stories[0].sources[0].raw, undefined);
+  assert.ok(logs.length && !JSON.stringify(logs).includes('Orbit'));
+});
+
+test('company news refuses anything about the person, bad addresses and other apps', async () => {
+  let called = 0;
+  const handle = makeApp(memDeps({ news: async () => { called += 1; return { status: 200, body: newsAnswer }; } }));
+  for (const extra of [{ email: 'a@b.c' }, { job_title: 'Analyst' }, { name: '' }, { name: 'x'.repeat(121) }, { request_id: 'abc' }, { website: 'file:///etc/passwd' }, { website: 'https://a:b@c.test/' }, { months: 13 }, { max_stories: 1.5 }]) {
+    const res = await askNews(handle, { ...newsBody, ...extra });
+    assert.equal(res.statusCode, 400, JSON.stringify(extra));
+  }
+  assert.equal((await askNews(handle, newsBody, { app: 'golden' })).statusCode, 403);
+  const other = generateKeyPairSync('ed25519');
+  assert.equal((await askNews(handle, newsBody, { priv: other.privateKey })).statusCode, 401);
+  assert.equal(called, 0);
+});
+
+test('asking again for the same lookup is free; an eleventh new one in a day is refused', async () => {
+  let called = 0;
+  const handle = makeApp(memDeps({ news: async () => { called += 1; return { status: 202, body: { retry_after: 900 } }; } }));
+  const id = (n) => ({ ...newsBody, request_id: `0f8fad5b-d9cb-469f-a165-7086772895${10 + n}` });
+  for (let i = 0; i < 3; i += 1) assert.deepEqual(parse(await askNews(handle, id(0))), { status: 'working', retry_after: 30 });
+  for (let n = 1; n < 10; n += 1) assert.equal((await askNews(handle, id(n))).statusCode, 202);
+  for (let i = 0; i < 2; i += 1) assert.equal(parse(await askNews(handle, id(10))).error_code, 'NEWS_LIMIT');
+  assert.equal((await askNews(handle, id(9))).statusCode, 202);
+  assert.equal(called, 13);
+});
+
+test('company news stops at the daily total, and two installs never share a lookup', async () => {
+  const ids = [];
+  const deps = memDeps({ news: async (_, body) => { ids.push(body.request_id); return { status: 202, body: {} }; } });
+  const handle = makeApp(deps);
+  const other = generateKeyPairSync('ed25519');
+  const them = { priv: other.privateKey, hex: raw32(other.publicKey).toString('hex') };
+  await askNews(handle);
+  await askNews(handle, newsBody, them);
+  assert.notEqual(ids[0], ids[1]);
+  deps.limitRows.set('news-all#2026-11-28', LIMITS.newsPerDay);
+  assert.equal(parse(await askNews(handle, { ...newsBody, request_id: NEWS_ID.replace('0f', '1f') })).error_code, 'NEWS_LIMIT');
+});
+
+test('company news that is off, paused, used up or broken says so', async () => {
+  const code = async (over) => { const r = await askNews(makeApp(memDeps(over))); return [r.statusCode, parse(r).error_code]; };
+  assert.deepEqual(await code({}), [503, 'NEWS_OFF']);
+  assert.deepEqual(await code({ news: async () => null }), [503, 'NEWS_OFF']);
+  assert.deepEqual(await code({ mode: async () => 'off' }), [503, 'PAUSED']);
+  assert.deepEqual(await code({ news: async () => ({ status: 429, body: {} }) }), [429, 'NEWS_LIMIT']);
+  assert.deepEqual(await code({ news: async () => ({ status: 401, body: {} }) }), [502, 'NEWS']);
+  assert.deepEqual(await code({ news: async () => { throw new Error('timeout'); } }), [502, 'NEWS']);
+});
