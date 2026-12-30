@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { request } from "node:http";
 import { keptPrices, LIMITS, quoteMinutes } from "../local/prices.mjs";
-import { createLocal } from "../local/server.mjs";
+import { createLocal , saveKey } from "../local/server.mjs";
 import { groupOf } from "../src/handler.mjs";
 import { twelveData } from "../src/sources.mjs";
 
@@ -132,4 +132,25 @@ test("the server answers a test copy of Golden, and no one else", async (t) => {
 test("it can't be deployed", () => {
   assert.match(readFileSync(new URL("../deploy.sh", import.meta.url), "utf8"), /zip -q -r "\$WORK\/code\.zip" src package\.json/);
   assert.ok(!/from "\.\.\/local/.test(["handler", "index", "sources", "apps"].map((f) => readFileSync(new URL(`../src/${f}.mjs`, import.meta.url), "utf8")).join()));
+});
+
+test("a key is saved only after Twelve Data takes it, and is never shown", async () => {
+  const KEY = "a1".repeat(16);
+  const run = async (typed, closes) => {
+    const kept = [], said = [];
+    const ok = await saveKey({ ask: async () => typed, vendor: () => ({ closes }), store: (k) => kept.push(k), say: (l) => said.push(l) });
+    assert.ok(!said.join().includes(KEY));
+    return { ok, kept, said: said.join() };
+  };
+  const good = async () => ({ AAPL: [["2026-12-29", 1]] });
+  assert.deepEqual((await run(` ${KEY}\n`, good)).kept, [KEY]);
+  // The next command pasted by mistake at a hidden prompt.
+  for (const bad of ["", "npm run local", "short"]) {
+    const r = await run(bad, () => assert.fail("not tried"));
+    assert.ok(!r.ok && !r.kept.length);
+  }
+  const refused = await run(KEY, async () => { throw new Error("Twelve Data answered 401"); });
+  assert.ok(!refused.kept.length && /doesn't accept/.test(refused.said));
+  const down = await run(KEY, async () => { throw new Error("Twelve Data answered 500"); });
+  assert.ok(!down.kept.length && /Couldn't check/.test(down.said));
 });

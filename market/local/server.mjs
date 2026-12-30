@@ -9,6 +9,8 @@ import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { homedir } from "node:os";
 import { join } from "node:path";
+import { createInterface } from "node:readline";
+import { Writable } from "node:stream";
 import { pathToFileURL } from "node:url";
 import { APPS } from "../src/apps.mjs";
 import { createHandler } from "../src/handler.mjs";
@@ -89,11 +91,52 @@ function readKey() {
   }
 }
 
+/** Ask for one line without showing it. */
+function askHidden(question) {
+  const unseen = new Writable({ write: (_c, _e, done) => done() });
+  const rl = createInterface({ input: process.stdin, output: unseen, terminal: Boolean(process.stdin.isTTY) });
+  process.stdout.write(question);
+  return new Promise((resolve) => {
+    let answered = false;
+    rl.on("line", (l) => ((answered = true), rl.close(), resolve(l)));
+    rl.on("close", () => (process.stdout.write("\n"), answered || resolve("")));
+  });
+}
+
+const LOOKS_RIGHT = /^[A-Za-z0-9]{20,64}$/;
+
+/**
+ * Ask for the key, try it on one price, and save it only if Twelve Data takes it.
+ * `ask(question)` → what was typed; `vendor(key)` → a source; `store(key)` keeps it.
+ */
+export async function saveKey({ ask = askHidden, vendor = (key) => twelveData({ key, symbols: [] }), store, say = console.log }) {
+  const key = (await ask("Paste your Twelve Data API key and press Return (it stays hidden): ")).trim();
+  if (!LOOKS_RIGHT.test(key)) {
+    say(key ? "That doesn't look like a Twelve Data key, so nothing was saved. Copy it from your Twelve Data account and run this again." : "Nothing was pasted, so nothing was saved.");
+    return false;
+  }
+  try {
+    const got = await vendor(key).closes(["AAPL"]);
+    if (!got.AAPL?.length) throw new Error("Twelve Data sent no price");
+  } catch (e) {
+    say(/\b40[13]\b/.test(e.message) ? "Twelve Data doesn't accept that key, so it wasn't saved. Copy it from your Twelve Data account and run this again." : `Couldn't check the key, so it wasn't saved: ${e.message}. Try again in a minute.`);
+    return false;
+  }
+  store(key);
+  say("The key works, and it's saved in this Mac's keychain. Now start the service: npm run local");
+  return true;
+}
+
+/** Given to `security` on its input, so the key is never in a command that other programs can list. */
+function storeKey(key) {
+  execFileSync("security", ["-i"], { input: `add-generic-password -U -a twelve-data -s "${KEYCHAIN}" -w ${key}\n`, stdio: ["pipe", "ignore", "inherit"] });
+  if (readKey() !== key) throw new Error("The keychain didn't keep the key. Try again.");
+}
+
 function start() {
   if (process.env.AWS_LAMBDA_FUNCTION_NAME || process.env.AWS_EXECUTION_ENV) throw new Error("This is for a developer's own computer only.");
   if (process.argv.includes("--save-key")) {
-    // `security` asks for the key itself, so it is never in a command or its history.
-    execFileSync("security", ["add-generic-password", "-U", "-a", "twelve-data", "-s", KEYCHAIN, "-w"], { stdio: "inherit" });
+    saveKey({ store: storeKey }).then((ok) => (process.exitCode = ok ? 0 : 1), (e) => (console.error(e.message), (process.exitCode = 1)));
     return;
   }
   const key = readKey();
