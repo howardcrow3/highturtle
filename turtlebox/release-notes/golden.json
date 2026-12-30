@@ -4,6 +4,34 @@
  "footnote": "Golden is educational and is not financial, tax or legal advice.",
  "versions": [
   {
+   "version": "0.28.0", "date": "2026-12-30",
+   "summary": "Retirement by stages, one schedule for every loan, and screens that work in January before statements arrive. Accounts are told apart by their full number, and investment trades no longer count as spending.",
+   "groups": [
+    {"h": "New", "items": [
+     "Retirement by stages: add part-time work or a care home, and see every year's money in and out and why your savings keep growing.",
+     "Every loan follows one month-by-month schedule, with changing rates and balloons, and a burndown chart on Loans.",
+     "Net worth's years ahead: each loan on its own schedule, and 5, 10 or 15 years, the full plan, or your own range.",
+     "Budget opens each category in a side panel, with over and under at a glance.",
+     "Add debt, account or loan can start from a statement."
+    ]},
+    {"h": "Fixed", "items": [
+     "Months with no statement yet no longer count as $0, so the Dashboard, budgets, goals and Business work in January.",
+     "Accounts at one bank are told apart by their full number.",
+     "Investment trades no longer count as spending, and the Portfolio return is worked out correctly.",
+     "Retirement uses your home, mortgage, pension and Social Security, and asks whether pay is before tax or take-home.",
+     "Typing a budget amount keeps the whole number; setup keeps pay in the plan.",
+     "Your plan's chance of success may change: home loan payments are now added on top of spending, and Social Security is estimated where a plan had none."
+    ]},
+    {"h": "Improved", "items": [
+     "All accounts is now Accounts.",
+     "Money out shows as a red negative, and late bills keep their day.",
+     "A built-in Credit card interest category.",
+     "Sort what you own by amount invested or return.",
+     "Security updates, and Golden logs each step of an update."
+    ]}
+   ]
+  },
+  {
    "version": "0.27.0", "date": "2026-12-29",
    "summary": "Accounts tell one story everywhere: close an account, one account panel on every screen, a Tax-free section, your own order, and a way back after every drill-down. Every file you add says what happened to it, and Ask answers more everyday questions.",
    "groups": [
