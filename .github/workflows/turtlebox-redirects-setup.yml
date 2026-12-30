@@ -24,7 +24,7 @@ jobs:
         shell: bash
         run: |
           set -o pipefail
-          bash infra/setup-turtlebox-redirects.sh 2>&1 | tee /tmp/log.txt
+          bash infra/setup-domain-redirects.sh turtlebox turtlebox.studio turtlebox.app turtlebox.io turtlebox.co 2>&1 | tee /tmp/log.txt
       - name: Smoke test
         if: always()
         shell: bash
