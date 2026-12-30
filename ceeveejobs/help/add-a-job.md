@@ -21,7 +21,7 @@ Tick **Start the application** before you press the button. CeeVee writes a cove
 
 Some sites do not let other apps read their pages, and some links need you to be signed in. Type the company and job title yourself. Keep the link, so you can open the posting later.
 
-With the browser extension you can also send the jobs on a page to CeeVee. See [Get Indeed and LinkedIn jobs](email-alerts.md).
+With the browser extension you can also send the jobs on a page to CeeVee, then pick which to apply to. See [Get Indeed and LinkedIn jobs](email-alerts.md).
 
 ## Good to know
 
