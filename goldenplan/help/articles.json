@@ -46,7 +46,7 @@
      "parts": [
       {
        "kind": "text",
-       "text": "Open "
+       "text": "When you add files, "
       },
       {
        "kind": "link",
@@ -58,7 +58,28 @@
       },
       {
        "kind": "text",
-       "text": " and click the file's status. The reason is at the top."
+       "text": " lists each one by its name with what happened to it. For an earlier file, click its status in the list below. The reason is at the top."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "It says \"Needs your answer\""
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Nothing has come in yet. Click "
+      },
+      {
+       "kind": "bold",
+       "text": "Answer"
+      },
+      {
+       "kind": "text",
+       "text": " and Golden takes you to the question."
       }
      ]
     },
@@ -128,20 +149,54 @@
      "parts": [
       {
        "kind": "text",
-       "text": "Golden matched the account but something was missing or didn't add up. The reason tells you what. If the balance is off, see "
-      },
-      {
-       "kind": "link",
-       "text": "A balance doesn't match",
-       "link": {
-        "to": "article",
-        "slug": "balance-doesnt-match"
-       }
-      },
-      {
-       "kind": "text",
-       "text": "."
+       "text": "The reason tells you what's missing or didn't add up."
       }
+     ]
+    },
+    {
+     "kind": "list",
+     "ordered": false,
+     "items": [
+      [
+       {
+        "kind": "bold",
+        "text": "\"Which account is this?\""
+       },
+       {
+        "kind": "text",
+        "text": " Golden couldn't read the bank or an account number, so it brought nothing in. Click "
+       },
+       {
+        "kind": "bold",
+        "text": "Fix details"
+       },
+       {
+        "kind": "text",
+        "text": " and enter either one."
+       }
+      ],
+      [
+       {
+        "kind": "bold",
+        "text": "The balance is off."
+       },
+       {
+        "kind": "text",
+        "text": " See "
+       },
+       {
+        "kind": "link",
+        "text": "A balance doesn't match",
+        "link": {
+         "to": "article",
+         "slug": "balance-doesnt-match"
+        }
+       },
+       {
+        "kind": "text",
+        "text": "."
+       }
+      ]
      ]
     },
     {
@@ -205,7 +260,7 @@
        },
        {
         "kind": "text",
-        "text": ". The file waits until you do."
+        "text": "."
        }
       ],
       [
@@ -229,7 +284,15 @@
       [
        {
         "kind": "text",
-        "text": "A 401(k) history from Fidelity NetBenefits goes to the 401(k) by itself, whatever account is picked. If an older version put one in checking, Golden moves it when it opens. If it's still there, add the file again."
+        "text": "If Documents asks "
+       },
+       {
+        "kind": "bold",
+        "text": "Whose 401(k) is this?"
+       },
+       {
+        "kind": "text",
+        "text": ", pick the person. A 401(k) history from Fidelity NetBenefits has no name on it, and two people can be in the same plan. If an older version put one in checking or in the wrong person's 401(k), Golden moves it when it opens, or asks you first when it isn't sure."
        }
       ],
       [
@@ -238,6 +301,59 @@
         "text": "If the file came from a spreadsheet, make sure it was saved as CSV and that the headings are still in it."
        }
       ]
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "It's from years ago"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Golden asks before it brings in a statement that's more than two years old and doesn't join up with the rest. Answer "
+      },
+      {
+       "kind": "bold",
+       "text": "Import these very old statements?"
+      },
+      {
+       "kind": "text",
+       "text": " on "
+      },
+      {
+       "kind": "link",
+       "text": "Documents",
+       "link": {
+        "to": "screen",
+        "target": "Documents"
+       }
+      },
+      {
+       "kind": "text",
+       "text": ". If you left one out from a watched folder, it's still listed in "
+      },
+      {
+       "kind": "link",
+       "text": "Settings, Folders",
+       "link": {
+        "to": "screen",
+        "target": "Settings > Folders"
+       }
+      },
+      {
+       "kind": "text",
+       "text": ", where you can click "
+      },
+      {
+       "kind": "bold",
+       "text": "Import"
+      },
+      {
+       "kind": "text",
+       "text": "."
+      }
      ]
     },
     {
@@ -380,7 +496,27 @@
       },
       {
        "kind": "text",
-       "text": " to see the lines the answer came from, so you can check it yourself."
+       "text": " to see the lines the answer came from, so you can check it yourself. When there are many, it shows the 8 largest and says how many there are. "
+      },
+      {
+       "kind": "bold",
+       "text": "See all"
+      },
+      {
+       "kind": "text",
+       "text": " lists every one in "
+      },
+      {
+       "kind": "link",
+       "text": "Transactions",
+       "link": {
+        "to": "screen",
+        "target": "Transactions"
+       }
+      },
+      {
+       "kind": "text",
+       "text": "."
       }
      ]
     },
@@ -395,7 +531,37 @@
       [
        {
         "kind": "text",
-        "text": "\"What did I earn this year?\""
+        "text": "\"How much did we spend at DashPlate this year?\""
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "\"What did we spend from June to August?\""
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "\"How much do I spend on groceries a month?\""
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "\"Did I spend more this month than last month?\""
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "\"What did I spend on my credit card last month?\""
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "\"How much mortgage interest did I pay this year?\""
        }
       ],
       [
@@ -407,13 +573,25 @@
       [
        {
         "kind": "text",
-        "text": "\"What is my net worth?\""
+        "text": "\"What was my net worth last year?\""
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "\"What's left in my grocery budget?\""
        }
       ],
       [
        {
         "kind": "text",
         "text": "\"What is the balance of my checking account?\""
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "\"How much do I owe?\""
        }
       ],
       [
@@ -429,7 +607,16 @@
      "parts": [
       {
        "kind": "text",
-       "text": "Name a category, and a week, month, quarter or year, and you'll get a more useful answer."
+       "text": "Name a category, a store, a card or a person, and the days you mean, and you'll get a more useful answer. \"The last 3 months\" means three full months, so it leaves out the one still running. An average covers the last 12 full months, or as many as your statements cover. If Golden can't find a name or tell which days you mean, it says so."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "For a balance, \"my checking account\" or \"my credit card\" is enough. If more than one fits, you get each of them."
       }
      ]
     },
@@ -1402,7 +1589,15 @@
      "parts": [
       {
        "kind": "text",
-       "text": "Do you and your spouse work for the same company? Add each statement before its history, so Golden can tell whose is whose."
+       "text": "The history doesn't print a name. Golden works out whose it is from the pay in it, and when it can't be sure it asks "
+      },
+      {
+       "kind": "bold",
+       "text": "Whose 401(k) is this?"
+      },
+      {
+       "kind": "text",
+       "text": " Pick the person, and it goes to their account. Adding the statement along with the history usually settles it without a question."
       }
      ]
     },
@@ -1519,7 +1714,7 @@
      "parts": [
       {
        "kind": "text",
-       "text": "Every purchase, paycheck and payment from all your accounts is in one list, so nothing stays lost for long. You can find a line, tidy it up, or split it, and you can take most changes back."
+       "text": "Every purchase, paycheck and payment from all your accounts is in one list, so nothing stays lost. You can find a line, tidy it up, or split it, and take most changes back."
       }
      ]
     },
@@ -1568,6 +1763,49 @@
      "parts": [
       {
        "kind": "text",
+       "text": "When you get here by clicking an account or a category somewhere else, a label above the list says what it's showing. Click its × to see everything again, or "
+      },
+      {
+       "kind": "bold",
+       "text": "Back to"
+      },
+      {
+       "kind": "text",
+       "text": " at the top left to return to where you were."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Pick a loan or card to see every payment to it too, whichever of your accounts paid. The "
+      },
+      {
+       "kind": "bold",
+       "text": "Account"
+      },
+      {
+       "kind": "text",
+       "text": " column says which one did, and each payment still counts once. If some are hidden by the dates or by Personal and Business, a line above the list says so and brings them back."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "An account you gave your own name shows the last four digits of its number beside it, so you always know which one a line is from."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
        "text": "Click "
       },
       {
@@ -1576,7 +1814,7 @@
       },
       {
        "kind": "text",
-       "text": " to see only the lines Golden couldn't file. If you use the same search often, choose "
+       "text": " to see only the lines Golden couldn't file. To save a search, choose "
       },
       {
        "kind": "bold",
@@ -1592,7 +1830,7 @@
       },
       {
        "kind": "text",
-       "text": " menu, and it stays under "
+       "text": " menu. It stays under "
       },
       {
        "kind": "bold",
@@ -1601,6 +1839,15 @@
       {
        "kind": "text",
        "text": "."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "To see more of a store's name, drag the edge of a column heading. A double-click puts it back."
       }
      ]
     },
@@ -1739,6 +1986,23 @@
      "parts": [
       {
        "kind": "text",
+       "text": "The line then counts as filed, and its "
+      },
+      {
+       "kind": "bold",
+       "text": "Category"
+      },
+      {
+       "kind": "text",
+       "text": " column names the parts. Click them to change the split. Filing several lines together leaves split ones as they are."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
        "text": "To treat that store the same way every time, tick "
       },
       {
@@ -1747,7 +2011,28 @@
       },
       {
        "kind": "text",
-       "text": " followed by the store's name and \"this way from now on\"."
+       "text": " followed by the store's name and \"this way from now on\". A line that says only \"Check Paid\" is split on its own."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Golden splits "
+      },
+      {
+       "kind": "link",
+       "text": "loan payments",
+       "link": {
+        "to": "article",
+        "slug": "loans"
+       }
+      },
+      {
+       "kind": "text",
+       "text": " for you."
       }
      ]
     },
@@ -1928,6 +2213,24 @@
        {
         "kind": "text",
         "text": "paying down a card"
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "the part of a loan payment that "
+       },
+       {
+        "kind": "link",
+        "text": "pays the loan down",
+        "link": {
+         "to": "article",
+         "slug": "loans"
+        }
+       },
+       {
+        "kind": "text",
+        "text": "; its interest is spending"
        }
       ],
       [
@@ -2354,7 +2657,35 @@
        },
        {
         "kind": "text",
-        "text": " Once a day, Golden sends which features were used, with its version and your type of computer. It never includes your name, amounts, files or anything you typed. This is part of the terms and can't be turned off."
+        "text": " Once a day, Golden sends which features were used, with its version, your type of computer, your type of license (and the day of your trial, if you're on one), whether it includes bank connections, and the week you installed Golden. It never includes your name, amounts, files or anything you typed. It's on at first. To stop it, open "
+       },
+       {
+        "kind": "link",
+        "text": "Settings, Privacy",
+        "link": {
+         "to": "screen",
+         "target": "Settings > Privacy"
+        }
+       },
+       {
+        "kind": "text",
+        "text": ", find "
+       },
+       {
+        "kind": "bold",
+        "text": "Anonymous usage statistics"
+       },
+       {
+        "kind": "text",
+        "text": " and untick "
+       },
+       {
+        "kind": "bold",
+        "text": "Send anonymous usage statistics"
+       },
+       {
+        "kind": "text",
+        "text": ". Golden also deletes the counts it hadn't sent yet."
        }
       ]
      ]
@@ -2547,7 +2878,7 @@
      "parts": [
       {
        "kind": "text",
-       "text": "All of it: every screen in Basic, Pro and Investor, including the business side. The only exceptions are services that aren't open yet, such as linking a bank."
+       "text": "All of it: every screen in Basic, Pro and Investor, including the business side and rebalancing. The only exceptions are services that aren't open yet, such as linking a bank."
       }
      ]
     },
@@ -2981,7 +3312,7 @@
      "parts": [
       {
        "kind": "text",
-       "text": "No, but it makes this almost automatic. If one card pays for both, see "
+       "text": "No, but it makes this almost automatic. If one card pays for both, Golden asks once about each merchant that looks like business and remembers your answer. See "
       },
       {
        "kind": "link",
@@ -3091,6 +3422,15 @@
      "parts": [
       {
        "kind": "text",
+       "text": "The gold line is your net worth. What you own stacks up above the $0 bar in blues and greens. What you owe hangs below it in reds and oranges."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
        "text": "Below the chart, your accounts are grouped by kind. "
       },
       {
@@ -3100,6 +3440,15 @@
       {
        "kind": "text",
        "text": " shows assets and liabilities as dollars or percentages."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "The arrows show which way a balance moved. For a card or loan, a down arrow means you owe less, which is good news."
       }
      ]
     },
@@ -4252,6 +4601,32 @@
          "text": "Yes"
         }
        ]
+      ],
+      [
+       [
+        {
+         "kind": "text",
+         "text": "Rebalancing your investments"
+        }
+       ],
+       [
+        {
+         "kind": "text",
+         "text": "No"
+        }
+       ],
+       [
+        {
+         "kind": "text",
+         "text": "No"
+        }
+       ],
+       [
+        {
+         "kind": "text",
+         "text": "Yes"
+        }
+       ]
       ]
      ]
     },
@@ -4299,7 +4674,7 @@
      "parts": [
       {
        "kind": "text",
-       "text": "Investor adds a separate side for your business, with profit and loss and Schedule C, and lets you track more than one home. It also has twice the AI credits."
+       "text": "Investor adds a separate side for your business, with profit and loss and Schedule C, and lets you track more than one home. It also shows how to bring your investments back to the mix you want, and has twice the AI credits."
       }
      ]
     },
@@ -4471,7 +4846,127 @@
       },
       {
        "kind": "text",
-       "text": ". When you add a statement for that loan, its balance takes over."
+       "text": ". The box stays after it saves, so you can fix a typo. When you add a statement for that loan, its balance takes over. No balance handy? "
+      },
+      {
+       "kind": "link",
+       "text": "Golden can work it out",
+       "link": {
+        "to": "article",
+        "slug": "is-it-a-loan"
+       }
+      },
+      {
+       "kind": "text",
+       "text": " from the rate and the last payment."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "What each payment was for"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Part of a loan payment is interest, and the rest pays the loan down. Golden splits every payment it finds, on mortgages and on other loans:"
+      }
+     ]
+    },
+    {
+     "kind": "list",
+     "ordered": false,
+     "items": [
+      [
+       {
+        "kind": "bold",
+        "text": "Interest"
+       },
+       {
+        "kind": "text",
+        "text": " is spending."
+       }
+      ],
+      [
+       {
+        "kind": "bold",
+        "text": "Pay down"
+       },
+       {
+        "kind": "text",
+        "text": " lowers what you owe. It isn't spending, and it adds to your net worth."
+       }
+      ],
+      [
+       {
+        "kind": "bold",
+        "text": "Property tax and insurance"
+       },
+       {
+        "kind": "text",
+        "text": " collected with a mortgage keep categories of their own."
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Click a loan on "
+      },
+      {
+       "kind": "link",
+       "text": "Loans",
+       "link": {
+        "to": "screen",
+        "target": "Loans"
+       }
+      },
+      {
+       "kind": "text",
+       "text": " to see where its last payment went, and the interest and pay down so far this year. When a statement prints the amounts, Golden uses those. Otherwise it works them out from what you owe and the rate."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "If something is missing, such as the rate, the loan says what to add. Until then its payments aren't split. Credit cards aren't split either, because a card's interest is a line of its own."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "If the split is wrong for one payment, change its parts in "
+      },
+      {
+       "kind": "link",
+       "text": "Transactions",
+       "link": {
+        "to": "screen",
+        "target": "Transactions"
+       }
+      },
+      {
+       "kind": "text",
+       "text": ". Golden leaves yours alone. To go back, open the payment and click "
+      },
+      {
+       "kind": "bold",
+       "text": "Let Golden split it"
+      },
+      {
+       "kind": "text",
+       "text": "."
       }
      ]
     },
@@ -4768,7 +5263,19 @@
      "parts": [
       {
        "kind": "text",
-       "text": "An account begins at its first statement. If you add a savings account that's been open for years, it can look like a jump. Adding older statements fixes that, and so does "
+       "text": "An account you "
+      },
+      {
+       "kind": "link",
+       "text": "closed",
+       "link": {
+        "to": "article",
+        "slug": "close-an-account"
+       }
+      },
+      {
+       "kind": "text",
+       "text": " counts until the day you closed it, and past months don't change. An account begins at its first statement. If you add a savings account that's been open for years, it can look like a jump. Adding older statements fixes that, and so does "
       },
       {
        "kind": "link",
@@ -4781,6 +5288,40 @@
       {
        "kind": "text",
        "text": ". A month you typed is used as it is."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Loans you pay down"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Part of every loan payment is interest, and only the rest lowers what you owe. When Golden knows the rate, it "
+      },
+      {
+       "kind": "link",
+       "text": "splits each payment",
+       "link": {
+        "to": "article",
+        "slug": "loans"
+       }
+      },
+      {
+       "kind": "text",
+       "text": " and works out what you owed in earlier months. Without the rate, it shows today's amount for the months before and claims no change until then. Older loan statements fill in the real past."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "For anything you owe, a down arrow means you owe less."
       }
      ]
     },
@@ -5221,11 +5762,78 @@
      ]
     },
     {
+     "kind": "heading",
+     "text": "Answer \"Business?\" once"
+    },
+    {
      "kind": "text",
      "parts": [
       {
        "kind": "text",
-       "text": "To move several at once, tick them and make the change for all of them together."
+       "text": "When a merchant looks like a business cost, Golden asks at the top of Transactions. You answer once for each merchant: "
+      },
+      {
+       "kind": "bold",
+       "text": "All business"
+      },
+      {
+       "kind": "text",
+       "text": " or "
+      },
+      {
+       "kind": "bold",
+       "text": "All personal"
+      },
+      {
+       "kind": "text",
+       "text": " files every line they have, and the ones still to come. Changed your mind? Click "
+      },
+      {
+       "kind": "bold",
+       "text": "Undo"
+      },
+      {
+       "kind": "text",
+       "text": " right after."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "A store you use for both? Choose "
+      },
+      {
+       "kind": "bold",
+       "text": "One by one"
+      },
+      {
+       "kind": "text",
+       "text": " and answer each line by itself."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Golden doesn't ask about months you've closed."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Move several together"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Tick the lines you want and make the change for all of them together."
       }
      ]
     },
@@ -6058,7 +6666,27 @@
      "parts": [
       {
        "kind": "text",
-       "text": "The list is in groups: cash, investments, retirement, property, credit cards, and loans. Your account may be in a different group than you'd expect."
+       "text": "The list is in groups: cash, investments, retirement, property, credit cards, and loans. Your account may be in a different group than you'd expect. One you "
+      },
+      {
+       "kind": "link",
+       "text": "closed",
+       "link": {
+        "to": "article",
+        "slug": "close-an-account"
+       }
+      },
+      {
+       "kind": "text",
+       "text": " is under "
+      },
+      {
+       "kind": "bold",
+       "text": "Closed accounts"
+      },
+      {
+       "kind": "text",
+       "text": ", near the bottom."
       }
      ]
     },
@@ -6091,7 +6719,15 @@
       },
       {
        "kind": "text",
-       "text": " names the account it went to. If the company or number is wrong, click "
+       "text": " names the account it went to. If it asks "
+      },
+      {
+       "kind": "bold",
+       "text": "Which account is this?"
+      },
+      {
+       "kind": "text",
+       "text": ", Golden couldn't read the bank or the number, so it made no account. Click "
       },
       {
        "kind": "bold",
@@ -6099,7 +6735,7 @@
       },
       {
        "kind": "text",
-       "text": "."
+       "text": " and enter one of them, or correct a wrong one there."
       }
      ]
     },
@@ -6134,7 +6770,60 @@
     },
     {
      "kind": "heading",
-     "text": "4. Was it a CSV?"
+     "text": "4. Is the statement very old?"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Golden asks before it brings in a few stray statements from years ago. If you left it out, open "
+      },
+      {
+       "kind": "link",
+       "text": "Settings, Folders",
+       "link": {
+        "to": "screen",
+        "target": "Settings > Folders"
+       }
+      },
+      {
+       "kind": "text",
+       "text": " if it came from a folder, or add the file again and click "
+      },
+      {
+       "kind": "bold",
+       "text": "Import it"
+      },
+      {
+       "kind": "text",
+       "text": ". If you took old data out, click "
+      },
+      {
+       "kind": "bold",
+       "text": "Bring them back"
+      },
+      {
+       "kind": "text",
+       "text": " on All accounts within 30 days. See "
+      },
+      {
+       "kind": "link",
+       "text": "Import statements",
+       "link": {
+        "to": "article",
+        "slug": "import-statements"
+       }
+      },
+      {
+       "kind": "text",
+       "text": "."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "5. Was it a CSV?"
     },
     {
      "kind": "text",
@@ -6155,7 +6844,7 @@
     },
     {
      "kind": "heading",
-     "text": "5. Try a different file"
+     "text": "6. Try a different file"
     },
     {
      "kind": "text",
@@ -6381,7 +7070,19 @@
       [
        {
         "kind": "text",
-        "text": "\"Spend $80k a year\""
+        "text": "\"What if we both retire at 62?\""
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "\"What if Alex works two more years?\""
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "\"Spend $80k a year\", or \"Spend $500 less a month\""
        }
       ],
       [
@@ -6405,7 +7106,7 @@
       [
        {
         "kind": "text",
-        "text": "\"Claim Social Security at 70\""
+        "text": "\"What if Sam claims Social Security at 70?\""
        }
       ],
       [
@@ -6993,29 +7694,13 @@
       [
        {
         "kind": "text",
-        "text": "Drag all the files onto "
-       },
-       {
-        "kind": "bold",
-        "text": "Drop files here"
-       },
-       {
-        "kind": "text",
-        "text": ", from every bank together."
+        "text": "Drag all the files, or the folder they are in, onto the page. Files from every bank can go in together."
        }
       ],
       [
        {
         "kind": "text",
-        "text": "Look down the list under "
-       },
-       {
-        "kind": "bold",
-        "text": "Statements and documents"
-       },
-       {
-        "kind": "text",
-        "text": ". Anything marked "
+        "text": "Golden lists each file you added with what happened to it. Anything marked "
        },
        {
         "kind": "bold",
@@ -7029,7 +7714,23 @@
       [
        {
         "kind": "text",
-        "text": "If Golden asks "
+        "text": "If a file is marked "
+       },
+       {
+        "kind": "bold",
+        "text": "Needs your answer"
+       },
+       {
+        "kind": "text",
+        "text": ", click "
+       },
+       {
+        "kind": "bold",
+        "text": "Answer"
+       },
+       {
+        "kind": "text",
+        "text": ". Golden may ask "
        },
        {
         "kind": "bold",
@@ -7037,7 +7738,7 @@
        },
        {
         "kind": "text",
-        "text": ", choose the account. Some CSV files don't say."
+        "text": ", because some CSV files don't say."
        }
       ]
      ]
@@ -7799,6 +8500,31 @@
       {
        "kind": "text",
        "text": ", and the monthly total should match your bill."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Interest and pay down"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Golden splits each mortgage payment into interest, pay down, property tax and insurance. Only the pay down lowers what you owe, and it isn't counted as spending. A statement's own figures come first. See "
+      },
+      {
+       "kind": "link",
+       "text": "what each payment was for",
+       "link": {
+        "to": "article",
+        "slug": "loans"
+       }
+      },
+      {
+       "kind": "text",
+       "text": "."
       }
      ]
     },
@@ -9789,7 +10515,7 @@
       },
       {
        "kind": "text",
-       "text": ", so you can see where the money went. Add a statement for that account when you have one, and its balance fills in."
+       "text": ", so you can see where the money went. Add a statement for that account when you have one, and its balance fills in. If the payments look like a loan's, Golden asks what it is."
       }
      ]
     },
@@ -9858,7 +10584,19 @@
      "parts": [
       {
        "kind": "text",
-       "text": "Part of each payment lowers what you owe, and the rest is interest. "
+       "text": "Golden "
+      },
+      {
+       "kind": "link",
+       "text": "splits each payment",
+       "link": {
+        "to": "article",
+        "slug": "loans"
+       }
+      },
+      {
+       "kind": "text",
+       "text": ". The interest is spending, and the part that lowers what you owe is money moved. "
       },
       {
        "kind": "link",
@@ -9870,7 +10608,7 @@
       },
       {
        "kind": "text",
-       "text": " shows how much interest is still to come."
+       "text": " shows both."
       }
      ]
     }
@@ -10169,6 +10907,289 @@
    ]
   },
   {
+   "slug": "account-shows-twice",
+   "title": "One account shows up twice",
+   "kind": "fix-it",
+   "section": "fix",
+   "summary": "How Golden joins two rows for one account, and what to do if you still see both.",
+   "since": "0.26",
+   "picture": "All accounts",
+   "blocks": [
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "One card should be one row, and most of the time Golden sorts that out before you notice. Here's how it works, and the quick fix for the rest."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "What Golden does by itself"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Golden knows a card is the same card when the bank, the type and the last four digits match. That works even if a download calls the bank \"AMEX\" and a statement says \"American Express\". It also follows a replaced American Express card to its new number."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "If it finds one account twice, it joins the two:"
+      }
+     ]
+    },
+    {
+     "kind": "list",
+     "ordered": false,
+     "items": [
+      [
+       {
+        "kind": "text",
+        "text": "Your categories, notes and receipts come along."
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "A name you gave the account stays."
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "A line that was in both is kept once. The extra copy goes to "
+       },
+       {
+        "kind": "bold",
+        "text": "Recently deleted"
+       },
+       {
+        "kind": "text",
+        "text": ", where it stays for 30 days."
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Before Golden goes back over your older statements this way, it saves a backup of your data."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "When Golden asks"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Sometimes two accounts look alike and Golden can't be sure. It shows them on "
+      },
+      {
+       "kind": "link",
+       "text": "All accounts",
+       "link": {
+        "to": "screen",
+        "target": "All accounts"
+       }
+      },
+      {
+       "kind": "text",
+       "text": " under "
+      },
+      {
+       "kind": "bold",
+       "text": "Might be the same account"
+      },
+      {
+       "kind": "text",
+       "text": "."
+      }
+     ]
+    },
+    {
+     "kind": "list",
+     "ordered": true,
+     "items": [
+      [
+       {
+        "kind": "text",
+        "text": "Click each account in the list and look at its transactions."
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "If they're one account, choose "
+       },
+       {
+        "kind": "bold",
+        "text": "Same account"
+       },
+       {
+        "kind": "text",
+        "text": ". Everything moves into the first one."
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "If they're two, choose "
+       },
+       {
+        "kind": "bold",
+        "text": "Keep both"
+       },
+       {
+        "kind": "text",
+        "text": ". Golden won't ask again."
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Joining can't be undone, so take that quick look first."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "There's no need to delete one of the two. Joining keeps everything from both."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "A mortgage you typed in can also appear as the account your payments go to. If you've said that account is a mortgage, Golden asks whether they're one loan. It never joins those by itself."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "When two rows are right"
+    },
+    {
+     "kind": "list",
+     "ordered": false,
+     "items": [
+      [
+       {
+        "kind": "text",
+        "text": "Two people can each have a card on one bill, with different last four digits."
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "A checking and a savings account at one bank are two accounts, even when their numbers look alike."
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "If it still looks wrong"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Golden writes down why it made, matched or joined each account. That record stays on your computer."
+      }
+     ]
+    },
+    {
+     "kind": "list",
+     "ordered": true,
+     "items": [
+      [
+       {
+        "kind": "text",
+        "text": "Open "
+       },
+       {
+        "kind": "link",
+        "text": "All accounts",
+        "link": {
+         "to": "screen",
+         "target": "All accounts"
+        }
+       },
+       {
+        "kind": "text",
+        "text": " and scroll to the bottom."
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "Click "
+       },
+       {
+        "kind": "bold",
+        "text": "copy the accounts report"
+       },
+       {
+        "kind": "text",
+        "text": "."
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "Paste it into a message to us. See "
+       },
+       {
+        "kind": "link",
+        "text": "Contact support",
+        "link": {
+         "to": "article",
+         "slug": "contact-support"
+        }
+       },
+       {
+        "kind": "text",
+        "text": "."
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "The report has bank names, last four digits and reasons. It never has amounts, stores or anyone's name."
+      }
+     ]
+    }
+   ]
+  },
+  {
    "slug": "read-your-dashboard",
    "title": "Read your Dashboard",
    "kind": "how-to",
@@ -10288,6 +11309,20 @@
        [
         {
          "kind": "text",
+         "text": "Imports"
+        }
+       ],
+       [
+        {
+         "kind": "text",
+         "text": "The file Golden is reading right now, and what happened to each recent one"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "kind": "text",
          "text": "Budget"
         }
        ],
@@ -10348,6 +11383,84 @@
       {
        "kind": "text",
        "text": "Each widget is a summary of a full screen. When something catches your eye, open that screen to see the lines behind it."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "See your statements come in"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "bold",
+       "text": "Imports"
+      },
+      {
+       "kind": "text",
+       "text": " answers \"did my download arrive?\" While Golden reads a file, its name shows there and at the top of every screen. After that, each recent file has a line that says what it brought in, or why it wasn't brought in. Click a line to see the details, or the name "
+      },
+      {
+       "kind": "bold",
+       "text": "Imports"
+      },
+      {
+       "kind": "text",
+       "text": " for every file from the last week."
+      }
+     ]
+    },
+    {
+     "kind": "list",
+     "ordered": false,
+     "items": [
+      [
+       {
+        "kind": "bold",
+        "text": "Needs your answer"
+       },
+       {
+        "kind": "text",
+        "text": " means Golden is waiting for you, usually to say which account a CSV file is from."
+       }
+      ],
+      [
+       {
+        "kind": "bold",
+        "text": "Duplicate"
+       },
+       {
+        "kind": "text",
+        "text": " means you downloaded a file Golden already has. Nothing was added twice."
+       }
+      ],
+      [
+       {
+        "kind": "bold",
+        "text": "Look now"
+       },
+       {
+        "kind": "text",
+        "text": " checks your watched folders right away instead of within the next minute."
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "If it says Golden isn't watching a folder yet, click "
+      },
+      {
+       "kind": "bold",
+       "text": "Watch your Downloads folder"
+      },
+      {
+       "kind": "text",
+       "text": "."
       }
      ]
     },
@@ -10898,6 +12011,15 @@
       {
        "kind": "text",
        "text": "Under each line are the categories that feed it. If one is on the wrong line, pick another from the list beside it. Golden remembers."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "For a loan the business owns, only the interest is a cost. What the payments pay down isn't."
       }
      ]
     },
@@ -11792,6 +12914,19 @@
     },
     {
      "kind": "heading",
+     "text": "There's no Rebalance on Portfolio"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "That's part of Golden Investor too, and it's included in the free trial. Targets you set during the trial are kept, and come back if you choose Investor."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
      "text": "Still empty?"
     },
     {
@@ -12223,7 +13358,7 @@
      "parts": [
       {
        "kind": "text",
-       "text": "In 137 of the Riveras' 500 futures, the money runs out, most often around age 86. In the other 363 it lasts to 95, so their chance is 73%. The median future ends with about $1.2 million in today's dollars."
+       "text": "In 137 of the Riveras' 500 futures, the money runs out, half of them by age 86. In the other 363 it lasts to 95, so their chance is 73%. The median future ends with about $1.2 million in today's dollars."
       }
      ]
     },
@@ -12984,6 +14119,28 @@
       {
        "kind": "text",
        "text": "."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "\"Finishing the update\""
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Some updates read statements better. The first time Golden opens after one, it saves a backup and goes over your statements again. The window shows each step and how far along it is. This happens once."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "You can quit while it works. Your data stays as it was, and Golden starts again the next time it opens."
       }
      ]
     },
@@ -13888,7 +15045,15 @@
       },
       {
        "kind": "text",
-       "text": " holds a value Golden chose. Click it to put in your own, or read "
+       "text": " holds a value Golden chose. Click it to put in your own: that card then says "
+      },
+      {
+       "kind": "bold",
+       "text": "Yours"
+      },
+      {
+       "kind": "text",
+       "text": ", and the others stay as they were. For the rest, read "
       },
       {
        "kind": "link",
@@ -14330,6 +15495,23 @@
      ]
     },
     {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "An account Golden knows the value of, but not what's in it, is listed under "
+      },
+      {
+       "kind": "bold",
+       "text": "Accounts with no holdings listed"
+      },
+      {
+       "kind": "text",
+       "text": " until you add a statement."
+      }
+     ]
+    },
+    {
      "kind": "heading",
      "text": "Look around"
     },
@@ -14380,7 +15562,29 @@
        },
        {
         "kind": "text",
-        "text": " points out things like a single stock that's a large share of everything."
+        "text": " points out things like a single stock that's a large share of everything, or a fund with a high fee."
+       }
+      ],
+      [
+       {
+        "kind": "bold",
+        "text": "Rebalance"
+       },
+       {
+        "kind": "text",
+        "text": " shows how to get back to the mix you want. It's part of Golden Investor. See "
+       },
+       {
+        "kind": "link",
+        "text": "Fund fees and rebalancing",
+        "link": {
+         "to": "article",
+         "slug": "fees-and-rebalancing"
+        }
+       },
+       {
+        "kind": "text",
+        "text": "."
        }
       ]
      ]
@@ -14399,6 +15603,49 @@
       {
        "kind": "text",
        "text": " Your correction is kept when the next statement arrives."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Shares from reinvested dividends"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Click a holding to see how many of its shares came from reinvested dividends, with each date and price. Your share count comes from your latest statement, which already includes them, so nothing is added twice."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "In "
+      },
+      {
+       "kind": "link",
+       "text": "Transactions",
+       "link": {
+        "to": "screen",
+        "target": "Transactions"
+       }
+      },
+      {
+       "kind": "text",
+       "text": ", a reinvested dividend shows as two lines: the dividend, which is income, and the same amount going out to buy shares, which is a transfer and not spending. Click either one to see how many shares it bought."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "If the count changed and no line says why, Golden tells you. It's often a stock split, shares moved between accounts, or a statement you haven't added yet."
       }
      ]
     },
@@ -14690,7 +15937,7 @@
      "parts": [
       {
        "kind": "text",
-       "text": "You see the company, the type, the last four digits, whose it is, and the balance with the date it's from. Golden updates the balance whenever you add a newer statement."
+       "text": "You see the company, the type, the last four digits, whose it is, and the balance with the date it's from."
       }
      ]
     },
@@ -14699,7 +15946,28 @@
      "parts": [
       {
        "kind": "text",
-       "text": "Click an account to open it. You can "
+       "text": "Drag accounts "
+      },
+      {
+       "kind": "link",
+       "text": "into any order you like",
+       "link": {
+        "to": "article",
+        "slug": "order-your-accounts"
+       }
+      },
+      {
+       "kind": "text",
+       "text": "."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Click an account to open it beside the list. You can "
       },
       {
        "kind": "link",
@@ -14711,7 +15979,53 @@
       },
       {
        "kind": "text",
-       "text": ", change its type, see its transactions, or open its newest statement."
+       "text": ", change its type, say whose it is, see its transactions, open its newest statement, "
+      },
+      {
+       "kind": "link",
+       "text": "close it",
+       "link": {
+        "to": "article",
+        "slug": "close-an-account"
+       }
+      },
+      {
+       "kind": "text",
+       "text": ", or "
+      },
+      {
+       "kind": "link",
+       "text": "delete it",
+       "link": {
+        "to": "article",
+        "slug": "delete-an-account"
+       }
+      },
+      {
+       "kind": "text",
+       "text": "."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "It also shows its number, if Golden knows it, and where the account came from. A home shows its value, address and loans instead."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "bold",
+       "text": "Owner not set"
+      },
+      {
+       "kind": "text",
+       "text": " means Golden doesn't know whose an IRA, 401(k) or HSA is. Those always belong to one person, so Golden asks you and never calls them joint."
       }
      ]
     },
@@ -14775,7 +16089,53 @@
        },
        {
         "kind": "bold",
-        "text": "What you owe today"
+        "text": "You owe"
+       },
+       {
+        "kind": "text",
+        "text": "."
+       }
+      ],
+      [
+       {
+        "kind": "bold",
+        "text": "Made from transfers."
+       },
+       {
+        "kind": "text",
+        "text": " Golden made the account from money moving to it, so its type is a guess. If only withdrawals show, its balance is "
+       },
+       {
+        "kind": "bold",
+        "text": "Unknown"
+       },
+       {
+        "kind": "text",
+        "text": ". Pick what it really is under "
+       },
+       {
+        "kind": "bold",
+        "text": "It's really"
+       },
+       {
+        "kind": "text",
+        "text": ", right in the warning. "
+       },
+       {
+        "kind": "bold",
+        "text": "Change back"
+       },
+       {
+        "kind": "text",
+        "text": " undoes it. When the payments look like a loan's, "
+       },
+       {
+        "kind": "link",
+        "text": "Golden asks",
+        "link": {
+         "to": "article",
+         "slug": "is-it-a-loan"
+        }
        },
        {
         "kind": "text",
@@ -14802,6 +16162,43 @@
      "parts": [
       {
        "kind": "text",
+       "text": "A card you last paid more than a year and a half ago, with no statement, doesn't get an account. Its payments still show in "
+      },
+      {
+       "kind": "link",
+       "text": "Transactions",
+       "link": {
+        "to": "screen",
+        "target": "Transactions"
+       }
+      },
+      {
+       "kind": "text",
+       "text": ". If an earlier version made one, it's under "
+      },
+      {
+       "kind": "bold",
+       "text": "Old accounts Golden put away"
+      },
+      {
+       "kind": "text",
+       "text": ", where "
+      },
+      {
+       "kind": "bold",
+       "text": "Restore"
+      },
+      {
+       "kind": "text",
+       "text": " brings it back. Pay the card again or add its statement, and Golden brings it back by itself."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
        "text": "If Golden isn't sure where money went, it asks under "
       },
       {
@@ -14815,6 +16212,23 @@
       {
        "kind": "bold",
        "text": "Not a transfer"
+      },
+      {
+       "kind": "text",
+       "text": "."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "The ones already settled are folded under "
+      },
+      {
+       "kind": "bold",
+       "text": "Linked"
       },
       {
        "kind": "text",
@@ -14860,7 +16274,40 @@
       },
       {
        "kind": "text",
-       "text": " at the bottom. Golden goes through your saved statements again. Your categories and edits stay, and nothing is counted twice."
+       "text": " at the bottom. Your categories and edits stay, and nothing is counted twice."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Seeing an account twice? See "
+      },
+      {
+       "kind": "link",
+       "text": "One account shows up twice",
+       "link": {
+        "to": "article",
+        "slug": "account-shows-twice"
+       }
+      },
+      {
+       "kind": "text",
+       "text": ". Transactions in the wrong account? See "
+      },
+      {
+       "kind": "link",
+       "text": "Account numbers on transactions",
+       "link": {
+        "to": "article",
+        "slug": "account-numbers"
+       }
+      },
+      {
+       "kind": "text",
+       "text": "."
       }
      ]
     }
@@ -15264,7 +16711,7 @@
      "parts": [
       {
        "kind": "text",
-       "text": "When stocks have a good run, they become a bigger share of your money than you planned."
+       "text": "When stocks have a good run, they become a bigger share of your money than you planned. Rebalancing brings you back. It's part of Golden Investor, and it's included in the free trial."
       }
      ]
     },
@@ -16708,7 +18155,7 @@
      "parts": [
       {
        "kind": "text",
-       "text": "If Golden guessed an account's type wrong, you can put it right in a few clicks, and change it back just as easily. Nothing you've entered is lost."
+       "text": "If Golden guessed an account's type wrong, you can put it right in a few clicks, and change it back as easily. Nothing is lost."
       }
      ]
     },
@@ -16744,13 +18191,25 @@
        },
        {
         "kind": "text",
-        "text": " and click the account."
+        "text": " or "
+       },
+       {
+        "kind": "link",
+        "text": "Net worth",
+        "link": {
+         "to": "screen",
+         "target": "Net worth"
+        }
+       },
+       {
+        "kind": "text",
+        "text": " and click the account. It opens beside the list."
        }
       ],
       [
        {
         "kind": "text",
-        "text": "Under "
+        "text": "Click "
        },
        {
         "kind": "bold",
@@ -16758,11 +18217,11 @@
        },
        {
         "kind": "text",
-        "text": ", pick the right one. The list has two groups: "
+        "text": " and pick the right one. There are two groups: "
        },
        {
         "kind": "bold",
-        "text": "Money you hold"
+        "text": "Money you have"
        },
        {
         "kind": "text",
@@ -16784,7 +18243,69 @@
      "parts": [
       {
        "kind": "text",
-       "text": "Net worth, Loans and your plan update right away."
+       "text": "Net worth, Loans and your plan update right away. The account moves to its new group in the list, and stays open beside it. Changed your mind? Click "
+      },
+      {
+       "kind": "bold",
+       "text": "Undo"
+      },
+      {
+       "kind": "text",
+       "text": "."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Fix it from where you are"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "You don't have to leave the screen you're on. Click an account's name in "
+      },
+      {
+       "kind": "link",
+       "text": "Transactions",
+       "link": {
+        "to": "screen",
+        "target": "Transactions"
+       }
+      },
+      {
+       "kind": "text",
+       "text": ", Investments, Real estate and most other screens, and the account opens beside it. On "
+      },
+      {
+       "kind": "link",
+       "text": "Loans",
+       "link": {
+        "to": "screen",
+        "target": "Loans"
+       }
+      },
+      {
+       "kind": "text",
+       "text": ", open the loan and click "
+      },
+      {
+       "kind": "bold",
+       "text": "Edit this account"
+      },
+      {
+       "kind": "text",
+       "text": "."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "There you can change the balance, name, type and owner. For a loan or card, you can also change the rate and payment. The balance saves when you press Enter or leave the box, and you can correct it as often as you like."
       }
      ]
     },
@@ -16797,7 +18318,7 @@
      "parts": [
       {
        "kind": "text",
-       "text": "Money you send to a loan or card pays it down. It isn't savings, and it isn't spending. So Golden needs to know what's left to pay."
+       "text": "Money you send to a loan or card pays it down. So Golden needs to know what's left to pay."
       }
      ]
     },
@@ -16812,31 +18333,200 @@
        },
        {
         "kind": "bold",
-        "text": "What you owe today"
+        "text": "You owe"
        },
        {
         "kind": "text",
-        "text": ". Until you do, the debt isn't counted in your net worth, and Golden says so."
+        "text": ", at the top. Until you do, the debt isn't counted in your net worth, and Golden says so."
        }
       ],
       [
        {
         "kind": "text",
-        "text": "Add its interest rate and monthly payment on "
+        "text": "Add its "
        },
        {
-        "kind": "link",
-        "text": "Loans",
-        "link": {
-         "to": "screen",
-         "target": "Loans"
-        }
+        "kind": "bold",
+        "text": "Yearly rate"
        },
        {
         "kind": "text",
-        "text": ", or add a statement for it."
+        "text": " and "
+       },
+       {
+        "kind": "bold",
+        "text": "Monthly payment"
+       },
+       {
+        "kind": "text",
+        "text": " below, or add a statement for it."
        }
       ]
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "If you'd already entered this mortgage yourself, Golden asks "
+      },
+      {
+       "kind": "link",
+       "text": "whether they're the same loan",
+       "link": {
+        "to": "article",
+        "slug": "account-shows-twice"
+       }
+      },
+      {
+       "kind": "text",
+       "text": "."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Not sure what's left? See "
+      },
+      {
+       "kind": "link",
+       "text": "Golden asks if an account is a loan",
+       "link": {
+        "to": "article",
+        "slug": "is-it-a-loan"
+       }
+      },
+      {
+       "kind": "text",
+       "text": "."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "When the loan is already in Golden"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Sometimes Golden makes an account from payments it saw, and the loan they pay is already in your list. You can put the two together."
+      }
+     ]
+    },
+    {
+     "kind": "list",
+     "ordered": true,
+     "items": [
+      [
+       {
+        "kind": "text",
+        "text": "Click the account's name to open it beside the screen you're on."
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "Click "
+       },
+       {
+        "kind": "bold",
+        "text": "These payments go to a loan I already have"
+       },
+       {
+        "kind": "text",
+        "text": "."
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "Pick the loan, then click "
+       },
+       {
+        "kind": "bold",
+        "text": "Move into"
+       },
+       {
+        "kind": "text",
+        "text": " and its name."
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "The payments move to the loan, and the extra account goes away. What you owe stays the same. You can't separate them again. It shows only when the account has no statements."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Homes"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "For a home, click "
+      },
+      {
+       "kind": "bold",
+       "text": "What it is"
+      },
+      {
+       "kind": "text",
+       "text": " and pick "
+      },
+      {
+       "kind": "bold",
+       "text": "Primary residence"
+      },
+      {
+       "kind": "text",
+       "text": ", "
+      },
+      {
+       "kind": "bold",
+       "text": "Second home"
+      },
+      {
+       "kind": "text",
+       "text": ", "
+      },
+      {
+       "kind": "bold",
+       "text": "Rental"
+      },
+      {
+       "kind": "text",
+       "text": ", "
+      },
+      {
+       "kind": "bold",
+       "text": "Land"
+      },
+      {
+       "kind": "text",
+       "text": " or "
+      },
+      {
+       "kind": "bold",
+       "text": "Other property"
+      },
+      {
+       "kind": "text",
+       "text": "."
+      }
      ]
     },
     {
@@ -16848,15 +18538,15 @@
      "parts": [
       {
        "kind": "text",
-       "text": "Alex sends $900 a month to an account at another bank. Golden has never seen a statement for it, so it lists the account as savings. It's really a car loan. Alex changes the type to "
+       "text": "Alex sends $900 a month to an account at another bank, so Golden asks if it's a loan. Alex clicks "
       },
       {
        "kind": "bold",
-       "text": "Auto loan"
+       "text": "Car loan"
       },
       {
        "kind": "text",
-       "text": " and enters what's still owed. Now the payments bring the debt down, and net worth is right."
+       "text": " and enters what's still owed. Now net worth is right."
       }
      ]
     },
@@ -17034,7 +18724,7 @@
      "parts": [
       {
        "kind": "text",
-       "text": "This removes your accounts, transactions, household, budgets, rules and settings from Golden. Your trial or license stays, so you can start over."
+       "text": "This removes your accounts, transactions, household, budgets, rules and settings from Golden. Your trial or license stays, so you can start over. If you turned off anonymous usage statistics, they stay off."
       }
      ]
     },
@@ -17186,19 +18876,19 @@
      "parts": [
       {
        "kind": "text",
-       "text": "You don't need to clear it all. Open it on "
+       "text": "You don't need to clear it all. See "
       },
       {
        "kind": "link",
-       "text": "All accounts",
+       "text": "Delete an account",
        "link": {
-        "to": "screen",
-        "target": "All accounts"
+        "to": "article",
+        "slug": "delete-an-account"
        }
       },
       {
        "kind": "text",
-       "text": " instead."
+       "text": ". You can bring that one back later."
       }
      ]
     }
@@ -17986,6 +19676,84 @@
     },
     {
      "kind": "heading",
+     "text": "Say what it is"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Click the home's name, then "
+      },
+      {
+       "kind": "bold",
+       "text": "What it is"
+      },
+      {
+       "kind": "text",
+       "text": ", and pick "
+      },
+      {
+       "kind": "bold",
+       "text": "Primary residence"
+      },
+      {
+       "kind": "text",
+       "text": ", "
+      },
+      {
+       "kind": "bold",
+       "text": "Second home"
+      },
+      {
+       "kind": "text",
+       "text": ", "
+      },
+      {
+       "kind": "bold",
+       "text": "Rental"
+      },
+      {
+       "kind": "text",
+       "text": ", "
+      },
+      {
+       "kind": "bold",
+       "text": "Land"
+      },
+      {
+       "kind": "text",
+       "text": " or "
+      },
+      {
+       "kind": "bold",
+       "text": "Other property"
+      },
+      {
+       "kind": "text",
+       "text": ". Every list then shows it that way."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "You have one primary residence, and your retirement plan goes by it. When you move, pick "
+      },
+      {
+       "kind": "bold",
+       "text": "Primary residence"
+      },
+      {
+       "kind": "text",
+       "text": " on the new home, and Golden asks what the old one is now."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
      "text": "Keep the value current"
     },
     {
@@ -18143,15 +19911,15 @@
      "parts": [
       {
        "kind": "text",
-       "text": "It's listed at the bottom of the page. Click the home it belongs to, and add it under "
+       "text": "It's listed at the bottom of the page. Pick its home from the "
       },
       {
        "kind": "bold",
-       "text": "Edit home and loans"
+       "text": "Which home?"
       },
       {
        "kind": "text",
-       "text": " with the same lender's name."
+       "text": " list beside it."
       }
      ]
     }
@@ -18921,6 +20689,27 @@
      "kind": "text",
      "parts": [
       {
+       "kind": "text",
+       "text": "When you add a home, say whether it's your primary residence, a second home, a rental, land or something else. You can "
+      },
+      {
+       "kind": "link",
+       "text": "change that later",
+       "link": {
+        "to": "article",
+        "slug": "real-estate"
+       }
+      },
+      {
+       "kind": "text",
+       "text": "."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
        "kind": "link",
        "text": "Real estate",
        "link": {
@@ -18955,7 +20744,7 @@
      "parts": [
       {
        "kind": "text",
-       "text": "Open "
+       "text": "Click its name on "
       },
       {
        "kind": "link",
@@ -18967,15 +20756,27 @@
       },
       {
        "kind": "text",
-       "text": ", then "
+       "text": " or "
       },
       {
-       "kind": "bold",
-       "text": "Edit balances, holdings, groups and owners"
+       "kind": "link",
+       "text": "All accounts",
+       "link": {
+        "to": "screen",
+        "target": "All accounts"
+       }
       },
       {
        "kind": "text",
-       "text": "."
+       "text": " and type the new value under "
+      },
+      {
+       "kind": "bold",
+       "text": "Worth"
+      },
+      {
+       "kind": "text",
+       "text": ". Golden shows the day you last set it."
       }
      ]
     },
@@ -18989,6 +20790,237 @@
       {
        "kind": "text",
        "text": "Put the last four digits of the account number in the name you type, such as Ally savings 4410. Golden then knows a statement for 4410 belongs to it, and keeps one account."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "close-an-account",
+   "title": "Close an account you no longer use",
+   "kind": "how-to",
+   "section": "accounts",
+   "summary": "Take a paid-off card or an old account out of today's figures and keep all its history.",
+   "since": "0.27",
+   "picture": "",
+   "blocks": [
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Paid off a card, or moved to a new bank? Close the old account in Golden and your lists hold only what you use today, while every past month stays exactly as it was."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Close it"
+    },
+    {
+     "kind": "list",
+     "ordered": true,
+     "items": [
+      [
+       {
+        "kind": "text",
+        "text": "Click the account's name on any screen, or open it on "
+       },
+       {
+        "kind": "link",
+        "text": "All accounts",
+        "link": {
+         "to": "screen",
+         "target": "All accounts"
+        }
+       },
+       {
+        "kind": "text",
+        "text": "."
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "Click "
+       },
+       {
+        "kind": "bold",
+        "text": "Close this account"
+       },
+       {
+        "kind": "text",
+        "text": " at the bottom. For a home or a car, it says "
+       },
+       {
+        "kind": "bold",
+        "text": "I don't own this any more"
+       },
+       {
+        "kind": "text",
+        "text": "."
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "Check the day beside "
+       },
+       {
+        "kind": "bold",
+        "text": "Closed on"
+       },
+       {
+        "kind": "text",
+        "text": ". Golden fills in the last day the account was used, and you can pick a later one."
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "Click "
+       },
+       {
+        "kind": "bold",
+        "text": "Close account"
+       },
+       {
+        "kind": "text",
+        "text": "."
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "If the account still shows money in it, Golden tells you how much your net worth will change before you decide. The statement that shows the money leaving may be missing, so add that first."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "What changes"
+    },
+    {
+     "kind": "list",
+     "ordered": false,
+     "items": [
+      [
+       {
+        "kind": "text",
+        "text": "The account counts for nothing from that day on, in your net worth, loans and plan."
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "It leaves your lists and the menus where you pick an account."
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "A goal it was filling no longer counts it. A goal to pay it off is finished."
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "What stays"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Its transactions, its statements, your past spending and your past net worth all stay. To see its transactions, open the account and click "
+      },
+      {
+       "kind": "bold",
+       "text": "Transactions"
+      },
+      {
+       "kind": "text",
+       "text": "."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Open it again"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "On "
+      },
+      {
+       "kind": "link",
+       "text": "All accounts",
+       "link": {
+        "to": "screen",
+        "target": "All accounts"
+       }
+      },
+      {
+       "kind": "text",
+       "text": ", click "
+      },
+      {
+       "kind": "bold",
+       "text": "Closed accounts"
+      },
+      {
+       "kind": "text",
+       "text": " near the bottom, then "
+      },
+      {
+       "kind": "bold",
+       "text": "Reopen"
+      },
+      {
+       "kind": "text",
+       "text": " beside the account."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Golden also does this for you. If a new statement or a linked bank shows activity after the closing day, and that leaves a balance, the account opens again and tells you when it was used. An older statement just joins its history, and the account stays closed."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Close it or delete it?"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Close an account you really had. "
+      },
+      {
+       "kind": "link",
+       "text": "Delete",
+       "link": {
+        "to": "article",
+        "slug": "delete-an-account"
+       }
+      },
+      {
+       "kind": "text",
+       "text": " one that should never have been in Golden, because deleting takes its transactions out of your past too."
       }
      ]
     }
@@ -19193,6 +21225,19 @@
     },
     {
      "kind": "heading",
+     "text": "While Golden reads your files"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "A small sign at the top left of every screen names the file Golden is reading and how many are left, such as \"Reading 2 of 5\". When it's done, the sign says what came in. Click it to see your documents."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
      "text": "At the bottom of the sidebar"
     },
     {
@@ -19241,6 +21286,23 @@
      ]
     },
     {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "To return, click "
+      },
+      {
+       "kind": "bold",
+       "text": "Back to"
+      },
+      {
+       "kind": "text",
+       "text": " at the top left, which names the screen you came from. It comes back just as you left it, with the same rows open and the same dates and filters. ⌘[ on a Mac, Alt and the left arrow on Windows, or your mouse's back button do the same."
+      }
+     ]
+    },
+    {
      "kind": "heading",
      "text": "Changes save themselves"
     },
@@ -19250,6 +21312,294 @@
       {
        "kind": "text",
        "text": "You won't find a Save button on most forms. Golden saves as you type and tells you when it has."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "is-it-a-loan",
+   "title": "Golden asks if an account is a loan",
+   "kind": "how-to",
+   "section": "accounts",
+   "summary": "Answer with one click when Golden thinks your payments go to a loan or a card, and find out what's left to pay.",
+   "since": "",
+   "picture": "",
+   "blocks": [
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Good news: one click settles this, and Golden remembers your answer."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Some payments name only a bank. Golden has no statement for the account they went to, so it looks at the pattern of the payments to work out what it is."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "What the pattern says"
+    },
+    {
+     "kind": "list",
+     "ordered": false,
+     "items": [
+      [
+       {
+        "kind": "text",
+        "text": "The same amount every month, with nothing coming back, looks like a loan."
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "A different amount every month, with nothing coming back, looks like a card."
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "Money going both ways is a bank account."
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Golden waits for three payments before it says anything. It's a guess, so it asks you."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Answer the question"
+    },
+    {
+     "kind": "list",
+     "ordered": true,
+     "items": [
+      [
+       {
+        "kind": "text",
+        "text": "Open "
+       },
+       {
+        "kind": "link",
+        "text": "All accounts",
+        "link": {
+         "to": "screen",
+         "target": "All accounts"
+        }
+       },
+       {
+        "kind": "text",
+        "text": ". The question is above the list, with the payments Golden saw."
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "Click "
+       },
+       {
+        "kind": "bold",
+        "text": "Car loan"
+       },
+       {
+        "kind": "text",
+        "text": ", "
+       },
+       {
+        "kind": "bold",
+        "text": "Home loan"
+       },
+       {
+        "kind": "text",
+        "text": ", "
+       },
+       {
+        "kind": "bold",
+        "text": "Student loan"
+       },
+       {
+        "kind": "text",
+        "text": " or "
+       },
+       {
+        "kind": "bold",
+        "text": "Personal loan"
+       },
+       {
+        "kind": "text",
+        "text": "."
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "If it's none of those, click "
+       },
+       {
+        "kind": "bold",
+        "text": "Not a loan"
+       },
+       {
+        "kind": "text",
+        "text": ". The account goes back to a bank account."
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "You can change the type later. See "
+      },
+      {
+       "kind": "link",
+       "text": "Change an account's type",
+       "link": {
+        "to": "article",
+        "slug": "change-account-type"
+       }
+      },
+      {
+       "kind": "text",
+       "text": "."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "An account you already had keeps its type until you answer. A new one counts as a loan in the meantime, with its balance shown as unknown, so your net worth never includes money you don't have."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Add what you owe"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Click the account's name to open it, and type the balance at the top. A statement from the lender works too."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Don't know the balance? Golden can work it out:"
+      }
+     ]
+    },
+    {
+     "kind": "list",
+     "ordered": true,
+     "items": [
+      [
+       {
+        "kind": "text",
+        "text": "Type the "
+       },
+       {
+        "kind": "bold",
+        "text": "Yearly rate"
+       },
+       {
+        "kind": "text",
+        "text": "."
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "Check the "
+       },
+       {
+        "kind": "bold",
+        "text": "Monthly payment"
+       },
+       {
+        "kind": "text",
+        "text": ". Golden fills in the one it found."
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "Under "
+       },
+       {
+        "kind": "bold",
+        "text": "Last payment"
+       },
+       {
+        "kind": "text",
+        "text": ", choose the month the loan ends."
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "It's a close estimate. The lender's own figure can differ a little, and you can type over it whenever you like."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "An example"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Alex sends $412.37 to a bank every month. The line says only the bank's name. After three payments, Golden asks whether it's a loan. Alex clicks "
+      },
+      {
+       "kind": "bold",
+       "text": "Car loan"
+      },
+      {
+       "kind": "text",
+       "text": ", adds the rate and the month of the last payment, and the loan shows up on "
+      },
+      {
+       "kind": "link",
+       "text": "Loans",
+       "link": {
+        "to": "screen",
+        "target": "Loans"
+       }
+      },
+      {
+       "kind": "text",
+       "text": " with a payoff date."
       }
      ]
     }
@@ -19851,6 +22201,47 @@
     },
     {
      "kind": "heading",
+     "text": "Mortgages and loans"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "A budget covers the interest on a loan, not the part that "
+      },
+      {
+       "kind": "link",
+       "text": "pays it down",
+       "link": {
+        "to": "article",
+        "slug": "loans"
+       }
+      },
+      {
+       "kind": "text",
+       "text": ". If you typed a budget for the whole mortgage payment, it now stays at $0 spent. The Budget page says so at the top: click "
+      },
+      {
+       "kind": "bold",
+       "text": "Move it to match"
+      },
+      {
+       "kind": "text",
+       "text": " to turn it into budgets for the interest, property tax and insurance. "
+      },
+      {
+       "kind": "bold",
+       "text": "Undo"
+      },
+      {
+       "kind": "text",
+       "text": " puts it back."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
      "text": "Follow along"
     },
     {
@@ -20414,7 +22805,15 @@
       },
       {
        "kind": "text",
-       "text": " and enter the number of shares, the date and how it vests. "
+       "text": " and enter the number of shares, the date and how it vests. It saves itself once those are in, and stays open so you can correct it. Click "
+      },
+      {
+       "kind": "bold",
+       "text": "Done"
+      },
+      {
+       "kind": "text",
+       "text": " to close it. "
       },
       {
        "kind": "bold",
@@ -20695,7 +23094,7 @@
       },
       {
        "kind": "bold",
-       "text": "What you owe today"
+       "text": "You owe"
       },
       {
        "kind": "text",
@@ -20963,6 +23362,344 @@
       {
        "kind": "text",
        "text": "For a receipt, a refund or a lost license key, write to info@turtlebox.studio with your order number."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "delete-an-account",
+   "title": "Delete an account, or bring it back",
+   "kind": "how-to",
+   "section": "accounts",
+   "summary": "Take an account and its transactions out of Golden, and restore it whenever you like.",
+   "since": "0.26",
+   "picture": "",
+   "blocks": [
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Tidying up is easy, and you can't lose anything by it. A deleted account waits in Golden with everything that went with it, so you can always bring it back."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Delete it"
+    },
+    {
+     "kind": "list",
+     "ordered": true,
+     "items": [
+      [
+       {
+        "kind": "text",
+        "text": "Click the account's name on any screen, or open it on "
+       },
+       {
+        "kind": "link",
+        "text": "All accounts",
+        "link": {
+         "to": "screen",
+         "target": "All accounts"
+        }
+       },
+       {
+        "kind": "text",
+        "text": "."
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "Click "
+       },
+       {
+        "kind": "bold",
+        "text": "Delete this account"
+       },
+       {
+        "kind": "text",
+        "text": " at the bottom."
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "Read what goes with it and what stays, then click "
+       },
+       {
+        "kind": "bold",
+        "text": "Delete account"
+       },
+       {
+        "kind": "text",
+        "text": "."
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "What goes with it"
+    },
+    {
+     "kind": "list",
+     "ordered": false,
+     "items": [
+      [
+       {
+        "kind": "text",
+        "text": "Its balance, so your net worth changes by that much."
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "Its transactions and investments. They leave every total, chart and budget."
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "Its rate and payment on "
+       },
+       {
+        "kind": "link",
+        "text": "Loans",
+        "link": {
+         "to": "screen",
+         "target": "Loans"
+        }
+       },
+       {
+        "kind": "text",
+        "text": ", and its part in any goal."
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "What stays"
+    },
+    {
+     "kind": "list",
+     "ordered": false,
+     "items": [
+      [
+       {
+        "kind": "bold",
+        "text": "Your statements."
+       },
+       {
+        "kind": "text",
+        "text": " They're still in "
+       },
+       {
+        "kind": "link",
+        "text": "Documents",
+        "link": {
+         "to": "screen",
+         "target": "Documents"
+        }
+       },
+       {
+        "kind": "text",
+        "text": "."
+       }
+      ],
+      [
+       {
+        "kind": "bold",
+        "text": "The other side of its transfers."
+       },
+       {
+        "kind": "text",
+        "text": " If you moved $500 from checking to savings and delete the savings account, checking still shows the $500 going out as a transfer. It doesn't turn into spending."
+       }
+      ],
+      [
+       {
+        "kind": "bold",
+        "text": "A home in your retirement plan."
+       },
+       {
+        "kind": "text",
+        "text": " The plan keeps it until you change it on "
+       },
+       {
+        "kind": "link",
+        "text": "Retirement",
+        "link": {
+         "to": "screen",
+         "target": "Retirement"
+        }
+       },
+       {
+        "kind": "text",
+        "text": ". Golden tells you when this applies."
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "It won't come back by itself"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Your statements, watched folders and linked banks leave a deleted account alone. If you add a new statement for it, Golden tells you the account is deleted instead of making it again."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Bring it back"
+    },
+    {
+     "kind": "list",
+     "ordered": true,
+     "items": [
+      [
+       {
+        "kind": "text",
+        "text": "Open "
+       },
+       {
+        "kind": "link",
+        "text": "All accounts",
+        "link": {
+         "to": "screen",
+         "target": "All accounts"
+        }
+       },
+       {
+        "kind": "text",
+        "text": "."
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "Near the bottom, click "
+       },
+       {
+        "kind": "bold",
+        "text": "Deleted accounts"
+       },
+       {
+        "kind": "text",
+        "text": "."
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "Click "
+       },
+       {
+        "kind": "bold",
+        "text": "Restore"
+       },
+       {
+        "kind": "text",
+        "text": " beside the account."
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "It returns as you left it, however long it has been. If a linked bank feeds it, the next sync fills in what you missed."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Old accounts Golden put away"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Golden also puts away accounts it knew only from payments you made over a year and a half ago. They have their own list just above, with the same "
+      },
+      {
+       "kind": "bold",
+       "text": "Restore"
+      },
+      {
+       "kind": "text",
+       "text": " button. One you restore stays."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "When Golden says no"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "If you closed a month that has this account's transactions, Golden won't delete it, so that the closed month stays as it was. Reopen the month first."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Is it an account you used to have?"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "link",
+       "text": "Close it",
+       "link": {
+        "to": "article",
+        "slug": "close-an-account"
+       }
+      },
+      {
+       "kind": "text",
+       "text": " instead. Its past stays in your figures."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Is it really a duplicate?"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "If two rows are the same account, put them together instead of deleting one. See "
+      },
+      {
+       "kind": "link",
+       "text": "One account shows up twice",
+       "link": {
+        "to": "article",
+        "slug": "account-shows-twice"
+       }
+      },
+      {
+       "kind": "text",
+       "text": "."
       }
      ]
     }
@@ -21272,7 +24009,7 @@
      "parts": [
       {
        "kind": "text",
-       "text": "Golden adds it once the same payee shows up at least three times on a steady rhythm, for similar amounts. That can be weekly, every two weeks, monthly, quarterly or yearly."
+       "text": "Golden adds it once the same payee shows up at least three times on a steady rhythm, for similar amounts. That can be weekly, every two weeks, monthly or quarterly. A bill that comes once or twice a year needs only two. Golden looks back two years."
       }
      ]
     },
@@ -21333,6 +24070,27 @@
       {
        "kind": "text",
        "text": " opens the lines behind it."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "A mortgage or another loan shows the whole payment, and how much of it "
+      },
+      {
+       "kind": "link",
+       "text": "pays the loan down",
+       "link": {
+        "to": "article",
+        "slug": "loans"
+       }
+      },
+      {
+       "kind": "text",
+       "text": "."
       }
      ]
     },
@@ -21466,6 +24224,23 @@
         "to": "article",
         "slug": "stock-pay"
        }
+      },
+      {
+       "kind": "text",
+       "text": "."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Social Security, unemployment, child support, rent, money from family and payment apps such as Zelle show as income, not as a paycheck. If one of them is your pay, click it and tick "
+      },
+      {
+       "kind": "bold",
+       "text": "Count it as a paycheck in setup and the plan"
       },
       {
        "kind": "text",
@@ -21739,6 +24514,32 @@
      "parts": [
       {
        "kind": "text",
+       "text": "It also checks each account's story: that a debt sits in the right section, and that its history doesn't claim you owed an amount nobody ever reported."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Last, it holds your transactions against your statements. If a bank or card statement says the balance fell by $400 and the transactions come to $450, one may be there twice. Click "
+      },
+      {
+       "kind": "bold",
+       "text": "See the transactions"
+      },
+      {
+       "kind": "text",
+       "text": " to look at those days."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
        "text": "It takes a moment, runs on your computer and sends nothing."
       }
      ]
@@ -21752,7 +24553,7 @@
      "parts": [
       {
        "kind": "text",
-       "text": "That's a mistake in Golden and not in your books, and we'd be grateful to hear about it. Go to "
+       "text": "Two pages that disagree are a mistake in Golden and not in your books, and we'd be grateful to hear about it. Go to "
       },
       {
        "kind": "link",
@@ -22107,7 +24908,19 @@
        },
        {
         "kind": "text",
-        "text": "."
+        "text": ", or click its name in "
+       },
+       {
+        "kind": "link",
+        "text": "Transactions",
+        "link": {
+         "to": "screen",
+         "target": "Transactions"
+        }
+       },
+       {
+        "kind": "text",
+        "text": " and most other screens."
        }
       ],
       [
@@ -22121,7 +24934,7 @@
        },
        {
         "kind": "text",
-        "text": ". It saves as you type."
+        "text": ", then press Enter or click anywhere else. It saves by itself."
        }
       ]
      ]
@@ -22132,6 +24945,15 @@
       {
        "kind": "text",
        "text": "The new name shows everywhere right away: in your transactions, loans, goals and reports, and in the files you export. You can also search your transactions for it."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "On a retirement account, a name such as \"Sam's Roth IRA\" also tells Golden it's Sam's, if you haven't said whose it is."
       }
      ]
     },
@@ -22154,6 +24976,19 @@
       {
        "kind": "text",
        "text": "The names on your saved documents don't change, so you can still match a file to the bank it came from."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Golden names a loan once"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "If an account called Checking or Savings turns out to be a loan, Golden swaps that word for loan or mortgage. You can change the name like any other."
       }
      ]
     },
@@ -22187,7 +25022,7 @@
       },
       {
        "kind": "text",
-       "text": ", beside the name Golden first had. You can also just empty the box."
+       "text": ", below the name Golden first had. You can also just empty the box."
       }
      ]
     },
@@ -22429,7 +25264,7 @@
      "parts": [
       {
        "kind": "text",
-       "text": "The pace comes from your planned contribution. Without one, Golden uses what you've kept lately. The date it shows is an estimate."
+       "text": "The pace comes from your planned contribution. Without one, Golden uses what you've kept lately. Each dollar you keep goes to one goal: the soonest date gets what it needs first, then the next. The date it shows is an estimate."
       }
      ]
     },
@@ -23362,6 +26197,19 @@
     },
     {
      "kind": "heading",
+     "text": "Loan payments"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "A loan payment is split once. The interest is spending, and the rest lowers what you owe. If the loan's own account lists its interest, Golden counts that line and treats the whole payment as money moved."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
      "text": "Transfers"
     },
     {
@@ -23369,7 +26217,7 @@
      "parts": [
       {
        "kind": "text",
-       "text": "Moving money to savings, an IRA or another bank isn't spending, and money arriving that way isn't income. Golden pairs the two sides when it can see both. When it can only see one, it keeps the other account as a placeholder."
+       "text": "Moving money to savings, an IRA or another bank isn't spending, and money arriving that way isn't income. Golden pairs the two sides when it can see both. When it can only see one, it keeps the other account as a placeholder, unless the last payment was more than a year and a half ago."
       }
      ]
     },
@@ -23558,6 +26406,44 @@
       {
        "kind": "text",
        "text": "What's printed there often explains the charge. Statements can include a check number, a city or a longer company name."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "For a trade or a reinvested dividend, "
+      },
+      {
+       "kind": "bold",
+       "text": "Shares"
+      },
+      {
+       "kind": "text",
+       "text": " says how many shares it bought or sold and the price. "
+      },
+      {
+       "kind": "link",
+       "text": "Portfolio",
+       "link": {
+        "to": "screen",
+        "target": "Portfolio"
+       }
+      },
+      {
+       "kind": "text",
+       "text": " adds them up for each holding."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Under that, Golden shows the last four digits of the account number the statement printed. If the line names the account on the other side of a transfer or payment, you see that number too."
       }
      ]
     },
@@ -24144,6 +27030,415 @@
    ]
   },
   {
+   "slug": "account-numbers",
+   "title": "Account numbers on transactions",
+   "kind": "how-it-works",
+   "section": "accounts",
+   "summary": "See which account each transaction is really from, and put any stray ones where they belong.",
+   "since": "",
+   "picture": "",
+   "blocks": [
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "You can trust that every transaction is in the right place, because Golden checks each one for you. It keeps the last four digits of the account number that came with a transaction, and holds them against the account the transaction is in."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "See a transaction's number"
+    },
+    {
+     "kind": "list",
+     "ordered": true,
+     "items": [
+      [
+       {
+        "kind": "text",
+        "text": "Open "
+       },
+       {
+        "kind": "link",
+        "text": "Transactions",
+        "link": {
+         "to": "screen",
+         "target": "Transactions"
+        }
+       },
+       {
+        "kind": "text",
+        "text": " and click the line."
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "Near the bottom of the details, you see the last four digits and where they came from: the statement, a download or your linked bank."
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "If the line names the account on the other side of a transfer or payment, you see that number too."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "See how they all line up"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Open "
+      },
+      {
+       "kind": "link",
+       "text": "All accounts",
+       "link": {
+        "to": "screen",
+        "target": "All accounts"
+       }
+      },
+      {
+       "kind": "text",
+       "text": " and look for "
+      },
+      {
+       "kind": "bold",
+       "text": "Account numbers"
+      },
+      {
+       "kind": "text",
+       "text": ". It tells you how many transactions carry their account's number, and why the others have none."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "A transaction has no number of its own when you typed it in, or when its CSV or statement doesn't give one. That's fine. It goes by the account it's in, and Golden never guesses a number for it."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Fix the ones that don't agree"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Say Sam picks checking for a download that was really from savings. Those transactions are listed under "
+      },
+      {
+       "kind": "bold",
+       "text": "Account numbers"
+      },
+      {
+       "kind": "text",
+       "text": " with the number they came with. Click "
+      },
+      {
+       "kind": "bold",
+       "text": "See some"
+      },
+      {
+       "kind": "text",
+       "text": " to look at a few, then choose."
+      }
+     ]
+    },
+    {
+     "kind": "list",
+     "ordered": false,
+     "items": [
+      [
+       {
+        "kind": "bold",
+        "text": "Move to"
+       },
+       {
+        "kind": "text",
+        "text": " the account with that number. If you don't have one yet, Golden makes it. Your categories and notes go along, and a transaction that's already there isn't counted twice. The extra copy waits in Recently deleted."
+       }
+      ],
+      [
+       {
+        "kind": "bold",
+        "text": "Leave them here"
+       },
+       {
+        "kind": "text",
+        "text": " keeps them where they are, and Golden won't ask about that number again."
+       }
+      ],
+      [
+       {
+        "kind": "bold",
+        "text": "Same account"
+       },
+       {
+        "kind": "text",
+        "text": " is for a number none of your accounts has. Use it when a card was replaced and got a new number. Later statements with the new number go to the same account."
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Nothing moves until you choose."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Transactions from a linked bank"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Some banks give a different number to apps than the one on your statements. If that's why they don't agree, choose "
+      },
+      {
+       "kind": "bold",
+       "text": "Same account"
+      },
+      {
+       "kind": "text",
+       "text": ". These can't be moved, because the bank would bring them back."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Have two accounts that are really one? See "
+      },
+      {
+       "kind": "link",
+       "text": "One account shows up twice",
+       "link": {
+        "to": "article",
+        "slug": "account-shows-twice"
+       }
+      },
+      {
+       "kind": "text",
+       "text": "."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "order-your-accounts",
+   "title": "Put your accounts in order",
+   "kind": "how-to",
+   "section": "accounts",
+   "summary": "The order accounts come in, and how to change it on every screen at once.",
+   "since": "0.27",
+   "picture": "",
+   "blocks": [
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Your accounts come in the same order on every screen, so you always know where to look. If another order suits you better, drag them into it once and Golden uses it everywhere."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "The usual order"
+    },
+    {
+     "kind": "list",
+     "ordered": false,
+     "items": [
+      [
+       {
+        "kind": "bold",
+        "text": "What you own:"
+       },
+       {
+        "kind": "text",
+        "text": " Cash, Investments, Retirement, Tax-free, Home and property, then anything else."
+       }
+      ],
+      [
+       {
+        "kind": "bold",
+        "text": "What you owe:"
+       },
+       {
+        "kind": "text",
+        "text": " Mortgage, other loans, then Credit cards."
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "In each section the largest balance is at the top."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "bold",
+       "text": "Tax-free"
+      },
+      {
+       "kind": "text",
+       "text": " holds your HSAs and Roth accounts. You've already paid the tax on a Roth, and an HSA is tax-free when you spend it on health care, so a dollar there goes further than one in a 401(k)."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Make it yours"
+    },
+    {
+     "kind": "list",
+     "ordered": true,
+     "items": [
+      [
+       {
+        "kind": "text",
+        "text": "Open "
+       },
+       {
+        "kind": "link",
+        "text": "All accounts",
+        "link": {
+         "to": "screen",
+         "target": "All accounts"
+        }
+       },
+       {
+        "kind": "text",
+        "text": " or "
+       },
+       {
+        "kind": "link",
+        "text": "Net worth",
+        "link": {
+         "to": "screen",
+         "target": "Net worth"
+        }
+       },
+       {
+        "kind": "text",
+        "text": "."
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "Point at an account or a section. Dots appear on its left."
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "Drag the dots to where you want it. A line shows where it will land."
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "To use the keyboard, press Tab until the dots are selected, then press the up and down arrow keys."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "An account can move within its section. If it's in the wrong section, "
+      },
+      {
+       "kind": "link",
+       "text": "change its type",
+       "link": {
+        "to": "article",
+        "slug": "change-account-type"
+       }
+      },
+      {
+       "kind": "text",
+       "text": " instead."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "When you add an account"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "A new account goes to its usual place in its section, and everything you moved stays where you put it."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Go back"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Click "
+      },
+      {
+       "kind": "bold",
+       "text": "Use the usual order"
+      },
+      {
+       "kind": "text",
+       "text": " above the list. It's there whenever you have an order of your own."
+      }
+     ]
+    }
+   ]
+  },
+  {
    "slug": "balance-doesnt-match",
    "title": "A balance doesn't match",
    "kind": "fix-it",
@@ -24203,7 +27498,7 @@
       },
       {
        "kind": "text",
-       "text": " and choose the account in the filter above the list. If a month is missing, download it from your bank and add it."
+       "text": " and choose the account in the filter above the list. If a month is missing, download it from your bank and add it. Any order is fine: the account always stands at the balance on its newest statement."
       }
      ]
     },
@@ -24216,7 +27511,7 @@
      "parts": [
       {
        "kind": "text",
-       "text": "Golden takes the starting balance from your first statement. If the account began with a CSV file, there may be no balance in it to take."
+       "text": "Golden takes the balance from your PDF statements. If the account has only CSV files, there may be no balance in them to take."
       }
      ]
     },
@@ -24227,7 +27522,7 @@
       [
        {
         "kind": "text",
-        "text": "Note the \"off by\" amount in the message."
+        "text": "Work out how far Golden's balance is from your bank's."
        }
       ],
       [
@@ -24273,7 +27568,7 @@
       [
        {
         "kind": "text",
-        "text": "If the statement's balance is higher than Golden's, add the \"off by\" amount to the account's starting balance. If it's lower, take it away."
+        "text": "If your bank's balance is higher than Golden's, add the difference to the account's starting balance. If it's lower, take it away."
        }
       ]
      ]
@@ -24767,7 +28062,7 @@
      "parts": [
       {
        "kind": "text",
-       "text": "Hand Golden your statements and it does the paperwork. Drop the files on Documents, and each one is named, filed and read for you, with its transactions and balance ready to use. It all happens on your own computer."
+       "text": "Hand Golden your statements and it does the paperwork. Drop the files on Documents, and each one is named, filed and read for you. It all happens on your own computer."
       }
      ]
     },
@@ -24806,15 +28101,7 @@
       [
        {
         "kind": "text",
-        "text": "Drag the files onto "
-       },
-       {
-        "kind": "bold",
-        "text": "Drop files here"
-       },
-       {
-        "kind": "text",
-        "text": ", or click "
+        "text": "Drag the files, or a whole folder of them, from Finder or File Explorer onto any part of the page. Or click "
        },
        {
         "kind": "bold",
@@ -24844,7 +28131,7 @@
        },
        {
         "kind": "text",
-        "text": ". Golden remembers your answer for the next file like it."
+        "text": ". Golden remembers your answer."
        }
       ]
      ]
@@ -24868,6 +28155,97 @@
     },
     {
      "kind": "heading",
+     "text": "Very old statements"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "A few stray statements from years ago can bring back accounts you closed long since. So when a statement is over two years old and doesn't join up with your other history, Golden asks first, once for all of them. Click "
+      },
+      {
+       "kind": "bold",
+       "text": "Leave them out"
+      },
+      {
+       "kind": "text",
+       "text": " or "
+      },
+      {
+       "kind": "bold",
+       "text": "Import them"
+      },
+      {
+       "kind": "text",
+       "text": "."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Years of statements with no gap are one history. Golden brings those in without asking, however far back they go."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "If old data like this is already in, "
+      },
+      {
+       "kind": "link",
+       "text": "All accounts",
+       "link": {
+        "to": "screen",
+        "target": "All accounts"
+       }
+      },
+      {
+       "kind": "text",
+       "text": " and Documents point it out. "
+      },
+      {
+       "kind": "bold",
+       "text": "Take it out"
+      },
+      {
+       "kind": "text",
+       "text": " moves those transactions to Recently deleted, puts away accounts with nothing newer, and keeps the statements in Documents, marked "
+      },
+      {
+       "kind": "bold",
+       "text": "Left out"
+      },
+      {
+       "kind": "text",
+       "text": ". Click "
+      },
+      {
+       "kind": "bold",
+       "text": "Bring them back"
+      },
+      {
+       "kind": "text",
+       "text": " within 30 days if you change your mind. "
+      },
+      {
+       "kind": "bold",
+       "text": "Keep it"
+      },
+      {
+       "kind": "text",
+       "text": " leaves everything as it is."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
      "text": "Check what came in"
     },
     {
@@ -24875,7 +28253,32 @@
      "parts": [
       {
        "kind": "text",
-       "text": "Each file appears under "
+       "text": "Documents lists every file you just added, by its own name, with what happened to it. If one says "
+      },
+      {
+       "kind": "bold",
+       "text": "Needs your answer"
+      },
+      {
+       "kind": "text",
+       "text": ", nothing has come in yet: click "
+      },
+      {
+       "kind": "bold",
+       "text": "Answer"
+      },
+      {
+       "kind": "text",
+       "text": "."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Later, click a document's status under "
       },
       {
        "kind": "bold",
@@ -24883,7 +28286,7 @@
       },
       {
        "kind": "text",
-       "text": " with a status. Click the status to see what the file brought in."
+       "text": "."
       }
      ]
     },
@@ -24930,7 +28333,26 @@
         "kind": "text",
         "text": ": you had already added this exact file, so nothing was added again."
        }
+      ],
+      [
+       {
+        "kind": "bold",
+        "text": "Left out"
+       },
+       {
+        "kind": "text",
+        "text": ": it's very old and you took out what it brought in. The file stays here."
+       }
       ]
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Names cut short? Drag the edge of a column heading. Golden remembers the widths."
+      }
      ]
     },
     {
@@ -25031,7 +28453,27 @@
       },
       {
        "kind": "text",
-       "text": "."
+       "text": ". "
+      },
+      {
+       "kind": "bold",
+       "text": "Imports"
+      },
+      {
+       "kind": "text",
+       "text": " on your "
+      },
+      {
+       "kind": "link",
+       "text": "Dashboard",
+       "link": {
+        "to": "screen",
+        "target": "Dashboard"
+       }
+      },
+      {
+       "kind": "text",
+       "text": " shows what came in."
       }
      ]
     }
