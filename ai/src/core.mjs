@@ -49,7 +49,12 @@ export const LIMITS = {
   trialCredits: 100, // enough for one job application: a tailored resume, a cover letter and a little chat (Howard, 2026-12-24)
   trialMonthlyCredits: 50_000, // all trial use together, a month: $50. Override with TRIAL_MONTHLY_CREDITS.
   sessionSec: 3600,
+  newsPerInstallPerDay: 10, // new company news lookups; asking again for one already started is free
+  newsPerDay: 150, // all installs together, so one person making install keys can't use up the month in a day
 };
+
+// Apps that may ask for company news. BlackUmber holds the news key and each app's monthly limit.
+export const NEWS_APPS = ['ceevee'];
 
 export const CREDIT_USD = 0.001;
 
@@ -251,6 +256,62 @@ export function validateChat(app, input) {
   return { task, modelKey: task[quality(input.quality)], system, messages, inTokens };
 }
 
+// ---------- company news ----------
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const NEWS_FIELDS = new Set(['request_id', 'name', 'website', 'months', 'max_stories']);
+const NEWS_KINDS = new Set(['product', 'growth', 'money', 'people', 'layoffs', 'legal', 'other']);
+
+// Only a company's name and website may pass. Any other field is refused, so nothing about a person slips through.
+export function validateNews(input) {
+  if (!input || typeof input !== 'object' || Array.isArray(input)) fail(400, 'BAD_REQUEST', 'body must be a JSON object');
+  if (Object.keys(input).some((k) => !NEWS_FIELDS.has(k))) fail(400, 'BAD_REQUEST', 'only a company name and website can be sent');
+  if (typeof input.request_id !== 'string' || !UUID.test(input.request_id)) fail(400, 'BAD_REQUEST', 'request_id must be a UUID');
+  const name = typeof input.name === 'string' ? input.name.trim() : '';
+  if (!name || name.length > 120) fail(400, 'BAD_REQUEST', 'name must be 1 to 120 characters');
+  const out = { name };
+  if (input.website) {
+    let u = null;
+    try { u = new URL(input.website); } catch { /* refused below */ }
+    if (!u || !['http:', 'https:'].includes(u.protocol) || u.username || u.password) fail(400, 'BAD_REQUEST', 'website must be a web address');
+    out.website = `${u.origin}/`; // never a longer address, which could say more than which company it is
+  }
+  for (const [k, max] of [['months', 12], ['max_stories', 5]]) {
+    if (input[k] === undefined) continue;
+    if (!Number.isInteger(input[k]) || input[k] < 1 || input[k] > max) fail(400, 'BAD_REQUEST', `${k} must be 1 to ${max}`);
+    out[k] = input[k];
+  }
+  return out;
+}
+
+// BlackUmber sees a different id for each install, so no install can read a lookup another one started.
+export const newsRequestId = (install, requestId) => {
+  const h = sha(`company-news:${install}:${requestId.toLowerCase()}`);
+  return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20, 32)}`;
+};
+
+const text = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
+const webLink = (v) => (typeof v === 'string' && v.length <= 2000 && /^https?:\/\//i.test(v) ? v : '');
+
+// Passes on only the fields apps know. A story without a working link is left out.
+export function readNews(body) {
+  const stories = (Array.isArray(body?.stories) ? body.stories : []).map((s) => ({
+    headline: text(s?.headline, 200),
+    summary: text(s?.summary, 600),
+    date: text(s?.date, 10),
+    kind: NEWS_KINDS.has(s?.kind) ? s.kind : 'other',
+    sources: (Array.isArray(s?.sources) ? s.sources : []).map((a) => ({
+      title: text(a?.title, 300), outlet: text(a?.outlet, 100), url: webLink(a?.url), date: text(a?.date, 10),
+      from: a?.from === 'press_page' ? 'press_page' : 'search',
+    })).filter((a) => a.url).slice(0, 8),
+  })).filter((s) => s.headline && s.sources.length).slice(0, 5);
+  return {
+    status: 'ready', as_of: text(body?.as_of, 30),
+    company: { name: text(body?.company?.name, 120), website: webLink(body?.company?.website), press_page: webLink(body?.company?.press_page) },
+    stories, note: text(body?.note, 40),
+  };
+}
+
 // ---------- the app ----------
 
 // deps:
@@ -265,6 +326,7 @@ export function validateChat(app, input) {
 //   bedrock: { converse(req) -> { text, inputTokens, outputTokens },
 //              stream(req) -> async iterable of { text } | { inputTokens, outputTokens } }
 //   models: MODELS-shaped map
+//   news(app, body) -> { status, body } | null     (null: company news is not set up)
 //   log(obj)
 export function makeApp(deps) {
   const now = deps.now || (() => Date.now());
@@ -372,6 +434,34 @@ export function makeApp(deps) {
     r.pool ? deps.usage.adjust(r.pool.key, -r.worst).catch(() => {}) : null,
   ]);
 
+  // Needs no plan and no credits: the install's signature is enough. The app asks again with the same request_id
+  // until the lookup is ready, and only the first ask counts.
+  async function companyNews(who, input) {
+    if (!NEWS_APPS.includes(who.app)) fail(403, 'NEWS_OFF', 'company news is not available in this app');
+    const req = validateNews(input);
+    const minute = Math.floor(now() / 60_000);
+    if ((await deps.limits.hit(`news-rate#${who.install}#${minute}`, 120)) > 30) fail(429, 'RATE', 'too many requests; try again in a minute');
+    const id = newsRequestId(who.install, input.request_id);
+    if (await deps.limits.claim(`news#${id}`, 86_400)) {
+      const day = new Date(now()).toISOString().slice(0, 10);
+      const over = (await deps.limits.hit(`news-day#${who.install}#${day}`, 172_800)) > LIMITS.newsPerInstallPerDay
+        || (await deps.limits.hit(`news-all#${day}`, 172_800)) > LIMITS.newsPerDay;
+      if (over) {
+        await deps.limits.add(`news-over#${id}`, 1, 86_400);
+        fail(429, 'NEWS_LIMIT', 'no more company news today; try again tomorrow');
+      }
+    } else if ((await deps.limits.add(`news-over#${id}`, 0, 86_400)) > 0) {
+      fail(429, 'NEWS_LIMIT', 'no more company news today; try again tomorrow'); // refused before, so asking again changes nothing
+    }
+    let out;
+    try { out = await deps.news?.(who.app, { request_id: id, ...req }); } catch { fail(502, 'NEWS', 'company news did not answer; try again later'); }
+    if (!out) fail(503, 'NEWS_OFF', 'company news is not available yet');
+    if (out.status === 200 && out.body?.status === 'ready') return json(200, readNews(out.body));
+    if (out.status === 202) return json(202, { status: 'working', retry_after: Math.min(30, Math.max(2, Number(out.body?.retry_after) || 5)) });
+    if (out.status === 429) fail(429, 'NEWS_LIMIT', 'company news is used up for this month');
+    return fail(502, 'NEWS', 'company news did not answer; try again later');
+  }
+
   const bedrockRequest = (req, model) => ({ modelId: model.id, system: req.system, messages: req.messages, maxTokens: req.task.maxTokens });
 
   return async function handle(event) {
@@ -391,7 +481,7 @@ export function makeApp(deps) {
       if (event.isBase64Encoded) raw = Buffer.from(raw, 'base64').toString('utf8');
       if (Buffer.byteLength(raw) > LIMITS.bodyBytes) fail(413, 'TOO_LARGE', 'request is too large');
       const route = `${method} ${path}`;
-      if (!['POST /v1/session', 'POST /v1/task', 'POST /v1/chat', 'GET /v1/usage'].includes(route)) fail(404, 'NOT_FOUND', 'not found');
+      if (!['POST /v1/session', 'POST /v1/task', 'POST /v1/chat', 'POST /v1/company-news', 'GET /v1/usage'].includes(route)) fail(404, 'NOT_FOUND', 'not found');
 
       const who = await authenticate(event, raw);
       ctx.app = who.app;
@@ -416,6 +506,13 @@ export function makeApp(deps) {
           token, expiresAt: new Date(exp * 1000).toISOString().replace('.000Z', 'Z'), plan,
           credits: meter(bucket, await deps.usage.get(bucket.key)),
         });
+      }
+
+      if (route === 'POST /v1/company-news') {
+        if (mode === 'off') fail(503, 'PAUSED', 'company news is paused');
+        const res = await companyNews(who, input);
+        log({ ...ctx, status: res.statusCode, ms: now() - started }); // never the company's name
+        return res;
       }
 
       const sess = await session(event, who);

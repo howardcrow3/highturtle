@@ -10,6 +10,7 @@ name: Turtle AI service deploy
 #   TURTLE_AI_EXTRA_PRICE_IDS                    more prices that count as Turtle AI, e.g. the old $100/year one
 #   GOLDEN_INVESTOR_PRICE_ID, GOLDEN_INVESTOR_ANNUAL Golden Investor (2,000 credits a month)
 #   TURTLE_AI_CEEVEE_PRICE_IDS                   Turtle AI for CeeVee prices (default: $4.97/month and $49.97/year)
+#   COMPANY_NEWS_URL                             BlackUmber's https address; company news stays off until it is set
 #   GOLDEN_LICENSE_PUBKEY, CEEVEE_LICENSE_PUBKEY licence public keys (defaults: the keys the apps ship with)
 
 on:
@@ -58,6 +59,7 @@ jobs:
           CEEVEE_PRICES: ${{ vars.TURTLE_AI_CEEVEE_PRICE_IDS || 'pri_01m8j4c3byb4pfzczqvbz8c6ay,pri_01m8j4db5nr63ne855jrkadjc5' }}
           GOLDEN_PUB: ${{ vars.GOLDEN_LICENSE_PUBKEY || 'ofH9FJZB5YRcB5rMcdfzcT3BQzaopuqblrj0bFquEg0' }}
           CEEVEE_PUB: ${{ vars.CEEVEE_LICENSE_PUBKEY || '425825fea3f127966fe6038b40d17779aac03560a6c9501fb95ba0d55435472a' }}
+          NEWS_URL: ${{ vars.COMPANY_NEWS_URL }}
         run: |
           set -euo pipefail
           clean() { echo "$1" | tr ',' '\n' | sed 's/ //g' | grep -v '^$' | paste -sd, - || true; }
@@ -94,6 +96,7 @@ jobs:
           [ -n "$HAIKU" ] && params+=("ModelHaikuId=$HAIKU")
           [ -n "$SONNET" ] && params+=("ModelSonnetId=$SONNET")
           [ -n "$NOVA" ] && params+=("ModelNovaId=$NOVA")
+          case "$NEWS_URL" in https://*) params+=("NewsUrl=$NEWS_URL");; "") ;; *) echo "::error::COMPANY_NEWS_URL must start with https://"; exit 1;; esac
           sam deploy --template-file ai/template.yaml --stack-name highturtle-ai \
             --resolve-s3 --capabilities CAPABILITY_IAM --no-confirm-changeset --no-fail-on-empty-changeset \
             --parameter-overrides "${params[@]}"

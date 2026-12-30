@@ -118,6 +118,22 @@ The response is `application/x-ndjson`, one JSON object per line:
 
 or, if something fails after streaming started, `{"type":"error","error_code":"...","error":"..."}` as the last line.
 
+### `POST /v1/company-news`
+
+Signing headers only: no session, plan or credits. CeeVee only for now. Passes a company's name and website to
+BlackUmber, which holds the news search key and each app's monthly limit. Any other field is refused.
+
+```json
+{ "request_id": "<random UUID>", "name": "Orbit Labs", "website": "https://orbitlabs.com/", "months": 12, "max_stories": 5 }
+```
+
+`202 {"status":"working","retry_after":5}` until it is ready: send the same body again, which costs nothing. Then
+`200 {"status":"ready","as_of","company":{"name","website","press_page"},"stories":[{"headline","summary","date","kind","sources":[{"title","outlet","url","date","from"}]}],"note"}`.
+
+Limits: 10 new lookups a day per install and 150 a day in total (`429 NEWS_LIMIT`). It answers `503 NEWS_OFF` until the
+repository variable `COMPANY_NEWS_URL` is set. BlackUmber's copy of the token comes from the secret
+`highturtle/company-news`. Nothing is stored here and company names are not logged.
+
 ### `GET /v1/usage`
 
 Bearer + signing headers. Returns `{ plan, credits }` for the settings meter.

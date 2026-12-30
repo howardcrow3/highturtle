@@ -162,8 +162,23 @@ const spend = ({ day, app, kind, credits }) => ddb.send(new UpdateCommand({
   ExpressionAttributeValues: { ':c': credits, ':one': 1 },
 }));
 
+// ---- company news (BlackUmber) ----
+// Off until NEWS_URL is set. The secret holds one token per app: {"ceevee": "..."}.
+let newsTokens;
+async function news(name, body) {
+  if (!env.NEWS_URL) return null;
+  if (!newsTokens) newsTokens = JSON.parse((await secrets.send(new GetSecretValueCommand({ SecretId: env.NEWS_SECRET }))).SecretString);
+  if (!newsTokens[name]) return null;
+  const res = await fetch(`${env.NEWS_URL.replace(/\/+$/, '')}/api/v1/company-news`, {
+    method: 'POST', redirect: 'error', signal: AbortSignal.timeout(25_000),
+    headers: { 'content-type': 'application/json', 'x-api-key': newsTokens[name] }, body: JSON.stringify(body),
+  });
+  if (res.status === 401) newsTokens = undefined; // the token was changed: read it again next time
+  return { status: res.status, body: await res.json().catch(() => null) };
+}
+
 const app = makeApp({
-  mode, keys, models, limits, usage, billing, bedrock: ai, spend,
+  mode, keys, models, limits, usage, billing, bedrock: ai, spend, news,
   trialMonthlyCredits: Number(env.TRIAL_MONTHLY_CREDITS) > 0 ? Number(env.TRIAL_MONTHLY_CREDITS) : undefined,
   licenceKeys: { golden: env.GOLDEN_LICENSE_PUBKEY, ceevee: env.CEEVEE_LICENSE_PUBKEY },
   prices: { golden: list(env.GOLDEN_AI_PRICE_IDS), goldenInvestor: list(env.GOLDEN_INVESTOR_AI_PRICE_IDS), ceevee: list(env.CEEVEE_AI_PRICE_IDS) },
