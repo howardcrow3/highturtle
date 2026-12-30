@@ -24,6 +24,15 @@ Sources (`MARKET_SOURCE`):
 
 With `SEC_USER_AGENT` set (a name and a contact address, which the SEC asks for), news is company filings.
 
+## Real prices on your own computer
+
+`local/` runs the service on a developer's own Mac, for a private test build of Golden (`docs/price-test-build.md` in the golden repository). It uses Twelve Data's free plan, so it is for testing and never for a customer.
+
+- `npm run local:key` asks for the key and keeps it in the Mac's keychain. `npm run local` starts the service at `127.0.0.1:8788`. `SEC_USER_AGENT` adds filings.
+- The test build names its tickers, and they go to Twelve Data by name. This is the one place that happens: the real service is only ever asked for groups.
+- One credit brings a ticker's price and its history. It never spends more than 8 in any minute or 800 in any 24 hours, counts across restarts, and asks for nothing once the test build has been quiet for 30 minutes.
+- It answers only on that computer and turns away web pages. It isn't in what `deploy.sh` uploads, and it won't start on Amazon.
+
 Before going live: a licensed source in `src/sources.mjs` (it must return every price in the shapes the tests use), the address `api.blackumber.com`, the alert address, and a check of `deploy.sh` against AWS, which hasn't been run.
 
 Tests: `npm test`
