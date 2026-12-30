@@ -26,9 +26,12 @@ node youtube/post.mjs version  --id VIDEO_ID --app-version 0.26.0 --plan Basic  
   private with no date. Run the same command again: it carries on and does not upload twice (it matches on the title).
 - **Two versions with one title:** `post` and `schedule` stop rather than guess. Name the video with `--id`, for example
   `node youtube/post.mjs schedule --id VIDEO_ID --at 2027-02-02T09:00:00-08:00`.
+- **New cut of a video:** YouTube can't swap the file of a video that is up. Put the old video's id in `replaces`, then `post` and
+  `publish` as usual. Once the new one is public, it takes the old one's place in the playlist and the old one becomes unlisted, so
+  its links keep working.
 - **Right channel only:** it stops if the sign-in is for a channel other than `channel_id` in `channels.json`.
 - **AI answer:** `ai_made: true` answers Yes to YouTube's altered or synthetic content question.
-- It never deletes a video, and never makes a public one private.
+- It never deletes a video, and never makes a public one private. Only `replaces` unlists one.
 - This repo is public. Keep videos, unreleased scripts and keys out of it.
 
 Limits: 100 uploads a day per Google Cloud project, and fewer for a new channel (`uploadLimitExceeded`; turning on advanced

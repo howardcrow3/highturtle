@@ -120,7 +120,7 @@ export function client(token, { fetchImpl = fetch, base = 'https://youtube.googl
   async function call(method, path, query, body) {
     const res = await fetchImpl(`${base}/youtube/v3/${path}?${new URLSearchParams(query)}`, { method, headers: { ...auth, ...(body ? { 'content-type': 'application/json' } : {}) }, body: body && JSON.stringify(body) });
     if (!res.ok) throw await fail(res, `${method} ${path}`);
-    return res.json();
+    return res.status === 204 ? null : res.json();
   }
   async function pages(path, query) {
     const items = [];
@@ -183,23 +183,28 @@ export async function channel(yt, ch) {
 }
 
 // By title, or by id when two versions share a title. Never guesses between two, and only finds videos on this channel.
-export async function findVideo(yt, me, title, id) {
+// `old` is the video a new cut replaces: it may have the same title, and is never taken for the new one.
+export async function findVideo(yt, me, title, id, old) {
   const all = (await yt.pages('playlistItems', { part: 'snippet', playlistId: me.uploads })).map((i) => ({ id: i.snippet.resourceId.videoId, title: i.snippet.title }));
   if (id) {
     if (!all.some((x) => x.id === id)) throw new Error(`Video ${id} is not on this channel.`);
     return id;
   }
-  const hits = all.filter((x) => x.title === title);
+  const hits = all.filter((x) => x.title === title && x.id !== old);
   if (hits.length > 1) throw new Error(`Stopped: ${hits.length} videos on the channel are called "${title}" (${hits.map((x) => x.id).join(', ')}). Say which one with --id.`);
   return hits[0]?.id;
 }
 
 // The playlist is public, so a video joins it only once it has a publish date or is public.
-export async function addToPlaylist(yt, ch, id) {
+// A new cut takes the place of the one it replaces; that one leaves the playlist, because an unlisted video would still show there.
+export async function addToPlaylist(yt, ch, id, old) {
   let list = (await yt.pages('playlists', { part: 'snippet', mine: 'true' })).find((p) => p.snippet.title === ch.playlist);
   list ||= await yt.call('POST', 'playlists', { part: 'snippet,status' }, { snippet: { title: ch.playlist, description: ch.playlist_description || '' }, status: { privacyStatus: 'public' } });
-  const there = (await yt.pages('playlistItems', { part: 'snippet', playlistId: list.id })).some((i) => i.snippet.resourceId.videoId === id);
-  if (!there) await yt.call('POST', 'playlistItems', { part: 'snippet' }, { snippet: { playlistId: list.id, resourceId: { kind: 'youtube#video', videoId: id } } });
+  const items = await yt.pages('playlistItems', { part: 'snippet', playlistId: list.id });
+  const item = (x) => x && items.find((i) => i.snippet.resourceId.videoId === x);
+  const was = item(old);
+  if (!item(id)) await yt.call('POST', 'playlistItems', { part: 'snippet' }, { snippet: { playlistId: list.id, resourceId: { kind: 'youtube#video', videoId: id }, ...(was ? { position: was.snippet.position } : {}) } });
+  if (was) await yt.call('DELETE', 'playlistItems', { id: was.id });
 }
 
 export async function setDate(yt, ch, id, at) {
@@ -214,11 +219,18 @@ export async function setDate(yt, ch, id, at) {
 }
 
 // Now, instead of on a date. A video that is already public only joins the playlist.
-export async function publish(yt, ch, id) {
-  const [now] = (await yt.call('GET', 'videos', { part: 'status', id })).items || [];
-  if (!now) throw new Error(`No video ${id} on this channel.`);
+// With `old`, the video this one replaces, that one becomes unlisted once the new one is public: its links keep working.
+export async function publish(yt, ch, id, old) {
+  if (old === id) throw new Error(`Video ${id} cannot replace itself.`);
+  const read = async (x) => {
+    const [found] = (await yt.call('GET', 'videos', { part: 'status', id: x })).items || [];
+    if (!found) throw new Error(`No video ${x} on this channel.`);
+    return found;
+  };
+  const now = await read(id), was = old && await read(old);
   if (now.status.privacyStatus !== 'public') await yt.call('PUT', 'videos', { part: 'status' }, { id, status: status(ch, { privacyStatus: 'public' }) });
-  if (ch.playlist) await addToPlaylist(yt, ch, id);
+  if (ch.playlist) await addToPlaylist(yt, ch, id, old);
+  if (was?.status.privacyStatus === 'public') await yt.call('PUT', 'videos', { part: 'status' }, { id: old, status: status(ch, { privacyStatus: 'unlisted' }) });
 }
 
 // For a video already up. A snippet update drops whatever is left out, so everything else is sent back as it was.
@@ -250,7 +262,7 @@ export async function setVersion(yt, ch, id, n, plan) {
 // Safe to run again: a video already on the channel is not uploaded twice, and only what is missing is added.
 export async function post(yt, ch, v, { log = () => {}, id: known } = {}) {
   const me = await channel(yt, ch);
-  let id = await findVideo(yt, me, v.title, known);
+  let id = await findVideo(yt, me, v.title, known, v.replaces);
   if (id) log(`already on the channel (${id}); adding what is missing`);
   else {
     const made = await yt.send('videos', { part: 'snippet,status' }, videoBody(v, ch), v.file, 'video/*');
