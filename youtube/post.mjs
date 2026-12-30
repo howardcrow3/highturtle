@@ -5,6 +5,7 @@
 //   node youtube/post.mjs post     <video.json>                       upload; public at "publish_at", private if there is none
 //   node youtube/post.mjs schedule <video.json> --at <date and time>  set or move the date of an uploaded video
 //   node youtube/post.mjs publish  <video.json>                       make an uploaded video public now, and add it to the playlist
+//       add --replaces <old video id> for a new cut: the old video becomes unlisted and the new one takes its place in the playlist
 //   node youtube/post.mjs version  --id <video id> --app-version 0.26.0 [--plan Basic]   write the app version and plan on a video already up
 // If two videos share a title, add --id <video id>. With --id, schedule and publish need no video.json.
 
@@ -18,7 +19,7 @@ if (process.env.HTTPS_PROXY && !process.env.NODE_USE_ENV_PROXY) {
   process.exit(spawnSync(process.execPath, process.argv.slice(1), { stdio: 'inherit', env: { ...process.env, NODE_USE_ENV_PROXY: '1', NODE_NO_WARNINGS: '1' } }).status ?? 1);
 }
 
-const { values: opt, positionals: [cmd, path] } = parseArgs({ allowPositionals: true, options: { channel: { type: 'string' }, at: { type: 'string' }, id: { type: 'string' }, 'app-version': { type: 'string' }, plan: { type: 'string' } } });
+const { values: opt, positionals: [cmd, path] } = parseArgs({ allowPositionals: true, options: { channel: { type: 'string' }, at: { type: 'string' }, id: { type: 'string' }, 'app-version': { type: 'string' }, plan: { type: 'string' }, replaces: { type: 'string' } } });
 
 async function connect(app) {
   const need = { clientId: 'YOUTUBE_CLIENT_ID', clientSecret: 'YOUTUBE_CLIENT_SECRET', refreshToken: `YOUTUBE_REFRESH_TOKEN_${app.toUpperCase()}` };
@@ -44,7 +45,7 @@ async function main() {
   if (cmd === 'schedule') {
     if (!opt.at) throw new Error('Add --at, like --at 2027-01-12T09:00:00-08:00');
     const c = await connect(app);
-    const id = await yt.findVideo(c, await yt.channel(c, ch), v?.title, opt.id);
+    const id = await yt.findVideo(c, await yt.channel(c, ch), v?.title, opt.id, v?.replaces);
     if (!id) throw new Error(`"${v.title}" is not on the channel yet. Post it first.`);
     const at = await yt.setDate(c, ch, id, opt.at);
     console.log(`https://youtu.be/${id} goes public at ${at}`);
@@ -52,12 +53,13 @@ async function main() {
     return;
   }
   if (cmd === 'publish' || cmd === 'version') {
-    const c = await connect(app);
-    const id = await yt.findVideo(c, await yt.channel(c, ch), v?.title, opt.id);
+    const c = await connect(app), me = await yt.channel(c, ch), old = opt.replaces || v?.replaces;
+    const id = await yt.findVideo(c, me, v?.title, opt.id, old);
     if (!id) throw new Error(`"${v.title}" is not on the channel yet. Post it first.`);
     if (cmd === 'publish') {
-      await yt.publish(c, ch, id);
-      console.log(`https://youtu.be/${id} is public${ch.playlist ? ` and in the playlist "${ch.playlist}"` : ''}.`);
+      if (old) await yt.findVideo(c, me, undefined, old);
+      await yt.publish(c, ch, id, old);
+      console.log(`https://youtu.be/${id} is public${ch.playlist ? ` and in the playlist "${ch.playlist}"` : ''}.${old ? ` https://youtu.be/${old} is unlisted.` : ''}`);
     } else {
       const n = opt['app-version'] || v?.app_version, plan = opt.plan || v?.plan;
       console.log(`https://youtu.be/${id} ${await yt.setVersion(c, ch, id, n, plan) ? 'now says' : 'already said'} ${ch.name} ${n}${plan ? `, plan ${plan}` : ''}.`);

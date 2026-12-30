@@ -49,7 +49,8 @@ async function fake({ me = 'UCgolden', dropAt = 0, thumbFails = false } = {}) {
     const body = raw.length ? JSON.parse(raw) : null;
     if (p === 'channels') return json({ items: [{ id: me, snippet: { title: 'Golden' }, contentDetails: { relatedPlaylists: { uploads: 'UU' } } }] });
     if (p === 'playlistItems' && req.method === 'GET') return json({ items: u.searchParams.get('playlistId') === 'UU' ? s.uploads.map((id) => ({ snippet: { title: s.videos[id].snippet.title, resourceId: { videoId: id } } })) : s.items });
-    if (p === 'playlistItems') { s.items.push(body); return json(body); }
+    if (p === 'playlistItems' && req.method === 'DELETE') { s.items = s.items.filter((i) => i.id !== u.searchParams.get('id')); res.writeHead(204); return res.end(); }
+    if (p === 'playlistItems') { const at = body.snippet.position ?? s.items.length; s.items.splice(at, 0, { id: `item-${body.snippet.resourceId.videoId}`, ...body }); s.items.forEach((i, n) => { i.snippet.position = n; }); return json(body); }
     if (p === 'playlists' && req.method === 'GET') return json({ items: s.playlists });
     if (p === 'playlists') { s.playlists.push({ id: 'PL1', ...body }); return json(s.playlists[0]); }
     if (p === 'captions') return json({ items: s.captions });
@@ -236,5 +237,46 @@ test('setting the plan on a video already up adds or replaces one line, in the s
   assert.equal(s.videos.vid1.snippet.description, want);
   assert.equal(s.puts - before, 2);
   await assert.rejects(yt.setVersion(s.yt, ch, 'vid1', '0.26.1', 'Free'), /"plan"/);
+  s.close();
+});
+
+// Three public videos in the playlist, and a new cut of the middle one with the same title.
+async function recut() {
+  const s = await fake();
+  for (const title of ['A', 'B', 'C']) { const t = `${title} | Golden finance app`; await yt.post(s.yt, ch, await video(2000, { title: t, publish_at: undefined })); await yt.publish(s.yt, ch, `vid${s.inserts}`); }
+  return { s, v: await video(2000, { title: 'B | Golden finance app', publish_at: undefined, replaces: 'vid2' }) };
+}
+const order = (s) => s.items.map((i) => i.snippet.resourceId.videoId);
+
+test('a new cut with the old title is uploaded as its own video, once, and the old one is left alone until it is published', async () => {
+  const { s, v } = await recut();
+  assert.equal((await yt.post(s.yt, ch, v)).id, 'vid4');
+  assert.equal((await yt.post(s.yt, ch, v)).id, 'vid4');
+  assert.equal(s.inserts, 4);
+  assert.equal(s.videos.vid2.status.privacyStatus, 'public');
+  assert.deepEqual(order(s), ['vid1', 'vid2', 'vid3']);
+  s.close();
+});
+
+test('publishing a new cut puts it in the old one\'s place in the playlist, and unlists the old one with its other settings kept', async () => {
+  const { s, v } = await recut(); await yt.post(s.yt, ch, v);
+  await yt.publish(s.yt, ch, 'vid4', 'vid2');
+  assert.equal(s.videos.vid4.status.privacyStatus, 'public');
+  const old = s.videos.vid2.status;
+  assert.ok(old.privacyStatus === 'unlisted' && old.embeddable && old.publicStatsViewable && old.containsSyntheticMedia && !old.selfDeclaredMadeForKids);
+  assert.deepEqual(order(s), ['vid1', 'vid4', 'vid3']);
+  const puts = s.puts; await yt.publish(s.yt, ch, 'vid4', 'vid2');
+  assert.deepEqual([s.puts, order(s)], [puts, ['vid1', 'vid4', 'vid3']]);
+  s.close();
+});
+
+test('if the new cut does not go public, the old one stays public and in the playlist', async () => {
+  const { s, v } = await recut(); await yt.post(s.yt, ch, v);
+  const call = s.yt.call; s.yt.call = (m, p, ...r) => (m === 'PUT' && p === 'videos' ? Promise.reject(new Error('no')) : call(m, p, ...r));
+  await assert.rejects(yt.publish(s.yt, ch, 'vid4', 'vid2'), /no/);
+  assert.equal(s.videos.vid2.status.privacyStatus, 'public');
+  assert.deepEqual(order(s), ['vid1', 'vid2', 'vid3']);
+  await assert.rejects(yt.publish(s.yt, ch, 'vid4', 'vid4'), /itself/);
+  await assert.rejects(yt.publish(s.yt, ch, 'vid4', 'gone'), /gone/);
   s.close();
 });
