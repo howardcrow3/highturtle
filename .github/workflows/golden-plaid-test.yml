@@ -7,8 +7,18 @@ name: Golden bank sync (try Plaid's test bank)
 # - It stops before calling Plaid unless the function is set to the sandbox.
 # - It changes nothing in AWS. The test connections it makes are removed at the end.
 
+#
+# "window" instead signs in to the test bank the way a person does: it opens the live service's sign-in
+# page in a browser, clicks through Plaid's window, and checks what the page hands back to Golden.
+
 on:
   workflow_dispatch:
+    inputs:
+      what:
+        description: "data: what the bank sync reads. window: sign in through the live page."
+        type: choice
+        options: [data, window]
+        default: data
 
 permissions:
   contents: read
@@ -19,6 +29,7 @@ concurrency:
 
 jobs:
   try:
+    if: inputs.what != 'window'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -140,3 +151,136 @@ jobs:
           }
           JS
           node "$RUNNER_TEMP/try.mjs"
+
+  window:
+    if: inputs.what == 'window'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: us-east-2
+      - name: Get a browser driver
+        run: mkdir -p "$RUNNER_TEMP/w" && cd "$RUNNER_TEMP/w" && npm init -y >/dev/null && npm i --no-audit --no-fund playwright-core@1.57.0
+      - name: Sign in to the test bank through the live page
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat > "$RUNNER_TEMP/w/window.mjs" <<'JS'
+          import { execFileSync } from "node:child_process";
+          import { chromium } from "playwright-core";
+
+          const aws = (...a) => execFileSync("aws", ["lambda", ...a, "--function-name", "golden-plaid"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
+          const env = JSON.parse(aws("get-function-configuration", "--query", "Environment.Variables", "--output", "json")) ?? {};
+          const service = aws("get-function-url-config", "--query", "FunctionUrl", "--output", "text").trim().replace(/\/$/, "");
+          const hide = [env.PLAID_CLIENT_ID, env.PLAID_SECRET].filter(Boolean);
+          const mask = (v) => { if (typeof v === "string" && v) { hide.push(v); console.log(`::add-mask::${v}`); } return v; };
+          const say = (...parts) => {
+            let s = parts.map((p) => (typeof p === "string" ? p : JSON.stringify(p))).join(" ");
+            for (const h of hide) s = s.replaceAll(h, "[hidden]");
+            console.log(s);
+          };
+          if (env.PLAID_ENV !== "sandbox" || hide.length !== 2) {
+            say("The service isn't set to Plaid's sandbox with keys, so this stops here.");
+            process.exit(1);
+          }
+          for (const h of hide) console.log(`::add-mask::${h}`);
+          const call = async (path, body) => {
+            const r = await fetch(`https://sandbox.plaid.com${path}`, {
+              method: "POST",
+              headers: { "content-type": "application/json" },
+              body: JSON.stringify({ client_id: env.PLAID_CLIENT_ID, secret: env.PLAID_SECRET, ...body }),
+              signal: AbortSignal.timeout(60_000),
+            });
+            return { status: r.status, body: await r.json() };
+          };
+
+          // The request the service sends for a bank.
+          const made = await call("/link/token/create", {
+            client_name: "Golden", language: "en", country_codes: ["US"], user: { client_user_id: "golden-test" },
+            products: ["transactions"], optional_products: ["investments", "liabilities"],
+            ...(env.PLAID_REDIRECT_URI ? { redirect_uri: env.PLAID_REDIRECT_URI } : {}),
+          });
+          if (made.status !== 200) { say("No link token:", made.status, made.body.error_code, made.body.error_message); process.exit(1); }
+          const token = mask(made.body.link_token);
+          const state = "test-state-1";
+
+          const browser = await chromium.launch({ channel: "chrome" });
+          const page = await browser.newPage({ viewport: { width: 1100, height: 900 } });
+          // The page ends by opening golden://, which no browser here can: the address it asked for is the result.
+          let back = null;
+          const cdp = await page.context().newCDPSession(page);
+          await cdp.send("Page.enable");
+          cdp.on("Page.frameRequestedNavigation", (e) => { if (e.url.startsWith("golden://")) back = e.url; });
+          let n = 0;
+          const shot = () => page.screenshot({ path: `${process.env.SHOTS}/${String(++n).padStart(2, "0")}.png` }).catch(() => {});
+
+          await page.goto(`${service}/link?token=${encodeURIComponent(token)}&state=${state}`);
+          const typed = new Set();
+          let last = "", same = 0, picked = false;
+          for (let i = 0; i < 90 && !back; i++) {
+            await page.waitForTimeout(1500);
+            const frame = page.frames().find((f) => /plaid\.com/.test(f.url()) && f !== page.mainFrame());
+            if (!frame) continue;
+            const text = (await frame.locator("body").innerText().catch(() => "")).replace(/\s+/g, " ").trim();
+            if (text !== last) { say(`--- ${i}:`, text.slice(0, 700)); last = text; same = 0; await shot(); } else same++;
+            if (same > 12) break;
+            const press = async (name) => {
+              const b = frame.getByRole("button", { name }).first();
+              if (!(await b.isVisible().catch(() => false)) || !(await b.isEnabled().catch(() => false))) return false;
+              say("press", String(name));
+              await b.click({ timeout: 4000 }).catch((e) => say("could not press:", e.message.split("\n")[0]));
+              return true;
+            };
+            const type = async (loc, value) => {
+              const b = frame.locator(loc).first();
+              if (typed.has(loc) || !(await b.isVisible().catch(() => false))) return false;
+              await b.fill(value); typed.add(loc); say("type into", loc);
+              return true;
+            };
+            const password = frame.locator('input[type="password"]').first();
+            if (await password.isVisible().catch(() => false) && !typed.has("signin")) {
+              await frame.locator('input:not([type="password"]):not([type="hidden"]):not([type="checkbox"])').first().fill("user_good");
+              await password.fill("pass_good"); typed.add("signin"); say("signed in as the test person");
+              await press(/submit|continue|sign in|log in/i);
+              continue;
+            }
+            if (await press(/without (phone|saving)|not now|skip|continue as guest/i)) continue;
+            if (!picked && await type('input[type="search"], input[placeholder*="Search" i]', "First Platypus Bank")) continue;
+            if (!picked && await press(/^first platypus bank/i)) { picked = true; continue; }
+            // Choose every account the bank lists.
+            const boxes = frame.getByRole("checkbox");
+            for (let k = 0, c = await boxes.count().catch(() => 0); k < c; k++) {
+              const b = boxes.nth(k);
+              if (!(await b.isChecked().catch(() => true))) await b.click({ timeout: 2000, force: true }).catch(() => {});
+            }
+            if (await press(/^(continue|submit|allow|confirm|agree|connect|finish|done|yes|i agree)\b/i)) continue;
+          }
+          await shot();
+          await browser.close();
+          if (!back) { say("The window never finished. See the pictures."); process.exit(1); }
+          const q = new URL(back).searchParams;
+          mask(q.get("public_token"));
+          say("Back to Golden:", { address: back.split("?")[0], institution: q.get("institution"), stateMatches: q.get("state") === state, hasToken: !!q.get("public_token") });
+          const x = await call("/item/public_token/exchange", { public_token: q.get("public_token") });
+          const access_token = mask(x.body.access_token);
+          let ok = x.status === 200 && q.get("state") === state;
+          say("Exchanged for a connection:", x.status, x.body.error_code ?? "");
+          if (access_token) {
+            const a = await call("/accounts/get", { access_token });
+            say("Accounts it can read:", a.status, (a.body.accounts ?? []).map((v) => `${v.name} (${v.subtype})`));
+            ok &&= a.status === 200 && a.body.accounts.length > 0;
+            say("Removed the test connection:", (await call("/item/remove", { access_token })).status);
+          }
+          process.exit(ok ? 0 : 1);
+          JS
+          mkdir -p "$RUNNER_TEMP/shots"
+          SHOTS="$RUNNER_TEMP/shots" node "$RUNNER_TEMP/w/window.mjs"
+      - if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with: { name: window, path: "${{ runner.temp }}/shots", if-no-files-found: ignore, retention-days: 7 }
