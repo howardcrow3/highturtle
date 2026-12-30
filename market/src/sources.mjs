@@ -41,6 +41,25 @@ const failed = (who, what) => new Error(`${who} answered ${what}`);
 
 const easternDay = (ms) => new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York" }).format(ms);
 
+/** Closes, oldest first, adjusted for splits and not for dividends. */
+const closesOf = (x) =>
+  (Array.isArray(x?.values) ? x.values : [])
+    .map((v) => [String(v.datetime).slice(0, 10), Number(v.close)])
+    .filter(([d, c]) => /^\d{4}-\d\d-\d\d$/.test(d) && c > 0)
+    .sort((a, b) => (a[0] < b[0] ? -1 : 1));
+
+/** The latest price and the close before it, or null. */
+export function quoteOf(closes) {
+  const [before, last] = closes.slice(-2);
+  return last ? { day: last[0], price: last[1], prev: before[1], prevDay: before[0] } : null;
+}
+
+/** Finished days only: today's is still trading, so not a close yet. */
+export function historyOf(closes, nowMs) {
+  const done = closes.filter(([d]) => d < easternDay(nowMs));
+  return done.length ? { closes: done, splits: [] } : null;
+}
+
 /**
  * Prices from Twelve Data. `splits` needs a paid plan. One credit a ticker a call, so on the free
  * plan (8 a minute, 800 a day) keep `symbols` to 8 or fewer.
@@ -51,6 +70,8 @@ export function twelveData({ key, symbols, splits = false, atOnce = 120, fetchIm
     url.search = new URLSearchParams({ symbol: list.join(","), ...params });
     // In a header, so the key is never part of an address.
     const r = await fetchImpl(url, { headers: { authorization: `apikey ${key}` }, signal: AbortSignal.timeout(20_000) });
+    // Asked for by itself, a ticker it doesn't have is a 404; among others it is only left out.
+    if (r.status === 404 && list.length === 1) return {};
     if (!r.ok) throw failed("Twelve Data", r.status);
     const body = await r.json();
     if (body.status === "error") throw failed("Twelve Data", body.code);
@@ -58,37 +79,39 @@ export function twelveData({ key, symbols, splits = false, atOnce = 120, fetchIm
     return list.length === 1 ? { [list[0]]: body } : body;
   }
 
-  /** Closes, oldest first, adjusted for splits and not for dividends. */
-  const closes = (x) =>
-    (Array.isArray(x?.values) ? x.values : [])
-      .map((v) => [String(v.datetime).slice(0, 10), Number(v.close)])
-      .filter(([d, c]) => /^\d{4}-\d\d-\d\d$/.test(d) && c > 0)
-      .sort((a, b) => (a[0] < b[0] ? -1 : 1));
+  const series = (list, outputsize) => ask("time_series", list, { interval: "1day", outputsize, adjust: "splits" });
 
   const make = {
     async quotes(list) {
-      const got = await ask("time_series", list, { interval: "1day", outputsize: 2, adjust: "splits" });
+      const got = await series(list, 2);
       return list.flatMap((s) => {
-        const [before, last] = closes(got[s]);
-        return last ? [[s, { day: last[0], price: last[1], prev: before[1], prevDay: before[0] }]] : [];
+        const q = quoteOf(closesOf(got[s]));
+        return q ? [[s, q]] : [];
       });
     },
     async history(list) {
-      const got = await ask("time_series", list, { interval: "1day", outputsize: 300, adjust: "splits" });
+      const got = await series(list, 300);
       const when = splits ? await ask("splits", list, { range: "5y" }) : {};
-      const today = easternDay(now()); // still trading, so not a close yet
       return list.flatMap((s) => {
-        const c = closes(got[s]).filter(([d]) => d < today);
+        const h = historyOf(closesOf(got[s]), now());
         const sp = (when[s]?.splits ?? [])
           .map((x) => ({ day: x.date, ratio: x.from_factor / x.to_factor }))
           .filter((x) => x.ratio > 0 && Number.isFinite(x.ratio));
-        return c.length ? [[s, { closes: c, splits: sp }]] : [];
+        return h ? [[s, { ...h, splits: sp }]] : [];
       });
     },
   };
 
   return {
     symbols: async () => symbols,
+    /** Every close of the last 300 days, today's price included, at one credit a ticker. */
+    async closes(list) {
+      const got = await series(list, 300);
+      // One ticker can be refused for a reason that will pass, which isn't the same as not having it.
+      const busy = list.map((s) => got[s]?.code).find((c) => c === 429 || c >= 500);
+      if (busy) throw failed("Twelve Data", busy);
+      return Object.fromEntries(list.map((s) => [s, closesOf(got[s])]).filter(([, c]) => c.length));
+    },
     async fetch(kind, list) {
       if (!make[kind]) throw failed("Twelve Data", `nothing for ${kind}`);
       const out = [];

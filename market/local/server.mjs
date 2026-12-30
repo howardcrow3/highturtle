@@ -1,0 +1,136 @@
+// The market service on a developer's own computer, for a test build of Golden and nothing else.
+//
+// It answers only on this computer, asks Twelve Data's free plan ("testing, evaluation, or
+// development purposes only") for only the tickers the test build names, and keeps to its limits.
+// See README.md, "Real prices on your own computer".
+import { execFileSync } from "node:child_process";
+import { randomBytes } from "node:crypto";
+import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { createServer } from "node:http";
+import { homedir } from "node:os";
+import { join } from "node:path";
+import { pathToFileURL } from "node:url";
+import { APPS } from "../src/apps.mjs";
+import { createHandler } from "../src/handler.mjs";
+import { secFilings, twelveData } from "../src/sources.mjs";
+import { keptPrices } from "./prices.mjs";
+
+export const PORT = 8788; // the test build is made with this address
+export const KEYCHAIN = "Golden price test";
+const TICKER = /^[A-Z]{1,5}(\.[A-Z]{1,2})?$/;
+const MOST = 300;
+const QUIET = 30 * 60 * 1000; // longer than Golden waits between looks in market hours
+
+function memory() {
+  const m = new Map();
+  return { get: async (k) => m.get(k) ?? null, put: async (k, v) => void m.set(k, v), claim: async (k) => !m.has(k) && !!m.set(k, "") };
+}
+
+/** `prices` from keptPrices; `filings` from secFilings, or null for no news. */
+export function createLocal({ prices, filings = null, port = PORT, now }) {
+  const source = {
+    symbols: prices.symbols,
+    fetch: async (kind, list) => {
+      if (kind !== "news") return prices.fetch(kind, list);
+      return filings ? filings.fetch(kind, list) : Object.fromEntries(list.map((s) => [s, []]));
+    },
+  };
+  // One developer's own copy, so it isn't asked to show it has paid.
+  const apps = { golden: { ...APPS.golden, needs: [], paid: () => true, trialDays: 36_500 } };
+  let heard = -Infinity;
+  const env = { PASS_SECRET: randomBytes(32).toString("hex"), QUOTE_MINUTES: "5" };
+  const handler = createHandler({ store: memory(), source, apps, env, now, log: () => {} });
+
+  async function answer(req, body) {
+    const own = [`127.0.0.1:${port}`, `localhost:${port}`].includes(req.headers.host);
+    // A web page open on this computer must not be able to ask.
+    if (!own || req.headers.origin) return { statusCode: 403, body: "{}" };
+    if (req.url !== "/local/tickers") {
+      return handler({ rawPath: req.url, headers: req.headers, body, requestContext: { http: { method: req.method } } });
+    }
+    if (req.method !== "POST" || req.headers["x-ht-app"] !== "golden") return { statusCode: 403, body: "{}" };
+    let list;
+    try {
+      list = JSON.parse(body);
+    } catch { /* turned away below */ }
+    if (!Array.isArray(list) || list.length > MOST || !list.every((s) => typeof s === "string" && TICKER.test(s))) return { statusCode: 400, body: "{}" };
+    heard = Date.now();
+    prices.follow(list);
+    await prices.update();
+    return { statusCode: 200, body: "{}" };
+  }
+
+  const server = createServer((req, res) => {
+    let body = "";
+    req.on("data", (d) => {
+      body += d;
+      if (body.length > 16_384) req.destroy();
+    });
+    req.on("end", async () => {
+      const r = await answer(req, body).catch(() => ({ statusCode: 500, body: "{}" }));
+      res.writeHead(r.statusCode, r.headers).end(r.body);
+    });
+  });
+  /** Between looks, only while the test copy is open with prices on: once it goes quiet, nothing is asked. */
+  const keepUp = async (at = Date.now()) => {
+    if (at - heard < QUIET) await prices.update();
+  };
+  return { server, keepUp };
+}
+
+/** The key from the environment, or on a Mac from the keychain. Never printed or written down. */
+function readKey() {
+  if (process.env.TWELVE_DATA_KEY) return process.env.TWELVE_DATA_KEY;
+  if (process.platform !== "darwin") return null;
+  try {
+    return execFileSync("security", ["find-generic-password", "-s", KEYCHAIN, "-w"], { stdio: ["ignore", "pipe", "ignore"] }).toString().trim() || null;
+  } catch {
+    return null;
+  }
+}
+
+function start() {
+  if (process.env.AWS_LAMBDA_FUNCTION_NAME || process.env.AWS_EXECUTION_ENV) throw new Error("This is for a developer's own computer only.");
+  if (process.argv.includes("--save-key")) {
+    // `security` asks for the key itself, so it is never in a command or its history.
+    execFileSync("security", ["add-generic-password", "-U", "-a", "twelve-data", "-s", KEYCHAIN, "-w"], { stdio: "inherit" });
+    return;
+  }
+  const key = readKey();
+  if (!key) {
+    console.error("No Twelve Data key yet. Run: npm run local:key");
+    process.exit(1);
+  }
+  const dir = process.env.MARKET_TEST_DIR || join(homedir(), "Library", "Application Support", KEYCHAIN);
+  mkdirSync(dir, { recursive: true, mode: 0o700 });
+  const file = join(dir, "prices.json");
+  const prices = keptPrices({
+    vendor: twelveData({ key, symbols: [], atOnce: 8 }),
+    load() {
+      try {
+        return JSON.parse(readFileSync(file, "utf8"));
+      } catch (e) {
+        if (e.code === "ENOENT") return null;
+        throw new Error(`${file} can't be read, so what was spent today isn't known. Delete it tomorrow and start again.`);
+      }
+    },
+    save(state) {
+      writeFileSync(`${file}.new`, JSON.stringify(state), { mode: 0o600 });
+      renameSync(`${file}.new`, file);
+    },
+  });
+  const agent = process.env.SEC_USER_AGENT;
+  const { server, keepUp } = createLocal({ prices, filings: agent ? secFilings({ userAgent: agent }) : null });
+  server.on("error", (e) => {
+    console.error(e.code === "EADDRINUSE" ? "It is already running." : e.message);
+    process.exit(1);
+  });
+  // Listening comes first: a second copy stops here, before it can spend anything.
+  server.listen(PORT, "127.0.0.1", () => {
+    console.log(`Prices for your own test copy of Golden, on this computer only.${agent ? "" : " No news: SEC_USER_AGENT isn't set."}`);
+    console.log("While the test copy has prices on, the tickers you hold or watch go to Twelve Data by name. Ctrl-C stops it.");
+    setInterval(() => void keepUp(), 15_000);
+  });
+}
+
+if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) start();
