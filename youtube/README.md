@@ -21,7 +21,7 @@ node youtube/post.mjs version  --id VIDEO_ID --app-version 0.26.0 --plan Basic  
 - **App version:** `app_version` is required. It is the version the video was filmed in, and goes in the tags ("Golden 0.26.0")
   and on the last line of the description ("Filmed in Golden 0.26.0."), because YouTube doesn't show tags to viewers.
 - **Plan:** `plan` is required: the cheapest plan that has what the video teaches (Basic, Pro or Investor). It goes under the
-  "Try Golden" link, with a link to the plans on the site. `plan_note` is an optional sentence for anything shown from a higher plan.
+  "Try Golden" link, with a link to the plans on the site.
 - **Order:** upload private, add thumbnail, captions and playlist, then set the date. If any of those fail, the video stays
   private with no date. Run the same command again: it carries on and does not upload twice (it matches on the title).
 - **Two versions with one title:** `post` and `schedule` stop rather than guess. Name the video with `--id`, for example

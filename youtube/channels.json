@@ -10,7 +10,7 @@
     "ai_made": true,
     "help_url": "https://goldenplan.ai/help/",
     "site_url": "https://goldenplan.ai/",
-    "plans": { "names": ["Basic", "Pro", "Investor"], "anchor": "#pricing" },
+    "plans": { "names": ["Basic", "Pro", "Investor"], "url": "https://goldenplan.ai/#pricing" },
     "campaign": "learn-golden",
     "footer": [
       "Golden is for education and information. It is not financial, tax or legal advice.",

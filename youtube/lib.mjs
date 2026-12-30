@@ -23,9 +23,9 @@ const versionTag = (ch, n) => `${ch.name} ${n}`;
 const versionLine = (ch, n) => `Filmed in ${ch.name} ${n}.`;
 const allTags = (v, ch) => [...new Set([...(ch.tags || []), ...(v.tags || []), ...(v.app_version ? [versionTag(ch, v.app_version)] : [])])];
 
-// Which plan a video's lesson needs, right under the "Try" link. `site` is that link, so both count toward the same video.
+// Which plan a video's lesson needs, right under the "Try" link.
 const planProblem = (ch, plan) => (ch.plans && !ch.plans.names.includes(plan) ? `"plan" must be one of ${ch.plans.names.join(', ')}` : '');
-const planLine = (ch, site, { plan, plan_note: note }) => `Plan: ${ch.name} ${plan}.${note ? ` ${note}` : ''}\nCompare plans: ${site}${ch.plans.anchor}`;
+const planLine = (ch, plan) => `Plan: ${ch.name} ${plan}. Compare the plans: ${ch.plans.url}`;
 
 export function description(v, ch) {
   const link = (u) => {
@@ -36,7 +36,7 @@ export function description(v, ch) {
   const parts = [v.summary];
   if (v.help) parts.push(`Step by step, in writing: ${link(`${ch.help_url}${v.help}.html`)}`);
   parts.push(`Try ${ch.name}: ${link(ch.site_url)}`);
-  if (ch.plans && v.plan) parts.push(planLine(ch, link(ch.site_url), v));
+  if (ch.plans && v.plan) parts.push(planLine(ch, v.plan));
   if (v.chapters?.length) parts.push(['Chapters', ...v.chapters.map(([t, name]) => `${stamp(seconds(t))} ${name}`)].join('\n'));
   if (ch.footer?.length) parts.push(ch.footer.join('\n'));
   if (v.app_version) parts.push(versionLine(ch, v.app_version));
@@ -223,9 +223,9 @@ export async function publish(yt, ch, id) {
 
 // For a video already up. A snippet update drops whatever is left out, so everything else is sent back as it was.
 // With a plan, that line is set in the same change; without one it is left alone.
-export async function setVersion(yt, ch, id, n, plan = {}) {
+export async function setVersion(yt, ch, id, n, plan) {
   if (!goodVersion(n)) throw new Error('app_version must look like 0.26.0');
-  if (plan.plan && planProblem(ch, plan.plan)) throw new Error(planProblem(ch, plan.plan));
+  if (plan && planProblem(ch, plan)) throw new Error(planProblem(ch, plan));
   const [now] = (await yt.call('GET', 'videos', { part: 'snippet', id })).items || [];
   if (!now) throw new Error(`No video ${id} on this channel.`);
   const { title, categoryId, defaultLanguage, defaultAudioLanguage } = now.snippet;
@@ -233,12 +233,12 @@ export async function setVersion(yt, ch, id, n, plan = {}) {
   const oldLine = (p) => p.startsWith(`Filmed in ${ch.name} `);
   const tags = [...(now.snippet.tags || []).filter((t) => !oldTag(t)), versionTag(ch, n)];
   let parts = now.snippet.description.split('\n\n').filter((p) => !oldLine(p));
-  if (plan.plan && ch.plans) {
+  if (plan && ch.plans) {
     const tryIt = `Try ${ch.name}: `;
     parts = parts.filter((p) => !p.startsWith(`Plan: ${ch.name} `));
     const i = parts.findIndex((p) => p.startsWith(tryIt));
     if (i < 0) throw new Error(`${id} has no "${tryIt.trim()}" line, so there is no place for its plan.`);
-    parts.splice(i + 1, 0, planLine(ch, parts[i].slice(tryIt.length).trim(), plan));
+    parts.splice(i + 1, 0, planLine(ch, plan));
   }
   const text = [...parts, versionLine(ch, n)].join('\n\n');
   if (text === now.snippet.description && now.snippet.tags?.includes(versionTag(ch, n))) return false;

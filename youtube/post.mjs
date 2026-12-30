@@ -5,7 +5,7 @@
 //   node youtube/post.mjs post     <video.json>                       upload; public at "publish_at", private if there is none
 //   node youtube/post.mjs schedule <video.json> --at <date and time>  set or move the date of an uploaded video
 //   node youtube/post.mjs publish  <video.json>                       make an uploaded video public now, and add it to the playlist
-//   node youtube/post.mjs version  --id <video id> --app-version 0.26.0 [--plan Basic] [--plan-note "..."]   write the app version and plan on a video already up
+//   node youtube/post.mjs version  --id <video id> --app-version 0.26.0 [--plan Basic]   write the app version and plan on a video already up
 // If two videos share a title, add --id <video id>. With --id, schedule and publish need no video.json.
 
 import { spawnSync } from 'node:child_process';
@@ -18,7 +18,7 @@ if (process.env.HTTPS_PROXY && !process.env.NODE_USE_ENV_PROXY) {
   process.exit(spawnSync(process.execPath, process.argv.slice(1), { stdio: 'inherit', env: { ...process.env, NODE_USE_ENV_PROXY: '1', NODE_NO_WARNINGS: '1' } }).status ?? 1);
 }
 
-const { values: opt, positionals: [cmd, path] } = parseArgs({ allowPositionals: true, options: { channel: { type: 'string' }, at: { type: 'string' }, id: { type: 'string' }, 'app-version': { type: 'string' }, plan: { type: 'string' }, 'plan-note': { type: 'string' } } });
+const { values: opt, positionals: [cmd, path] } = parseArgs({ allowPositionals: true, options: { channel: { type: 'string' }, at: { type: 'string' }, id: { type: 'string' }, 'app-version': { type: 'string' }, plan: { type: 'string' } } });
 
 async function connect(app) {
   const need = { clientId: 'YOUTUBE_CLIENT_ID', clientSecret: 'YOUTUBE_CLIENT_SECRET', refreshToken: `YOUTUBE_REFRESH_TOKEN_${app.toUpperCase()}` };
@@ -60,7 +60,7 @@ async function main() {
       console.log(`https://youtu.be/${id} is public${ch.playlist ? ` and in the playlist "${ch.playlist}"` : ''}.`);
     } else {
       const n = opt['app-version'] || v?.app_version, plan = opt.plan || v?.plan;
-      console.log(`https://youtu.be/${id} ${await yt.setVersion(c, ch, id, n, { plan, plan_note: opt['plan-note'] || v?.plan_note }) ? 'now says' : 'already said'} ${ch.name} ${n}${plan ? `, plan ${plan}` : ''}.`);
+      console.log(`https://youtu.be/${id} ${await yt.setVersion(c, ch, id, n, plan) ? 'now says' : 'already said'} ${ch.name} ${n}${plan ? `, plan ${plan}` : ''}.`);
     }
     return;
   }
