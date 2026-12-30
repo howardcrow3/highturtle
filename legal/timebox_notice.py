@@ -5,7 +5,7 @@ Google's review of the app's Gmail access reads it. It is checked against the ap
 before a TimeBox version that keeps or sends anything new is out. Sync is described in docs/SYNC.md of the timebox
 repository, and how long backups last comes from service/template.yaml there.
 """
-UPDATED = "28 December 2026"
+UPDATED = "30 December 2026"
 
 NOTICE = f"""  <div class="wrap page-head">
     <h1>TimeBox privacy notice</h1>
@@ -13,8 +13,8 @@ NOTICE = f"""  <div class="wrap page-head">
   </div>
   <section class="section" aria-label="Privacy">
     <div class="wrap prose-help">
-      <p>TimeBox runs on your computer. Your tasks, email and voice are kept or handled there, and we can&rsquo;t see them. If you turn on sync, your tasks also pass through our sync service, encrypted so that only your devices can read them. The one exception is the tasks you share with Claude on the web, explained <a href="#web">below</a>. The text of your emails never goes to us.</p>
-      <p>This notice covers the TimeBox app for Mac and Windows and its sync service. Sync, Claude on the web and the free trial start with version 0.1.2. The <a href="/privacy.html">website privacy notice</a> covers our websites, our email list and anything you send us, and says who we are and what rights you have.</p>
+      <p>TimeBox runs on your computer or iPhone. Your tasks, email and voice are kept or handled there, and we can&rsquo;t see them. If you turn on sync, your tasks also pass through our sync service, encrypted so that only your devices can read them. The one exception is the tasks you share with Claude on the web, explained <a href="#web">below</a>. The text of your emails never goes to us.</p>
+      <p>This notice covers the TimeBox app for Mac, Windows and iPhone and its sync service. Sync, Claude on the web and the free trial start with version 0.1.2, and signing in to sync with version 0.1.5. The <a href="/privacy.html">website privacy notice</a> covers our websites, our email list and anything you send us, and says who we are and what rights you have.</p>
 
       <h2>What stays on your computer</h2>
       <ul>
@@ -26,17 +26,21 @@ NOTICE = f"""  <div class="wrap page-head">
         <li>Files you export. An export is a table of all your tasks and their history, including email tasks, saved in your Downloads folder.</li>
       </ul>
 
+      <h2 id="iphone">On an iPhone</h2>
+      <p>The iPhone app keeps your tasks, its sync keys and the day your trial started on the phone in the same way, the last two in its Keychain. It has no Gmail, local AI, Voice or update checks, so nothing about those applies to it. Exports are saved in the app&rsquo;s folder in Files. Its updates come from Apple. If you use a test version from TestFlight, Apple collects crash reports, usage and the feedback you send, and shows them to us, under <a href="https://www.apple.com/legal/privacy/data/en/test-flight/">Apple&rsquo;s own notice</a>.</p>
+
       <h2>What TimeBox sends over the internet</h2>
       <ul>
         <li><strong>Update checks</strong> go to dl.turtlebox.studio, and to GitHub if that does not answer: a request for the update file list. They see your IP address, as any website would.</li>
         <li><strong>The local AI and Voice, only if you turn them on,</strong> are downloaded once from Hugging Face, a model host. They see your IP address too. Nothing about you or your tasks is sent.</li>
         <li><strong>Gmail, only if you connect it,</strong> goes directly between your computer and Google.</li>
-        <li><strong>Sync, only if you turn it on,</strong> goes to sync.turtlebox.studio. See <a href="#sync">Sync between your devices</a>.</li>
+        <li><strong>Sync, only if you turn it on,</strong> goes to sync.turtlebox.studio. If you sign in for it, your browser also goes to Apple or Google. See <a href="#sync">Sync between your devices</a>.</li>
         <li><strong>Claude, only if you connect it.</strong> See <a href="#claude">Claude on your computer</a> and <a href="#web">Claude on the web and your phone</a>.</li>
       </ul>
       <p>TimeBox has no advertising, no trackers and no usage statistics.</p>
 
       <h2 id="google">Your Google account</h2>
+      <p>This section is about connecting Gmail. Signing in with Google to sync your devices is separate, gives no access to your mail, and is described under <a href="#sync">Sync</a>.</p>
       <p>Connecting Gmail is optional. TimeBox asks Google for:</p>
       <ul>
         <li><strong>Your email address and basic profile,</strong> to show which account is connected.</li>
@@ -57,11 +61,12 @@ NOTICE = f"""  <div class="wrap page-head">
       <p>What it reads goes to the company that makes that app (Anthropic, for Claude) under your own agreement with them. Turn it off under Connections to stop.</p>
 
       <h2 id="sync">Sync between your devices</h2>
-      <p>Sync keeps the same tasks on your computers. It is off until you turn it on, and it needs no account, name or email address.</p>
+      <p>Sync keeps the same tasks on your devices. It is off until you turn it on. You can sign in with Apple or Google so that your devices find each other, or link them with a code and no account at all.</p>
       <ul>
         <li><strong>What is synced:</strong> your tasks, with their steps, notes, lists, dates and history, and the names of your devices. For a task about an email, only that it came from Gmail, when it was added, and what you did yourself: for example that you finished or snoozed it, your notes and steps, and a title or date you typed.</li>
-        <li><strong>What we can read:</strong> not your tasks, apart from those you share with <a href="#web">Claude on the web</a>. They are encrypted on your computer before they are sent, with keys that only your devices have. Your recovery code opens them too. We never receive it and can&rsquo;t look it up, so keep it safe.</li>
-        <li><strong>What the service does see:</strong> how many devices you have and their public keys, when they connect and from which IP address, your time zone, how much data there is, and which AI services you connected and when. It does not store your IP address. To stop abuse, it counts attempts to set up sync or connect an AI under a scrambled form of the address that changes every day, and deletes the count within a few days.</li>
+        <li><strong>What we can read:</strong> not your tasks, apart from those you share with <a href="#web">Claude on the web</a>. They are encrypted on your device before they are sent, with keys that only your devices have. Signing in does not change that: a new device gets the keys only after you allow it on one that already has them. Your recovery code opens them too. We never receive it and can&rsquo;t look it up, so keep it safe.</li>
+        <li><strong>If you sign in with Apple or Google:</strong> they tell our service which account it was. We keep a scrambled form (a hash) of the number they use for you, so that your next device finds the same tasks. From Google we also get your email address, which the app shows you. Our service passes it on to the app and does not keep it in a form it can read. We ask Apple for no name or email address. Apple and Google learn that you signed in to TimeBox, and nothing about your tasks.</li>
+        <li><strong>What the service does see:</strong> how many devices you have and their public keys, when they connect and from which IP address, your time zone, how much data there is, and which AI services you connected and when. It does not store your IP address. To stop abuse, it counts attempts to sign in, set up sync or connect an AI under a scrambled form of the address that changes every day, and deletes the count within a few days.</li>
         <li><strong>Where it is:</strong> at Amazon Web Services in the United States, which runs the service for us.</li>
       </ul>
 
@@ -80,7 +85,7 @@ NOTICE = f"""  <div class="wrap page-head">
         <li>Your data stays until you delete it. Delete a task and it is removed from TimeBox, with the copy of its email. TimeBox remembers only which conversation it was, so it does not add it again. With sync on, the task is removed from your other devices too.</li>
         <li>Sign out of Google under Connections, and TimeBox deletes your sign-in and asks Google to end its access. Tasks that came from your email stay until you delete them. You can also end access at <a href="https://myaccount.google.com/permissions">myaccount.google.com/permissions</a>.</li>
         <li>Turn sync off everywhere, or on your last device, and everything our sync service has for you is deleted. Backups of it, still encrypted, are gone within about 35 days. The tasks on your devices stay.</li>
-        <li>Until you do that, the encrypted copy stays. It carries no name or email address, so we can&rsquo;t find yours if you ask us to delete it. If you have lost your devices, use your recovery code on a new one, then turn sync off there.</li>
+        <li>Until you do that, the encrypted copy stays. It carries no name or email address, so we can&rsquo;t find yours if you ask us to delete it. If you have lost your devices, use your recovery code on a new one, then turn sync off there. Turning sync off everywhere also deletes the scrambled account number. You can end TimeBox&rsquo;s place in your Apple or Google account in that account&rsquo;s settings.</li>
         <li>Error logs of the sync service hold no tasks, codes or keys, and are deleted after 30 days.</li>
         <li>To delete everything, turn sync off, sign out of Google, quit TimeBox and delete its data folder. Mac: <code>~/Library/Application Support/studio.turtlebox.timebox</code>. Windows: <code>%APPDATA%\\studio.turtlebox.timebox</code>. The day your trial started stays in the password store under the name studio.turtlebox.timebox, where you can delete it.</li>
       </ul>
