@@ -23,6 +23,7 @@
      "Renaming is quick, every box keeps what you type, and column widths can be dragged."
     ]},
     {"h": "Fixed", "items": [
+     "Buying or selling an investment no longer shows as a dip or bump in net worth.",
      "An account changed to a mortgage tells one story on Net worth.",
      "Loan statements in any order, a second 401(k), split lines and one PDF with several accounts."
     ]}
