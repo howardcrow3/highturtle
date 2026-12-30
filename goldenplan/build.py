@@ -656,7 +656,7 @@ def help_videos():
   <main id="main" class="wrap help-page help-home">
     <p class="help-crumb"><a href="/help.html">Help</a></p>
     <h1>Golden tutorial videos</h1>
-    <p class="lede">Two or three minutes each. Follow the Riveras, a made-up household, as they sort out their money in Golden.</p>
+    <p class="lede">Short videos, most under three minutes. Follow the Riveras, a made-up household, as they sort out their money in Golden.</p>
     <div class="hv-grid">{"".join(video(v, "h2", steps=True) for v in VIDEOS)}</div>
     <p class="hv-note">{VIDEO_NOTE}</p>
   </main>{video_data(VIDEOS)}'''
