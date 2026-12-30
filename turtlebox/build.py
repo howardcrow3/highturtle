@@ -768,11 +768,11 @@ def w(rel, content):
 
 ceevee_privacy = """  <div class="wrap page-head">
     <h1>CeeVee privacy notice</h1>
-    <p>Last updated 7 December 2026. CeeVee is sold by High Turtle LLC under the Turtlebox name.</p>
+    <p>Last updated 30 December 2026. CeeVee is sold by High Turtle LLC under the Turtlebox name.</p>
   </div>
   <section class="section" aria-label="Privacy">
     <div class="wrap prose-help">
-      <p>CeeVee runs on your computer. Your resume, profile, jobs, documents, mail and chats are stored on your computer and are not sent to us.</p>
+      <p>CeeVee runs on your computer. Your resume, profile, jobs, documents, mail and chats are stored on your computer and are not sent to us, unless you turn on Turtle AI cloud, described below.</p>
       <h2>What stays on your computer</h2>
       <ul>
         <li>Your resume, profile, job list, applications, documents and notes, in CeeVee&rsquo;s data folder.</li>
@@ -805,9 +805,11 @@ ceevee_privacy = """  <div class="wrap page-head">
       <h2>Optional: Sign in with Google</h2>
       <p>If you choose to sign in with Google, CeeVee asks for read-only access to your Gmail (the gmail.readonly permission), plus your email address and basic profile. CeeVee uses it for one purpose: to notice replies from employers and recruiters so it can keep your job applications up to date.</p>
       <ul>
-        <li>Mail is read by CeeVee on your computer and stored only on your computer. It is not sent to turtlebox.studio, High Turtle LLC or any other server, and no person at High Turtle LLC can see it.</li>
+        <li>Mail is read by CeeVee on your computer and stored only on your computer. It leaves your computer only if you turn on Turtle AI cloud or connect an AI app, as described below. No person at High Turtle LLC can see it.</li>
         <li>CeeVee does not use your mail for advertising, does not sell it, and does not use it to train AI models.</li>
-        <li>CeeVee&rsquo;s built-in AI model reads your mail on your computer to sort replies. If you turn on Turtle AI cloud for email labels, the subject and text of an employer&rsquo;s reply are sent for that one request and not kept; otherwise nothing is shared with another AI service.</li>
+        <li><strong>On your computer.</strong> CeeVee&rsquo;s built-in AI model (Qwen3, an open model) reads your mail to sort replies. It runs offline on your computer. Google user data is processed there and is never shared with the model&rsquo;s maker for training or any other purpose.</li>
+        <li><strong>In the cloud, only if you turn it on.</strong> If you turn on Turtle AI cloud and its switch for email, the sender, subject and text of an employer&rsquo;s email are sent through ai.turtlebox.studio to Amazon Bedrock in the US for that one request. That switch is off until you turn it on. Other Turtle AI cloud features can include facts CeeVee took from your mail, such as the company, job title and status of an application. If you ask chat to change an email reply draft, that draft is sent too. We do not keep any of this, and it is not used to train AI models or shared with the companies that make them.</li>
+        <li><strong>AI apps you connect.</strong> If you connect an AI app such as Claude or ChatGPT to CeeVee on your computer, it can read your job list and applications, including ones CeeVee made from your mail. For each application it can also read the subject, sender, date and a short summary of the emails linked to it, and your email reply drafts. It cannot read the full text of your emails. What it reads goes to that app&rsquo;s company under your own plan with them, and some plans let them train AI models on it unless you opt out, so check that app&rsquo;s settings. No app can connect without the secret from CeeVee&rsquo;s Settings, and you can turn this off there.</li>
         <li>You can sign out at any time in Settings, and revoke access at myaccount.google.com/permissions. Deleting CeeVee&rsquo;s data folder removes the stored mail.</li>
       </ul>
       <p>CeeVee&rsquo;s use and transfer to any other app of information received from Google APIs will adhere to the <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, including the Limited Use requirements.</p>
