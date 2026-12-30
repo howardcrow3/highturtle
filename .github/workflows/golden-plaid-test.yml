@@ -266,17 +266,27 @@ jobs:
             // Listed once. Then its kinds of sign-in are listed under its name: the plain one comes first.
             const kinds = /associated institutions/.test(text);
             const bank = kinds && oauth ? frame.getByText(/^first platypus bank - oauth$/i).first() : frame.getByText(/^first platypus bank$/i).nth(kinds ? 1 : 0);
-            if (typed.size && !typed.has("signin") && await bank.isVisible().catch(() => false) && same < 6) {
+            if (/select your institution|associated institutions/i.test(text) && typed.size && await bank.isVisible().catch(() => false) && same < 6) {
               say("choose the bank"); await bank.click({ timeout: 4000 }).catch((e) => say("could not press:", e.message.split("\n")[0]));
               picked = true; continue;
             }
+            // The bank's own site asks how to send a code, and takes any code.
+            if (/how should we get in touch/i.test(text) && !typed.has("how")) {
+              const select = frame.locator("select").first();
+              if (await select.isVisible().catch(() => false)) await select.selectOption({ label: "Mobile" }).catch(() => {});
+              else await frame.getByText(/^mobile$/i).first().click({ timeout: 2000 }).catch((e) => say("could not press:", e.message.split("\n")[0]));
+              typed.add("how"); say("choose Mobile");
+              continue;
+            }
+            const code = frame.locator('input[type="text"], input[type="tel"], input[type="number"], input:not([type])').first();
+            if (/code/i.test(text) && !/get code/i.test(text) && !typed.has("code") && await code.isVisible().catch(() => false)) { await code.fill("1234"); typed.add("code"); say("type the code"); }
             // Choose every account the bank lists.
             const boxes = frame.getByRole("checkbox");
             for (let k = 0, c = await boxes.count().catch(() => 0); k < c; k++) {
               const b = boxes.nth(k);
               if (!(await b.isChecked().catch(() => true))) await b.click({ timeout: 2000, force: true }).catch(() => {});
             }
-            if (await press(/^(continue|submit|sign in|log in|get started|allow|confirm|agree|connect|finish|done|yes|i agree)\b/i)) continue;
+            if (await press(/^(continue|submit|sign in|log in|get started|get code|next|allow|confirm|agree|connect|finish|done|yes|i agree)\b/i)) continue;
           }
           await shot();
           await browser.close();
