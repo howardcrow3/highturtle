@@ -453,9 +453,9 @@ APP_PAGES = {
         # Free trial, no price yet. With each release, change the version in "trial" here and add it to release-notes/timebox.json.
         # When it has a price, set it in apps.json and take out "lede" here. See timeboxai/README.md.
         "trial": {"ready": True, "macos": "macOS 13 or newer, Apple silicon", "windows": "Windows, 64-bit",
-                  "mac_url": "https://dl.turtlebox.studio/timebox/releases/0.1.2/TimeBox_0.1.2_aarch64.dmg",
-                  "win_url": "https://dl.turtlebox.studio/timebox/releases/0.1.2/TimeBox_0.1.2_x64-setup.exe",
-                  "mac_file": "TimeBox 0.1.2 for Mac (.dmg)", "win_file": "TimeBox 0.1.2 for Windows (setup .exe)",
+                  "mac_url": "https://dl.turtlebox.studio/timebox/releases/0.1.3/TimeBox_0.1.3_aarch64.dmg",
+                  "win_url": "https://dl.turtlebox.studio/timebox/releases/0.1.3/TimeBox_0.1.3_x64-setup.exe",
+                  "mac_file": "TimeBox 0.1.3 for Mac (.dmg)", "win_file": "TimeBox 0.1.3 for Windows (setup .exe)",
                   "mac_note": "Signed, and checked by Apple. Open the file and drag TimeBox to Applications.",
                   "win_note": "The installer is signed. TimeBox is new, so Windows may still ask if you want to run it.",
                   "lede": "Every feature, no account and no card. After 14 days TimeBox is view only: you can still look at everything and export it. The price is not set yet.",

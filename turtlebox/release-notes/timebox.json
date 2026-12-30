@@ -3,6 +3,20 @@
  "name": "TimeBox",
  "versions": [
   {
+   "version": "0.1.3",
+   "date": "2026-12-30",
+   "summary": "Adding a task is quicker.",
+   "groups": [
+    {
+     "h": "New",
+     "items": [
+      "Type in “Add a task” at the bottom of the list and press Enter. The box stays ready for the next one. Pick Today, Tomorrow or a date there if the task has one.",
+      "Star a task straight from the list."
+     ]
+    }
+   ]
+  },
+  {
    "version": "0.1.2",
    "date": "2026-12-28",
    "summary": "The same tasks on all your computers, Claude on the web, and a free trial.",
