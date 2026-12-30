@@ -252,8 +252,8 @@ jobs:
             }
             if (await press(/without (phone|saving)|not now|skip|continue as guest/i)) continue;
             if (!picked && await type('input[type="search"], input[placeholder*="Search" i]', "First Platypus Bank")) continue;
-            // The list names the bank once, and again where it has several kinds of sign-in: take the plain one.
-            const bank = frame.getByText(/^first platypus bank$/i).first();
+            // Listed once, then again under its own heading with each kind of sign-in: the last is the plain one.
+            const bank = frame.getByText(/^first platypus bank$/i).last();
             if (typed.size && !typed.has("signin") && await bank.isVisible().catch(() => false) && same < 6) {
               say("choose the bank"); await bank.click({ timeout: 4000 }).catch((e) => say("could not press:", e.message.split("\n")[0]));
               picked = true; continue;
