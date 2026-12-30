@@ -20,7 +20,7 @@ concurrency:
 
 env:
   TIMEBOX: howardcrow3/timebox
-  COMMIT: df09bc5d652e55d5428652beca9ebe9346ac92f2
+  COMMIT: 04fc1850edc2366925bca57f9e0825f34b500f30
   DOMAIN: sync.turtlebox.studio
   ZONE: turtlebox.studio
   # Who can sign in, neither of them secret. The client ID of the web client "TimeBox sync" at Google and the Services
