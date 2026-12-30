@@ -1,0 +1,39 @@
+# Asks Google and Apple whether they take the client IDs in "TimeBox sync deploy" with the service's return address, before a
+# change to them goes live. Nobody signs in here.
+name: TimeBox sync sign-in check
+
+on:
+  pull_request:
+    paths: [".github/workflows/timebox-sync-deploy.yml", ".github/workflows/timebox-sync-sign-in.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  accepted:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          id() { sed -n "s/^  $1: *//p" .github/workflows/timebox-sync-deploy.yml | tr -d "'"; }
+          site=https://sync.turtlebox.studio/signin
+          # Says "yes" or what the sign-in page answered. $1 page, $2 client, $3 return address, $4 what to ask for
+          ask() {
+            curl -sSL -G -A 'Mozilla/5.0' -o page.html -w '%{http_code} %{url_effective}' "$1" --data-urlencode "client_id=$2" --data-urlencode "redirect_uri=$3" \
+              --data-urlencode "response_type=$4" --data-urlencode "scope=$5" -d response_mode=form_post -d nonce=check -d state=check > answer.txt
+            if grep -q '^200 ' answer.txt && ! grep -qiE 'invalid_(client|request)|invalid web redirect' page.html && ! grep -q 'oauth/error' answer.txt; then echo yes
+            else echo "no: $(cut -c1-90 answer.txt) $(grep -oiE 'invalid_[a-z]+|invalid web redirect[a-z ]*' page.html | sort -u | head -3 | tr '\n' ' ')"; fi
+          }
+          bad=0
+          try() { # $1 name, $2 page, $3 client, $4 what to ask for, $5 scope
+            [ -n "$3" ] || { echo "$1: no client ID, so its button is hidden"; return; }
+            good=$(ask "$2" "$3" "$site/$1/back" "$4" "$5"); wrong=$(ask "$2" "$3" "$site/$1/wrong" "$4" "$5")
+            echo "$1: $good"; echo "$1 with a wrong return address: $wrong"
+            [ "$good" = yes ] || { echo "::error::$1 does not take the client ID with $site/$1/back"; bad=1; }
+            [ "$wrong" != yes ] || { echo "::error::$1 took a wrong return address too, so this check says nothing"; bad=1; }
+          }
+          try google https://accounts.google.com/o/oauth2/v2/auth "$(id GOOGLE_CLIENT)" id_token "openid email"
+          try apple https://appleid.apple.com/auth/authorize "$(id APPLE_CLIENT)" "code id_token" ""
+          exit $bad
