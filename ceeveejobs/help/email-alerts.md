@@ -26,7 +26,17 @@ Open **Companies**, scroll to **Job site or saved search**, type indeed.com or l
 
 New jobs arrive when the site next emails you, which is often the next day. CeeVee checks your mail every 10 minutes.
 
+## Send jobs from a page you are looking at
+
+You need the [browser extension](extension-setup.md) for this.
+
+1. Open a job search on either site.
+2. Press "Send 4 jobs to CeeVee" at the bottom right. The number is how many jobs are on the page.
+3. The button changes to "Review them in CeeVee". Press it. CeeVee opens **Jobs** with only those jobs, already ticked.
+4. Untick any you do not want. Press **Start application** to apply now, or **Add to batch** to [prepare them together](apply-to-many.md).
+
+The same jobs are not offered twice. If you scroll and more appear, the button offers only the new ones. **Show all jobs** brings back your whole list.
+
 ## Good to know
 
 - Set one alert for each search you care about, and choose daily.
-- With the browser extension, you can also open a search on either site and send the jobs on the page to CeeVee.

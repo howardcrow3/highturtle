@@ -20,7 +20,7 @@ Your applications and the mail already read stay as they are.
 
 - Press **Check mail now** in **Inbox**.
 - CeeVee must be running to check your mail. If you paused it, choose **Resume now** from the menu bar or system tray.
-- Look in your mail app. If the message is there but not in CeeVee, it may be from an address CeeVee does not connect with that company. Make sure the job is in **Applications** with the right company name.
+- Look in your mail app. If the message is there but not in CeeVee, it may be from an address CeeVee does not connect with that company, or it may not read like an email about a job. CeeVee leaves out newsletters, offers and account notices. Make sure the job is in **Applications** with the right company name.
 
 ## A reply is on the wrong application
 
