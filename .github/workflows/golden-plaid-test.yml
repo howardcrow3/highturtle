@@ -15,9 +15,9 @@ on:
   workflow_dispatch:
     inputs:
       what:
-        description: "data: what the bank sync reads. window: sign in through the live page."
+        description: "data: what the bank sync reads. window: sign in through the live page. window-oauth: the same, at a bank with its own site."
         type: choice
-        options: [data, window]
+        options: [data, window, window-oauth]
         default: data
 
 permissions:
@@ -29,7 +29,7 @@ concurrency:
 
 jobs:
   try:
-    if: inputs.what != 'window'
+    if: inputs.what == 'data'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -153,7 +153,7 @@ jobs:
           node "$RUNNER_TEMP/try.mjs"
 
   window:
-    if: inputs.what == 'window'
+    if: inputs.what != 'data'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -169,6 +169,8 @@ jobs:
         run: mkdir -p "$RUNNER_TEMP/w" && cd "$RUNNER_TEMP/w" && npm init -y >/dev/null && npm i --no-audit --no-fund playwright-core@1.57.0
       - name: Sign in to the test bank through the live page
         shell: bash
+        env:
+          OAUTH: ${{ inputs.what == 'window-oauth' }}
         run: |
           set -euo pipefail
           cat > "$RUNNER_TEMP/w/window.mjs" <<'JS'
@@ -214,18 +216,27 @@ jobs:
           const page = await browser.newPage({ viewport: { width: 1100, height: 900 } });
           // The page ends by opening golden://, which no browser here can: the address it asked for is the result.
           let back = null;
-          const cdp = await page.context().newCDPSession(page);
-          await cdp.send("Page.enable");
-          cdp.on("Page.frameRequestedNavigation", (e) => { if (e.url.startsWith("golden://")) back = e.url; });
-          let n = 0;
-          const shot = () => page.screenshot({ path: `${process.env.SHOTS}/${String(++n).padStart(2, "0")}.png` }).catch(() => {});
+          const listen = async (p) => {
+            const cdp = await p.context().newCDPSession(p);
+            await cdp.send("Page.enable");
+            cdp.on("Page.frameRequestedNavigation", (e) => { if (e.url.startsWith("golden://")) back = e.url; });
+          };
+          await listen(page);
+          // A bank with its own site opens in a second window, or in this one and comes back.
+          page.context().on("page", (p) => { say("another window opened"); listen(p).catch(() => {}); });
+          const oauth = process.env.OAUTH === "true";
+          let n = 0, seen = page;
+          const shot = () => seen.screenshot({ path: `${process.env.SHOTS}/${String(++n).padStart(2, "0")}.png` }).catch(() => {});
 
           await page.goto(`${service}/link?token=${encodeURIComponent(token)}&state=${state}`);
           const typed = new Set();
-          let last = "", same = 0, picked = false;
+          let last = "", same = 0, picked = false, where = "";
           for (let i = 0; i < 90 && !back; i++) {
             await page.waitForTimeout(1500);
-            const frame = page.frames().find((f) => /plaid\.com/.test(f.url()) && f !== page.mainFrame());
+            seen = page.context().pages().at(-1);
+            // Only the site and page are shown: the rest of an address can hold tokens.
+            const at = new URL(seen.url()); if (at.host + at.pathname !== where) { where = at.host + at.pathname; say("at", where, [...at.searchParams.keys()]); }
+            const frame = seen.frames().findLast((f) => /plaid\.com/.test(f.url()));
             if (!frame) continue;
             const text = (await frame.locator("body").innerText().catch(() => "")).replace(/\s+/g, " ").trim();
             if (text !== last) { say(`--- ${i}:`, text.slice(0, 700)); last = text; same = 0; await shot(); } else same++;
@@ -253,7 +264,8 @@ jobs:
             if (await press(/without (phone|saving)|not now|skip|continue as guest/i)) continue;
             if (!picked && await type('input[type="search"], input[placeholder*="Search" i]', "First Platypus Bank")) continue;
             // Listed once. Then its kinds of sign-in are listed under its name: the plain one comes first.
-            const bank = frame.getByText(/^first platypus bank$/i).nth(/associated institutions/.test(text) ? 1 : 0);
+            const kinds = /associated institutions/.test(text);
+            const bank = kinds && oauth ? frame.getByText(/^first platypus bank - oauth$/i).first() : frame.getByText(/^first platypus bank$/i).nth(kinds ? 1 : 0);
             if (typed.size && !typed.has("signin") && await bank.isVisible().catch(() => false) && same < 6) {
               say("choose the bank"); await bank.click({ timeout: 4000 }).catch((e) => say("could not press:", e.message.split("\n")[0]));
               picked = true; continue;
@@ -264,7 +276,7 @@ jobs:
               const b = boxes.nth(k);
               if (!(await b.isChecked().catch(() => true))) await b.click({ timeout: 2000, force: true }).catch(() => {});
             }
-            if (await press(/^(continue|submit|allow|confirm|agree|connect|finish|done|yes|i agree)\b/i)) continue;
+            if (await press(/^(continue|submit|sign in|log in|get started|allow|confirm|agree|connect|finish|done|yes|i agree)\b/i)) continue;
           }
           await shot();
           await browser.close();
