@@ -1,0 +1,21 @@
+{
+  "golden": {
+    "name": "Golden",
+    "channel_id": "UC2GYY1S-aCcJ_gZZdJRyMsg",
+    "playlist": "Learn Golden",
+    "playlist_description": "Short tutorials for Golden, the personal finance app for Mac and Windows. Help articles: https://goldenplan.ai/help",
+    "title_must_include": "Golden finance app",
+    "category_id": "27",
+    "language": "en-US",
+    "ai_made": true,
+    "help_url": "https://goldenplan.ai/help/",
+    "site_url": "https://goldenplan.ai/",
+    "plans": { "names": ["Basic", "Pro", "Investor"], "url": "https://goldenplan.ai/#pricing" },
+    "campaign": "learn-golden",
+    "footer": [
+      "Golden is for education and information. It is not financial, tax or legal advice.",
+      "The Riveras are a made-up household, and the presenter and voice are AI-generated."
+    ],
+    "tags": ["Golden finance app", "personal finance", "budgeting", "net worth", "retirement planning"]
+  }
+}

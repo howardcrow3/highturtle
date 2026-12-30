@@ -59,6 +59,9 @@ export async function loadConfig(env = process.env, { fetchSecret = defaultFetch
     goldenPlaidPriceId: (merged.GOLDEN_PLAID_PRICE_ID || '').trim(),
     // The same add-on billed once a year ($100) instead of monthly ($9.97).
     goldenPlaidYearlyPriceId: (merged.GOLDEN_PLAID_YEARLY_PRICE_ID || '').trim(),
+    // Golden Investor (Pro plus business and portfolio tools), monthly and yearly. Pro is the Plaid prices above.
+    goldenInvestorPriceId: (merged.GOLDEN_INVESTOR_PRICE_ID || '').trim(),
+    goldenInvestorYearlyPriceId: (merged.GOLDEN_INVESTOR_YEARLY_PRICE_ID || '').trim(),
     goldenSigningKey: merged.GOLDEN_SIGNING_KEY || '',
     opsEmail: merged.OPS_EMAIL || 'info@turtlebox.studio',
     googleClientId: merged.GOOGLE_CLIENT_ID || '',

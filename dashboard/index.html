@@ -9,8 +9,8 @@
   <meta name="theme-color" content="#f7f3ea">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="/assets/fonts/Inter-Regular.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/assets/styles.css?v=hc5">
-  <link rel="stylesheet" href="/dashboard/dashboard.css?v=6">
+  <link rel="stylesheet" href="/assets/styles.css?v=hc6">
+  <link rel="stylesheet" href="/dashboard/dashboard.css?v=8">
 </head>
 <body class="dash">
   <header class="dash-head">
@@ -18,31 +18,20 @@
       <a class="dash-brand" href="/">High Turtle</a>
       <nav class="dash-tabs" id="tabs" aria-label="Views" hidden>
         <a href="#funnel" data-tab="funnel" aria-current="page">Funnel</a>
+        <a href="#experiments" data-tab="experiments">Experiments</a>
         <a href="#feedback" data-tab="feedback">Feedback</a>
         <a href="#newsletter" data-tab="newsletter">Newsletter</a>
+        <a href="#aispend" data-tab="aispend">AI spend</a>
+        <a href="#support" data-tab="support">Support <span class="sp-badge" id="sp-badge" hidden></span></a>
       </nav>
       <span class="dash-spacer"></span>
       <span class="dash-who" id="who" hidden></span>
       <button class="dash-btn ghost" id="access-btn" type="button" hidden>Access</button>
-      <button class="dash-btn ghost" id="logout" type="button" hidden>Sign out</button>
+      <button class="dash-btn ghost" id="logout" type="button" hidden>Log out</button>
     </div>
   </header>
 
   <main class="dash-wrap" id="main">
-    <section id="signin" class="dash-card dash-signin" hidden>
-      <h1>Sign in</h1>
-      <p>This dashboard is private. Sign in with the Google account whose email has access.</p>
-      <p><a class="dash-btn dash-google" href="/api/dashboard/google/start">Sign in with Google</a></p>
-      <p class="dash-note dash-or">Or get a one-time sign-in link by email:</p>
-      <form id="signin-form">
-        <label for="email">Email</label>
-        <div class="dash-row">
-          <input id="email" name="email" type="email" autocomplete="email" required>
-          <button class="dash-btn" type="submit">Email me a link</button>
-        </div>
-      </form>
-      <p class="dash-note" id="signin-msg" role="status"></p>
-    </section>
 
     <section id="app" hidden>
      <div id="view-funnel">
@@ -92,6 +81,11 @@
         <div id="features"></div>
       </section>
 
+      <section class="dash-card">
+        <div class="dash-card-head"><h2>Job boards people asked for</h2><span class="dash-note" id="boards-note"></span></div>
+        <div id="boards"></div>
+      </section>
+
       <div class="dash-grid2">
         <section class="dash-card">
           <div class="dash-card-head"><h2>Active installs by install week</h2></div>
@@ -107,6 +101,47 @@
         <div class="dash-card-head"><h2>Data sources</h2></div>
         <ul class="dash-status" id="status"></ul>
         <p class="dash-note">Days are UTC. Every number is a daily total per app. Nothing here links a buyer, a download and an app install to one person.</p>
+      </section>
+     </div>
+
+     <div id="view-experiments" hidden>
+      <div class="dash-filters" role="group" aria-label="Experiment filters">
+        <label>App <select id="ex-app"></select></label>
+        <label>Range
+          <select id="ex-range">
+            <option value="7">Last 7 days</option>
+            <option value="30" selected>Last 30 days</option>
+            <option value="90">Last 90 days</option>
+          </select>
+        </label>
+        <label>Test <select id="ex-test"><option value="all">All tests and traffic</option></select></label>
+        <label>Rows
+          <select id="ex-group">
+            <option value="test">Test and variant</option>
+            <option value="channel">Channel</option>
+            <option value="channel-test">Channel and test</option>
+            <option value="all">Channel, test and variant</option>
+          </select>
+        </label>
+      </div>
+
+      <p class="dash-note ex-connect" id="ex-reddit" hidden></p>
+
+      <div class="dash-tiles" id="ex-tiles"></div>
+
+      <section class="dash-card">
+        <div class="dash-card-head">
+          <h2>Funnel by channel and test</h2>
+          <span class="dash-note" id="ex-note"></span>
+          <button class="dash-btn ghost small" id="ex-csv" type="button">Download CSV</button>
+        </div>
+        <div id="ex-table" class="fbx-wrap"></div>
+        <p class="dash-note">A row is the link's tags: channel (utm_source, or the site or ad platform the visit came from), test (utm_campaign, such as B3) and variant (utm_content). Google ads are matched to their test and copy angle through the ads autopilot; Reddit ads through their link's utm_campaign and utm_content (or a test id such as B3 in the campaign or ad group name), read from the Reddit Ads API every 3 hours. Each stage is counted on its own as a daily total, so rates compare stages, not the same people. Trials and installs can't be split by test: the app never learns which link it was downloaded from. Read trial-to-paid on the Funnel tab by install week.</p>
+      </section>
+
+      <section class="dash-card">
+        <div class="dash-card-head"><h2>Experiments</h2><span class="dash-note">From the test plan. ★ marks the variant ahead on the test's metric so far; decide with the rule, not the star.</span></div>
+        <div id="ex-cards" class="ex-cards"></div>
       </section>
      </div>
 
@@ -152,6 +187,8 @@
           <label>To <input type="date" id="fb-to"></label>
         </span>
         <label class="fbx-check"><input type="checkbox" id="fb-email"> Has reply email</label>
+        <label class="fbx-check"><input type="checkbox" id="fb-spam"> Show spam</label>
+        <label class="fbx-check"><input type="checkbox" id="fb-team"> Show our own</label>
         <label class="fbx-search">Search <input type="search" id="fb-q" placeholder="Words in subject, message or email"></label>
       </div>
       <section class="dash-card">
@@ -164,6 +201,42 @@
         </div>
         <div id="fb-summary" class="fbx-summary"></div>
         <div id="fb-table" class="fbx-wrap"></div>
+      </section>
+     </div>
+
+     <div id="view-support" hidden>
+      <div class="dash-filters fbx-filters" role="group" aria-label="Support filters">
+        <label>Status
+          <select id="sp-status">
+            <option value="open" selected>Needs attention</option>
+            <option value="handled">Handled</option>
+            <option value="spam">Spam</option>
+            <option value="all">All</option>
+          </select>
+        </label>
+        <label class="fbx-search">Search <input type="search" id="sp-q" placeholder="Words in subject, message or sender"></label>
+      </div>
+      <section class="dash-card">
+        <div class="dash-card-head">
+          <h2>Support mail</h2>
+          <span class="dash-note" id="sp-count"></span>
+          <button class="dash-btn ghost small" id="sp-reload" type="button">Reload</button>
+        </div>
+        <p class="dash-note">Mail sent to turtlebox@googlegroups.com. Shown as text. Links are clickable and show their real domain; attachments are named, never opened here.</p>
+        <div id="sp-table" class="fbx-wrap"></div>
+      </section>
+     </div>
+
+     <div id="view-aispend" hidden>
+      <section class="dash-card">
+        <div class="dash-card-head">
+          <h2>Turtle AI spend</h2>
+          <span class="dash-note" id="ai-count"></span>
+          <button class="dash-btn ghost small" id="ai-reload" type="button">Reload</button>
+        </div>
+        <p class="dash-note">Bedrock cost, counted in credits (1 credit = $0.001, rounded up per request, so slightly above the AWS bill). Trial = free trial credits; Paid = subscribers. Counts only, no message content.</p>
+        <div id="ai-summary"></div>
+        <div id="ai-table" class="fbx-wrap"></div>
       </section>
      </div>
 
@@ -216,11 +289,24 @@
         <button class="dash-btn" type="submit">Add</button>
       </form>
       <p class="dash-note" id="access-msg" role="status"></p>
+      <h3>Our own activity</h3>
+      <p class="dash-note">Orders, checkouts, refunds and feedback from everyone on this list are left out of the numbers (matched by email). Visits and download clicks carry no email, so mark each browser you use (computer and phone) once: it then sends nothing to Google Analytics and its downloads and checkouts aren't counted on turtlebox.studio, backer.live and ceevee.jobs. Anonymous in-app usage can't be told apart.</p>
+      <p class="dash-row">
+        <a class="dash-btn" href="https://turtlebox.studio/?tb_internal=1&amp;tb_chain=backer.live,ceevee.jobs,goldenplan.ai,timeboxai.co,highturtle.com">Exclude this browser</a>
+        <a class="dash-btn ghost" href="https://turtlebox.studio/?tb_internal=0&amp;tb_chain=backer.live,ceevee.jobs,goldenplan.ai,timeboxai.co,highturtle.com">Count it again</a>
+      </p>
+      <p class="dash-note">Before you marked your browsers, your own visits, downloads, checkouts and installs were counted like anyone's and can't be picked out. To leave that testing out, set the day the Funnel tab starts counting. The Experiments tab and ad spend keep the whole window.</p>
+      <form id="count-from" class="dash-row">
+        <label>Count from <input type="date" name="countFrom" id="count-from-date"></label>
+        <button class="dash-btn" type="submit">Save</button>
+        <button class="dash-btn ghost" type="button" id="count-from-clear">Count everything</button>
+      </form>
+      <p class="dash-note" id="count-from-msg" role="status"></p>
       <form method="dialog"><button class="dash-btn ghost">Close</button></form>
     </dialog>
 
     <div class="dash-tip" id="tip" role="tooltip" hidden></div>
   </main>
-  <script src="/dashboard/dashboard.js?v=6" defer></script>
+  <script src="/dashboard/dashboard.js?v=12" defer></script>
 </body>
 </html>

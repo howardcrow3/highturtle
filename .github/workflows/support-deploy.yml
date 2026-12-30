@@ -1,0 +1,57 @@
+name: Support inbox deploy
+
+# Deploys support/template.yaml (stack highturtle-support, us-east-2): the S3 bucket for raw mail, the DynamoDB table and
+# the Lambda that reads each received message. Safe to re-run. Never deletes data (table and bucket are retained).
+# The SES receiving rule and DNS come from the "Support mail setup" workflow.
+
+on:
+  push:
+    branches: [main]
+    paths: ["support/**", ".github/workflows/support-deploy.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: support-deploy
+  cancel-in-progress: false
+
+env:
+  AWS_REGION: us-east-2
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+      - name: Unit tests
+        working-directory: support
+        run: npm test
+      - uses: aws-actions/setup-sam@v2
+        with:
+          use-installer: true
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ env.AWS_REGION }}
+      - name: Deploy stack
+        run: |
+          set -uo pipefail
+          sam deploy --template-file support/template.yaml --stack-name highturtle-support \
+            --resolve-s3 --capabilities CAPABILITY_IAM --no-confirm-changeset --no-fail-on-empty-changeset 2>&1 | tee /tmp/step.log
+          rc=${PIPESTATUS[0]}
+          if [ "$rc" != 0 ]; then
+            aws cloudformation describe-stack-events --stack-name highturtle-support --max-items 40 \
+              --query "StackEvents[?contains(ResourceStatus,'FAILED')].[LogicalResourceId,ResourceStatusReason]" --output text 2>&1 | tee -a /tmp/step.log
+          fi
+          exit $rc
+      - name: Show why it failed (log tail as an annotation)
+        if: failure()
+        run: |
+          [ -f /tmp/step.log ] && tail -n 15 /tmp/step.log | cut -c1-300 | awk '{printf "%s%%0A", $0}' | sed 's/^/::error title=support deploy log::/' || true

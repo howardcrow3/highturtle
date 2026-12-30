@@ -7,12 +7,15 @@ export const USAGE_APPS = ['backer', 'ceevee', 'golden'];
 export const OSES = ['windows', 'macos', 'linux'];
 export const ARCHES = ['x64', 'arm64', 'x86'];
 export const LICENSES = ['trial', 'paid', 'expired', 'none'];
+// How an app followed a job board someone asked for (CeeVee's "Add a job board"). `unsupported` = could not follow.
+export const BOARD_METHODS = ['direct', 'feed', 'email_alert', 'extension', 'unsupported'];
 
 export const USAGE_LIMITS = {
   bodyBytes: 32 * 1024,
   features: 150, // catalog entries in one summary
   settings: 40,
   errors: 40,
+  boards: 60, // distinct site domains in one summary
   count: 100_000, // per counter per day; more means a broken client
   trialDays: 90,
   perIpPerHour: 60, // an office behind one address may hold many installs
@@ -23,6 +26,9 @@ const OS_VERSION_RE = /^\d{1,3}(\.\d{1,3})?$/;
 const WEEK_RE = /^(\d{4})-W(\d{2})$/;
 const SETTING_NAME_RE = /^[a-z][a-z0-9_]{0,39}$/;
 const SETTING_VALUE_RE = /^[a-z0-9][a-z0-9_-]{0,23}$/;
+// A public site name such as "indeed.com" or "jobs.example.co.uk": lowercase labels, a letters-only ending, no
+// address, port, path or credentials. Nothing else about the site (page, search, query) is ever accepted.
+const DOMAIN_RE = /^(?=.{4,60}$)([a-z0-9]([a-z0-9-]{0,40}[a-z0-9])?\.){1,4}[a-z]{2,24}$/;
 const ERROR_RE = /^[A-Z][A-Z0-9_]{1,47}$/;
 const featureRe = (app) => new RegExp(`^${app}\\.[a-z0-9_]{1,24}(\\.[a-z0-9_]{1,24}){0,4}$`);
 
@@ -44,7 +50,7 @@ export function isoWeek(ms) {
 export function validateUsage(input, now = Date.now()) {
   if (!isObj(input)) return { ok: false, error: 'body must be a JSON object' };
   const allowed = new Set(['app', 'version', 'os', 'os_version', 'arch', 'license', 'trial_day', 'install_week',
-    'features', 'used_7d', 'used_30d', 'settings', 'errors']);
+    'features', 'used_7d', 'used_30d', 'settings', 'errors', 'boards']);
   for (const k of Object.keys(input)) if (!allowed.has(k)) return { ok: false, error: `unknown field ${k}` };
 
   const { app, version, os, os_version: osVersion, arch, license, trial_day: trialDay, install_week: week } = input;
@@ -117,9 +123,27 @@ export function validateUsage(input, now = Date.now()) {
     }
   }
 
+  // boards: { "indeed.com": { "email_alert": 2, "extension": 1 } }, the sites people asked the app to follow and
+  // how each request was handled. Only the domain is accepted: never a full address, a search or any text.
+  const boards = {};
+  if (input.boards !== undefined) {
+    if (!isObj(input.boards) || Object.keys(input.boards).length > USAGE_LIMITS.boards) return { ok: false, error: 'boards must be a small object' };
+    for (const [domain, methods] of Object.entries(input.boards)) {
+      if (!DOMAIN_RE.test(domain)) return { ok: false, error: 'boards keys must be site domains like indeed.com' };
+      if (!isObj(methods)) return { ok: false, error: `boards ${domain}: must map methods to counts` };
+      const out = {};
+      for (const [m, n] of Object.entries(methods)) {
+        if (!BOARD_METHODS.includes(m)) return { ok: false, error: `boards ${domain}: method must be one of ${BOARD_METHODS.join(', ')}` };
+        if (!isCount(n)) return { ok: false, error: `boards ${domain}: ${m} must be a whole number` };
+        out[m] = n;
+      }
+      boards[domain] = out;
+    }
+  }
+
   return {
     ok: true,
-    summary: { app, version, os, osVersion, arch, license, trialDay, week, features, used7: reach.used_7d, used30: reach.used_30d, settings, errors },
+    summary: { app, version, os, osVersion, arch, license, trialDay, week, features, used7: reach.used_7d, used30: reach.used_30d, settings, errors, boards },
   };
 }
 
@@ -141,5 +165,8 @@ export function usageCounters(s) {
   for (const id of s.used30) add(`r30:${id}`);
   for (const [k, v] of Object.entries(s.settings)) add(`s:${k}=${v}`);
   for (const [k, v] of Object.entries(s.errors)) add(`e:${k}`, v);
+  for (const [domain, methods] of Object.entries(s.boards || {})) {
+    for (const [m, v] of Object.entries(methods)) add(`b:${domain}|${m}`, v);
+  }
   return c;
 }

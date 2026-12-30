@@ -1,0 +1,722 @@
+{
+ "app": "golden",
+ "name": "Golden",
+ "footnote": "Golden is educational and is not financial, tax or legal advice.",
+ "versions": [
+  {
+   "version": "0.28.0", "date": "2026-12-30",
+   "summary": "Retirement by stages, one schedule for every loan, and screens that work in January before statements arrive. Accounts are told apart by their full number, and investment trades no longer count as spending.",
+   "groups": [
+    {"h": "New", "items": [
+     "Retirement by stages: add part-time work or a care home, and see every year's money in and out and why your savings keep growing.",
+     "Every loan follows one month-by-month schedule, with changing rates and balloons, and a burndown chart on Loans.",
+     "Net worth's years ahead: each loan on its own schedule, and 5, 10 or 15 years, the full plan, or your own range.",
+     "Budget opens each category in a side panel, with over and under at a glance.",
+     "Add debt, account or loan can start from a statement."
+    ]},
+    {"h": "Fixed", "items": [
+     "Months with no statement yet no longer count as $0, so the Dashboard, budgets, goals and Business work in January.",
+     "Accounts at one bank are told apart by their full number.",
+     "Investment trades no longer count as spending, and the Portfolio return is worked out correctly.",
+     "Retirement uses your home, mortgage, pension and Social Security, and asks whether pay is before tax or take-home.",
+     "Typing a budget amount keeps the whole number; setup keeps pay in the plan.",
+     "Your plan's chance of success may change: home loan payments are now added on top of spending, and Social Security is estimated where a plan had none."
+    ]},
+    {"h": "Improved", "items": [
+     "All accounts is now Accounts.",
+     "Money out shows as a red negative, and late bills keep their day.",
+     "A built-in Credit card interest category.",
+     "Sort what you own by amount invested or return.",
+     "Security updates, and Golden logs each step of an update."
+    ]}
+   ]
+  },
+  {
+   "version": "0.27.0", "date": "2026-12-29",
+   "summary": "Accounts tell one story everywhere: close an account, one account panel on every screen, a Tax-free section, your own order, and a way back after every drill-down. Every file you add says what happened to it, and Ask answers more everyday questions.",
+   "groups": [
+    {"h": "New", "items": [
+     "Turn off anonymous usage statistics in Settings, Privacy; the terms changed to match, so Golden asks you to accept them again.",
+     "Close an account, and open any account in one panel from every screen.",
+     "Your own account order, and a Tax-free section for HSAs and Roth accounts.",
+     "Back to… after every drill-down, also with ⌘[ or Alt+Left.",
+     "Every file you add says what happened to it, and the dashboard shows the file being read.",
+     "Loans and cards list the payments made to them; every transaction keeps its account number."
+    ]},
+    {"h": "Improved", "items": [
+     "Loan payments are split into interest and pay down; interest counts as spending.",
+     "Loans are recognized by their payments, and accounts are made only from what Golden knows.",
+     "Ask knows your loans, more kinds of dates, one card or person, and finds Amazon purchases.",
+     "What if understands spending changes and both people's Social Security ages.",
+     "Renaming is quick, every box keeps what you type, and column widths can be dragged."
+    ]},
+    {"h": "Fixed", "items": [
+     "Buying or selling an investment no longer shows as a dip or bump in net worth.",
+     "An account changed to a mortgage tells one story on Net worth.",
+     "Loan statements in any order, a second 401(k), split lines and one PDF with several accounts."
+    ]}
+   ]
+  },
+  {
+   "version": "0.26.1", "date": "2026-12-29",
+   "summary": "A fix release: Golden opens right away again after an update, files dragged in from Finder or File Explorer come in, and you can delete an account.",
+   "groups": [
+    {"h": "Fixed", "items": [
+     "The first opening after an update shows what Golden is doing instead of looking frozen, and is much faster.",
+     "Drag files or a whole folder from Finder or File Explorer onto any part of Documents.",
+     "Paystubs that mention a W-2 or say take-home pay are filed as paystubs.",
+     "A 401(k) history is never filed under another person's account on a guess.",
+     "The warning beside an account on All accounts shows in full."
+    ]},
+    {"h": "New", "items": [
+     "Delete an account, and bring it back later from Deleted accounts.",
+     "Open an account from wherever its name shows.",
+     "Golden asks before bringing in very old statements."
+    ]},
+    {"h": "Improved", "items": [
+     "The Net worth chart is drawn as stacked areas with a gold net worth line."
+    ]}
+   ]
+  },
+  {
+   "version": "0.26.0", "date": "2026-12-29",
+   "summary": "A fix release: loan balances can be typed in full again, each card and bank account shows once, statements go into their own accounts, and the newest statement sets each balance.",
+   "groups": [
+    {"h": "Fixed", "items": [
+     "What you owe today keeps the whole amount you type and stays so you can correct it.",
+     "Statements from two accounts at one bank go into their own accounts.",
+     "The newest statement sets each balance, whatever order files are added in.",
+     "Accounts that showed twice are joined into one, after Golden saves a backup.",
+     "Buttons stay readable when you point at them, and amounts line up in card lists.",
+     "IRAs, workplace plans and HSAs are never shown as joint."
+    ]},
+    {"h": "Improved", "items": [
+     "Business? is asked once per merchant and remembered.",
+     "Reinvested dividends show the shares they bought.",
+     "Rebalancing is part of Golden Investor."
+    ]}
+   ]
+  },
+  {
+   "version": "0.25.0", "date": "2026-12-28",
+   "summary": "Help inside the app, a Dashboard with a full net worth chart and budget widgets, a regrouped sidebar, friendly account names, and a download for your tax accountant.",
+   "groups": [
+    {"h": "New", "items": [
+     "Help on every screen: a panel with articles about what's showing, nearly a hundred to search, offline and in Private mode.",
+     "For your tax accountant: one folder with a tax summary workbook, that year's tax forms and, if you like, every transaction.",
+     "Friendly account names that show on every screen, in Ask and in exports.",
+     "Dashboard widgets: Budget left, Budget pace and Daily spending."
+    ]},
+    {"h": "Improved", "items": [
+     "Overview is now the Dashboard, with a full net worth chart and range buttons.",
+     "The sidebar is regrouped into Overview, Insights, Planning, Investments and Files; Investments is now Portfolio.",
+     "CSV files find their own account, or ask which one with the likeliest picked.",
+     "Workplace 401(k) statements and histories come into one 401(k) account.",
+     "Watched folders list the files they leave alone, with the reason.",
+     "On track means 85% everywhere."
+    ]}
+   ]
+  },
+  {
+   "version": "0.24.0", "date": "2026-12-28",
+   "summary": "Categories move into Settings, with paycheck deductions and payroll taxes under Income and business categories apart.",
+   "groups": [
+    {"h": "Improved", "items": [
+     "Settings, Categories replaces the Categories page: reorder, subcategories, add, rename, merge and hide. Amounts live on Budget, which has Edit categories.",
+     "Paycheck deductions and Payroll taxes are listed under Income; totals don't change.",
+     "Business income and expenses have a section of their own.",
+     "Merging categories always updates the rules Golden remembers."
+    ]}
+   ]
+  },
+  {
+   "version": "0.23.0", "date": "2026-12-26",
+   "summary": "Every number matches from page to page: a new Number check in Settings, one payoff date for each loan, and many places where two pages used to disagree.",
+   "groups": [
+    {"h": "New", "items": [
+     "Settings, Number check compares your own figures across every page and names any page that differs. It reads only and sends nothing.",
+     "Each loan has one payoff date on Real estate, Loans, Goals and the mortgage form."
+    ]},
+    {"h": "Improved", "items": [
+     "Income tax, loan payments, health costs and transfers are read the same way by the plan, the forecast and the health check.",
+     "Overview's plan sentence and the workbook use the same simulations and rounding as Retirement.",
+     "Plan explorers keep your place when the plan changes."
+    ]},
+    {"h": "Fixed", "items": [
+     "Childcare and college you enter for a child are no longer counted on top of the same costs in your statements.",
+     "Budget and Categories count big refunds and hidden categories, so they match Reports.",
+     "An overpaid card counts as money you have; rent you receive shows as money in.",
+     "Due soon, milestones, income by tax rate and the weekly recap now match the rest of the app."
+    ]}
+   ]
+  },
+  {
+   "version": "0.22.0", "date": "2026-12-25",
+   "summary": "Income and spending that agree from screen to screen, plan spending that follows your statements, and a first plan year that covers only the rest of this year.",
+   "groups": [
+    {"h": "Improved", "items": [
+     "Plan spending follows your statements as you recategorize or import; figures you typed stay, and the Why line lists what the spending is made of.",
+     "The plan's first year counts only the days left, so a plan made late in the year no longer runs out too soon.",
+     "Paycheck deposits are filed as Net pay instead of Salary or Gross pay, with amounts unchanged.",
+     "Tidier rows: the Transactions filter bar and buttons across the app line up."
+    ]},
+    {"h": "Fixed", "items": [
+     "Transfer categories you create are no longer counted as income or spending, on every screen.",
+     "Refunds larger than spending in a category lower the total, so Reports, Cash flow and Overview agree.",
+     "Health costs already in your statements are no longer added again by the plan's estimate.",
+     "Loan payments are counted once in the plan, and hiding a big one-off no longer takes it away twice."
+    ]}
+   ]
+  },
+  {
+   "version": "0.21.0", "date": "2026-12-24",
+   "summary": "A cleaner Retirement page where the plan updates itself and plans compare in place, and take-home pay no longer taxed twice.",
+   "groups": [
+    {"h": "New", "items": [
+     "The plan runs again by itself after each change, plan switch or data change; no more Run plan button.",
+     "Compare plans on Retirement: paths overlaid, chance the money lasts, what's left, bad case and what's different.",
+     "The Spending sheet shows your statements' spending by category, and the graph says why money runs out."
+    ]},
+    {"h": "Improved", "items": [
+     "Plans switch from a slim bar above a full-width graph.",
+     "Explore the plan is tidier, with round axis steps and clear chart choices."
+    ]},
+    {"h": "Fixed", "items": [
+     "Take-home pay from a paycheck deposit is no longer taxed again as if it were gross.",
+     "The rate on the next dollar reads 0% while deductions still cover the year's income."
+    ]}
+   ]
+  },
+  {
+   "version": "0.20.1", "date": "2026-12-23",
+   "summary": "Business income counted once, quieter weekly recaps, and a fairer investment check-up.",
+   "groups": [
+    {"h": "Fixed", "items": [
+     "A client who pays your business every month is no longer added to your plan as wages on top of the business profit.",
+     "The weekly recap flags a price rise only when a steady price steps up.",
+     "Broad funds (S&P 500, total bond, target date) are no longer flagged as too much in one holding.",
+     "Tax estimate starts from your household's pay, filing status and state, and keeps what you type.",
+     "No more \"-0 miles\" on an empty mileage log or \"Entered by hand\" twice on a holding."
+    ]}
+   ]
+  },
+  {
+   "version": "0.20.0", "date": "2026-12-23",
+   "summary": "A month-by-month forecast of where your money is headed, a category filter on Transactions, the statement behind any line, and figures that agree from screen to screen.",
+   "groups": [
+    {"h": "New", "items": [
+     "Where you're headed (Cash flow) forecasts each month from your own paychecks and bills, quarterly tax dates and loan balloons, with the tightest month called out.",
+     "Filter Transactions by category, including Uncategorized; a parent brings its subcategories.",
+     "Open the statement behind a line from Transactions, Reports or a category, with the page to look on.",
+     "Open any account from Net worth to change its type, set what you owe or see its transactions."
+    ]},
+    {"h": "Improved", "items": [
+     "Dividends and interest file themselves, including lines already in Golden.",
+     "Fund companies count as your own investment accounts, not spending or income.",
+     "Add an investment by hand without touching statement holdings; unknown fees show as not known instead of 0%.",
+     "Business features need Golden Investor, and Golden's own prices show even with Hide amounts on.",
+     "Golden stays quick with as many as 150,000 transactions.",
+     "Darker text, readable dates everywhere, and Retirement's plan cards no longer overlap."
+    ]},
+    {"h": "Fixed", "items": [
+     "Cash flow's chart and cards count the same money for the same 12 months.",
+     "Reports count every line, so a category's total matches its list.",
+     "Filing one check no longer files every check.",
+     "Pay typed into the plan and its deposits are counted once, and the plan's chance is the same on every screen.",
+     "A loan with no balance yet reads Unknown, not $0.00."
+    ]}
+   ]
+  },
+  {
+   "version": "0.19.0", "date": "2026-12-21",
+   "summary": "A graph-first Retirement page, Social Security per person with spousal benefits, paychecks, stock pay and bonuses matched to their deposits, and return rates you can set.",
+   "groups": [
+    {"h": "New", "items": [
+     "Retirement starts with your plan on a graph, from today to the plan's end, with markers for retiring, Social Security, Medicare and big costs.",
+     "Twelve plan cards marked Assumed or Yours open in a side panel that saves as you type.",
+     "Your state comes from your statements' mailing address, and Savings and Spending offer the figures from your accounts and statements.",
+     "Social Security per person: upload your ssa.gov statement, type the figure or use Golden's estimate, and pick a claiming age from 62 to 70.",
+     "Spousal benefits: a married person gets the larger of their own benefit and up to half of their partner's.",
+     "Paychecks show their parts and the deposit each lands as, on Retirement and a new Paychecks panel on Recurring.",
+     "Stock pay and bonuses (RSU vests, ESPP, options) read like paychecks: worth, tax held back and what landed, each matched to its deposit and counted once.",
+     "Set your own low, middle and high return rates in Retirement, Assumptions or Settings, Plan assumptions."
+    ]},
+    {"h": "Improved", "items": [
+     "Return choices show the rate, such as Historical 6.5% (4% after inflation), and market swings are Conservative, Balanced and Aggressive.",
+     "Golden links accounts in your lines that it's sure of, such as the same bank and number or a payment app, and says what each link means.",
+     "The net worth line stands out over tall bars, with today's value shown.",
+     "Estate documents now sits under Files in the sidebar."
+    ]},
+    {"h": "Fixed", "items": [
+     "A removed child stays removed, and an empty Child 1 row is never saved.",
+     "Two paychecks from one employer stay two, so each job is counted once.",
+     "Go in Is my plan complete? takes you to the field, opening its group if needed."
+    ]}
+   ]
+  },
+  {
+   "version": "0.18.1", "date": "2026-12-21",
+   "summary": "Number fixes across Golden, plus account types, draft plans and click-through everywhere.",
+   "groups": [
+    {"h": "New", "items": [
+     "A home can belong to a business (Golden Investor): its loans follow it and their interest counts toward the business.",
+     "Change a line's category right where you see it on Reports and Business, with Undo.",
+     "Cash flow map: every category opens its transactions, and labels no longer overlap.",
+     "A plan Golden only filled in from your statements is a draft, with Make a plan links and This plan looks right on Retirement.",
+     "Change an account's type on All accounts, such as a savings account that is really a loan, with balloon payments and Change back.",
+     "With more than one home, each home has its own costs, improvements and loans, with a home picker on each cost and loan.",
+     "Loans: type a payment schedule by hand under Advanced, balloon included.",
+     "Ask Golden opens from a button at the top right."
+    ]},
+    {"h": "Changed", "items": [
+     "A second home needs Golden Investor. Your first home stays in every plan, and homes you have are kept."
+    ]},
+    {"h": "Fixed", "items": [
+     "Stock purchase credits, cash from your own Chime or SoFi accounts, and Venmo or PayPal cash-outs aren't income, and a new Sold personal items category keeps sales of your things out of income.",
+     "Brokerage bill payments read the payment, not the year-to-date total, and lines read the old way are put right on open.",
+     "The plan sentence says \"you can spend\" only when the plan works, and otherwise gives the monthly spending that would give an 85% chance.",
+     "Plan spending from your statements leaves out income tax, mortgage and student loan payments, and one-off payments of $25,000 or more.",
+     "A home and loans saved only to the plan by the older setup now show in Net worth, without counting a statement-fed mortgage twice.",
+     "Budget categories click through to their transactions so you can re-file lines, and a suggested plan amount is a real number you can change.",
+     "Tax strategies no longer shows $0 everywhere when every plan runs out; it shows how long the money lasts.",
+     "The estate flow reads from each kind of asset to the gross estate to each heir."
+    ]}
+   ]
+  },
+  {
+   "version": "0.18.0", "date": "2026-12-20",
+   "summary": "Numbers you can trust: a full pass on Golden's figures.",
+   "groups": [
+    {"h": "Fixed", "items": [
+     "Money moving between your accounts no longer counts as income or spending, and transfers are no longer counted as bank fees.",
+     "Net worth history follows what each statement printed, growth included.",
+     "Plans that run short keep Social Security, later pay and the mortgage payoff coming in.",
+     "Estate counts each job's pay once, and the plan's years come from your family, not the setup example.",
+     "Averages skip months with no statements, so budget suggestions and the forecast aren't diluted.",
+     "HSAs count as tax-free money, and new tests check the plan against hand math."
+    ]}
+   ]
+  },
+  {
+   "version": "0.17.1", "date": "2026-12-20",
+   "summary": "Banks moves into All accounts.",
+   "groups": [
+    {"h": "Changed", "items": [
+     "Linked banks sit under your accounts on All accounts, with Link a bank, Sync now, Pause, Sign in again and Unlink. Linked accounts carry a badge."
+    ]}
+   ]
+  },
+  {
+   "version": "0.17.0", "date": "2026-12-20",
+   "summary": "Setup now reaches every screen, plus new Real estate, Loans, Budget and Investments pages.",
+   "groups": [
+    {"h": "New", "items": [
+     "What setup finds reaches the rest of Golden: your home and mortgages become accounts, and your plan fills itself from your savings, spending and pay.",
+     "Money > Real estate, with a page for each property.",
+     "Other accounts in your lines: link every card, bank or payment app your money moves to or from, or mark it not a transfer."
+    ]},
+    {"h": "Improved", "items": [
+     "Redesigned Loans, Budget, Investments, Documents, Recurring, Business and Mine, yours and ours pages.",
+     "All accounts takes each balance from your newest statement, grouped by kind with logos and owners.",
+     "ATM withdrawals go to a Cash account as transfers, and 401(k), HSA and 529 money no longer counts as income.",
+     "New household categories, and property tax you pay yourself counts in itemized deductions."
+    ]}
+   ]
+  },
+  {
+   "version": "0.16.1", "date": "2026-12-20",
+   "summary": "Setup's pay step knows who you are.",
+   "groups": [
+    {"h": "Fixed", "items": [
+     "Whose pay offers the owners printed on your statements, pay into one person's account is filled in as theirs, and the household step starts with the people your statements name."
+    ]}
+   ]
+  },
+  {
+   "version": "0.16.0", "date": "2026-12-20",
+   "summary": "Plan a separation or divorce, and screens that update the moment anything changes.",
+   "groups": [
+    {"h": "New", "items": [
+     "Plan a separation or divorce in Settings, Family: accounts split, spending, filing status, alimony, child support and one-time costs, tried as an alternate plan next to your Base plan."
+    ]},
+    {"h": "Improved", "items": [
+     "Screens update the moment you change anything, anywhere in Golden, including background imports, bank sync and partner sync. Retirement, Surviving partner, Estate, Student loans, Plan vs actual and Withholding refresh live without replacing what you're typing."
+    ]},
+    {"h": "Fixed", "items": [
+     "Goals and Pay down no longer show example figures on an empty install, and the empty Net worth chart has no made-up scale.",
+     "An HSA's own monthly statement is read as an HSA with its owner, and shares bought through an employee stock purchase plan count once."
+    ]}
+   ]
+  },
+  {
+   "version": "0.15.2", "date": "2026-12-20",
+   "summary": "Two paychecks on the same day are two sources of pay.",
+   "groups": [
+    {"h": "Fixed", "items": [
+     "Two paychecks on the same day, such as a couple who work for the same employer, show as two pay sources, each with its own amount and schedule."
+    ]}
+   ]
+  },
+  {
+   "version": "0.15.1", "date": "2026-12-20",
+   "summary": "Get Golden Investor opens checkout.",
+   "groups": [
+    {"h": "Fixed", "items": [
+     "Get Golden Investor in Settings, Licence now opens the secure checkout for the monthly plan instead of the store page."
+    ]}
+   ]
+  },
+  {
+   "version": "0.15.0", "date": "2026-12-20",
+   "summary": "Golden Investor: fund analysis, rebalancing, and a Business page with mileage and 1099s.",
+   "groups": [
+    {"h": "New", "items": [
+     "Golden Basic, Pro and Investor: Settings, Licence lists all three. Pro adds bank sync, Investor adds the business tools. The trial includes everything.",
+     "Fund analysis and fees: see your real mix of stocks, bonds and cash inside your funds, what fees cost you a year and over 20 years, and cheaper funds of the same kind.",
+     "Rebalancing: drift from a target mix and suggested trades that use new money first and sell inside tax-sheltered accounts before taxable ones.",
+     "Business page: up to 20 businesses, each with its own income, expenses and profit (Golden Investor).",
+     "Mileage log priced at the IRS standard rate, and 1099 tracking for contractors and rent with W-9 and sent ticks.",
+     "Draft will: an educational draft from your will worksheet, with a signing checklist for your state. Not legal advice."
+    ]},
+    {"h": "Changed", "items": [
+     "The business side of your books now needs Golden Investor. Your business settings are kept."
+    ]}
+   ]
+  },
+  {
+   "version": "0.14.0", "date": "2026-12-19",
+   "summary": "All accounts from your statements, with a screen to check them, and a new category picker.",
+   "groups": [
+    {"h": "New", "items": [
+     "Money > All accounts: every account with its institution, balance, the date of that balance and the statement it came from. Accounts that need a look come first.",
+     "Read statements again brings in anything missed, without counting anything twice. Statements that brought in nothing are listed with the reason.",
+     "Transfers to and from your other banks and accounts add those accounts, count as transfers rather than pay or spending, and ask for their statements.",
+     "Mortgages and cards you pay show on Loans, marked Needs a statement until you add one.",
+     "A new category picker everywhere: search, grouped Income, Transfers and Spending, recent picks on top, and create a category on the spot.",
+     "Income and paycheck categories from the start, and a paystub splits into gross pay and each deduction."
+    ]},
+    {"h": "Fixed", "items": [
+     "Monthly Fidelity reports covering several accounts now bring in all of them with balances. After updating, open All accounts and choose Read statements again.",
+     "Statement pages are filed under the statement's own company, and a line's Statement link opens the statement that prints it.",
+     "Setup's pay step no longer takes 529 or investment money or transfers for pay, and finds payroll even when a bonus changes the amount.",
+     "Net worth opens on today's figure instead of $0."
+    ]}
+   ]
+  },
+  {
+   "version": "0.13.0", "date": "2026-12-18",
+   "summary": "Set up Golden now looks and feels like the onboarding designs: one calm screen at a time, and a full-screen payoff after each stage.",
+   "groups": [
+    {"h": "New", "items": [
+     "Welcome: a first-open card that shows the three short stages before you start.",
+     "Add your accounts: one screen with what's been found so far, bank tiles and search, a drop zone for statements, and a switch to watch your Downloads folder.",
+     "Every step asks one question (\"Is this your pay?\", \"Who is in your household?\") with stage bars across the top and the buttons under the card.",
+     "Bills: when each one is due, its category, a Cancel? mark and what cancelling saves a year.",
+     "Spending: the few groups that make up most of it. Transfers: saving versus card payments.",
+     "Household: people come from the names on your pay. Add a partner, a child or a dependent (such as a parent you support).",
+     "Home: what it's worth, the mortgage from your statements and your equity filling up the circle. Add another home for a rental or a cabin. No mortgage found? It says what to do, and if you rent, We rent skips it.",
+     "Reveals fill the window: stage 1 shows net worth and what was found, stage 2 shows where every dollar goes (bills, everyday spending, saved on purpose, not spent yet), and the last one shows net worth back to your first statement and forward to 95, with what's assumed for now.",
+     "Set up Golden list: a checklist for each stage, with Left for later and Revealed so far beside it."
+    ]},
+    {"h": "Fixed", "items": [
+     "The first reveal counted card payments and transfers as bills."
+    ]}
+   ]
+  },
+  {
+   "version": "0.12.0", "date": "2026-12-18",
+   "summary": "Set up Golden now walks you through one screen at a time, and does the work on each screen right there.",
+   "groups": [
+    {"h": "New", "items": [
+     "One step at a time: each setup stage opens on its first part. Next moves on, Back goes back, and All of stage N shows the whole checklist. I don't have any and Do it later are on every step.",
+     "Add your accounts: connect your banks or drop statements right on the step.",
+     "Pay: your paychecks from the last year, with a Whose box so each one is named for the person who earns it.",
+     "Bills and subscriptions: what repeats, what it costs a month, and a Cancel? box. Golden adds up what you'd save.",
+     "Spending: how much is already sorted for you, the categories by month, and a button to sort the rest.",
+     "Transfers: money moving between your own accounts, kept out of spending.",
+     "Household: names from your pay become people in the household, with filing status and state on the same step.",
+     "Home: what it's worth, what you owe (filled in from your mortgage), the rate and the payoff year, with a house that fills up as your equity grows."
+    ]},
+    {"h": "Improved", "items": [
+     "Finishing a stage goes straight from its reveal to the next stage's first step."
+    ]}
+   ]
+  },
+  {
+   "version": "0.11.0", "date": "2026-12-18",
+   "summary": "A guided setup in three stages, with a payoff after each, and a calmer sidebar while you get started.",
+   "note": "Already using Golden? Nothing is locked for you: setup only appears for new installs.",
+   "groups": [
+    {"h": "New", "items": [
+     "Set up Golden: a new install starts with three short stages. Add your accounts (statements or bank connections), tidy what came in (pay, bills and subscriptions, spending categories and transfers), and your household (who's in it, and the home).",
+     "Answer each part your way: each part is either found in your statements, or you answer I don't have any, Do it later or Done. Left for later keeps a way back to anything you put off.",
+     "A reveal after each stage: your net worth after stage 1, an average month of money in and out after stage 2, and at the end your net worth from your first statement to today, projected forward to age 95 with the likely range shaded.",
+     "The sidebar opens as you go: screens appear stage by stage. A locked one says which stage opens it, and new ones are marked New until you visit them. Skip setup and open everything is always there."
+    ]},
+    {"h": "Improved", "items": [
+     "Retirement page layout: the plans list moves above the form when the window is narrow, cards sit evenly apart, and rows for adding costs and replacements no longer squeeze."
+    ]}
+   ]
+  },
+  {
+   "version": "0.10.0", "date": "2026-12-18",
+   "summary": "Faster data entry: type new lines straight into the list, and every form saves as you type.",
+   "groups": [
+    {"h": "New", "items": [
+     "Type new transactions into the list: a blank row at the top of Transactions lines up with the columns. Type a payee, Tab across, Enter adds it. Added lines offer Undo.",
+     "Transaction side sheet: click any transaction, or Add a transaction, to edit it in a side panel that saves as you type.",
+     "One Import menu on Transactions for a statement, a scan or a bank connection.",
+     "Blank rows on simple lists: recurring purchases, planned costs and windfalls, yearly returns and holdings."
+    ]},
+    {"h": "Improved", "items": [
+     "No more Save buttons: Loans, Goals, holdings, estate, model setup, surviving partner, student loans, plan vs actual, last year's tax return, the life map and Retirement all save as you edit.",
+     "Goals and estate heirs open in a side panel instead of a pop-up.",
+     "Anything that makes a file now says Export."
+    ]}
+   ]
+  },
+  {
+   "version": "0.9.1", "date": "2026-12-18",
+   "summary": "Empty screens take you straight to the next step.",
+   "groups": [
+    {"h": "Improved", "items": [
+     "Empty screens link every step they suggest, like importing a statement, connecting a bank or adding a transaction by hand."
+    ]}
+   ]
+  },
+  {
+   "version": "0.9.0", "date": "2026-12-17",
+   "summary": "A full mortgage form, mortgage costs in your tax estimate, and plan screens that never show made-up figures.",
+   "groups": [
+    {"h": "New", "items": [
+     "Mortgage form: Add a debt, Mortgage covers a fixed-rate mortgage, property tax, insurance and escrow, and a linked home for equity. Any three of balance, rate, payment and months left give the fourth. Advanced adds PMI, adjustable rates with caps and extra payments.",
+     "Upload mortgage statement: fill the form from a statement PDF, scan or photo, read on your computer. Nothing is saved until you check it.",
+     "Mortgage details on Loans: a mortgage card opens the same form, which saves as you type."
+    ]},
+    {"h": "Improved", "items": [
+     "Mortgage costs in your taxes: Tax estimate and the withholding check itemize mortgage interest, PMI and property tax when that beats the standard deduction.",
+     "Plan screens ask for your plan: Explore, What if, Surviving partner, Simulated futures, Plan vs actual, the Net worth projection and the Overview plan tile ask you to set up your plan instead of showing figures.",
+     "Clearer debt forms: empty fields say what goes in them instead of showing numbers that look like real entries.",
+     "A new test suite checks that an empty install shows zero everywhere and that totals match across screens."
+    ]}
+   ]
+  },
+  {
+   "version": "0.8.1", "date": "2026-12-17",
+   "summary": "Details save as you type, screens refresh on their own, and Golden finds new versions sooner.",
+   "groups": [
+    {"h": "Improved", "items": [
+     "Family saves as you type: no Save button in Settings, Family, and a screen left open can no longer put back an older birth date. Birth dates are shared by every plan.",
+     "Every screen refreshes the moment data changes: Overview, Money, Accounts, Plan and Settings update right away, including after Golden files a statement or syncs on its own.",
+     "Faster update checks: Golden checks for a new version as soon as it opens, every hour while it's open, and when you come back to its window. Turning checks off in Settings, About still stops all of them.",
+     "Panels never touch: every panel, empty state and table on a screen keeps an even gap, and empty states lose their dashed outline."
+    ]},
+    {"h": "Fixed", "items": [
+     "The example household is never shown as yours: a new install starts with no money, earlier installs that saved the example's amounts have them cleared once, and Reports, Estate asks you to set up your plan instead of showing figures."
+    ]}
+   ]
+  },
+  {
+   "version": "0.8.0", "date": "2026-12-17",
+   "summary": "Design 2.0 on every screen.",
+   "groups": [
+    {"h": "New", "items": [
+     "Design 2.0 everywhere: every screen has the new look, with softer depth instead of outlines, card lists and clear headline figures.",
+     "Money: Cash flow (headline tiles, a month-by-month chart, money in and out as card lists), Budget, Recurring, Investments, Banks and Transactions. Transactions are now grouped by day.",
+     "Plan: Retirement, What if, Simulated futures, Plan vs actual and Surviving partner.",
+     "Reports and tax: Tax estimate, Suggestions, Estate, Reports and Explore the plan.",
+     "Documents, the command palette, AI setup and cloud consent, Settings, pickers and dialogs share the same look."
+    ]},
+    {"h": "Improved", "items": [
+     "The Budget grid nests subcategories under their parents, and a rule on a parent category matches its subcategories."
+    ]}
+   ]
+  },
+  {
+   "version": "0.7.0", "date": "2026-12-17",
+   "summary": "Design 2.0 for Overview, Loans, Goals and Net worth, subcategories, and an AI usage log.",
+   "groups": [
+    {"h": "New", "items": [
+     "Design 2.0: a softer look with depth instead of outlines. The sidebar and chat float as panels, and icons mark each section.",
+     "Overview: headline tiles for net worth, cash this month, spending so far and your plan, plus quick actions and raised widget cards.",
+     "Loans: what you owe, your debt-free date and the interest still to pay, the two payoff orders as cards, and any debt opens in place to edit.",
+     "Goals: large goal cards with pictures and summary tiles. Pay down shows a payoff timeline, a Strategy panel (Planned, Highest rate, Smallest first) and how much of each debt is paid.",
+     "Net worth accounts: groups you can drag to reorder and fold, remembered for next time.",
+     "Subcategories: categories can sit under a parent, such as Food with Groceries and Dining out, and Golden starts you with sensible parents. Totals and budgets roll up in Reports, Cash flow, Budgets, the Transactions filter and Ask. A budget on a parent covers its subcategories.",
+     "Categories screen: Income, Spending and Excluded sections. Drag to reorder or move a category under another parent, and click a name for its trend, budget, rules and recent lines.",
+     "Settings, Usage: every AI request, on your computer or in the cloud, with tokens, time and the estimated cloud cost, by feature and by model. It never stores what you asked."
+    ]}
+   ]
+  },
+  {
+   "version": "0.6.0", "date": "2026-12-17",
+   "summary": "Investment statements fill in your accounts and holdings, Goals with Save up and Pay down, and 1099-B gains in your tax estimate.",
+   "groups": [
+    {"h": "New", "items": [
+     "Investment statements do the work: add a brokerage statement (a combined report with several accounts too) and Golden creates or updates each account with its owner, value, holdings and activity. “Just added” shows what changed, with Undo this import.",
+     "Fix details: correct the company, account number or date of a filed statement, and Golden renames the file and the accounts it made.",
+     "Add to Family: people a statement names who aren't in Family yet get a button that fills them in.",
+     "Goals, redesigned: Save up and Pay down tabs. Every debt is listed so you can set a goal to pay it down, and each goal shows its pace, when you'll reach it at that pace, and an optional picture.",
+     "A rule can count matching lines and transfers toward a save-up goal.",
+     "1099-B gains in your tax estimate: short-term and long-term totals are read from your 1099-B or consolidated 1099, ready to use with one click, and netted the way Schedule D does."
+    ]},
+    {"h": "Improved", "items": [
+     "Split statements are named by date, company and account and filed by company and account, and the Documents screen says what each part became.",
+     "Budget shows starter categories at $0 before you have any data.",
+     "Chat pane and Hide amounts are clear on/off switches. Hide amounts now covers every dollar figure, including chart labels and summaries."
+    ]}
+   ]
+  },
+  {
+   "version": "0.5.1", "date": "2026-12-16",
+   "summary": "An estate report and documents checklist, a glide path, and a tax-law what-if.",
+   "groups": [
+    {"h": "New", "items": [
+     "Reports, Estate: your gross estate, what taxes and costs take, and the net legacy, with a flow of where it goes to heirs, charity, taxes and costs, and an editor for heirs and giving. It follows the plan you're viewing.",
+     "Estate documents (Plan): a checklist worked out from your household (wills, powers of attorney, beneficiary forms, guardians and more), with status, where each is kept and who has a copy. It flags old documents, and a will worksheet helps you get started.",
+     "Glide path: move from stocks to bonds as retirement nears, and see the plan both ways.",
+     "Tax-law what-if: your plan if federal tax rates change from a year you choose.",
+     "Pay a planned cost from a chosen account, such as cash or a Roth, instead of the usual order.",
+     "Past net worth: paste month-end totals from a spreadsheet to fill in the history before your statements.",
+     "Lifetime tax by bracket: how much of your income over the whole plan is taxed at each rate."
+    ]}
+   ]
+  },
+  {
+   "version": "0.5.0", "date": "2026-12-16",
+   "summary": "Explore your plan in depth, simulated futures and plan vs actual, household sync for couples, and a dashboard you can arrange.",
+   "groups": [
+    {"h": "New", "items": [
+     "Explore the plan: build a chart from any yearly figure the plan produces, open any year in detail, see each person's life map, a heatmap of income by tax rate, and tax strategies side by side. Copy any chart's figures as CSV.",
+     "Simulated futures: look through the futures the plan ran, jump to the worst, median or best, and see when money ran out in the bad ones.",
+     "Plan vs actual: your real savings each month against what the plan expected from the day you started.",
+     "Household sync for couples: two people, each on their own computer, share one household through a shared folder. Changes are encrypted and signed, either of you can keep an account or line private, and either can leave at any time.",
+     "Overview dashboard: two columns of widgets (spending, budget, investments, net worth, goals, recurring) that you can reorder, turn on and off, and set up.",
+     "Recurring purchases and replacements: a car, roof or furnace every so many years, in the plan.",
+     "Surviving partner: how the plan holds up for each of you if the other dies, and the life insurance that would keep it whole.",
+     "Student loans: repayment plans including the new RAP and Tiered Standard plans, IBR, PSLF, and tax on forgiven balances."
+    ]},
+    {"h": "Improved", "items": [
+     "The Budget screen explains what to do when there are no limits yet."
+    ]}
+   ]
+  },
+  {
+   "version": "0.4.0", "date": "2026-12-16",
+   "summary": "A new layout with Net worth, Budget and Reports screens, alternate plans, a clearer Transactions screen and one Documents screen.",
+   "groups": [
+    {"h": "New", "items": [
+     "A sidebar with Money, Plan, Reports and Files sections, with new Cash flow, Budget, Recurring, Investments, Loans, Goals and Suggestions screens.",
+     "Reports: Spending and Income donuts, a Cash flow map of money in and out, summary tiles and stepping from one period to the next.",
+     "Net worth screen: a chart of what you own and owe by kind of account with your plan's likely path after today, a detail panel for any period, and account groups you can fold and reorder.",
+     "Budget grid: cash flow by category month by month, year by year or by decade, with what happened behind today and what's planned ahead.",
+     "Alternate plans: keep a Base plan and make alternates that hold only what's different, choose which income, children and events are in each, and compare them against Base. Budgets and goals follow the plan you're viewing.",
+     "Income and spending that change over time: grow, level off or step up or down in the years you choose.",
+     "Add an account or asset, and Add a debt: a picker with a tile for each kind, including accounts and debts you type in by hand.",
+     "One Documents screen for dropping files, scanning and the camera, with a Recent log of everything filed. Watch several folders such as Downloads in Settings, Folders.",
+     "Settings, Family: everyone's ages, children's birth dates and college plans, and a timeline of what comes up when.",
+     "Logos beside accounts, bills and payees: built-in brand marks, your bank's own logo when it is connected, and opt-in company logos."
+    ]},
+    {"h": "Improved", "items": [
+     "Transactions puts the list first, with one Add a transaction button and a More menu for exports, rules and categories. All transactions show by default.",
+     "Backup to a file and Restore moved to Settings, Backups, as “Move to another computer”."
+    ]},
+    {"h": "Fixed", "items": [
+     "macOS no longer asks for your keychain password after an update.",
+     "Hide amounts no longer hides dates, file pickers and categories; button labels stay on one line; the command palette follows the dark theme."
+    ]}
+   ]
+  },
+  {
+   "version": "0.3.2", "date": "2026-12-16",
+   "summary": "One shared AI download for all Turtlebox apps, and a clearer Downloads button.",
+   "groups": [
+    {"h": "Improved", "items": [
+     "One download for all Turtlebox apps: Golden now shares its on-computer AI components with CeeVee and Backer, so you download them once. Removing them in one app keeps them while another app still uses them. Golden moves the copy it already has, so there is nothing to download again.",
+     "The Downloads button shows progress: while a download runs, it fills a ring with the percentage, and an arrow flies to it when a download starts."
+    ]}
+   ]
+  },
+  {
+   "version": "0.3.1", "date": "2026-12-14",
+   "summary": "Scan your bills and statements, and Golden names them, files them and brings them in once.",
+   "groups": [
+    {"h": "New", "items": [
+     "Scan and file (top of Documents): add scanned or downloaded files and Golden reads each one, names it by company and date, files it in a Golden folder in Documents and brings in its transactions, counted once. You can choose another folder.",
+     "Scan from your scanner: pick a network or USB scanner and use the feeder for a whole stack (both sides when it can) or the glass. A stack of bills is split into one document per bill or statement.",
+     "Scan with your camera, including an iPhone through Continuity Camera on a Mac, and save the pages as one PDF.",
+     "Inbox folder: drop files into Golden, Inbox, or save downloads to the watched folder, and they are filed within a minute.",
+     "Bills: Golden recognises bills from common US banks, card companies, utilities, phone and internet companies and insurers, reads the amount and due date, and matches each bill to its payment. Unpaid bills show on the Bills calendar. Fix a biller's name once and the other bills from it follow.",
+     "Add a transaction by hand. When the bank's copy arrives later, it takes the place of yours and keeps your category and note."
+    ]}
+   ]
+  },
+  {
+   "version": "0.3.0", "date": "2026-12-13",
+   "summary": "History on every transaction, look-alike merchants, saved views, account groups and stock option grants.",
+   "groups": [
+    {"h": "New", "items": [
+     "History on each transaction: when it came in, every later change and who made it (you, a rule, bank sync, Ask or an assistant). Undo puts back the newest change.",
+     "Look-alike merchants: names that are the same shop, such as AMZN and Amazon, are grouped so you can merge them into one name. Future imports follow.",
+     "Saved views on Transactions: save a search, filters and dates under a name. A search word starting with a minus sign leaves lines out, for example coffee -starbucks.",
+     "Goals linked to accounts: fill a goal from an account's whole balance or a set amount, with each dollar counted toward one goal only.",
+     "Savings rate on Cash flow: how much of your income you kept in each period and over the whole range.",
+     "Account groups (Kids, Rental, Emergency and so on) with subtotals on the balance sheet.",
+     "Yearly returns beside the S&P 500 in Retirement, Investments.",
+     "Save the plan report and month close straight to PDF.",
+     "Receipts folder: pick a folder and Golden files new receipts from it every few minutes.",
+     "Stock option grants (ISO and NSO): vesting, exercisable shares and their spread, how much ISO spread you could exercise this year without AMT, and an option to add future vests to your plan."
+    ]}
+   ]
+  },
+  {
+   "version": "0.2.1", "date": "2026-12-13",
+   "summary": "A category editor, changes you can approve from Ask, and a Monday recap.",
+   "groups": [
+    {"h": "New", "items": [
+     "Category editor (Transactions, Categories): add, rename, merge, hide and group categories. A rename or merge follows the category into your budgets, rules and Schedule C lines.",
+     "Ask can now suggest changes: ask Golden to tidy up your categories and budgets and it offers one batch of rules, splits, categories and budgets. Tick the ones you want and approve them.",
+     "Monday recap on Overview: last week's spending, how your budgets are pacing, bills due soon and savings Golden found on this computer. You can also get an email on Mondays saying the recap is ready. The email never includes figures."
+    ]},
+    {"h": "Improved", "items": [
+     "Update checks are more reliable: if a check fails, for example while you're offline, Golden tries again after 15 minutes, and it checks soon after your computer wakes from sleep."
+    ]}
+   ]
+  },
+  {
+   "version": "0.2.0", "date": "2026-12-09",
+   "summary": "Automatic updates, scheduled backups, smart rules and a much more guided retirement plan.",
+   "note": "Coming from 0.1.0? Install this version by hand once. From then on Golden updates itself: it checks in the background and installs only when you press Install.",
+   "groups": [
+    {"h": "New", "items": [
+     "Automatic updates, with a banner when a new version is ready. Turn checks off in Settings, About.",
+     "Scheduled backups: encrypted copies of your data every Sunday at 2 AM by default. Choose the folder, how often and how many to keep, or press Back up now.",
+     "Smart rules: a Rules screen with conditions and actions, and a preview of what a rule would change before you apply it.",
+     "Guided setup and a “Refine your plan” list, contribution limits, undo, budget groups, needs and wants, and budgets filled in from your average spending.",
+     "A fuller retirement plan: planned events, plan health and “Is my plan complete?”, bad-luck tests, retiring when savings reach a target, holding accounts until an age, moving state, rental checks, care costs and Marketplace health cover estimates.",
+     "Household: mine, yours and ours owners on accounts and transactions, and a household Excel workbook.",
+     "Assistants (optional): let an AI assistant on your computer read your Golden data and suggest changes that you approve in Golden. Off until you turn it on, and every use is logged.",
+     "Matching for CSV columns, bank connection health, signing in to your bank again when needed, and search in your tax plan."
+    ]},
+    {"h": "Fixed", "items": [
+     "Many fixes from a full review: self-employment tax, quarterly payment dates, the QBI deduction, head of household, state rules, damaged PDF statements and the trial clock."
+    ]}
+   ]
+  },
+  {
+   "version": "0.1.0", "date": "2026-12-01",
+   "summary": "The first release of Golden: a private desktop app for household finances and retirement planning in the US.",
+   "groups": [
+    {"h": "What’s in it", "items": [
+     "Import bank and card statements (CSV, OFX and PDF, including scanned PDFs and photos), filed and named in a statement library for you.",
+     "Transactions with categories, remembered rules, and transfer and receipt matching so nothing is counted twice, plus an optional personal and business split.",
+     "Cash flow, budgets, subscriptions and net worth, by week, month, quarter or year.",
+     "A retirement plan with Monte Carlo simulation, assumptions that can hold several options with likelihoods, and a what-if chat to try changes before you keep them.",
+     "Federal and state income tax estimates, including quarterly estimated payments with safe harbor.",
+     "Private mode keeps everything on your computer. Your data is encrypted, with its key in your computer’s keychain.",
+     "A 14-day free trial. A license key unlocks Golden for good."
+    ]}
+   ]
+  }
+ ]
+}

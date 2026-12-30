@@ -27,6 +27,11 @@ class Plan(unittest.TestCase):
                 self.assertLessEqual(len(d), 90, d)
             self.assertEqual(len(set(c["headlines"])), len(c["headlines"]))
 
+    def test_every_ad_names_the_software(self):
+        # Google's Free desktop software policy: every ad must name the software. run.py pins this headline first.
+        for name, c in PLAN["copy"].items():
+            self.assertEqual(sum(h.startswith(PLAN["software_name"] + ":") for h in c["headlines"]), 1, name)
+
     def test_experiments_and_names(self):
         for c in PLAN["campaigns"]:
             self.assertTrue(c["name"].startswith(PLAN["managed_prefix"]))
@@ -34,8 +39,63 @@ class Plan(unittest.TestCase):
                 for v in PLAN["experiments"][g["experiment"]]["variants"]:
                     self.assertIn(v, PLAN["copy"])
 
+    def test_phase_one_fits_three_a_day(self):
+        self.assertLessEqual(sum(c["start_daily"] for c in PLAN["campaigns"] if c.get("phase", 1) == 1), 3)
+
     def test_start_budgets_fit_ten_a_day(self):
         self.assertLessEqual(sum(c["start_daily"] for c in PLAN["campaigns"]), 10)
+
+    def test_images_meet_google_rules(self):
+        import run
+        imgs = run.plan_images()
+        kinds = [run.image_kind(*run.image_size(d)) for _, d in imgs]
+        self.assertIn("square", kinds)
+        self.assertIn("landscape", kinds)
+        self.assertLessEqual(len(imgs), 20)
+        self.assertEqual(len({n for n, _ in imgs}), len(imgs))
+        for n, _ in imgs:
+            self.assertTrue(n.startswith(PLAN["managed_prefix"]), n)
+
+    def test_image_kind(self):
+        import run
+        self.assertEqual(run.image_kind(1200, 1200), "square")
+        self.assertEqual(run.image_kind(1200, 628), "landscape")
+        self.assertIsNone(run.image_kind(200, 200))
+        self.assertIsNone(run.image_kind(1200, 900))
+        png = b"\x89PNG\r\n\x1a\n" + b"\x00\x00\x00\rIHDR" + (640).to_bytes(4, "big") + (335).to_bytes(4, "big")
+        self.assertEqual(run.image_size(png), (640, 335))
+        with self.assertRaises(ValueError):
+            run.image_size(b"GIF89a")
+
+    def test_image_verdicts(self):
+        names = [f["name"] for f in PLAN["image_assets"]["files"]]
+        imgs = [{"name": n, "impressions": 2000, "clicks": 20} for n in names]
+        imgs[0]["clicks"] = 80
+        imgs[1]["clicks"] = 0
+        by_image, by_tag = rules.image_verdicts(PLAN, imgs)
+        v = {r["label"]: r["verdict"] for r in by_image}
+        self.assertEqual(v[names[0]], "working")
+        self.assertEqual(v[names[1]], "not working")
+        self.assertEqual(v[names[2]], "no clear difference yet")
+        self.assertEqual(by_image[0]["label"], names[0])
+        self.assertIn("man", {r["label"] for r in by_tag})
+        early = rules.image_verdicts(PLAN, [{"name": n, "impressions": 10, "clicks": 1} for n in names])[0]
+        self.assertTrue(all(r["verdict"] == "too early" for r in early))
+
+    def test_image_report(self):
+        import run
+        names = [f["name"] for f in PLAN["image_assets"]["files"]]
+        none_linked = [{"name": n, "impressions": 0, "clicks": 0, "linked": False} for n in names]
+        self.assertIn("Not added yet", "\n".join(run.image_report(none_linked)))
+        self.assertIn("Could not read", "\n".join(run.image_report(None)))
+        linked = [dict(i, linked=True, impressions=500, clicks=5) for i in none_linked]
+        text = "\n".join(run.image_report(linked))
+        self.assertIn("By kind", text)
+        self.assertIn("CTR 1.0%", text)
+
+    def test_every_image_has_tags(self):
+        for f in PLAN["image_assets"]["files"]:
+            self.assertTrue(f.get("tags"), f["file"])
 
     def test_no_billing_or_account_services(self):
         src = open(os.path.join(HERE, "run.py")).read() + open(os.path.join(HERE, "rules.py")).read()
@@ -84,7 +144,7 @@ class AB(unittest.TestCase):
         g = [{"id": "g", "name": "G", "status": "ENABLED", "experiment": "E1"}]
         ads = [self.ad("safety", 1000, 20), self.ad("ownership", 1000, 60)]
         acts = rules.copy_rules(PLAN, g, ads, T)
-        self.assertEqual([(a["op"], a.get("variant", a.get("id"))) for a in acts], [("pause_ad", "safety"), ("new_ad", "price")])
+        self.assertEqual([(a["op"], a.get("variant", a.get("id"))) for a in acts], [("pause_ad", "safety"), ("new_ad", "ai")])
 
     def test_empty_group_gets_two(self):
         g = [{"id": "g", "name": "G", "status": "ENABLED", "experiment": "E1"}]
@@ -150,15 +210,42 @@ class Operations(unittest.TestCase):
         for spec in PLAN["campaigns"]:
             ops, ads = run.create_campaign_ops(client, "123", spec, ["US"], 10, tmp)
             self.assertTrue(ops)
+        rsa = run.rsa_op(client, "customers/1/adGroups/1", "safety").ad_group_ad_operation.create.ad.responsive_search_ad
+        pinned = [h.text for h in rsa.headlines if h.pinned_field == client.enums.ServedAssetFieldTypeEnum.HEADLINE_1]
+        self.assertEqual(pinned, ["Backer: Photo Backup to NAS"])
         run.status_op(client, "keyword", "customers/1/adGroupCriteria/1~2", "PAUSED")
         run.status_op(client, "campaign", "customers/1/campaigns/1", "ENABLED")
         op = run.budget_op(client, "customers/1/campaignBudgets/1", 3.333)
         self.assertEqual(op.campaign_budget_operation.update.amount_micros, 3330000)
+        img = run.image_ops(client, "123", "customers/123/campaigns/-1", run.plan_images(), tmp)
+        self.assertEqual(len(img), 2 * len(PLAN["image_assets"]["files"]))
+        self.assertEqual(img[1].campaign_asset_operation.create.asset, img[0].asset_operation.create.resource_name)
         with self.assertRaises(SystemExit):
             run.create_campaign_ops(client, "123", PLAN["campaigns"][0], ["CA"], 10, tmp)
         with self.assertRaises(SystemExit):
-            run.create_campaign_ops(client, "123", PLAN["campaigns"][0], ["US"], 5, tmp)
+            run.create_campaign_ops(client, "123", PLAN["campaigns"][0], ["US"], PLAN["campaigns"][0]["start_daily"] - 1, tmp)
 
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class PerProductEnv(unittest.TestCase):
+    def test_app_value_wins_then_shared(self):
+        import importlib, sys
+        sys.path.insert(0, HERE)
+        run = importlib.import_module("run")
+        old = dict(os.environ)
+        try:
+            for k in ["GOOGLE_ADS_CUSTOMER_ID", "GOOGLE_ADS_CUSTOMER_ID_BACKER", "ADS_TOTAL_CAP", "ADS_TOTAL_CAP_BACKER"]:
+                os.environ.pop(k, None)
+            os.environ["GOOGLE_ADS_CUSTOMER_ID"] = "111-222-3333"
+            os.environ["ADS_TOTAL_CAP"] = "40"
+            self.assertEqual(run.settings()["customer_id"], "1112223333")
+            self.assertEqual(run.settings()["total_cap"], 40.0)
+            os.environ["GOOGLE_ADS_CUSTOMER_ID_BACKER"] = "444-555-6666"
+            os.environ["ADS_TOTAL_CAP_BACKER"] = "25"
+            self.assertEqual(run.settings()["customer_id"], "4445556666")
+            self.assertEqual(run.settings()["total_cap"], 25.0)
+        finally:
+            os.environ.clear(); os.environ.update(old)

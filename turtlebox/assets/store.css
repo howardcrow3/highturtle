@@ -60,6 +60,7 @@
 .plans-note { font-size: 0.9375rem; color: var(--body); }
 .plans-row { display: flex; flex-wrap: wrap; gap: var(--space-xs); margin-top: var(--space-xs); }
 .btn-plan { font-size: 0.875rem; }
+.plans-row + .plans-note { margin-top: var(--space-sm); }
 .plans-line { font-size: 0.9375rem; color: var(--body); margin-top: var(--space-xs); }
 
 /* Release news signup (posts to highturtle.com, no script needed) */
@@ -77,6 +78,14 @@
 .app-hero .app-row-meta { margin-top: var(--space-lg); }
 .points-6 { row-gap: var(--space-2xl); }
 .points-6 h3 { font-size: 1.375rem; line-height: 1.25; letter-spacing: -0.01em; }
+/* Golden's bank linking */
+#banks .soon { margin: 0 0 var(--space-sm); }
+.bank-steps { counter-reset: s; }
+.bank-steps li h3::before { counter-increment: s; content: counter(s) ". "; }
+.bank-shot { margin: var(--space-xl) 0; padding: clamp(14px, 3vw, 36px); border: 1px solid var(--line); border-radius: var(--r-lg); background: #f1ede4; max-width: 60rem; }
+.bank-shot img { display: block; width: 100%; height: auto; }
+#banks .bank-points { grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); }
+#banks .points + .fine { margin-top: var(--space-lg); }
 .facts { margin: var(--space-xl) 0 0; display: grid; border-top: 1px solid var(--line); }
 .facts > div { display: grid; grid-template-columns: minmax(10rem, 1fr) minmax(0, 3fr); gap: var(--space-xs) var(--space-xl); padding-block: var(--space-md); border-bottom: 1px solid var(--line); }
 .facts dt { font: 500 0.8125rem/1.4 var(--font-sans); color: var(--ink); }
@@ -171,3 +180,34 @@ html[data-os="mac"] .trial-dl-win .btn, html[data-os="win"] .trial-dl-mac .btn {
 /* Paddle footnote at the foot of pages with a Buy button */
 .paddle-note { margin: 0 0 var(--space-sm); max-width: 72ch; }
 .bk-privacy + .paddle-note { margin-top: var(--space-sm); }
+
+/* Release notes pages (turtlebox/release_notes.py), light and dark sites alike */
+.rn-page { padding-block: var(--space-3xl); max-width: 46rem; }
+.rn-head h1 { font-size: clamp(2.25rem, 4.5vw, 3rem); font-weight: 600; letter-spacing: -0.03em; line-height: 1.05; }
+.rn-head .lede { margin-top: var(--space-sm); color: var(--body); }
+.rn-jump { display: flex; flex-wrap: wrap; gap: var(--space-xs) var(--space-sm); margin-top: var(--space-md); font-size: 0.875rem; color: var(--body); }
+.rn-jump span { color: var(--ink); font-weight: 500; }
+.rn { margin-top: var(--space-xl); padding-top: var(--space-lg); border-top: 1px solid var(--line); scroll-margin-top: 5rem; }
+.rn h2 { font-size: 1.5rem; font-weight: 600; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-sm); }
+.rn-latest { display: inline-flex; align-items: center; gap: 8px; font: 500 0.8125rem/1.4 var(--font-sans); color: var(--ink); }
+.rn-latest::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+.rn-meta { margin-top: var(--space-2xs, 4px); font-size: 0.9375rem; color: var(--body); }
+.rn-sum { margin-top: var(--space-sm); color: var(--ink); }
+.rn-note { margin-top: var(--space-sm); padding: var(--space-sm) var(--space-md); border-radius: var(--r-sm, 8px); background: var(--surface); border: 1px solid var(--line); color: var(--body); font-size: 0.9375rem; }
+.rn h3 { margin-top: var(--space-md); font-size: 1rem; font-weight: 600; color: var(--ink); }
+.rn ul { margin-top: var(--space-xs); padding-left: 1.25rem; list-style: disc; color: var(--body); }
+.rn li { line-height: 1.6; }
+.rn li + li { margin-top: var(--space-xs); }
+.rn-foot { margin-top: var(--space-xl); }
+.rn-back { margin-top: var(--space-xl); }
+@media (max-width: 860px) { .rn-page { padding-block: var(--space-2xl); } }
+
+/* CeeVee's browser extension (showcase.extension_section), on turtlebox.studio/ceevee/ and ceevee.jobs */
+.ext-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--space-xl); align-items: center; }
+.ext .lede { margin-top: var(--space-sm); }
+.ext-list { margin: var(--space-md) 0; padding: 0; list-style: none; display: grid; gap: var(--space-sm); color: var(--body); line-height: 1.55; }
+.ext-list strong { color: var(--ink); }
+.ext .fine { margin-top: var(--space-sm); }
+.ext-shot { margin: 0; }
+.ext-shot img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: var(--r-lg); }
+@media (max-width: 860px) { .ext-grid { grid-template-columns: minmax(0, 1fr); gap: var(--space-lg); } }

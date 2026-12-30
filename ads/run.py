@@ -2,8 +2,8 @@
 """Runs the Backer Google Ads experiments described in ads/plan.json. See ads/README.md.
 
   python3 ads/run.py daily      pull results, decide (rules.py), apply if live, email the report   (GitHub Actions, daily)
-  python3 ads/run.py sync       create any missing campaigns, ad groups, keywords and first ads, all PAUSED
-  python3 ads/run.py check      connection and prerequisite check only
+  python3 ads/run.py sync       create any missing campaigns, ad groups, keywords and first ads, all PAUSED; link the plan's images
+  python3 ads/run.py check      connection and prerequisite check, policy limits and why each campaign/ad/keyword is or is not serving
 
 Hard guardrails (also see README):
   * Spends nothing unless repository variables ADS_DAILY_CAP and ADS_TOTAL_CAP are set (Howard sets them; Claude cannot).
@@ -17,6 +17,7 @@ import json, os, sys, time
 from datetime import date, datetime, timedelta, timezone
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import perf
 import rules
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -40,14 +41,34 @@ def env_money(name):
         return None
 
 
+APP = (PLAN.get("app") or "backer").upper()
+
+
+def app_env(name):
+    """Per-product value: NAME_BACKER (or NAME_GOLDEN, NAME_CEEVEE...) first, then the shared NAME."""
+    return (os.environ.get(f"{name}_{APP}") or os.environ.get(name) or "").strip()
+
+
+def phase():
+    """Spending phase from ADS_PHASE_<APP> or ADS_PHASE (default 1). Campaigns with a higher "phase" in the plan are not created or launched."""
+    try:
+        return int(app_env("ADS_PHASE") or 1)
+    except ValueError:
+        return 1
+
+
+def in_phase(spec):
+    return spec.get("phase", 1) <= phase()
+
+
 def settings():
     countries = [c.strip().upper() for c in os.environ.get("ADS_COUNTRIES", "US").split(",") if c.strip()]
     return {
         "live": os.environ.get("ADS_LIVE", "").strip().lower() == "on",
-        "daily_cap": env_money("ADS_DAILY_CAP"),
-        "total_cap": env_money("ADS_TOTAL_CAP"),
+        "daily_cap": env_money(f"ADS_DAILY_CAP_{APP}") if os.environ.get(f"ADS_DAILY_CAP_{APP}") else env_money("ADS_DAILY_CAP"),
+        "total_cap": env_money(f"ADS_TOTAL_CAP_{APP}") if os.environ.get(f"ADS_TOTAL_CAP_{APP}") else env_money("ADS_TOTAL_CAP"),
         "countries": countries,
-        "customer_id": os.environ.get("GOOGLE_ADS_CUSTOMER_ID", "").replace("-", "").strip(),
+        "customer_id": app_env("GOOGLE_ADS_CUSTOMER_ID").replace("-", ""),
         "login_customer_id": os.environ.get("GOOGLE_ADS_LOGIN_CUSTOMER_ID", "").replace("-", "").strip(),
     }
 
@@ -90,8 +111,8 @@ def save_state(st, day_summary=None):
 # ---------- Google Ads client ----------
 
 def client_or_none(cfg):
-    need = ["GOOGLE_ADS_CLIENT_ID", "GOOGLE_ADS_CLIENT_SECRET", "GOOGLE_ADS_REFRESH_TOKEN", "GOOGLE_ADS_CUSTOMER_ID"]
-    if any(not os.environ.get(n) for n in need):
+    need = ["GOOGLE_ADS_CLIENT_ID", "GOOGLE_ADS_CLIENT_SECRET", "GOOGLE_ADS_REFRESH_TOKEN"]
+    if any(not os.environ.get(n) for n in need) or not cfg["customer_id"]:
         return None
     from google.ads.googleads.client import GoogleAdsClient
     conf = {
@@ -228,6 +249,26 @@ def read_account(client, cid, st, today):
     return list(camps.values()), list(groups.values()), list(kws.values()), list(ads.values()), terms[:25]
 
 
+def save_perf(client, cid, st, today):
+    """Per-ad, per-day impressions, clicks and cost for the funnel dashboard (see perf.py). Best effort."""
+    t = _table()
+    if t is None:
+        return
+    try:
+        pre = PLAN["managed_prefix"].replace("'", "")
+        rows = [{"date": r.segments.date, "campaign_id": r.campaign.id, "campaign": r.campaign.name, "ad_group": r.ad_group.name,
+                 "ad_rn": r.ad_group_ad.resource_name, "ad_id": r.ad_group_ad.ad.id, "impressions": r.metrics.impressions,
+                 "clicks": r.metrics.clicks, "cost_micros": r.metrics.cost_micros}
+                for r in query(client, cid, f"SELECT segments.date, campaign.id, campaign.name, ad_group.name, ad_group_ad.resource_name, ad_group_ad.ad.id, "
+                                            f"metrics.impressions, metrics.clicks, metrics.cost_micros FROM ad_group_ad "
+                                            f"WHERE campaign.name LIKE '{pre}%' AND segments.date DURING LAST_7_DAYS")]
+        for item in perf.perf_items(PLAN, rows, st.get("ad_variants", {}), today.isoformat()):
+            t.put_item(Item={"pk": f"ads#perf#{item['date']}", "json": json.dumps(item)})
+        log("perf: ok")
+    except Exception:
+        log("perf: error (the dashboard misses ad impressions for now)")
+
+
 def conversion_actions(client, cid):
     """{"trial": status, "purchase": status} for the enabled-or-not conversion actions whose names match the plan."""
     rows = query(client, cid, "SELECT conversion_action.name, conversion_action.status FROM conversion_action")
@@ -253,10 +294,7 @@ def rsa_op(client, ad_group_rn, variant):
     aga.ad_group = ad_group_rn
     aga.status = client.enums.AdGroupAdStatusEnum.ENABLED
     aga.ad.final_urls.append(PLAN["landing"]["default"])
-    for h in copy["headlines"]:
-        a = client.get_type("AdTextAsset")
-        a.text = h
-        aga.ad.responsive_search_ad.headlines.append(a)
+    aga.ad.responsive_search_ad.headlines.extend(headline_assets(client, copy["headlines"]))
     for d in copy["descriptions"]:
         a = client.get_type("AdTextAsset")
         a.text = d
@@ -264,6 +302,52 @@ def rsa_op(client, ad_group_rn, variant):
     aga.ad.responsive_search_ad.path1 = "backer"
     aga.ad.responsive_search_ad.path2 = "nas-backup"
     return op
+
+
+def name_headline(headlines):
+    """The headline that names the software. Google's Free desktop software policy needs every ad to name it, so it is
+    pinned to headline 1 and shows in every combination Google builds."""
+    return next((h for h in headlines if h.startswith(PLAN["software_name"] + ":")), None)
+
+
+def headline_assets(client, headlines):
+    pin = name_headline(headlines)
+    out = []
+    for h in headlines:
+        a = client.get_type("AdTextAsset")
+        a.text = h
+        if h == pin:
+            a.pinned_field = client.enums.ServedAssetFieldTypeEnum.HEADLINE_1
+        out.append(a)
+    return out
+
+
+def sync_name_pins(client, cfg):
+    """Pin the software-name headline on managed ads made before pinning existed. Editing an ad sends it back to
+    Google's review, which is what a Free desktop software certification needs once granted."""
+    cid = cfg["customer_id"]
+    pre = PLAN["managed_prefix"].replace("'", "")
+    ops = []
+    for r in query(client, cid, "SELECT ad_group_ad.ad.resource_name, ad_group_ad.ad.responsive_search_ad.headlines "
+                                f"FROM ad_group_ad WHERE campaign.name LIKE '{pre}%' AND ad_group_ad.status != 'REMOVED' "
+                                "AND ad_group_ad.ad.type = 'RESPONSIVE_SEARCH_AD'"):
+        hs = r.ad_group_ad.ad.responsive_search_ad.headlines
+        texts = [h.text for h in hs]
+        pin = name_headline(texts)
+        h1 = client.enums.ServedAssetFieldTypeEnum.HEADLINE_1
+        if not pin or any(h.text == pin and h.pinned_field == h1 for h in hs):
+            continue
+        op = client.get_type("MutateOperation")
+        ad = op.ad_operation.update
+        ad.resource_name = r.ad_group_ad.ad.resource_name
+        ad.responsive_search_ad.headlines.extend(headline_assets(client, texts))
+        op.ad_operation.update_mask.paths.append("responsive_search_ad.headlines")
+        ops.append(op)
+    if not ops:
+        log("name pin: all ads pinned")
+        return
+    mutate(client, cid, ops, validate_only=not cfg["live"])
+    log("name pin: ads updated, back in review" if cfg["live"] else "name pin: validated (dry run)")
 
 
 def status_op(client, kind, rn, status):
@@ -375,6 +459,140 @@ def create_campaign_ops(client, cid, spec, countries, daily_cap, tmp):
     return ops, new_ads
 
 
+# ---------- image assets (Search) ----------
+
+IMAGE_MAX_BYTES = 5120 * 1024
+
+
+def image_size(data):
+    """(width, height) of a JPEG or PNG from its bytes, without an image library."""
+    if data[:8] == b"\x89PNG\r\n\x1a\n":
+        return int.from_bytes(data[16:20], "big"), int.from_bytes(data[20:24], "big")
+    if data[:2] == b"\xff\xd8":
+        i = 2
+        while i < len(data) - 9:
+            if data[i] != 0xFF:
+                i += 1
+                continue
+            marker = data[i + 1]
+            if marker in (0xC0, 0xC1, 0xC2, 0xC3, 0xC5, 0xC6, 0xC7, 0xC9, 0xCA, 0xCB, 0xCD, 0xCE, 0xCF):
+                return int.from_bytes(data[i + 7:i + 9], "big"), int.from_bytes(data[i + 5:i + 7], "big")
+            i += 2 + int.from_bytes(data[i + 2:i + 4], "big")
+    raise ValueError("not a JPEG or PNG")
+
+
+def image_kind(w, h):
+    """'square' or 'landscape' if the size meets Google's Search image rules (1:1 from 300px, 1.91:1 from 600x314), else None."""
+    if w == h and w >= 300:
+        return "square"
+    if w >= 600 and h >= 314 and abs(w / h - 1.91) <= 0.02:
+        return "landscape"
+    return None
+
+
+def plan_images():
+    """[(name, bytes)] for the plan's image files, refusing any that break Google's size or ratio rules."""
+    out = []
+    for f in PLAN.get("image_assets", {}).get("files", []):
+        data = open(os.path.join(HERE, f["file"]), "rb").read()
+        if len(data) > IMAGE_MAX_BYTES or not image_kind(*image_size(data)):
+            raise SystemExit("refused: an image in the plan breaks Google's size or ratio rules")
+        out.append((f["name"], data))
+    return out
+
+
+def image_ops(client, cid, camp_rn, images, tmp):
+    """Operations that upload each image as an asset and link it to one campaign as an ad image."""
+    E = client.enums
+    ops = []
+    for name, data in images:
+        asset_rn = f"customers/{cid}/assets/{tmp()}"
+        op = client.get_type("MutateOperation")
+        a = op.asset_operation.create
+        a.resource_name = asset_rn
+        a.name = name
+        a.type_ = E.AssetTypeEnum.IMAGE
+        a.image_asset.data = data
+        ops.append(op)
+        op = client.get_type("MutateOperation")
+        ca = op.campaign_asset_operation.create
+        ca.campaign = camp_rn
+        ca.asset = asset_rn
+        ca.field_type = E.AssetFieldTypeEnum.AD_IMAGE
+        ops.append(op)
+    return ops
+
+
+def sync_images(client, cfg, tmp):
+    """Link the plan's images to each managed campaign that lacks them. Never fails the run: Google refuses image
+    assets until the account qualifies, and that is logged, not raised."""
+    cid = cfg["customer_id"]
+    images = plan_images()
+    if not images:
+        return
+    pre = PLAN["managed_prefix"].replace("'", "")
+    camps = {r.campaign.name: r.campaign.resource_name for r in query(
+        client, cid, f"SELECT campaign.name, campaign.resource_name FROM campaign WHERE campaign.name LIKE '{pre}%' AND campaign.status != 'REMOVED'")}
+    linked = {}
+    for r in query(client, cid, f"SELECT campaign.name, asset.name FROM campaign_asset WHERE campaign.name LIKE '{pre}%' "
+                                f"AND campaign_asset.field_type = 'AD_IMAGE' AND campaign_asset.status != 'REMOVED'"):
+        linked.setdefault(r.campaign.name, set()).add(r.asset.name)
+    for name, rn in camps.items():
+        missing = [(n, d) for n, d in images if n not in linked.get(name, set())]
+        if not missing:
+            log("images: campaign has them all")
+            continue
+        try:
+            mutate(client, cid, image_ops(client, cid, rn, missing, tmp), validate_only=not cfg["live"])
+            log("images: linked to campaign" if cfg["live"] else "images: validated (dry run)")
+        except Exception as e:
+            failure = getattr(e, "failure", None)
+            codes = [str(err.error_code).split("\n")[0] for err in failure.errors] if failure else [type(e).__name__]
+            log(f"images: not added yet (Google needs a 60+ day account with Search spend): {' '.join(codes)[:200]}")
+
+
+def read_images(client, cid, st, today):
+    """Per-image impressions and clicks across managed campaigns since the test start, or None if Google refuses."""
+    since = st.get("start") or (today - timedelta(days=30)).isoformat()
+    pre = PLAN["managed_prefix"].replace("'", "")
+    try:
+        out = {f["name"]: {"name": f["name"], "impressions": 0, "clicks": 0, "linked": False}
+               for f in PLAN.get("image_assets", {}).get("files", [])}
+        for r in query(client, cid, f"SELECT asset.name FROM campaign_asset WHERE campaign.name LIKE '{pre}%' "
+                                    f"AND campaign_asset.field_type = 'AD_IMAGE' AND campaign_asset.status != 'REMOVED'"):
+            if r.asset.name in out:
+                out[r.asset.name]["linked"] = True
+        for r in query(client, cid, f"SELECT asset.name, metrics.impressions, metrics.clicks FROM campaign_asset "
+                                    f"WHERE campaign.name LIKE '{pre}%' AND campaign_asset.field_type = 'AD_IMAGE' "
+                                    f"AND segments.date BETWEEN '{since}' AND '{today.isoformat()}'"):
+            if r.asset.name in out:
+                out[r.asset.name]["impressions"] += r.metrics.impressions
+                out[r.asset.name]["clicks"] += r.metrics.clicks
+        return list(out.values())
+    except Exception:
+        log("images: error reading results")
+        return None
+
+
+def image_report(images):
+    if images is None:
+        return ["", "Images", "  Could not read image results today."]
+    if not any(i["linked"] for i in images):
+        return ["", "Images", "  Not added yet: Google only accepts Search image assets once the account is 60+ days old "
+                "with Search spend. The daily run keeps trying."]
+    by_image, by_tag = rules.image_verdicts(PLAN, images)
+    short = lambda n: n[len(PLAN["managed_prefix"]):] if n.startswith(PLAN["managed_prefix"]) else n
+    fmt = lambda r: (f"{r['impressions']} impr, {r['clicks']} clicks, CTR "
+                     + (f"{100 * r['ctr']:.1f}%" if r["ctr"] is not None else "-") + f": {r['verdict']}")
+    L = ["", "Images: what works (CTR vs all other images)"]
+    L += [f"  {short(r['label'])}: {fmt(r)}" for r in by_image]
+    L += ["  By kind:"] + [f"    {r['label']}: {fmt(r)}" for r in by_tag]
+    missing = [short(i["name"]) for i in images if not i["linked"]]
+    if missing:
+        L.append("  Not linked yet: " + ", ".join(missing))
+    return L
+
+
 def mutate(client, cid, ops, validate_only):
     svc = client.get_service("GoogleAdsService")
     req = client.get_type("MutateGoogleAdsRequest")
@@ -390,9 +608,14 @@ def money(x):
     return f"${x:,.2f}"
 
 
-def report(today, cfg, camps, groups, kws, ads, terms, total_spend, purchases, trials, actions, dropped, applied, notes):
+def report(today, cfg, camps, groups, kws, ads, terms, total_spend, purchases, trials, actions, dropped, applied, notes, images=None):
     L = [f"Backer Google Ads, {today.isoformat()}", ""]
-    mode = "LIVE: changes below were made." if applied else "DRY RUN: nothing was changed. Set ADS_LIVE=on to let it act."
+    if applied:
+        mode = "LIVE: changes below were made."
+    elif cfg["live"]:
+        mode = "LIVE: no changes were needed today."
+    else:
+        mode = "DRY RUN: nothing was changed. Set ADS_LIVE=on to let it act."
     L.append(mode)
     cap_d = money(cfg["daily_cap"]) if cfg["daily_cap"] else "not set"
     cap_t = money(cfg["total_cap"]) if cfg["total_cap"] else "not set"
@@ -414,6 +637,8 @@ def report(today, cfg, camps, groups, kws, ads, terms, total_spend, purchases, t
         for a in live:
             ctr = f"{100 * a['clicks'] / a['impressions']:.1f}%" if a["impressions"] else "-"
             L.append(f"    {a['variant']} ({a['status'].lower()}): {a['impressions']} impr, CTR {ctr}, {a['trials']:g} trials")
+    if PLAN.get("image_assets", {}).get("files"):
+        L += image_report(images)
     L += ["", "Decisions" + ("" if applied else " (not applied)")]
     L += [f"  {a['op']}: {a['reason']}" for a in actions] or ["  none"]
     if dropped:
@@ -452,7 +677,79 @@ def cmd_check(client, cfg):
     log("daily cap: " + ("ok" if cfg["daily_cap"] else "missing"))
     log("total cap: " + ("ok" if cfg["total_cap"] else "missing"))
     log("live: " + ("on" if cfg["live"] else "off"))
+    for line in policy_lines(client, cid):
+        log(line)
+    for line in serving_lines(client, cid):
+        log(line)
+    try:
+        sync_name_pins(client, {**cfg, "live": False})  # validate only: check never changes the account
+    except Exception as e:
+        failure = getattr(e, "failure", None)
+        codes = [str(err.error_code).split("\n")[0] for err in failure.errors] if failure else [type(e).__name__]
+        log(f"name pin: validation failed: {' '.join(codes)[:200]}")
     return tracking_ready(acts)
+
+
+def _names(values):
+    return ", ".join(sorted({getattr(v, "name", str(v)).lower() for v in values})) or "none"
+
+
+def serving_lines(client, cid):
+    """Why managed campaigns, ad groups, ads and keywords are or are not serving: Google's status names only, plus how
+    many keywords share each keyword status (no ids, money or traffic numbers, since the log is public)."""
+    pre = PLAN["managed_prefix"].replace("'", "")
+    where = f"WHERE campaign.name LIKE '{pre}%' AND campaign.status = 'ENABLED'"
+    checks = [
+        ("account", "SELECT customer.status FROM customer",
+         lambda r: f"account: {r.customer.status.name.lower()}"),
+        ("campaign", f"SELECT campaign.name, campaign.serving_status, campaign.primary_status, campaign.primary_status_reasons, "
+                     f"campaign.bidding_strategy_type, campaign.bidding_strategy_system_status FROM campaign {where}",
+         lambda r: f"campaign {r.campaign.name}: serving {r.campaign.serving_status.name.lower()}, "
+                   f"status {r.campaign.primary_status.name.lower()} ({_names(r.campaign.primary_status_reasons)}), "
+                   f"bidding {r.campaign.bidding_strategy_type.name.lower()} {r.campaign.bidding_strategy_system_status.name.lower()}"),
+        ("ad group", f"SELECT ad_group.name, ad_group.primary_status, ad_group.primary_status_reasons FROM ad_group "
+                     f"{where} AND ad_group.status = 'ENABLED'",
+         lambda r: f"ad group {r.ad_group.name}: {r.ad_group.primary_status.name.lower()} ({_names(r.ad_group.primary_status_reasons)})"),
+        ("ad", f"SELECT ad_group.name, ad_group_ad.primary_status, ad_group_ad.primary_status_reasons FROM ad_group_ad "
+               f"{where} AND ad_group_ad.status = 'ENABLED'",
+         lambda r: f"ad in {r.ad_group.name}: {r.ad_group_ad.primary_status.name.lower()} ({_names(r.ad_group_ad.primary_status_reasons)})"),
+    ]
+    out = []
+    for label, gaql, fmt in checks:
+        try:
+            out += sorted({fmt(r) for r in query(client, cid, gaql)}) or [f"{label}: none enabled"]
+        except Exception as e:
+            out.append(f"{label}: could not read ({type(e).__name__})")
+    try:
+        counts = {}
+        for r in query(client, cid, "SELECT ad_group_criterion.system_serving_status, ad_group_criterion.approval_status, "
+                                    "ad_group_criterion.primary_status, ad_group_criterion.primary_status_reasons "
+                                    f"FROM ad_group_criterion {where} AND ad_group_criterion.type = 'KEYWORD' "
+                                    "AND ad_group_criterion.negative = FALSE AND ad_group_criterion.status = 'ENABLED'"):
+            c = r.ad_group_criterion
+            key = (f"{c.system_serving_status.name.lower()}, {c.approval_status.name.lower()}, "
+                   f"{c.primary_status.name.lower()} ({_names(c.primary_status_reasons)})")
+            counts[key] = counts.get(key, 0) + 1
+        out += [f"keywords: {n} x {k}" for k, n in sorted(counts.items())] or ["keywords: none enabled"]
+    except Exception as e:
+        out.append(f"keywords: could not read ({type(e).__name__})")
+    return out
+
+
+def policy_lines(client, cid):
+    """One line per enabled managed ad with a policy limit: its ad group, variant and the policy topics (no ids)."""
+    pre = PLAN["managed_prefix"].replace("'", "")
+    variants = load_state().get("ad_variants", {})
+    out = []
+    for r in query(client, cid, f"SELECT ad_group.name, ad_group_ad.resource_name, ad_group_ad.policy_summary.approval_status, "
+                                f"ad_group_ad.policy_summary.policy_topic_entries FROM ad_group_ad "
+                                f"WHERE campaign.name LIKE '{pre}%' AND ad_group_ad.status = 'ENABLED'"):
+        ps = r.ad_group_ad.policy_summary
+        topics = sorted({f"{e.topic} ({e.type_.name.lower()})" for e in ps.policy_topic_entries})
+        if topics or ps.approval_status.name != "APPROVED":
+            v = variants.get(r.ad_group_ad.resource_name, {}).get("variant", "unknown")
+            out.append(f"policy: {r.ad_group.name} / {v}: {ps.approval_status.name.lower()}: {', '.join(topics) or 'no topic given'}")
+    return out
 
 
 def cmd_sync(client, cfg):
@@ -468,6 +765,9 @@ def cmd_sync(client, cfg):
         counter[0] -= 1
         return counter[0]
     for spec in PLAN["campaigns"]:
+        if not in_phase(spec):
+            log(f"sync: campaign waits for phase {spec['phase']}, skipped")
+            continue
         if spec["name"] in have:
             log("sync: campaign exists, skipped")
             continue
@@ -482,6 +782,8 @@ def cmd_sync(client, cfg):
             log("sync: campaign validated (dry run)")
         counter[0] = 0
     save_state(st)
+    sync_name_pins(client, cfg)
+    sync_images(client, cfg, tmp)
 
 
 def apply(client, cid, actions, camps, groups, ads, st, today):
@@ -533,6 +835,7 @@ def cmd_daily(client, cfg):
         notes.append("Conversion tracking is not set up in Google Ads yet (GA4 purchase and trial_download imported as conversions), so nothing will be launched.")
 
     camps, groups, kws, ads, terms = read_account(client, cid, st, today)
+    save_perf(client, cid, st, today)
     if not camps:
         notes.append("No Backer campaigns exist yet. The sync step creates them, paused.")
 
@@ -541,7 +844,7 @@ def cmd_daily(client, cfg):
     if not st.get("start") and camps and tracking_ok and cfg["daily_cap"] and cfg["total_cap"]:
         for c in camps:
             spec = next((s for s in PLAN["campaigns"] if s["name"] == c["name"]), {})
-            if c["status"] == "PAUSED" and spec.get("start_week", 1) == 1:
+            if c["status"] == "PAUSED" and spec.get("start_week", 1) == 1 and in_phase(spec):
                 launch.append({"op": "enable_campaign", "id": c["id"], "reason": f"launch {c['name']}"})
         launch, dropped_launch = rules.cap_check(launch, camps, cfg["daily_cap"])
         if dropped_launch:
@@ -570,7 +873,8 @@ def cmd_daily(client, cfg):
         if not st.get("start") and launch:
             st["start"] = today.isoformat()
             st.setdefault("ever_enabled", []).extend(a["id"] for a in launch)
-    body = report(today, cfg, camps, groups, kws, ads, terms, total_spend, purchases, trials, actions, dropped, applied, notes)
+    images = read_images(client, cid, st, today) if PLAN.get("image_assets", {}).get("files") else []
+    body = report(today, cfg, camps, groups, kws, ads, terms, total_spend, purchases, trials, actions, dropped, applied, notes, images)
     subject = f"Backer ads {today.isoformat()}: {money(total_spend)} spent, {trials:g} trials, {purchases:g} sales" + ("" if cfg["live"] else " (dry run)")
     save_state(st, {"date": today.isoformat(), "spend": total_spend, "trials": trials, "purchases": purchases,
                     "actions": [a["op"] for a in actions], "applied": applied})
@@ -585,7 +889,7 @@ def main():
     cfg = settings()
     client = client_or_none(cfg)
     if client is None:
-        log("::warning title=Google Ads not connected::Add the GOOGLE_ADS_* secrets (see ads/README.md). Nothing was done.")
+        log("::warning title=Google Ads not connected::Add the GOOGLE_ADS_* secrets, including GOOGLE_ADS_CUSTOMER_ID_" + APP + " (see ads/README.md). Nothing was done.")
         return
     for attempt in range(3):
         try:

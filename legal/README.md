@@ -28,3 +28,6 @@ Sources: Paddle's domain review guide (paddle.com/help/start/account-verificatio
 The legal name must match the name on your Paddle account exactly. A mismatch is a common reason for rejection.
 
 Do not add a Paddle API key to this repo. None of these pages need one.
+
+`legal/timebox_notice.py` is the TimeBox app's own privacy notice, shown on timeboxai.co and at turtlebox.studio/timebox/privacy/. When `privacy()`
+in `legal/build.py` changes, change `privacy_updated` in `legal/config.json` too.

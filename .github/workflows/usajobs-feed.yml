@@ -1,0 +1,54 @@
+name: USAJOBS feed for CeeVee
+
+# Fetches every open public job from the USAJOBS API with Turtlebox's own key and publishes one trimmed JSON file at
+# https://dl.turtlebox.studio/feeds/usajobs.json, which CeeVee reads (and filters by the person's job types). The key
+# never leaves GitHub: the USAJOBS terms forbid sharing it, so it is not in the app. The jobs are public data the terms
+# let us republish; CeeVee credits USAJOBS and links to each official announcement.
+#
+# Secrets: USAJOBS_API_KEY (the key) and USAJOBS_EMAIL (the email address the key was issued to; USAJOBS asks for it as
+# the User-Agent). AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY, as the other workflows use, to write to the downloads bucket.
+# Runs every 6 hours and by hand. If the fetch returns too few jobs it fails and leaves the published file alone.
+
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  push:
+    branches: [main]
+    paths: ["usajobs/**", ".github/workflows/usajobs-feed.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: usajobs-feed
+  cancel-in-progress: false
+
+jobs:
+  feed:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unit tests
+        working-directory: usajobs
+        run: python3 -m unittest -q
+      - name: Fetch the jobs
+        env:
+          USAJOBS_API_KEY: ${{ secrets.USAJOBS_API_KEY }}
+          USAJOBS_EMAIL: ${{ secrets.USAJOBS_EMAIL }}
+        run: python3 usajobs/build_feed.py usajobs.json
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: us-east-1
+      - name: Publish to dl.turtlebox.studio
+        run: |
+          set -euo pipefail
+          get() { aws cloudformation describe-stacks --stack-name ceevee-updates --region us-east-1 --query "Stacks[0].Outputs[?OutputKey=='$1'].OutputValue" --output text; }
+          BUCKET=$(get BucketName); DIST=$(get DistributionId)
+          # Uploaded uncompressed: CloudFront compresses it for apps that ask for gzip.
+          aws s3 cp usajobs.json "s3://$BUCKET/feeds/usajobs.json" --no-progress --content-type application/json --cache-control "public, max-age=600"
+          aws cloudfront create-invalidation --distribution-id "$DIST" --paths '/feeds/usajobs.json' >/dev/null
+          echo "Published $(wc -c < usajobs.json) bytes to https://dl.turtlebox.studio/feeds/usajobs.json" >> "$GITHUB_STEP_SUMMARY"

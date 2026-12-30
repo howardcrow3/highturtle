@@ -1,15 +1,19 @@
 #!/usr/bin/env bash
-# One-time (and safe to re-run): 301-redirect turtlebox.app, turtlebox.io and turtlebox.co
-# (apex and www) to https://turtlebox.studio, keeping the path.
+# One-time (and safe to re-run): 301-redirect spare domains (apex and www) to a main site, keeping the path and query.
+#   setup-domain-redirects.sh <name> <target host> <domain>...
+# <name> names the CloudFront Function (<name>-redirect) and distribution (comment <name>-redirects).
 # One certificate, one CloudFront distribution with a CloudFront Function that answers every request
 # with a redirect, and A/AAAA alias records. A domain is skipped (and reported) if it has no Route 53
-# zone in this account, or its apex/www already has address records pointing somewhere else.
+# zone in this account, its public name servers are not that zone's, or its apex/www already has address
+# records pointing somewhere else.
 set -euo pipefail
 
-CANDIDATES=(turtlebox.app turtlebox.io turtlebox.co)
-TARGET=https://turtlebox.studio
-FUNC=turtlebox-redirect
-COMMENT=turtlebox-redirects
+[ $# -ge 3 ] || { echo "usage: $0 <name> <target host> <domain>..." >&2; exit 2; }
+NAME=$1; TARGET_HOST=$2; shift 2
+CANDIDATES=("$@")
+TARGET=https://$TARGET_HOST
+FUNC=$NAME-redirect
+COMMENT=$NAME-redirects
 CF_ZONE=Z2FDTNDATAQYW2                              # CloudFront alias hosted zone
 CACHE_POLICY=658327ea-f89d-4fab-a63d-7e88639e58f6   # Managed-CachingOptimized
 export AWS_DEFAULT_REGION=us-east-1
@@ -17,8 +21,10 @@ note() { echo "::notice title=$1::$2"; }
 
 EXISTING_DIST=$(aws cloudfront list-distributions --query "DistributionList.Items[?Comment=='$COMMENT'].Id | [0]" --output text)
 EXISTING_CF=""
+EXISTING_ALIASES="[]"
 if [ -n "$EXISTING_DIST" ] && [ "$EXISTING_DIST" != "None" ]; then
   EXISTING_CF=$(aws cloudfront get-distribution --id "$EXISTING_DIST" --query Distribution.DomainName --output text)
+  EXISTING_ALIASES=$(aws cloudfront get-distribution --id "$EXISTING_DIST" --query 'Distribution.DistributionConfig.Aliases.Items || `[]`' --output json)
 fi
 
 echo "== 1. Find zones and check existing records =="
@@ -35,6 +41,12 @@ for d in "${CANDIDATES[@]}"; do
       [.ResourceRecordSets[] | select((.Name==$a or .Name==$w) and (.Type=="A" or .Type=="AAAA" or .Type=="CNAME"))
        | select((.AliasTarget.DNSName // "" | ascii_downcase) != ($cf | ascii_downcase))] | length')
   if [ "$clash" != "0" ]; then note "skipped $d" "apex or www already has A/AAAA/CNAME records; left alone"; continue; fi
+  # A domain not delegated to this zone would leave the shared certificate waiting forever. One we already serve is kept.
+  if ! echo "$EXISTING_ALIASES" | jq -e --arg d "$d" 'index($d)' >/dev/null; then
+    want=$(aws route53 get-hosted-zone --id "$z" --query 'DelegationSet.NameServers' --output json | jq -r '.[] | ascii_downcase' | sort)
+    got=$(dig +short NS "$d" @1.1.1.1 | tr 'A-Z' 'a-z' | sed 's/\.$//' | sort || true)
+    if [ "$want" != "$got" ]; then note "skipped $d" "name servers are [$(echo $got)] but the Route 53 zone's are [$(echo $want)]"; continue; fi
+  fi
   ZONE[$d]=$z
   DOMAINS+=("$d")
   echo "$d -> zone $z"
@@ -92,10 +104,10 @@ JS
 if aws cloudfront describe-function --name $FUNC >/dev/null 2>&1; then
   ETAG=$(aws cloudfront describe-function --name $FUNC --query ETag --output text)
   aws cloudfront update-function --name $FUNC --if-match "$ETAG" \
-    --function-config Comment=turtlebox-redirect,Runtime=cloudfront-js-2.0 --function-code fileb:///tmp/redirect.js >/dev/null
+    --function-config Comment=$FUNC,Runtime=cloudfront-js-2.0 --function-code fileb:///tmp/redirect.js >/dev/null
 else
   aws cloudfront create-function --name $FUNC \
-    --function-config Comment=turtlebox-redirect,Runtime=cloudfront-js-2.0 --function-code fileb:///tmp/redirect.js >/dev/null
+    --function-config Comment=$FUNC,Runtime=cloudfront-js-2.0 --function-code fileb:///tmp/redirect.js >/dev/null
 fi
 ETAG=$(aws cloudfront describe-function --name $FUNC --query ETag --output text)
 aws cloudfront publish-function --name $FUNC --if-match "$ETAG" >/dev/null
@@ -104,11 +116,11 @@ FUNC_ARN=$(aws cloudfront describe-function --name $FUNC --stage LIVE --query Fu
 echo "== 4. CloudFront distribution =="
 ALIASES_JSON=$(printf '%s\n' "${ALIASES[@]}" | jq -R . | jq -sc .)
 if [ -z "$EXISTING_DIST" ] || [ "$EXISTING_DIST" = "None" ]; then
-  jq -n --argjson al "$ALIASES_JSON" --arg cert "$CERT_ARN" --arg fn "$FUNC_ARN" --arg cp $CACHE_POLICY --arg c $COMMENT '{
-    CallerReference: ("turtlebox-redirects-" + (now|tostring)), Comment: $c, Enabled: true,
+  jq -n --argjson al "$ALIASES_JSON" --arg cert "$CERT_ARN" --arg fn "$FUNC_ARN" --arg cp $CACHE_POLICY --arg c "$COMMENT" --arg t "$TARGET_HOST" '{
+    CallerReference: ($c + "-" + (now|tostring)), Comment: $c, Enabled: true,
     PriceClass: "PriceClass_100", HttpVersion: "http2and3", IsIPV6Enabled: true,
     Aliases: {Quantity: ($al|length), Items: $al},
-    Origins: {Quantity: 1, Items: [{Id: "unused", DomainName: "turtlebox.studio",
+    Origins: {Quantity: 1, Items: [{Id: "unused", DomainName: $t,
       CustomOriginConfig: {HTTPPort: 80, HTTPSPort: 443, OriginProtocolPolicy: "https-only"}}]},
     DefaultCacheBehavior: {TargetOriginId: "unused", ViewerProtocolPolicy: "redirect-to-https", Compress: true,
       CachePolicyId: $cp, AllowedMethods: {Quantity: 2, Items: ["GET","HEAD"]},

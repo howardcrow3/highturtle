@@ -105,18 +105,21 @@ test('a Plaid add-on carries its paid-through date', async () => {
   await s.deliver(transactionCompletedEvent({ id: 'txn_p', priceId: 'pri_golden_plaid' }));
   const payload = JSON.parse(Buffer.from(tokenIn(s.sent[0]).split('.')[0], 'base64url'));
   assert.equal(payload.plaid_until, '2026-12-15');
-  assert.match(s.sent[0].subject, /renewed/);
+  assert.equal(payload.tier, 'pro');
+  assert.match(s.sent[0].subject, /Golden Pro/);
 });
 
 const payloadOf = (mail) => JSON.parse(Buffer.from(tokenIn(mail).split('.')[0], 'base64url'));
 
-test('the add-on bought on its own does not unlock the app, and the email says so', async () => {
+test('Golden Pro bought on its own is a Pro key (not Basic) that unlocks the app while paid, and the email says so', async () => {
   const s = setup();
   await s.deliver(customerEvent('customer.created'));
   await s.deliver(transactionCompletedEvent({ id: 'txn_p', priceId: 'pri_golden_plaid' }));
-  assert.equal(payloadOf(s.sent[0]).core, false);
-  assert.match(s.sent[0].text, /Golden itself needs its own licence/);
-  assert.ok(s.sent[0].html.includes('Golden itself needs its own licence'));
+  const p = payloadOf(s.sent[0]);
+  assert.equal(p.core, false);
+  assert.equal(p.tier, 'pro');
+  assert.match(s.sent[0].text, /Each renewal emails a new key/);
+  assert.ok(s.sent[0].html.includes('Thanks for subscribing to Golden Pro'));
 });
 
 test('an add-on renewal for someone who bought the app keeps unlocking it', async () => {
@@ -202,4 +205,20 @@ test('core plus the annual add-on in one checkout sends one email with both', as
   assert.equal(s.sent.length, 1);
   const p = JSON.parse(Buffer.from(tokenIn(s.sent[0]).split('.')[0], 'base64url'));
   assert.equal(p.plaid_until, '2027-11-15');
+});
+
+// Made by the Rust tool with --addon-only --investor (pinned as PINNED_INVESTOR in crates/fin-license/tests/paddle.rs).
+const RUST_INVESTOR = 'eyJwcm9kdWN0IjoiZ29sZGVuIiwibWFqb3IiOjEsImlzc3VlZCI6IjIwMjYtMTEtMTgiLCJwbGFpZF91bnRpbCI6IjIwMjYtMTItMTgiLCJidXllciI6ImN0bV9maXh0dXJlIiwiY29yZSI6ZmFsc2UsInRpZXIiOiJpbnZlc3RvciJ9.vqc7zYDll_qgAGtW4QRiG1wrICq6u32G70aBZFsvVAlBlPsv7qUxwrD8IHTPolwOYNA4Gh2AVo2Ky2CZ9302AQ';
+
+test('an Investor subscription key is byte-identical to the Rust tool', async () => {
+  const f = { issued: '2026-11-18', plaidUntil: '2026-12-18', buyer: 'ctm_fixture', core: false, tier: 'investor' };
+  assert.equal(await issueGoldenToken(SEED, f), RUST_INVESTOR);
+});
+
+test('goldenFields: Investor monthly and yearly, and Pro carries its tier', () => {
+  const all = { ...ids, investorPriceId: 'pri_inv', investorYearlyPriceId: 'pri_inv_year' };
+  assert.deepEqual(goldenFields(txnOf(['pri_inv']), all), { core: 0, plaid: 0, issued: '2026-11-20', plaidUntil: '2026-12-20', tier: 'investor' });
+  assert.equal(goldenFields(txnOf(['pri_inv_year']), all).plaidUntil, '2027-11-20');
+  assert.equal(goldenFields(txnOf(['pri_plaid']), all).tier, 'pro');
+  assert.equal(goldenFields(txnOf(['pri_core']), all).tier, undefined);
 });

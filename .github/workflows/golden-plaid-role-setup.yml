@@ -1,0 +1,61 @@
+name: Golden bank-sync update role (AWS, run by hand)
+
+# Lets the main branch of howardcrow3/golden put new code on the golden-plaid Lambda, and nothing else in AWS.
+# It makes (or updates) the role golden-plaid-code, which Golden's own workflow assumes through GitHub OIDC, so
+# Golden holds no AWS keys. The role can't change the function's settings, address or Plaid keys.
+# Safe to re-run; never deletes anything. Secrets used: AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  setup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      ROLE: golden-plaid-code
+      FN: golden-plaid
+    steps:
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: us-east-2
+          mask-aws-account-id: true
+      - name: Make or update the role
+        run: |
+          set -euo pipefail
+          FN_ARN=$(aws lambda get-function --function-name "$FN" --query Configuration.FunctionArn --output text)
+          # An account can have only one GitHub OIDC provider; the update hosting setup made it.
+          OIDC=$(aws iam list-open-id-connect-providers --query "OpenIDConnectProviderList[?contains(Arn,'token.actions.githubusercontent.com')].Arn | [0]" --output text)
+          [ -n "$OIDC" ] && [ "$OIDC" != "None" ] || { echo "::error::No GitHub OIDC provider in this account"; exit 1; }
+          # Golden's main branch only, by name and by GitHub's immutable owner and repository ids.
+          jq -n --arg oidc "$OIDC" '{Version:"2012-10-17",Statement:[{Effect:"Allow",Principal:{Federated:$oidc},
+            Action:"sts:AssumeRoleWithWebIdentity",Condition:{StringEquals:{
+              "token.actions.githubusercontent.com:aud":"sts.amazonaws.com",
+              "token.actions.githubusercontent.com:sub":[
+                "repo:howardcrow3/golden:ref:refs/heads/main",
+                "repo:howardcrow3@154955899/golden@1458479176:ref:refs/heads/main"]}}}]}' > trust.json
+          jq -n --arg fn "$FN_ARN" '{Version:"2012-10-17",Statement:[{Effect:"Allow",Action:"lambda:UpdateFunctionCode",Resource:$fn}]}' > access.json
+          if aws iam get-role --role-name "$ROLE" >/dev/null 2>&1; then
+            aws iam update-assume-role-policy --role-name "$ROLE" --policy-document file://trust.json
+          else
+            aws iam create-role --role-name "$ROLE" --max-session-duration 3600 \
+              --description "Golden's main branch updates the code of golden-plaid" \
+              --assume-role-policy-document file://trust.json >/dev/null
+          fi
+          aws iam put-role-policy --role-name "$ROLE" --policy-name update-code --policy-document file://access.json
+      - name: Check what it allows
+        run: |
+          set -euo pipefail
+          aws iam get-role --role-name "$ROLE" --query 'Role.AssumeRolePolicyDocument.Statement[].Condition' --output json
+          aws iam get-role-policy --role-name "$ROLE" --policy-name update-code --query PolicyDocument.Statement --output json
+          [ "$(aws iam list-role-policies --role-name "$ROLE" --query 'length(PolicyNames)' --output text)" = 1 ]
+          [ "$(aws iam list-attached-role-policies --role-name "$ROLE" --query 'length(AttachedPolicies)' --output text)" = 0 ]
+          # Exactly one thing allowed: new code on this one function.
+          aws iam get-role-policy --role-name "$ROLE" --policy-name update-code --query PolicyDocument.Statement --output json |
+            jq -e --arg fn ":function:$FN" 'length==1 and .[0].Action=="lambda:UpdateFunctionCode" and (.[0].Resource|endswith($fn))' >/dev/null
+          echo "Golden's main branch can put new code on $FN, and nothing else." >> "$GITHUB_STEP_SUMMARY"

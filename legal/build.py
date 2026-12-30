@@ -24,6 +24,16 @@ TB_V = re.search(r'V = "(\w+)"', open(os.path.join(ROOT, "turtlebox", "build.py"
 
 PADDLE_BUYER_TERMS = "https://www.paddle.com/legal/checkout-buyer-terms"
 PADDLE_PRIVACY = "https://www.paddle.com/legal/privacy"
+PLAID_PRIVACY = "https://plaid.com/legal/#end-user-privacy-policy"
+
+# Cloudflare Turnstile guards the issue report forms once backer/config.json has a site key (see backer/build.py turnstile()).
+import json  # noqa: E402
+TURNSTILE_ON = bool((json.load(open(os.path.join(ROOT, "backer", "config.json"))).get("turnstile_site_key") or "").strip())
+TURNSTILE_REPORT = (" To keep out spam, the form runs Cloudflare Turnstile, which checks your browser for signs of a"
+                    " person rather than a script; Cloudflare receives your IP address and browser details for that check"
+                    " only and does not set tracking cookies.") if TURNSTILE_ON else ""
+TURNSTILE_SHARE = ('<li><strong>Cloudflare</strong>, which checks that an issue report comes from a person (Turnstile), as described'
+                   ' above, under <a href="https://www.cloudflare.com/turnstile-privacy-policy/">its Turnstile privacy addendum</a>.</li>\n') if TURNSTILE_ON else ""
 
 from gtag import GTAG  # Google tag for turtlebox.studio (turtlebox/gtag.py); High Turtle pages don't carry it
 
@@ -43,9 +53,11 @@ def shell(site, title, desc, path, body):
     s = SITES[site]
     if site == "highturtle":
         html_open, scheme = '<html lang="en" data-theme="light">', '<meta name="color-scheme" content="light">'
-        css = '<link rel="stylesheet" href="/assets/styles.css?v=hc5">'
+        css = '<link rel="stylesheet" href="/assets/styles.css?v=hc6">'
         nav = ('<a href="/#portfolio">Portfolio</a>\n'
-                              '        <a href="/contact.html">Contact</a>')
+                              '        <a href="/contact.html">Contact</a>\n'
+                              '        <a class="nav-auth" href="/login.html" data-auth>Log in</a>')
+        tail = '  <script src="/assets/auth.js?v=1" defer></script>\n'
         foot_intro = "<p>High Turtle LLC is a holding company for AI companies.</p>"
         gtm_head = ""
     else:
@@ -55,7 +67,8 @@ def shell(site, title, desc, path, body):
         css = f'<link rel="stylesheet" href="/assets/styles.css?v={TB_V}">'
         nav = nav_links("", TB_V, indent="        ")
         css += f'\n  <link rel="stylesheet" href="/assets/store.css?v={TB_V}">'
-        foot_intro = "<p>Turtlebox makes Backer, CeeVee and Golden.</p>"
+        foot_intro = "<p>Turtlebox makes Backer, CeeVee, Golden and TimeBox.</p>"
+        tail = ""
     return f"""<!doctype html>
 {html_open}
 <head>{gtm_head}
@@ -93,7 +106,7 @@ def shell(site, title, desc, path, body):
       {footer_block(site)}
   </div>
 </footer>
-</body>
+{tail}</body>
 </html>
 """
 
@@ -108,12 +121,29 @@ def products(site):
 <p>Backer is a desktop app for Mac and Windows that backs up photos, videos and other folders to a NAS or shared folder you own. It is made by Turtlebox. The <a href="/">Backer page</a> says what it does, what it costs and what is included. We do not sell consulting or other services.</p>
 <p><strong>Backer licenses.</strong> Backer is free to try for 14 days. A purchase gives you a license key, sent by email and shown on your order confirmation, that unlocks Backer on two computers and covers all 1.x versions. The license is personal, non-exclusive and non-transferable. You may not share your key publicly, resell it, or try to get around the license check.</p>
 <p><strong>Your data and backups.</strong> Backer copies files you choose to storage you own. It never deletes files on your NAS without asking, but no backup tool can rule out every failure, so keep more than one copy of anything you cannot replace and use Verify to check your backups."""
+    if site == "ceevee":
+        return f"""<h2>3. What you buy</h2>
+<p>CeeVee is a desktop app for Mac and Windows for running a job search: it finds and scores jobs, drafts resumes and cover letters, fills in applications for you to check, and tracks replies. It is made by Turtlebox. The <a href="/">CeeVee page</a> says what it does, what it costs and what is included. We do not sell consulting, recruiting or other services.</p>
+<p><strong>CeeVee licenses.</strong> CeeVee is free to try for 14 days. A purchase gives you a license key, sent by email, that unlocks CeeVee on two computers and covers all 1.x versions. The license is personal, non-exclusive and non-transferable. You may not share your key publicly, resell it, or try to get around the license check. After the trial without a license, CeeVee is read-only: you can still view and export your data.</p>
+<p><strong>Turtle AI add-on.</strong> Turtle AI is an optional subscription on top of the CeeVee purchase, billed monthly or yearly until you cancel. It gives a monthly allowance of credits for cloud AI; unused credits do not carry over. You can cancel at any time from your Paddle receipt or by writing to us, and it ends at the close of the period you have paid for.</p>
+<p><strong>Your applications.</strong> You decide what CeeVee sends in your name, and you are responsible for it and for following each job site's rules. CeeVee does not promise you a job or an interview. The <a href="/app-terms.html">CeeVee terms of use</a> cover the app itself."""
+    if site == "golden":
+        return f"""<h2>3. What you buy</h2>
+<p>Golden is a desktop app for Mac and Windows for household finance and retirement planning: it keeps your household&rsquo;s books from the statement files your bank and card companies provide, and runs a retirement plan that shows when you could retire and what would move the date. It is made by Turtlebox. The <a href="/">Golden page</a> says what it does, what it costs and what is included. We do not sell financial advice, tax preparation, consulting or other services.</p>
+<p><strong>Golden licenses.</strong> Golden is free to try for 14 days. A purchase gives you a license key, sent by email, that unlocks Golden on up to two of your computers. The license is personal, non-exclusive and non-transferable. You may not share your key publicly, resell it, or try to get around the license check. After the trial without a license, Golden is read-only: you can still view and export your data.</p>
+<p><strong>Golden Basic, Pro and Investor.</strong> Golden Basic is a one-time purchase. Golden Pro and Golden Investor are subscriptions, billed monthly or yearly until you cancel, and include Golden itself while you subscribe. They give a monthly allowance of Turtle AI credits for cloud AI, and automatic bank and card updates through Plaid once they arrive in Golden; unused credits do not carry over. You can cancel at any time from your Paddle receipt or by writing to us, and the subscription ends at the close of the period you have paid for. If you also own Golden Basic, Golden stays yours; if not, it becomes read-only 30 days later.</p>
+<p><strong>Not advice.</strong> Golden is an educational planning tool. Its plans, projections and tax estimates are estimates, not financial, investment, tax or legal advice. Check anything important with a qualified professional. You accept Golden&rsquo;s terms of use when you first open it."""
+    if site == "timebox":
+        return f"""<h2>3. What we offer</h2>
+<p>TimeBox is a desktop app for Mac and Windows: a to-do list that can also turn starred emails and questions from AI apps into tasks. It is made by Turtlebox. You can try it free for 14 days. After that it is view only: you can still look at your tasks and export them. TimeBox is not on sale yet. When it is, the <a href="/">TimeBox page</a> will say what it costs and what is included. We do not sell consulting or other services.</p>
+<p><strong>Your license.</strong> TimeBox is licensed to you, not sold. The license is personal, non-exclusive and non-transferable, and lets you use TimeBox on your own computers. You may not resell it.</p>
+<p><strong>Your email and tasks.</strong> You decide what TimeBox connects to, and you are responsible for the replies you send with it. The AI in TimeBox can miss a task or get one wrong, so do not rely on it alone for anything important. The <a href="/app-privacy.html">TimeBox privacy notice</a> says what the app keeps and sends."""
     if site == "highturtle":
         return f"""<h2>3. Our companies and their products</h2>
 <p>High Turtle LLC is a holding company. It owns and operates AI companies that trade under their own names, such as <a href="https://turtlebox.studio">Turtlebox</a>. Nothing is sold on highturtle.com. Each company sells its products on its own website, and the terms, refund policy and prices on that website apply to those products. High Turtle does not sell consulting or other services.</p>
 <p>If High Turtle itself ever sells a product, its page will say what is included and the price, and you will get a personal, non-exclusive, non-transferable license to use it in your own work. You may not resell, sublicense, share publicly or redistribute it."""
     return f"""<h2>3. What you buy</h2>
-<p>Turtlebox makes desktop apps for Mac and Windows: <a href="/backer/">Backer</a>, which backs up photos and videos from a Mac or PC to a NAS; <a href="/ceevee/">CeeVee</a>, for managing a job search; and <a href="/golden/">Golden</a>, for household finance and retirement planning. Each app's page says what it does, what it costs and what is included. Turtlebox does not sell consulting or other services.</p>
+<p>Turtlebox makes desktop apps for Mac and Windows: <a href="/backer/">Backer</a>, which backs up photos and videos from a Mac or PC to a NAS; <a href="/ceevee/">CeeVee</a>, for managing a job search; <a href="/golden/">Golden</a>, for household finance and retirement planning; and <a href="/timebox/">TimeBox</a>, a to-do list. Each app's page says what it does, what it costs and what is included. Turtlebox does not sell consulting or other services.</p>
 <p><strong>Backer licenses.</strong> Backer is free to try for 14 days. A purchase gives you a license key, sent by email and shown on your order confirmation, that unlocks Backer and covers all 1.x versions. The license is personal, non-exclusive and non-transferable. You may not share your key publicly, resell it, or try to get around the license check.</p>
 <p><strong>Your data and backups.</strong> Backer copies files you choose to storage you own. It never deletes files on your NAS without asking, but no backup tool can rule out every failure, so keep more than one copy of anything you cannot replace and use Verify to check your backups."""
 
@@ -182,7 +212,9 @@ def terms(site):
 
 def refund(site):
     s = SITES[site]
-    key = " If you bought Backer, its license key stops working after the refund." if site in ("turtlebox", "backer") else ""
+    key = (" If you bought Backer, its license key stops working after the refund." if site in ("turtlebox", "backer") else
+           " Your CeeVee license key stops working after the refund." if site == "ceevee" else
+           " Your Golden license key stops working after the refund." if site == "golden" else "")
     return f"""<h1>Refund policy</h1>
 <p class="updated">Last updated {CFG["effective_date"]}</p>
 
@@ -202,9 +234,9 @@ def refund(site):
 
 def privacy(site):
     return f"""<h1>Privacy notice</h1>
-<p class="updated">Last updated {CFG["effective_date"]}</p>
+<p class="updated">Last updated {CFG["privacy_updated"]}</p>
 
-<p>This notice covers highturtle.com, turtlebox.studio, backer.live, and the High Turtle and Turtlebox products, including the Backer app. We collect as little as we can.</p>
+<p>This notice covers highturtle.com, turtlebox.studio, backer.live, ceevee.jobs, goldenplan.ai, timeboxai.co, and the High Turtle and Turtlebox products, including the Backer app. The CeeVee and TimeBox apps also have notices of their own that say what they keep on your computer and send. We collect as little as we can.</p>
 
 <h2>Who is responsible</h2>
 <p>{v("legal_name")}, trading as High Turtle and Turtlebox, of {v("address")}, is the controller of your personal data. Privacy questions and requests: <a href="mailto:{CFG["highturtle_email"]}">{CFG["highturtle_email"]}</a> or <a href="mailto:{CFG["turtlebox_email"]}">{CFG["turtlebox_email"]}</a>.</p>
@@ -213,21 +245,27 @@ def privacy(site):
 <ul>
 <li><strong>Email list.</strong> Your email address and when you confirmed it, so we can send news about High Turtle and Turtlebox releases. Legal basis: your consent. Buying an app does not put you on the list. As a buyer you can join only by ticking the box at checkout (it starts unticked) or by pressing "Yes, send me product news" on the page linked from your license email; we then note that you joined through a purchase and which app it was. Kept until you unsubscribe. A signup you never confirm is deleted after 48 hours. After you unsubscribe, your address stays on a suppression list only so we never email you again.</li>
 <li><strong>App downloads.</strong> Your email address and the app you asked for, so we can email you a download link. Asking for a download also adds you to the email list, as the form says. Legal basis: your consent.</li>
-<li><strong>Purchases.</strong> Paddle, our Merchant of Record, collects your name, email, billing address, country and payment details at checkout and shares the order details with us (name, email, country, what you bought, your license key, and whether you ticked the box to get our news). We use them to deliver your purchase, give support and keep business records. Legal basis: to perform our contract with you, and our legal obligations for tax and accounting. Kept for as long as tax and accounting law requires. We never see your full card details.</li>
-<li><strong>Issue reports.</strong> What you type into the Backer report form: a summary, details, your computer type, Backer version, NAS model, and your email if you add one so we can reply. We use it to fix problems and answer you. Legal basis: our legitimate interest in supporting and improving our products. Stored in our own database at Amazon Web Services. Kept while the issue is open and for up to 2 years after, so we can spot repeat problems.</li>
+<li><strong>Purchases.</strong> Paddle, our Merchant of Record, collects your name, email, billing address, country and payment details at checkout and shares the order details with us (name, email, country, what you bought, your license key, and whether you ticked the box to get our news). We use them to deliver your purchase, give support and keep business records. Legal basis: to perform our contract with you, and our legal obligations for tax and accounting. Kept for as long as tax and accounting law requires. We never see your full card details. If you reach the checkout from one of our ads, posts or links, the order also carries that link's campaign tags (the source, campaign and ad or post it names, never anything about you), so we can count which of them lead to purchases.</li>
+<li><strong>Issue reports.</strong> What you type into the Backer, CeeVee, Golden or TimeBox report form: a summary, details, your computer type, the app version, for Backer your NAS model, and your email if you add one so we can reply. We use it to fix problems and answer you. Legal basis: our legitimate interest in supporting and improving our products. Stored in our own database at Amazon Web Services. Kept while the issue is open and for up to 2 years after, so we can spot repeat problems.{TURNSTILE_REPORT}</li>
 <li><strong>Emails you send us.</strong> Your message and address, to answer you. Legal basis: our legitimate interest in replying. Kept for up to 2 years after the conversation ends.</li>
-<li><strong>The Backer app.</strong> Backer checks our server for updates. Like any web request, this sends your IP address and the app's version. Backer sends no telemetry, and your files and backups never leave your computer and NAS.</li>
+<li><strong>The Backer app.</strong> Backer contacts our servers for three things. Update checks send your IP address and the app&rsquo;s version, like any web request. When you enter a license key, Backer sends the key, the app version, your system type and a one-way fingerprint of this computer (a hash, never its name or serial number), so we can hold the two computers a key allows. We keep the fingerprint with your key&rsquo;s record while the key is active; Deactivate this computer in Backer&rsquo;s Settings removes it. Once a day Backer sends anonymous usage statistics: the app version, system type, license type and counts of which features were used. They contain no install ID, license key, email, file or folder names or anything else that identifies you or your computer, and we keep only daily totals per app, not the summaries or IP addresses. They are part of the terms you accept the first time you open Backer, and nothing is sent before that. Your files, folder names and backups never leave your computer and NAS. Legal basis: to perform our contract with you (updates and licensing) and our legitimate interest in keeping Backer working well (usage statistics).</li>
+<li><strong>The CeeVee app.</strong> CeeVee checks its license (with a one-way hash of this computer, never its name) and updates, downloads its AI model once from Hugging Face, and sends one anonymous daily count of which features were used, with no text and no identifier. If you ask CeeVee to follow a job site, the count also holds that site&rsquo;s name, such as indeed.com, and how CeeVee handled it, never the full link or your searches. Your resume, jobs, documents and mail stay on your computer unless you turn on Turtle AI, which sends only what a request needs. The <a href="https://turtlebox.studio/ceevee/privacy/">CeeVee privacy notice</a> has the details.</li>
+<li><strong>The Golden app.</strong> Golden checks for updates and licenses and once a day sends an anonymous summary: which features were used, the app version, system and processor type, license type, whether the license includes bank connections, the day of the trial if you are on one, and the week Golden was installed. It has no install ID, license key, email, amounts, names, files or anything you type, and we keep only daily totals. Anything more, such as Turtle AI, a backup folder in cloud storage or, once it opens, <a href="#banks">linking a bank</a>, happens only after you turn it on, and Golden&rsquo;s Privacy page lists every outside service and what it would send. Your statements and plan never leave your computer on their own.</li>
+<li id="banks"><strong>Linking banks in Golden (Plaid).</strong> Bank linking is not open to customers yet. This is how it will work when it opens. It is optional, part of Golden Pro and Golden Investor, and off until you link a bank. We use Plaid Inc. to connect to your bank. You sign in through Plaid or on your bank&rsquo;s own page, so Golden and High Turtle never see your bank password. With your permission, Plaid collects data from the bank about the accounts you choose, and Golden asks it for their names, types, last digits and balances, their transactions, the holdings in investment accounts, and the terms of cards and loans, such as the rate, payment and due date. Each time it updates, Golden sends your license key, a random ID made for your copy of Golden and that bank&rsquo;s access token to our sync service at Amazon Web Services in the United States. The service passes the request to Plaid and the answer back to your computer, and it does not store or log either. Golden keeps the data in the encrypted database on your computer, and the access token in your computer&rsquo;s own password store. We do not sell this data or use it for advertising. You can unlink a bank in Golden at any time, which deletes the access token from your computer, asks Plaid to end its access and removes the transactions that link brought in. You can also see and end connections at <a href="https://my.plaid.com">my.plaid.com</a>. What Plaid collects, keeps and does with your data is covered by <a href="{PLAID_PRIVACY}">Plaid&rsquo;s End User Privacy Policy</a>. Legal basis: to perform our contract with you, at your request.</li>
+<li><strong>The TimeBox app.</strong> TimeBox checks for updates and downloads its optional AI components from Hugging Face. Your email and voice stay on your computer: if you connect Gmail, TimeBox talks to Google directly and no email passes through us. Your tasks and notes stay there too, unless you turn on sync. Sync stores them at Amazon Web Services in the United States, encrypted so that only your devices can read them, with no name or email address, until you turn it off. The service sees how many devices you have, your time zone, and when and from which IP address they connect. If you connect Claude on the web, the service opens the tasks you share with it only while it answers Claude, and they go to Anthropic. Legal basis: to perform our contract with you. The <a href="https://timeboxai.co/app-privacy.html">TimeBox privacy notice</a> has the details.</li>
 <li><strong>Your account.</strong> If you sign in on turtlebox.studio with Google, Google tells us your email address, name and profile picture. We use them to show your orders and license keys and let you manage billing. Legal basis: to perform our contract with you. They are kept only in a sign-in cookie on your device, which expires after 7 days or when you sign out.</li>
-<li id="website"><strong>Website visits.</strong> highturtle.com and backer.live use no analytics or tracking scripts. Our hosting provider handles your IP address to deliver pages and may keep short-lived logs for security.</li>
-<li><strong>Analytics and ad measurement on turtlebox.studio.</strong> turtlebox.studio uses Google Analytics to count visits, app downloads and purchases, and Google Ads to see which of our ads lead to them. Google receives your IP address, browser and device type, the pages you view, where you came from, the ad you clicked if you came from one, and for a purchase the order number, app and amount (not your name, email or payment details). These tools set cookies. In the EEA, the UK and Switzerland they set no cookies and identify no one until you choose Accept in the cookie banner; everywhere else they are on unless you choose Reject under "Cookie choices" at the bottom of any turtlebox.studio page. We do not use remarketing or ad personalization. Legal basis: your consent where the law requires it, otherwise our legitimate interest in knowing whether our website and ads work. Google Analytics keeps this data for up to 14 months.</li>
+<li id="website"><strong>Website visits.</strong> highturtle.com uses no analytics or tracking scripts. Download buttons on turtlebox.studio, backer.live, ceevee.jobs, goldenplan.ai and timeboxai.co go through our own counter, which adds one to a daily total per app, operating system and campaign tag, and stores no IP address, email or identifier. Our hosting provider handles your IP address to deliver pages and may keep short-lived logs for security.</li>
+<li><strong>Analytics and ad measurement on turtlebox.studio, backer.live, ceevee.jobs, goldenplan.ai and timeboxai.co.</strong> turtlebox.studio, backer.live, ceevee.jobs, goldenplan.ai and timeboxai.co use Google Analytics to count visits, app downloads and purchases, and Google Ads to see which of our ads lead to them. Google receives your IP address, browser and device type, the pages you view, where you came from, the ad you clicked if you came from one, and for a purchase the order number, app and amount (not your name, email or payment details). These tools set cookies. In the EEA, the UK and Switzerland they set no cookies and identify no one until you choose Accept in the cookie banner; everywhere else they are on unless you choose Reject under "Cookie choices" at the bottom of any turtlebox.studio, backer.live, ceevee.jobs, goldenplan.ai or timeboxai.co page. We do not use remarketing or ad personalization. Legal basis: your consent where the law requires it, otherwise our legitimate interest in knowing whether our website and ads work. Google Analytics keeps this data for up to 14 months.</li>
+<li id="videos"><strong>Videos on goldenplan.ai.</strong> The tutorial videos play from YouTube, a Google service, in its privacy-enhanced player. Nothing is loaded from YouTube until you press play. Then YouTube receives your IP address, browser and device type, and that you are playing the video on goldenplan.ai, and it may keep information in your browser. We see only the totals YouTube gives every channel, never who watched. Legal basis: your choice to play the video.</li>
 </ul>
 
 <h2>Who we share it with</h2>
 <p>We do not sell or rent your personal data. We share it only with:</p>
 <ul>
 <li><strong>Paddle.com</strong>, our online reseller and Merchant of Record, which processes orders, payments, taxes and refunds. Paddle uses your data as described in <a href="{PADDLE_PRIVACY}">its privacy notice</a>.</li>
-<li><strong>Google</strong>, if you choose to sign in with Google, which confirms who you are, and for Google Analytics and Google Ads on turtlebox.studio as described above, under <a href="https://policies.google.com/privacy">its privacy policy</a> and <a href="https://policies.google.com/technologies/partner-sites">how Google uses information from sites that use its services</a>.</li>
-<li><strong>Service providers</strong> that run things for us: Amazon Web Services (hosting, email sending and storage, including issue reports and feedback, in the United States) and MXroute (our email inbox).</li>
+<li><strong>Google</strong>, if you choose to sign in with Google, which confirms who you are, and for Google Analytics and Google Ads on turtlebox.studio, backer.live, ceevee.jobs, goldenplan.ai and timeboxai.co and videos you play from YouTube on goldenplan.ai, as described above, under <a href="https://policies.google.com/privacy">its privacy policy</a> and <a href="https://policies.google.com/technologies/partner-sites">how Google uses information from sites that use its services</a>.</li>
+<li><strong>Plaid Inc.</strong>, only if you link a bank in Golden once linking opens, to connect to your bank as <a href="#banks">described above</a>, under <a href="{PLAID_PRIVACY}">its End User Privacy Policy</a>.</li>
+{TURNSTILE_SHARE}<li><strong>Service providers</strong> that run things for us: Amazon Web Services (hosting, email sending and storage, including issue reports and feedback, in the United States) and MXroute (our email inbox).</li>
 <li><strong>Professional advisers</strong>, such as accountants and lawyers, when needed.</li>
 <li><strong>Authorities</strong>, when the law requires it.</li>
 </ul>
@@ -242,7 +280,7 @@ def privacy(site):
 <p>We protect your data with encryption in transit, access controls and providers with strong security practices, and we keep only what we need.</p>
 
 <h2>Cookies</h2>
-<p>highturtle.com and backer.live set no cookies. On turtlebox.studio, Google Analytics and Google Ads set cookies (such as _ga and _gcl_aw) to count visits and measure our ads, as described above; in the EEA, the UK and Switzerland only after you accept. Your choice is kept in your browser's storage so we don't ask again. Signing in to your Turtlebox account sets one strictly necessary cookie that keeps you signed in for up to 7 days; signing out removes it. Paddle's checkout may use cookies it needs to process your payment safely; those are covered by Paddle's privacy notice.</p>
+<p>highturtle.com sets no cookies. On turtlebox.studio, backer.live, ceevee.jobs, goldenplan.ai and timeboxai.co, Google Analytics and Google Ads set cookies (such as _ga and _gcl_aw) to count visits and measure our ads, as described above; in the EEA, the UK and Switzerland only after you accept. If you play a video on goldenplan.ai, YouTube may keep information in your browser. Your choice is kept in your browser's storage so we don't ask again. Signing in to your Turtlebox account sets one strictly necessary cookie that keeps you signed in for up to 7 days; signing out removes it. Paddle's checkout may use cookies it needs to process your payment safely; those are covered by Paddle's privacy notice.</p>
 
 <h2>Children</h2>
 <p>Our products are not meant for children under 16, and we do not knowingly collect their data.</p>
@@ -255,6 +293,12 @@ def contact(site):
     s = SITES[site]
     extra = ('<p>Problem with Backer? You can also <a href="/report.html">report an issue</a>, or read <a href="/support.html">Backer support</a>.</p>'
              if site == "backer" else
+             '<p>Problem with CeeVee? You can also <a href="/report.html">report an issue</a>, or read <a href="/support.html">CeeVee support</a>.</p>'
+             if site == "ceevee" else
+             '<p>Problem with Golden? You can also <a href="/report.html">report an issue</a>, or read <a href="/support.html">Golden support</a>.</p>'
+             if site == "golden" else
+             '<p>Problem with TimeBox? You can also <a href="/report.html">report an issue</a>, or read <a href="/support.html">TimeBox support</a>.</p>'
+             if site == "timebox" else
              '<p>Problem with Backer? You can also <a href="/backer/report.html">report an issue</a>.</p>'
              if site == "turtlebox" else
              f'<p>Questions about a Turtlebox app or order: email {email("turtlebox")}.</p>')

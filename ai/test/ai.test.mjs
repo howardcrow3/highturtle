@@ -119,14 +119,14 @@ test('CeeVee-only plan does not cover Golden; no plan falls to the trial', async
   deps.subs.ctm_gold1 = [{ status: 'active', items: [{ price_id: 'pri_cv_m' }] }];
   const { body } = await startSession(makeApp(deps));
   assert.equal(body.plan, 'trial');
-  assert.equal(body.credits.limit, 50);
+  assert.equal(body.credits.limit, 100);
   assert.equal(body.credits.resetsAt, null);
 });
 
 test('canceled subscription gives no paid plan; used-up trial is NO_PLAN', async () => {
   const deps = memDeps();
   deps.subs.ctm_gold1 = [{ status: 'canceled', items: [{ price_id: 'pri_gold_m' }] }];
-  deps.usageRows.set('ctm_gold1#trial', 50);
+  deps.usageRows.set('ctm_gold1#trial', 100);
   const { res, body } = await startSession(makeApp(deps));
   assert.equal(res.statusCode, 402);
   assert.equal(body.error_code, 'NO_PLAN');
@@ -321,6 +321,67 @@ test('mode off and paid-only', async () => {
   assert.equal((await startSession(handle)).res.statusCode, 503, 'trial paused');
 });
 
+// CeeVee trial installs (no licence yet): 100 credits per install key, and all trials share a monthly pool.
+const trialSession = (handle, opts = {}) => handle(req('POST', '/v1/session', { appVersion: '0.2.16', platform: 'macos' }, { app: 'ceevee', ...opts }));
+const ceeveeChat = (handle, token, opts = {}) => handle(req('POST', '/v1/task', { task: 'ceevee.import_resume', prompt: 'x' }, { app: 'ceevee', token, ...opts }));
+
+test('ceevee install with no licence gets a trial of its own', async () => {
+  const deps = memDeps();
+  const handle = makeApp(deps);
+  const res = await trialSession(handle);
+  const body = parse(res);
+  assert.equal(res.statusCode, 200);
+  assert.equal(body.plan, 'trial-install');
+  assert.deepEqual(body.credits, { used: 0, limit: 100, resetsAt: null });
+  const out = await ceeveeChat(handle, body.token);
+  assert.equal(out.statusCode, 200);
+  assert.equal(deps.usageRows.get(`ceevee-install#${installHex}#trial`), parse(out).usage.credits);
+  assert.equal(deps.usageRows.get('trial-pool#2026-11'), parse(out).usage.credits, 'trial use also counts against the monthly pool');
+});
+
+test('golden still needs its licence; ceevee trial is used up per install', async () => {
+  const deps = memDeps();
+  const handle = makeApp(deps);
+  const golden = await handle(req('POST', '/v1/session', { appVersion: '1', platform: 'macos' }, { app: 'golden' }));
+  assert.equal(golden.statusCode, 403);
+  deps.usageRows.set(`ceevee-install#${installHex}#trial`, 100);
+  const res = await trialSession(handle);
+  assert.equal(res.statusCode, 402);
+  assert.equal(parse(res).error_code, 'NO_PLAN');
+});
+
+test('the monthly trial pool caps all trials together and leaves no stray reservation', async () => {
+  const deps = memDeps({ trialMonthlyCredits: 10 });
+  const handle = makeApp(deps);
+  const { token } = parse(await trialSession(handle));
+  deps.usageRows.set('trial-pool#2026-11', 9);
+  const out = await ceeveeChat(handle, token);
+  assert.equal(out.statusCode, 402);
+  assert.equal(parse(out).error_code, 'CREDITS');
+  assert.equal(deps.usageRows.get(`ceevee-install#${installHex}#trial`) || 0, 0);
+  assert.equal(deps.usageRows.get('trial-pool#2026-11'), 9);
+  deps.usageRows.set('trial-pool#2026-11', 10);
+  assert.equal((await trialSession(handle)).statusCode, 402, 'a full pool refuses new sessions too');
+});
+
+test('spend is recorded per day, app and kind, and the pool remembers nothing else', async () => {
+  const rows = [];
+  const deps = memDeps({ spend: async (r) => { rows.push(r); } });
+  const handle = makeApp(deps);
+  const { token } = parse(await trialSession(handle));
+  const out = await ceeveeChat(handle, token);
+  assert.deepEqual(rows, [{ day: '2026-11-28', app: 'ceevee', kind: 'trial', credits: parse(out).usage.credits }]);
+  const { body } = await startSession(handle);
+  await handle(req('POST', '/v1/task', { task: 'golden.categorize', prompt: 'p' }, { token: body.token }));
+  assert.equal(rows[1].kind, 'paid');
+  assert.equal(rows[1].app, 'golden');
+});
+
+test('paid-only mode pauses install trials', async () => {
+  const handle = makeApp(memDeps({ mode: async () => 'paid-only' }));
+  assert.equal((await trialSession(handle)).statusCode, 503);
+});
+
 test('pure helpers', () => {
   assert.equal(creditsFor(MODELS.haiku, 812, 94), 1);
   assert.equal(creditsFor(MODELS.sonnet, 6000, 2500), 37); // $0.012 + $0.025
@@ -328,6 +389,12 @@ test('pure helpers', () => {
   assert.equal(bucketFor('turtle-ai', 'c', NOW).key, 'c#2026-11');
   assert.equal(planFor('golden', [{ status: 'past_due', items: [{ price_id: 'g' }] }], { golden: new Set(['g']), ceevee: new Set() }), 'turtle-ai');
   assert.equal(planFor('golden', [{ status: 'paused', items: [{ price_id: 'g' }] }], { golden: new Set(['g']), ceevee: new Set() }), null);
+  // Each app has its own add-on: Golden's does not cover CeeVee, and each has its own credits.
+  const both = { golden: new Set(['g']), ceevee: new Set(['c']) };
+  assert.equal(planFor('ceevee', [{ status: 'active', items: [{ price_id: 'g' }] }], both), null);
+  assert.equal(planFor('ceevee', [{ status: 'active', items: [{ price_id: 'g' }] }, { status: 'active', items: [{ price_id: 'c' }] }], both), 'turtle-ai-ceevee');
+  assert.equal(planFor('golden', [{ status: 'active', items: [{ price_id: 'g' }] }, { status: 'active', items: [{ price_id: 'c' }] }], both), 'turtle-ai');
+  assert.equal(bucketFor('turtle-ai-ceevee', 'c', NOW).key, 'c#ceevee#2026-11');
   assert.equal(readGoldenLicence('nope', 'x'), null);
   assert.equal(readCeeveeLicence(goldenLicence(), raw32(ceeveeKeys.publicKey).toString('hex')), null);
 });
@@ -346,4 +413,16 @@ test('small-order install keys are refused (they verify forged signatures)', asy
     'eeffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7f',
   ]) assert.equal(isWeakInstallKey(k), true, k);
   assert.equal(isWeakInstallKey(installHex), false);
+});
+
+test('Golden Investor gets 2,000 credits on the same monthly row as Golden Pro', () => {
+  const prices = { golden: new Set(['g']), goldenInvestor: new Set(['i']), ceevee: new Set(['c']) };
+  assert.equal(planFor('golden', [{ status: 'active', items: [{ price_id: 'i' }] }], prices), 'golden-investor');
+  assert.equal(planFor('golden', [{ status: 'active', items: [{ price_id: 'g' }] }, { status: 'active', items: [{ price_id: 'i' }] }], prices), 'golden-investor');
+  assert.equal(planFor('ceevee', [{ status: 'active', items: [{ price_id: 'i' }] }], prices), null);
+  assert.equal(planFor('golden', [{ status: 'active', items: [{ price_id: 'g' }] }], { golden: new Set(['g']), ceevee: new Set() }), 'turtle-ai');
+  const b = bucketFor('golden-investor', 'c', NOW);
+  assert.equal(b.key, bucketFor('turtle-ai', 'c', NOW).key);
+  assert.equal(b.limit, 2000);
+  assert.equal(bucketFor('turtle-ai', 'c', NOW).limit, 1000);
 });

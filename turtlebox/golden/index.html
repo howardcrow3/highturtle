@@ -3,6 +3,23 @@
 <head>
 <!-- gtag -->
 <script>
+  /* Our own browsers (High Turtle team) stay out of the numbers: ?tb_internal=1 marks this browser (kept in
+     localStorage "tb_internal"), ?tb_internal=0 unmarks it. A marked browser sends nothing to Google Analytics, and
+     tbAttr() (turtlebox/dlcount.py) tags its downloads and checkouts as internal so the dashboard leaves them out.
+     tb_chain=<host>,<host> carries the mark across our other sites (allowlisted hosts only), so one click from the
+     dashboard's "Exclude this browser" button marks every site. */
+  (function () { try {
+    var q = location.search, m = /[?&]tb_internal=([01])(&|$)/.exec(q);
+    if (m) { if (m[1] === '1') localStorage.setItem('tb_internal', '1'); else localStorage.removeItem('tb_internal'); }
+    if (localStorage.getItem('tb_internal') === '1') window['ga-disable-G-CGE32J3G3E'] = true;
+    var c = /[?&]tb_chain=([a-z.,]{1,200})(&|$)/.exec(q);
+    if (m && c) {
+      var hosts = c[1].split(','), next = hosts.shift();
+      var ok = ['turtlebox.studio', 'backer.live', 'ceevee.jobs', 'goldenplan.ai', 'timeboxai.co'];
+      if (next === 'highturtle.com') location.replace('https://highturtle.com/dashboard/?excluded=' + m[1]);
+      else if (ok.indexOf(next) >= 0) location.replace('https://' + next + '/?tb_internal=' + m[1] + (hosts.length ? '&tb_chain=' + hosts.join(',') : ''));
+    }
+  } catch (e) {} })();
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
   gtag('consent', 'default', {ad_storage: 'denied', analytics_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', region: ['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE','IS','LI','NO','GB','CH'], wait_for_update: 500});
@@ -10,9 +27,10 @@
   (function () { var c = null; try { c = localStorage.getItem('tb_consent'); } catch (e) {}
     if (c === 'granted' || c === 'denied') gtag('consent', 'update', {ad_storage: c, analytics_storage: c, ad_user_data: c}); })();
   gtag('set', 'ads_data_redaction', true);
-  dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
+  gtag('js', new Date());
+  gtag('config', 'G-CGE32J3G3E');
 </script>
-<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TZCX2QL8"></script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-CGE32J3G3E"></script>
 <script>
 /* Cookie banner for the EEA, UK and Switzerland (guessed from the time zone; Google's own region check backs it up),
    and a "Cookie choices" link in the footer for everyone. */
@@ -62,11 +80,11 @@
   <meta name="color-scheme" content="light">
   <meta name="theme-color" content="#F7F3EA">
   
-  <title>Golden retirement planning app | Turtlebox</title>
-  <meta name="description" content="See when your household can retire, from your own statements. Golden imports the statement files your bank and card companies provide, keeps your household&#x27;s books, and runs a retirement plan that shows when you can retire and what would move the date. Your statements and plan stay on your computer, in an encrypted database.">
+  <title>Golden: budgeting app and retirement planner | Turtlebox</title>
+  <meta name="description" content="Budget for your dream retirement. A private budgeting app, portfolio tracker and retirement planner for Mac and Windows. $39.99 once, 14-day free trial.">
   <link rel="canonical" href="https://turtlebox.studio/golden/">
-  <meta property="og:title" content="Golden retirement planning app | Turtlebox">
-  <meta property="og:description" content="See when your household can retire, from your own statements. Golden imports the statement files your bank and card companies provide, keeps your household&#x27;s books, and runs a retirement plan that shows when you can retire and what would move the date. Your statements and plan stay on your computer, in an encrypted database.">
+  <meta property="og:title" content="Golden: budgeting app and retirement planner | Turtlebox">
+  <meta property="og:description" content="Budget for your dream retirement. A private budgeting app, portfolio tracker and retirement planner for Mac and Windows. $39.99 once, 14-day free trial.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://turtlebox.studio/golden/">
   <meta property="og:image" content="https://turtlebox.studio/assets/og.png">
@@ -74,9 +92,9 @@
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="preload" href="/assets/fonts/Inter-Regular.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/assets/styles.css?v=tb17">
-  <link rel="stylesheet" href="/assets/store.css?v=tb17">
-<link rel="stylesheet" href="/assets/motion.css?v=mo2">
+  <link rel="stylesheet" href="/assets/styles.css?v=tb22">
+  <link rel="stylesheet" href="/assets/store.css?v=tb22">
+<link rel="stylesheet" href="/assets/motion.css?v=mo3">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><symbol id="mark" viewBox="0 0 426 225"><path fill="currentColor" fill-rule="evenodd" d="M142.00,220.34C101.09,216.42 67.75,206.09 30.50,185.80C6.63,172.79 2.47,169.10 4.95,163.13C7.49,156.99 11.61,156.96 20.50,163.02C28.72,168.62 55.82,182.43 68.90,187.68C118.82,207.71 167.14,211.28 207.33,197.92C242.90,186.09 269.36,162.06 293.12,120.00C313.97,83.11 320.31,74.35 332.18,66.01C363.31,44.15 407.38,60.36 419.06,97.95C433.09,143.15 392.87,178.82 323.12,183.02C301.92,184.30 298.00,183.16 298.00,175.74C298.00,170.51 301.18,169.32 317.00,168.63C342.18,167.54 358.11,164.04 374.50,156.01C383.12,151.79 396.84,142.47 395.84,141.52C395.65,141.34 393.03,141.60 390.00,142.08C372.94,144.81 348.73,133.48 355.54,125.96C357.93,123.31 358.93,123.45 366.22,127.45C377.07,133.41 391.49,133.83 400.66,128.46C406.60,124.98 407.36,123.13 406.73,113.57C405.09,88.34 387.68,71.61 363.00,71.53C342.00,71.47 333.11,79.37 312.08,116.80C293.51,149.84 286.88,159.23 270.56,175.57C237.71,208.46 190.30,224.97 142.00,220.34ZM122.50,181.89C85.05,178.40 39.76,160.98 10.25,138.72C4.10,134.08 4.11,134.17 7.51,120.14C25.07,47.65 100.16,0.35 190.00,5.17C230.58,7.35 262.76,21.63 291.13,50.03C298.08,56.99 304.09,63.69 304.48,64.93C305.37,67.74 298.90,81.45 290.01,95.58C250.80,157.87 191.67,188.34 122.50,181.89ZM169.93,155.02C211.72,146.50 244.03,120.31 259.39,82.50L261.02,78.50L257.29,83.00C217.33,131.21 163.60,150.75 91.01,143.47C82.60,142.63 75.55,142.11 75.34,142.33C75.13,142.54 79.35,144.41 84.73,146.47C99.70,152.22 111.86,155.03 132.00,157.41C139.39,158.28 160.41,156.95 169.93,155.02ZM348.00,102.97C348.00,95.14 353.87,89.01 361.38,89.00C368.76,89.00 375.00,95.36 375.00,102.90C375.00,106.53 374.03,106.80 371.41,103.90C366.17,98.11 359.36,97.77 352.90,102.96C348.22,106.72 348.00,106.72 348.00,102.97Z"/></symbol></svg>
@@ -92,24 +110,25 @@
       <a class="nav-app" href="/backer/">Backer</a>
       <a class="nav-app" href="/ceevee/">CeeVee</a>
       <a class="nav-app" href="/golden/" aria-current="page">Golden</a>
+      <a class="nav-app" href="/timebox/">TimeBox</a>
       <a class="acct" href="/account/" data-acct><svg class="acct-icon" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="8" cy="5.5" r="2.75"/><path d="M2.5 14c.6-2.9 2.8-4.5 5.5-4.5s4.9 1.6 5.5 4.5"/></svg><span class="acct-label">Sign in</span></a>
-      <script src="/assets/account.js?v=tb17" defer></script>
+      <script src="/assets/account.js?v=tb22" defer></script>
     </nav>
   </div>
 </header>
 <main id="main">
-<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><g id="g-backer"><path d="M295.9 433.3A230 230 0 0 1 711.2 397" fill="none" stroke="currentColor" stroke-width="64" stroke-linecap="round"/><polygon points="746.2,457.6 764.9,366 657.5,428" fill="currentColor" stroke="currentColor" stroke-width="14" stroke-linejoin="round"/><path d="M728.1 590.7A230 230 0 0 1 312.8 627" fill="none" stroke="currentColor" stroke-width="64" stroke-linecap="round"/><polygon points="277.8,566.4 259.1,658 366.5,596" fill="currentColor" stroke="currentColor" stroke-width="14" stroke-linejoin="round"/></g><g id="g-ceevee"><path d="M712.2 385.8A220 220 0 1 0 712.2 638.2" fill="none" stroke="currentColor" stroke-width="64" stroke-linecap="round"/></g><g id="g-golden"><path d="M312 560A200 200 0 0 1 712 560" fill="none" stroke="currentColor" stroke-width="64" stroke-linecap="round"/><circle cx="512" cy="516" r="46" style="fill:var(--sun,#F0E8D8)"/></g></defs></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><g id="g-backer"><path d="M295.9 433.3A230 230 0 0 1 711.2 397" fill="none" stroke="currentColor" stroke-width="64" stroke-linecap="round"/><polygon points="746.2,457.6 764.9,366 657.5,428" fill="currentColor" stroke="currentColor" stroke-width="14" stroke-linejoin="round"/><path d="M728.1 590.7A230 230 0 0 1 312.8 627" fill="none" stroke="currentColor" stroke-width="64" stroke-linecap="round"/><polygon points="277.8,566.4 259.1,658 366.5,596" fill="currentColor" stroke="currentColor" stroke-width="14" stroke-linejoin="round"/></g><g id="g-ceevee"><path d="M712.2 385.8A220 220 0 1 0 712.2 638.2" fill="none" stroke="currentColor" stroke-width="64" stroke-linecap="round"/></g><g id="g-golden"><path d="M312 560A200 200 0 0 1 712 560" fill="none" stroke="currentColor" stroke-width="64" stroke-linecap="round"/><circle cx="512" cy="516" r="46" style="fill:var(--sun,#F0E8D8)"/></g><g id="g-timebox"><path d="M312 272H712M312 752H712M362 372A150 140 0 0 0 662 372M362 652A150 140 0 0 1 662 652" fill="none" stroke="currentColor" stroke-width="64" stroke-linecap="round" stroke-linejoin="round"/><circle cx="512" cy="382" r="46" fill="#D4A853"/></g></defs></svg>
 <div class="mo app-golden" style="--hw:23vw;--hwm:21vw;--fw:26vw">
   <section class="hero" data-scene="hero" aria-labelledby="mo-h1">
     <div class="stick">
       <h1 class="word" id="mo-h1" aria-label="Golden"><svg class="bk-icon hero-icon ic-golden" viewBox="100 100 824 824" aria-hidden="true"><rect x="103" y="103" width="818" height="818" rx="182" fill="#D4A853"/><path d="M252 660H772" fill="none" stroke="#1C1C1C" stroke-width="64" stroke-linecap="round"/><g class="arrows"><use href="#g-golden"/></g></svg><span>g</span><span>o</span><span>l</span><span>d</span><span>e</span><span>n</span></h1>
       <div class="hero-band">
-      <div class="float f2" style="--ar:2.519"><div class="card"><img src="/assets/motion/golden-plan-fan.webp" width="1058" height="420" alt="An 89% chance the money lasts to 95, with a fan chart of outcomes."></div></div>
+      <div class="float f2" style="--ar:1.507"><div class="card"><img src="/assets/motion/golden-plan-fan.webp?v=2711057f" width="1100" height="730" alt="A 94% chance the money lasts to 95, with a fan chart of outcomes."></div></div>
       </div>
       <div class="intro">
-        <p class="mo-price"><sup>$</sup>39.99</p>
-        <p>Golden turns the statement files your bank and card companies already give you into household books and a retirement plan. It shows the month each of you can retire and what would move that date. Your statements and plan stay on your computer, encrypted.</p>
-        <div class="cta"><a class="btn" href="/golden/#buy" data-paddle-price="pri_01m7h6qqb0y4f9r6mftw05y772" data-success="https://turtlebox.studio/checkout/?done=golden">Buy Golden <span class="arr" aria-hidden="true">→</span></a><a class="btn btn-quiet" href="#try">Try free for 14 days</a></div>
+        <p class="mo-price"><sup>$</sup>39.99<span class="mo-trial">Free for 14 days</span></p>
+        <div><p class="mo-pitch">Budget for your dream retirement.</p><p>Your spending, investments and retirement plan in one place, private on your computer.</p></div>
+        <div class="cta"><a class="btn" href="#buy">See plans and prices <span class="arr" aria-hidden="true">→</span></a><a class="btn btn-quiet" href="#try">Try free for 14 days</a></div>
       </div>
     </div>
   </section>
@@ -122,21 +141,21 @@
         <div class="benefit" data-at="0.3"><h3>What stands out</h3><p>Plain-language notes on last month: what went up, what went down, and anything unusual.</p></div>
       </div>
       <div class="stage">
-        <div class="card a moment m-g-books" role="img" aria-label="This month&#x27;s income, spending and what you kept, with what stood out.">
-<div class="row" style="justify-content:space-between"><span class="k">November 2026 · All accounts</span><span class="pill line">Month</span></div>
+        <div class="card a moment m-g-books" role="img" aria-label="Net worth, this month&#x27;s cash in and out, spending so far and the chance your plan works.">
+<div class="row" style="justify-content:space-between"><span class="k">December 2026 · All accounts</span><span class="pill line">Month</span></div>
 <div class="tiles" style="margin-top:14px">
-  <div class="tile2"><div class="k">Income</div><div class="big" data-count="18410" data-fmt="$" data-a=".05" data-b=".55">$0</div></div>
-  <div class="tile2"><div class="k">Spending</div><div class="big" data-count="4637" data-fmt="$" data-a=".1" data-b=".6">$0</div></div>
-  <div class="tile2" style="background:var(--accent-soft)"><div class="k">Kept</div><div class="big" data-count="13774" data-fmt="$" data-a=".15" data-b=".65">$0</div></div>
+  <div class="tile2"><div class="k">Net worth</div><div class="big" data-count="1525846" data-fmt="$" data-a=".05" data-b=".55">$0</div></div>
+  <div class="tile2"><div class="k">Spent so far</div><div class="big" data-count="5210" data-fmt="$" data-a=".1" data-b=".6">$0</div></div>
+  <div class="tile2" style="background:var(--accent-soft)"><div class="k">Cash this month</div><div class="big" data-count="9633" data-fmt="$" data-a=".15" data-b=".65">$0</div></div>
 </div>
-<div style="margin-top:16px" data-var="--d" data-a=".2" data-b=".7"><div class="row" style="justify-content:space-between"><span class="k">You kept</span><b data-count="75" data-fmt="%" data-a=".2" data-b=".7">0%</b></div><div class="meter" style="margin-top:6px;--fill:75%"><i></i></div></div>
+<div style="margin-top:16px" data-var="--d" data-a=".2" data-b=".7"><div class="row" style="justify-content:space-between"><span class="k">You kept</span><b data-count="65" data-fmt="%" data-a=".2" data-b=".7">0%</b></div><div class="meter" style="margin-top:6px;--fill:65%"><i></i></div></div>
 <div class="k" style="margin-top:18px">What stands out</div>
 <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">
-  <span class="pill gold" data-at=".55">Groceries $134 over budget</span>
-  <span class="pill line" data-at=".65">Utilities up $70 on September</span>
-  <span class="pill ok" data-at=".75">Kept 74% in October</span>
+  <span class="pill ok" data-at=".55">$123 less than last month by now</span>
+  <span class="pill line" data-at=".65">$1,548 of the budget left</span>
+  <span class="pill gold" data-at=".75">Kitchen remodel at risk</span>
 </div></div>
-        <div class="proof"><img src="/assets/motion/golden-overview-cards.webp" width="1055" height="280" alt="" loading=lazy decoding=async></div>
+        <div class="proof"><img src="/assets/motion/golden-overview-cards.webp?v=7c38316b" width="1100" height="208" alt="" loading=lazy decoding=async></div>
       </div>
       <p class="word" aria-hidden="true">your books</p>
     </div>
@@ -149,16 +168,16 @@
         <div class="benefit" data-at="0.3"><h3>Categories that learn</h3><p>Fix a category once and Golden remembers that merchant.</p></div>
       </div>
       <div class="stage">
-        <div class="card a moment m-g-counted" role="img" aria-label="Imported card lines with a duplicate struck out and a transfer marked as not spending.">
-<div class="row" style="justify-content:space-between"><span class="k">Imported: Visa card, November (CSV and OFX)</span><span class="pill ok pop" data-at=".8">Balance matches statement ✓</span></div>
+        <div class="card a moment m-g-counted" role="img" aria-label="Lines from the joint account and the Visa card, each with a clean merchant name and a category.">
+<div class="row" style="justify-content:space-between"><span class="k">Imported: Visa card, December (CSV and OFX)</span><span class="pill ok pop" data-at=".8">Balance matches statement ✓</span></div>
 <div style="margin-top:10px">
-  <div class="txn" data-at=".05"><span class="d">Nov 28</span><span>Safeway #1432</span><span class="pill line">Groceries</span><span class="amt">−$107.40</span></div>
-  <div class="txn dupe" data-at=".38"><span class="d">Nov 28</span><span>SAFEWAY 1432 <small class="k">(OFX copy)</small></span><span class="pill warn pop" data-at=".42">Counted once</span><span class="amt">−$107.40</span></div>
-  <div class="txn" data-at=".15"><span class="d">Nov 26</span><span>Trader Joe's #188</span><span class="pill line">Groceries</span><span class="amt">−$52.94</span></div>
-  <div class="txn" data-at=".22"><span class="d">Nov 26</span><span>Payment to card ending 4021</span><span class="pill gold pop" data-at=".5">Transfer · not spending</span><span class="amt">−$2,300.00</span></div>
-  <div class="txn" data-at=".3"><span class="d">Nov 25</span><span>Client lunch, Cafe Flora</span><span class="pill gold pop" data-at=".6">Business meals</span><span class="amt">−$51.95</span></div>
+  <div class="txn" data-at=".05"><span class="d">Dec 16</span><span>PCC Community Markets</span><span class="pill line">Groceries</span><span class="amt">−$148.89</span></div>
+  <div class="txn dupe" data-at=".38"><span class="d">Dec 16</span><span>PCC COMMUNITY MARKETS <small class="k">(OFX copy)</small></span><span class="pill warn pop" data-at=".42">Counted once</span><span class="amt">−$148.89</span></div>
+  <div class="txn" data-at=".15"><span class="d">Dec 16</span><span>Amazon</span><span class="pill line">Shopping</span><span class="amt">−$72.10</span></div>
+  <div class="txn" data-at=".22"><span class="d">Nov 24</span><span>Visa card payment</span><span class="pill gold pop" data-at=".5">Transfer · not spending</span><span class="amt">−$1,598.58</span></div>
+  <div class="txn" data-at=".3"><span class="d">Nov 17</span><span>Client lunch, Lola</span><span class="pill gold pop" data-at=".6">Business meals</span><span class="amt">−$52.71</span></div>
 </div></div>
-        <div class="proof"><img src="/assets/motion/golden-transactions.webp" width="1060" height="360" alt="" loading=lazy decoding=async></div>
+        <div class="proof"><img src="/assets/motion/golden-transactions.webp?v=babd826b" width="1100" height="393" alt="" loading=lazy decoding=async></div>
       </div>
       <p class="word" aria-hidden="true">counted once</p>
     </div>
@@ -166,141 +185,154 @@
   <section class="chapter" data-scene="ch" aria-labelledby="c3">
     <div class="stick">
       <div class="copy">
-        <p class="eyebrow"><svg class="mini mini-golden" viewBox="180 180 664 664" aria-hidden="true"><path d="M252 660H772" fill="none" stroke="currentColor" stroke-width="64" stroke-linecap="round"/><g><use href="#g-golden"/></g></svg><b>03</b> Your retirement</p>
-        <div class="benefit" data-at="0"><h3 id="c3">The chance it lasts</h3><p>Thousands of market paths drawn from historical returns, with a fan chart of good and rough outcomes.</p></div>
-        <div class="benefit" data-at="0.3"><h3>Backtested</h3><p>Replay the plan against every real market since 1928.</p></div>
+        <p class="eyebrow"><svg class="mini mini-golden" viewBox="180 180 664 664" aria-hidden="true"><path d="M252 660H772" fill="none" stroke="currentColor" stroke-width="64" stroke-linecap="round"/><g><use href="#g-golden"/></g></svg><b>03</b> Goals</p>
+        <div class="benefit" data-at="0"><h3 id="c3">Save up, pay down</h3><p>Set goals for an emergency fund, a trip or a car, or to pay off a card or a loan, with a target and a date.</p></div>
+        <div class="benefit" data-at="0.3"><h3>Ahead or behind</h3><p>Each goal shows whether it&#x27;s ahead, on track or at risk, how much to set aside each month and when you&#x27;ll get there.</p></div>
       </div>
-      <div class="stage">
-        <div class="card a moment m-g-last" role="img" aria-label="An 89% chance the money lasts to 95, with a fan chart.">
-<div class="row" style="gap:clamp(16px,4cqw,34px);align-items:center">
-  <div class="m-gauge" data-var="--g" data-a=".05" data-b=".6"><svg viewBox="0 0 120 120"><circle class="ring-bg" cx="60" cy="60" r="50"/><circle class="ring" cx="60" cy="60" r="50" style="--len:279.6"/></svg><div class="val big" data-count="89" data-fmt="%" data-a=".05" data-b=".6">0%</div></div>
-  <div><div class="k">Chance the money lasts to 95</div><div style="font-size:clamp(18px,3.6cqw,28px);font-weight:600;letter-spacing:-.02em;margin-top:6px">On track</div>
-  <div class="k" style="margin-top:8px">400 market paths drawn from history</div><span class="pill ok pop" data-at=".62" style="margin-top:12px">Backtested since 1928</span></div>
-</div>
-<div style="margin-top:18px"><svg viewBox="0 0 600 180" style="width:100%;height:auto;display:block" data-var="--d" data-a=".35" data-b=".95"><g stroke="var(--grid)" stroke-width="1"><line x1="0" x2="600" y1="30" y2="30"/><line x1="0" x2="600" y1="70" y2="70"/><line x1="0" x2="600" y1="110" y2="110"/><line x1="0" x2="600" y1="150" y2="150"/></g><polygon class="reveal" points="0,170 30,161 60,151 90,141 120,130 150,119 180,107 210,95 240,82 270,69 300,55 330,41 360,26 390,11 420,-5 450,-21 480,-38 510,-55 540,-73 570,-91 600,-110 600,141 570,142 540,142 510,143 480,143 450,144 420,145 390,145 360,146 330,146 300,147 270,148 240,148 210,149 180,149 150,150 120,154 90,158 60,162 30,166 0,170" fill="#dbe4ee"/><path class="draw" pathLength="1" d="M0,170 L30,161 L60,152 L90,143 L120,134 L150,125 L180,124 L210,123 L240,122 L270,121 L300,120 L330,120 L360,119 L390,118 L420,117 L450,116 L480,115 L510,114 L540,113 L570,112 L600,112" fill="none" stroke="#257de0" stroke-width="3" stroke-linecap="round"/></svg></div>
-<div class="row k" style="justify-content:space-between;margin-top:6px"><span>2027</span><span>Middle outcome <b data-count="2683812" data-fmt="$M" data-a=".4" data-b=".95">$0</b> at 95</span><span>2067</span></div></div>
-        <div class="proof"><img src="/assets/motion/golden-plan-fan.webp" width="1058" height="420" alt="" loading=lazy decoding=async></div>
+      <div class="stage narrow">
+        <div class="card a"><img src="/assets/motion/golden-goals.webp?v=215113c8" width="1100" height="866" alt="Golden&#x27;s Goals screen: $24,460 saved toward four example goals, each marked ahead, at risk, no date or reached." loading=lazy decoding=async></div>
       </div>
-      <p class="word" aria-hidden="true">will it last</p>
+      <p class="word" aria-hidden="true">save up</p>
     </div>
   </section>
   <section class="chapter flip" data-scene="ch" aria-labelledby="c4">
     <div class="stick">
       <div class="copy">
-        <p class="eyebrow"><svg class="mini mini-golden" viewBox="180 180 664 664" aria-hidden="true"><path d="M252 660H772" fill="none" stroke="currentColor" stroke-width="64" stroke-linecap="round"/><g><use href="#g-golden"/></g></svg><b>04</b> When you can stop</p>
-        <div class="benefit" data-at="0"><h3 id="c4">When you could retire</h3><p>The earliest age that meets the success target you choose, for each of you.</p></div>
-        <div class="benefit" data-at="0.3"><h3>Safe spending</h3><p>The most you can spend each year at the comfort level you pick.</p></div>
+        <p class="eyebrow"><svg class="mini mini-golden" viewBox="180 180 664 664" aria-hidden="true"><path d="M252 660H772" fill="none" stroke="currentColor" stroke-width="64" stroke-linecap="round"/><g><use href="#g-golden"/></g></svg><b>04</b> Your retirement</p>
+        <div class="benefit" data-at="0"><h3 id="c4">The chance it lasts</h3><p>Thousands of market paths drawn from historical returns, with a fan chart of good and rough outcomes.</p></div>
+        <div class="benefit" data-at="0.3"><h3>Backtested</h3><p>Replay the plan against every real market since 1928.</p></div>
       </div>
       <div class="stage">
-        <div class="card a moment m-g-retire" role="img" aria-label="You could retire at 63, with the chance of success at each age.">
-<div class="row" style="justify-content:space-between;align-items:flex-start"><div><div class="k">Earliest age that works in 85% of trials</div>
-<div class="big" style="font-size:clamp(40px,11cqw,84px);margin-top:6px">Retire at <span data-count="63" data-from="56" data-a=".2" data-b=".8">56</span></div></div>
-<span class="pill gold pop" data-at=".8">About $81,500 a year is safe</span></div>
-<div style="margin-top:18px"><div class="bars"><div class="bar" data-var="--grow" data-a="0.25" data-b="0.70" style="--h:42%"><span>42%</span><i></i><b>56</b></div><div class="bar" data-var="--grow" data-a="0.28" data-b="0.73" style="--h:54%"><span>54%</span><i></i><b>57</b></div><div class="bar" data-var="--grow" data-a="0.31" data-b="0.76" style="--h:63%"><span>63%</span><i></i><b>58</b></div><div class="bar" data-var="--grow" data-a="0.34" data-b="0.79" style="--h:70%"><span>70%</span><i></i><b>59</b></div><div class="bar" data-var="--grow" data-a="0.37" data-b="0.82" style="--h:76%"><span>76%</span><i></i><b>60</b></div><div class="bar" data-var="--grow" data-a="0.40" data-b="0.85" style="--h:79%"><span>79%</span><i></i><b>61</b></div><div class="bar" data-var="--grow" data-a="0.43" data-b="0.88" style="--h:85%"><span>85%</span><i></i><b>62</b></div><div class="bar hi" data-var="--grow" data-a="0.46" data-b="0.91" style="--h:89%"><span>89%</span><i></i><b>63</b></div></div></div></div>
-        <div class="proof"><img src="/assets/motion/golden-retire-age.webp" width="1058" height="212" alt="" loading=lazy decoding=async></div>
+        <div class="card a moment m-g-last" role="img" aria-label="A 94% chance the money lasts to 95, with a fan chart.">
+<div class="row" style="gap:clamp(16px,4cqw,34px);align-items:center">
+  <div class="m-gauge" data-var="--g" data-a=".05" data-b=".6"><svg viewBox="0 0 120 120"><circle class="ring-bg" cx="60" cy="60" r="50"/><circle class="ring" cx="60" cy="60" r="50" style="--len:295.3"/></svg><div class="val big" data-count="94" data-fmt="%" data-a=".05" data-b=".6">0%</div></div>
+  <div><div class="k">Chance the money lasts to 95</div><div style="font-size:clamp(18px,3.6cqw,28px);font-weight:600;letter-spacing:-.02em;margin-top:6px">On track</div>
+  <div class="k" style="margin-top:8px">400 market paths drawn from history</div><span class="pill ok pop" data-at=".62" style="margin-top:12px">Backtested since 1928</span></div>
+</div>
+<div style="margin-top:18px"><svg viewBox="0 0 600 180" style="width:100%;height:auto;display:block" data-var="--d" data-a=".35" data-b=".95"><g stroke="var(--grid)" stroke-width="1"><line x1="0" x2="600" y1="30" y2="30"/><line x1="0" x2="600" y1="70" y2="70"/><line x1="0" x2="600" y1="110" y2="110"/><line x1="0" x2="600" y1="150" y2="150"/></g><polygon class="reveal" points="0,170 30,161 60,151 90,141 120,130 150,119 180,107 210,95 240,82 270,69 300,55 330,41 360,26 390,11 420,-5 450,-21 480,-38 510,-55 540,-73 570,-91 600,-110 600,141 570,142 540,142 510,143 480,143 450,144 420,145 390,145 360,146 330,146 300,147 270,148 240,148 210,149 180,149 150,150 120,154 90,158 60,162 30,166 0,170" fill="#dbe4ee"/><path class="draw" pathLength="1" d="M0,170 L30,161 L60,152 L90,143 L120,134 L150,125 L180,124 L210,123 L240,122 L270,121 L300,120 L330,120 L360,119 L390,118 L420,117 L450,116 L480,115 L510,114 L540,113 L570,112 L600,112" fill="none" stroke="#257de0" stroke-width="3" stroke-linecap="round"/></svg></div>
+<div class="row k" style="justify-content:space-between;margin-top:6px"><span>2027</span><span>Middle outcome <b data-count="2105842" data-fmt="$M" data-a=".4" data-b=".95">$0</b> at 95</span><span>2066</span></div></div>
+        <div class="proof"><img src="/assets/motion/golden-plan-fan.webp?v=2711057f" width="1100" height="730" alt="" loading=lazy decoding=async></div>
       </div>
-      <p class="word" aria-hidden="true">retire at 63</p>
+      <p class="word" aria-hidden="true">will it last</p>
     </div>
   </section>
   <section class="chapter" data-scene="ch" aria-labelledby="c5">
     <div class="stick">
       <div class="copy">
-        <p class="eyebrow"><svg class="mini mini-golden" viewBox="180 180 664 664" aria-hidden="true"><path d="M252 660H772" fill="none" stroke="currentColor" stroke-width="64" stroke-linecap="round"/><g><use href="#g-golden"/></g></svg><b>05</b> Big decisions</p>
-        <div class="benefit" data-at="0"><h3 id="c5">Ask “what if”</h3><p>Type “what if we both retire at 62” and see the plan with and without the change.</p></div>
-        <div class="benefit" data-at="0.3"><h3>Save and compare</h3><p>Keep the scenarios you like and compare up to three side by side.</p></div>
+        <p class="eyebrow"><svg class="mini mini-golden" viewBox="180 180 664 664" aria-hidden="true"><path d="M252 660H772" fill="none" stroke="currentColor" stroke-width="64" stroke-linecap="round"/><g><use href="#g-golden"/></g></svg><b>05</b> When you can stop</p>
+        <div class="benefit" data-at="0"><h3 id="c5">When you could retire</h3><p>The earliest age that meets the success target you choose, for each of you.</p></div>
+        <div class="benefit" data-at="0.3"><h3>Safe spending</h3><p>The most you can spend each year at the comfort level you pick.</p></div>
       </div>
       <div class="stage">
-        <div class="card a moment m-g-whatif" role="img" aria-label="The plan moving from 89% to 84% if Sam retires at 58.">
-<div class="bubble me" style="display:block;width:max-content"><span data-type="What if Sam retires at 58?" data-a=".02" data-b=".3"></span></div>
-<div class="k" style="margin-top:18px" data-at=".33">Golden ran the plan with and without the change</div>
-<div class="row" style="margin-top:10px;gap:clamp(14px,4cqw,40px);align-items:flex-end" data-at=".36">
-  <div><div class="k">Now</div><div class="big" style="font-size:clamp(40px,12cqw,92px)">89%</div></div>
-  <div style="font-size:clamp(24px,6cqw,48px);color:var(--body);padding-bottom:.3em">→</div>
-  <div><div class="k">With the change</div><div class="big" style="font-size:clamp(40px,12cqw,92px);color:#8f3b2a" data-count="84" data-from="89" data-fmt="%" data-a=".45" data-b=".8">89%</div></div>
-</div>
-<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px"><span class="pill warn pop" data-at=".82">Down 5 points · close, worth a look</span><span class="btn-mini ink pop" data-at=".9">Save as scenario</span></div></div>
-        <div class="proof"><img src="/assets/motion/golden-whatif-result.webp" width="1055" height="304" alt="" loading=lazy decoding=async></div>
+        <div class="card a moment m-g-retire" role="img" aria-label="You could retire at 60, with the chance of success at each age.">
+<div class="row" style="justify-content:space-between;align-items:flex-start"><div><div class="k">Earliest age that works in 85% of trials</div>
+<div class="big" style="font-size:clamp(40px,11cqw,84px);margin-top:6px">Retire at <span data-count="60" data-from="55" data-a=".2" data-b=".8">55</span></div></div>
+<span class="pill gold pop" data-at=".8">About $103,400 a year is safe</span></div>
+<div style="margin-top:18px"><div class="bars"><div class="bar" data-var="--grow" data-a="0.25" data-b="0.70" style="--h:43%"><span>43%</span><i></i><b>55</b></div><div class="bar" data-var="--grow" data-a="0.28" data-b="0.73" style="--h:55%"><span>55%</span><i></i><b>56</b></div><div class="bar" data-var="--grow" data-a="0.31" data-b="0.76" style="--h:63%"><span>63%</span><i></i><b>57</b></div><div class="bar" data-var="--grow" data-a="0.34" data-b="0.79" style="--h:71%"><span>71%</span><i></i><b>58</b></div><div class="bar" data-var="--grow" data-a="0.37" data-b="0.82" style="--h:77%"><span>77%</span><i></i><b>59</b></div><div class="bar hi" data-var="--grow" data-a="0.40" data-b="0.85" style="--h:85%"><span>85%</span><i></i><b>60</b></div></div></div></div>
+        <div class="proof"><img src="/assets/motion/golden-retire-age.webp?v=542dac14" width="1100" height="474" alt="" loading=lazy decoding=async></div>
       </div>
-      <p class="word" aria-hidden="true">what if</p>
+      <p class="word" aria-hidden="true">retire at 60</p>
     </div>
   </section>
   <section class="chapter flip" data-scene="ch" aria-labelledby="c6">
     <div class="stick">
       <div class="copy">
-        <p class="eyebrow"><svg class="mini mini-golden" viewBox="180 180 664 664" aria-hidden="true"><path d="M252 660H772" fill="none" stroke="currentColor" stroke-width="64" stroke-linecap="round"/><g><use href="#g-golden"/></g></svg><b>06</b> Social Security</p>
-        <div class="benefit" data-at="0"><h3 id="c6">When to claim</h3><p>Outcomes for each claiming age from 62 to 70, and the age where waiting pays off.</p></div>
+        <p class="eyebrow"><svg class="mini mini-golden" viewBox="180 180 664 664" aria-hidden="true"><path d="M252 660H772" fill="none" stroke="currentColor" stroke-width="64" stroke-linecap="round"/><g><use href="#g-golden"/></g></svg><b>06</b> Big decisions</p>
+        <div class="benefit" data-at="0"><h3 id="c6">Ask “what if”</h3><p>Type “what if we both retire at 62” and see the plan with and without the change.</p></div>
+        <div class="benefit" data-at="0.3"><h3>Save and compare</h3><p>Keep the scenarios you like and compare up to three side by side.</p></div>
       </div>
       <div class="stage">
-        <div class="card a moment m-g-ss" role="img" aria-label="Social Security claiming ages 62 to 70 compared.">
-<div class="row" style="justify-content:space-between;align-items:flex-start"><div><div class="k">When to claim Social Security · chance the plan works</div>
-<div class="big" style="font-size:clamp(30px,7.5cqw,58px);margin-top:6px">Claim at 67</div></div><span class="pill gold pop" data-at=".85">Most left for heirs: $3.51M</span></div>
-<div style="margin-top:18px"><div class="bars"><div class="bar" data-var="--grow" data-a="0.25" data-b="0.70" style="--h:55%"><span>82%</span><i></i><b>62</b></div><div class="bar" data-var="--grow" data-a="0.28" data-b="0.73" style="--h:55%"><span>82%</span><i></i><b>63</b></div><div class="bar" data-var="--grow" data-a="0.31" data-b="0.76" style="--h:60%"><span>84%</span><i></i><b>64</b></div><div class="bar" data-var="--grow" data-a="0.34" data-b="0.79" style="--h:65%"><span>86%</span><i></i><b>65</b></div><div class="bar" data-var="--grow" data-a="0.37" data-b="0.82" style="--h:68%"><span>87%</span><i></i><b>66</b></div><div class="bar hi" data-var="--grow" data-a="0.40" data-b="0.85" style="--h:72%"><span>89%</span><i></i><b>67</b></div><div class="bar" data-var="--grow" data-a="0.43" data-b="0.88" style="--h:78%"><span>91%</span><i></i><b>68</b></div><div class="bar" data-var="--grow" data-a="0.46" data-b="0.91" style="--h:82%"><span>93%</span><i></i><b>69</b></div><div class="bar" data-var="--grow" data-a="0.49" data-b="0.94" style="--h:82%"><span>93%</span><i></i><b>70</b></div></div></div></div>
-        <div class="proof"><img src="/assets/motion/golden-ss.webp" width="1058" height="460" alt="" loading=lazy decoding=async></div>
+        <div class="card a moment m-g-whatif" role="img" aria-label="The plan moving from 94% to 82% if Sam retires at 57.">
+<div class="bubble me" style="display:block;width:max-content"><span data-type="What if Sam retires at 57?" data-a=".02" data-b=".3"></span></div>
+<div class="k" style="margin-top:18px" data-at=".33">Golden ran the plan with and without the change</div>
+<div class="row" style="margin-top:10px;gap:clamp(14px,4cqw,40px);align-items:flex-end" data-at=".36">
+  <div><div class="k">Now</div><div class="big" style="font-size:clamp(40px,12cqw,92px)">94%</div></div>
+  <div style="font-size:clamp(24px,6cqw,48px);color:var(--body);padding-bottom:.3em">→</div>
+  <div><div class="k">With the change</div><div class="big" style="font-size:clamp(40px,12cqw,92px);color:#8f3b2a" data-count="82" data-from="94" data-fmt="%" data-a=".45" data-b=".8">94%</div></div>
+</div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px"><span class="pill warn pop" data-at=".82">Down 13 points · close, worth a look</span><span class="btn-mini ink pop" data-at=".9">Save as scenario</span></div></div>
+        <div class="proof"><img src="/assets/motion/golden-whatif-result.webp?v=3a8b2d5e" width="1100" height="445" alt="" loading=lazy decoding=async></div>
       </div>
-      <p class="word" aria-hidden="true">claim at 67</p>
+      <p class="word" aria-hidden="true">what if</p>
     </div>
   </section>
   <section class="chapter" data-scene="ch" aria-labelledby="c7">
     <div class="stick">
       <div class="copy">
-        <p class="eyebrow"><svg class="mini mini-golden" viewBox="180 180 664 664" aria-hidden="true"><path d="M252 660H772" fill="none" stroke="currentColor" stroke-width="64" stroke-linecap="round"/><g><use href="#g-golden"/></g></svg><b>07</b> Taxes</p>
-        <div class="benefit" data-at="0"><h3 id="c7">Roth conversions</h3><p>Compare fixed or bracket-filling conversions side by side, including ones sized to stay under the first Medicare surcharge.</p></div>
-        <div class="benefit" data-at="0.3"><h3>Every state, and the federal details</h3><p>Federal, state and local income tax, the alternative minimum tax, the SALT cap and required withdrawals.</p></div>
+        <p class="eyebrow"><svg class="mini mini-golden" viewBox="180 180 664 664" aria-hidden="true"><path d="M252 660H772" fill="none" stroke="currentColor" stroke-width="64" stroke-linecap="round"/><g><use href="#g-golden"/></g></svg><b>07</b> Social Security</p>
+        <div class="benefit" data-at="0"><h3 id="c7">When to claim</h3><p>Outcomes for each claiming age from 62 to 70, and the age where waiting pays off.</p></div>
       </div>
       <div class="stage">
-        <div class="card a moment m-g-tax" role="img" aria-label="Roth conversion strategies compared by what&#x27;s left for heirs.">
-<div class="k">Roth conversions · left for heirs, after tax</div>
-<div class="big" style="font-size:clamp(28px,7cqw,54px);margin:6px 0 14px">+<span data-count="203691" data-fmt="$" data-a=".45" data-b=".9">$0</span> for heirs</div>
-<div class="hbars">
-  <div class="hb" data-var="--grow" data-a=".05" data-b=".5" style="--w:84%"><span>No conversions</span><i></i><em>$3.51M</em></div>
-  <div class="hb hi" data-var="--grow" data-a=".1" data-b=".55" style="--w:100%"><span>Fill the 12% bracket</span><i></i><em>$3.71M</em></div>
-  <div class="hb" data-var="--grow" data-a=".15" data-b=".6" style="--w:78%"><span>Fill the 22% bracket</span><i></i><em>$3.37M</em></div>
-  <div class="hb" data-var="--grow" data-a=".2" data-b=".65" style="--w:72%"><span>Fill the 24% bracket</span><i></i><em>$3.26M</em></div>
-  <div class="hb" data-var="--grow" data-a=".25" data-b=".7" style="--w:82%"><span>Stay under the Medicare surcharge</span><i></i><em>$3.47M</em></div>
-</div></div>
-        <div class="proof"><img src="/assets/motion/golden-roth.webp" width="1058" height="380" alt="" loading=lazy decoding=async></div>
+        <div class="card a moment m-g-ss" role="img" aria-label="Social Security claiming ages 62 to 70 compared.">
+<div class="row" style="justify-content:space-between;align-items:flex-start"><div><div class="k">When to claim Social Security · chance the plan works</div>
+<div class="big" style="font-size:clamp(30px,7.5cqw,58px);margin-top:6px">Claim at 69</div></div><span class="pill gold pop" data-at=".85">Most left for heirs: $2.87M</span></div>
+<div style="margin-top:18px"><div class="bars"><div class="bar" data-var="--grow" data-a="0.25" data-b="0.70" style="--h:62%"><span>85%</span><i></i><b>62</b></div><div class="bar" data-var="--grow" data-a="0.28" data-b="0.73" style="--h:72%"><span>89%</span><i></i><b>63</b></div><div class="bar" data-var="--grow" data-a="0.31" data-b="0.76" style="--h:78%"><span>91%</span><i></i><b>64</b></div><div class="bar" data-var="--grow" data-a="0.34" data-b="0.79" style="--h:82%"><span>93%</span><i></i><b>65</b></div><div class="bar" data-var="--grow" data-a="0.37" data-b="0.82" style="--h:90%"><span>96%</span><i></i><b>66</b></div><div class="bar" data-var="--grow" data-a="0.40" data-b="0.85" style="--h:92%"><span>97%</span><i></i><b>67</b></div><div class="bar" data-var="--grow" data-a="0.43" data-b="0.88" style="--h:92%"><span>97%</span><i></i><b>68</b></div><div class="bar hi" data-var="--grow" data-a="0.46" data-b="0.91" style="--h:92%"><span>97%</span><i></i><b>69</b></div><div class="bar" data-var="--grow" data-a="0.49" data-b="0.94" style="--h:92%"><span>97%</span><i></i><b>70</b></div></div></div></div>
+        <div class="proof"><img src="/assets/motion/golden-ss.webp?v=6bce0555" width="1100" height="972" alt="" loading=lazy decoding=async></div>
       </div>
-      <p class="word" aria-hidden="true">less tax</p>
+      <p class="word" aria-hidden="true">claim at 69</p>
     </div>
   </section>
   <section class="chapter flip" data-scene="ch" aria-labelledby="c8">
     <div class="stick">
       <div class="copy">
-        <p class="eyebrow"><svg class="mini mini-golden" viewBox="180 180 664 664" aria-hidden="true"><path d="M252 660H772" fill="none" stroke="currentColor" stroke-width="64" stroke-linecap="round"/><g><use href="#g-golden"/></g></svg><b>08</b> The year ahead</p>
-        <div class="benefit" data-at="0"><h3 id="c8">Where the money goes</h3><p>A flow chart of money in and out for each year of the plan, with a slider for the year.</p></div>
-        <div class="benefit" data-at="0.3"><h3>Milestones</h3><p>Savings passing $1 million, Coast FI, financial independence, Medicare and Social Security, in order.</p></div>
+        <p class="eyebrow"><svg class="mini mini-golden" viewBox="180 180 664 664" aria-hidden="true"><path d="M252 660H772" fill="none" stroke="currentColor" stroke-width="64" stroke-linecap="round"/><g><use href="#g-golden"/></g></svg><b>08</b> Taxes</p>
+        <div class="benefit" data-at="0"><h3 id="c8">Roth conversions</h3><p>Compare fixed or bracket-filling conversions side by side, including ones sized to stay under the first Medicare surcharge.</p></div>
+        <div class="benefit" data-at="0.3"><h3>Every state, and the federal details</h3><p>Federal, state and local income tax, the alternative minimum tax, the SALT cap and required withdrawals.</p></div>
       </div>
       <div class="stage">
-        <div class="card a moment m-g-flow" role="img" aria-label="Where the money goes: wages in, living costs, taxes and savings out.">
-<div class="row" style="justify-content:space-between"><span class="k">Where the money goes · 2026, age 54</span><span class="pill ok pop" data-at=".8">On track: works in 89% of futures</span></div>
-<svg class="flow" viewBox="0 0 600 260" style="width:100%;height:auto;display:block;margin-top:12px" data-var="--d" data-a=".05" data-b=".75"><rect x="0" y="20" width="14" height="210" rx="3" fill="#3f6b4a"/><g style="transform-box:fill-box;transform-origin:0 50%;transform:scaleX(var(--d,0))"><path d="M14,20 C300,20 300,4 566,4 L566,89 C300,89 300,105 14,105 Z" fill="#cfd9cc" opacity=".85"/><path d="M14,105 C300,105 300,120 566,120 L566,161 C300,161 300,146 14,146 Z" fill="#e9cfc6" opacity=".85"/><path d="M14,146 C300,146 300,176 566,176 L566,260 C300,260 300,230 14,230 Z" fill="#d8e4d4" opacity=".85"/></g><rect x="566" y="4" width="14" height="85" rx="3" fill="#1c1c1c" data-at=".55"/><text x="560" y="52" text-anchor="end" font-size="15" font-weight="600" fill="#1c1c1c" data-at=".6">Living</text><rect x="566" y="120" width="14" height="41" rx="3" fill="#8f3b2a" data-at=".6"/><text x="560" y="146" text-anchor="end" font-size="15" font-weight="600" fill="#8f3b2a" data-at=".65">Taxes</text><rect x="566" y="176" width="14" height="84" rx="3" fill="#3f6b4a" data-at=".65"/><text x="560" y="223" text-anchor="end" font-size="15" font-weight="600" fill="#3f6b4a" data-at=".7">Saved</text><text x="22" y="130" font-size="15" font-weight="600" fill="#1c1c1c">Wages and business</text></svg>
-<div class="row" style="justify-content:space-between;margin-top:10px;font-size:clamp(11px,2cqw,14px)">
-  <div><div class="k">Money in</div><b data-count="240000" data-fmt="$" data-a=".05" data-b=".6">$0</b> wages and business</div>
-  <div style="text-align:right"><div class="k">Money out</div>Living <b data-count="97200" data-fmt="$" data-a=".3" data-b=".75">$0</b> · Taxes <b data-count="46619" data-fmt="$" data-a=".35" data-b=".8">$0</b> · Saved <b data-count="96181" data-fmt="$" data-a=".4" data-b=".85">$0</b></div>
+        <div class="card a moment m-g-tax" role="img" aria-label="Roth conversion strategies compared by what&#x27;s left for heirs.">
+<div class="k">Roth conversions · left for heirs, after tax</div>
+<div class="big" style="font-size:clamp(28px,7cqw,54px);margin:6px 0 14px">+<span data-count="123152" data-fmt="$" data-a=".45" data-b=".9">$0</span> for heirs</div>
+<div class="hbars">
+  <div class="hb" data-var="--grow" data-a=".05" data-b=".5" style="--w:87%"><span>No conversions</span><i></i><em>$2.80M</em></div>
+  <div class="hb hi" data-var="--grow" data-a=".1" data-b=".55" style="--w:100%"><span>Fill the 12% bracket</span><i></i><em>$2.93M</em></div>
+  <div class="hb" data-var="--grow" data-a=".15" data-b=".6" style="--w:73%"><span>Fill the 22% bracket</span><i></i><em>$2.66M</em></div>
+  <div class="hb" data-var="--grow" data-a=".2" data-b=".65" style="--w:60%"><span>Fill the 24% bracket</span><i></i><em>$2.54M</em></div>
+  <div class="hb" data-var="--grow" data-a=".25" data-b=".7" style="--w:82%"><span>Stay under the Medicare surcharge</span><i></i><em>$2.75M</em></div>
 </div></div>
-        <div class="proof"><img src="/assets/motion/golden-sankey.webp" width="1058" height="425" alt="" loading=lazy decoding=async></div>
+        <div class="proof"><img src="/assets/motion/golden-roth.webp?v=1e2f48e5" width="1100" height="792" alt="" loading=lazy decoding=async></div>
       </div>
-      <p class="word" aria-hidden="true">milestones</p>
+      <p class="word" aria-hidden="true">less tax</p>
     </div>
   </section>
   <section class="chapter" data-scene="ch" aria-labelledby="c9">
     <div class="stick">
       <div class="copy">
-        <p class="eyebrow"><svg class="mini mini-golden" viewBox="180 180 664 664" aria-hidden="true"><path d="M252 660H772" fill="none" stroke="currentColor" stroke-width="64" stroke-linecap="round"/><g><use href="#g-golden"/></g></svg><b>09</b> Personal and business</p>
-        <div class="benefit" data-at="0"><h3 id="c9">One set of books, two sides</h3><p>Mark a business account or a single line and switch every view between Personal, Business and All.</p></div>
+        <p class="eyebrow"><svg class="mini mini-golden" viewBox="180 180 664 664" aria-hidden="true"><path d="M252 660H772" fill="none" stroke="currentColor" stroke-width="64" stroke-linecap="round"/><g><use href="#g-golden"/></g></svg><b>09</b> The year ahead</p>
+        <div class="benefit" data-at="0"><h3 id="c9">Where the money goes</h3><p>A flow chart of money in and out for each year of the plan, with a slider for the year.</p></div>
+        <div class="benefit" data-at="0.3"><h3>Milestones</h3><p>Savings passing $1 million, Coast FI, financial independence, Medicare and Social Security, in order.</p></div>
+      </div>
+      <div class="stage">
+        <div class="card a moment m-g-flow" role="img" aria-label="Where the money goes: wages in, living costs, taxes and savings out.">
+<div class="row" style="justify-content:space-between"><span class="k">Where the money goes · 2026, age 55</span><span class="pill ok pop" data-at=".8">On track: works in 94% of futures</span></div>
+<svg class="flow" viewBox="0 0 600 260" style="width:100%;height:auto;display:block;margin-top:12px" data-var="--d" data-a=".05" data-b=".75"><rect x="0" y="20" width="14" height="210" rx="3" fill="#3f6b4a"/><g style="transform-box:fill-box;transform-origin:0 50%;transform:scaleX(var(--d,0))"><path d="M14,20 C300,20 300,4 566,4 L566,97 C300,97 300,113 14,113 Z" fill="#cfd9cc" opacity=".85"/><path d="M14,113 C300,113 300,128 566,128 L566,166 C300,166 300,151 14,151 Z" fill="#e9cfc6" opacity=".85"/><path d="M14,151 C300,151 300,181 566,181 L566,260 C300,260 300,230 14,230 Z" fill="#d8e4d4" opacity=".85"/></g><rect x="566" y="4" width="14" height="93" rx="3" fill="#1c1c1c" data-at=".55"/><text x="560" y="56" text-anchor="end" font-size="15" font-weight="600" fill="#1c1c1c" data-at=".6">Living</text><rect x="566" y="128" width="14" height="38" rx="3" fill="#8f3b2a" data-at=".6"/><text x="560" y="152" text-anchor="end" font-size="15" font-weight="600" fill="#8f3b2a" data-at=".65">Taxes</text><rect x="566" y="181" width="14" height="79" rx="3" fill="#3f6b4a" data-at=".65"/><text x="560" y="226" text-anchor="end" font-size="15" font-weight="600" fill="#3f6b4a" data-at=".7">Saved</text><text x="22" y="130" font-size="15" font-weight="600" fill="#1c1c1c">Wages and business</text></svg>
+<div class="row" style="justify-content:space-between;margin-top:10px;font-size:clamp(11px,2cqw,14px)">
+  <div><div class="k">Money in</div><b data-count="222000" data-fmt="$" data-a=".05" data-b=".6">$0</b> wages and business</div>
+  <div style="text-align:right"><div class="k">Money out</div>Living <b data-count="98000" data-fmt="$" data-a=".3" data-b=".75">$0</b> · Taxes <b data-count="40046" data-fmt="$" data-a=".35" data-b=".8">$0</b> · Saved <b data-count="83954" data-fmt="$" data-a=".4" data-b=".85">$0</b></div>
+</div></div>
+        <div class="proof"><img src="/assets/motion/golden-sankey.webp?v=736c4d79" width="1100" height="855" alt="" loading=lazy decoding=async></div>
+      </div>
+      <p class="word" aria-hidden="true">milestones</p>
+    </div>
+  </section>
+  <section class="chapter flip" data-scene="ch" aria-labelledby="c10">
+    <div class="stick">
+      <div class="copy">
+        <p class="eyebrow"><svg class="mini mini-golden" viewBox="180 180 664 664" aria-hidden="true"><path d="M252 660H772" fill="none" stroke="currentColor" stroke-width="64" stroke-linecap="round"/><g><use href="#g-golden"/></g></svg><b>10</b> Personal and business</p>
+        <div class="benefit" data-at="0"><h3 id="c10">One set of books, two sides</h3><p>Mark a business account or a single line and switch every view between Personal, Business and All.</p></div>
         <div class="benefit" data-at="0.3"><h3>Schedule C and quarterly tax</h3><p>Business income and expenses by Schedule C line, and the next 1040-ES payment with what you&#x27;ve already paid.</p></div>
       </div>
       <div class="stage">
         <div class="card a moment m-g-biz" role="img" aria-label="The next quarterly estimated tax payment and a Schedule C summary.">
 <div class="row" style="justify-content:space-between"><div class="seg" data-var="--seg" data-a=".1" data-b=".35"><i></i><span>Personal</span><span class="cur">Business</span><span>All</span></div><span class="pill line">2026</span></div>
 <div class="tile2" style="margin-top:16px;background:var(--accent-soft)"><div class="k">Quarterly estimated tax · payment 4 of 4 due Jan 15</div>
-<div class="big" style="font-size:clamp(34px,9cqw,70px);margin-top:6px" data-count="12397" data-fmt="$" data-a=".2" data-b=".7">$0</div>
-<div class="k" style="margin-top:4px">$19,597 for the year · $7,200 already paid</div></div>
+<div class="big" style="font-size:clamp(34px,9cqw,70px);margin-top:6px" data-count="14972" data-fmt="$" data-a=".2" data-b=".7">$0</div>
+<div class="k" style="margin-top:4px">$29,372 for the year · $14,400 already paid</div></div>
 <div class="k" style="margin-top:16px">Schedule C, 2026</div>
-<div class="txn" data-at=".45"><span class="d">Line 1</span><span>Gross receipts</span><span></span><span class="amt">$67,739</span></div>
-<div class="txn" data-at=".52"><span class="d">Line 24b</span><span>Deductible meals (half of $362)</span><span></span><span class="amt">$181</span></div>
-<div class="txn" data-at=".6" style="border:0"><span class="d">Line 31</span><b>Net profit</b><span></span><b class="amt" data-count="63025" data-fmt="$" data-a=".6" data-b=".9">$0</b></div></div>
-        <div class="proof"><img src="/assets/motion/golden-quarterly.webp" width="1041" height="390" alt="" loading=lazy decoding=async></div>
+<div class="txn" data-at=".45"><span class="d">Line 1</span><span>Gross receipts</span><span></span><span class="amt">$114,138</span></div>
+<div class="txn" data-at=".52"><span class="d">Line 24b</span><span>Deductible meals (half of $692)</span><span></span><span class="amt">$346</span></div>
+<div class="txn" data-at=".6" style="border:0"><span class="d">Line 31</span><b>Net profit</b><span></span><b class="amt" data-count="101099" data-fmt="$" data-a=".6" data-b=".9">$0</b></div></div>
+        <div class="proof"><img src="/assets/motion/golden-quarterly.webp?v=ede53d65" width="1100" height="438" alt="" loading=lazy decoding=async></div>
       </div>
       <p class="word" aria-hidden="true">business</p>
     </div>
@@ -309,12 +341,12 @@
   <section class="collage" data-scene="collage" aria-label="Your household and your plan in one place">
     <div class="stick">
       <p class="head">Your household and your plan in one place</p>
-      <div class="tile t1 card"><img src="/assets/motion/golden-plan-fan.webp" width="1058" height="420" alt="" loading=lazy decoding=async></div>
-      <div class="tile t3 card"><img src="/assets/motion/golden-ss.webp" width="1058" height="460" alt="" loading=lazy decoding=async></div>
-      <div class="tile t4 card"><img src="/assets/motion/golden-roth.webp" width="1058" height="380" alt="" loading=lazy decoding=async></div>
-      <div class="tile t5 card"><img src="/assets/motion/golden-transactions.webp" width="1060" height="360" alt="" loading=lazy decoding=async></div>
-      <div class="tile t2 card"><img src="/assets/motion/full-golden.webp" width="1600" height="1000" alt="The whole Golden window: the Overview with this month&#x27;s income, spending and notes." loading=lazy decoding=async></div>
-      <p class="line">Encrypted on your computer · <b>One-time $39.99</b> · Mac or Windows</p>
+      <div class="tile t1 card"><img src="/assets/motion/golden-plan-fan.webp?v=2711057f" width="1100" height="730" alt="" loading=lazy decoding=async></div>
+      <div class="tile t3 card"><img src="/assets/motion/golden-ss.webp?v=6bce0555" width="1100" height="972" alt="" loading=lazy decoding=async></div>
+      <div class="tile t4 card"><img src="/assets/motion/golden-roth.webp?v=1e2f48e5" width="1100" height="792" alt="" loading=lazy decoding=async></div>
+      <div class="tile t5 card"><img src="/assets/motion/golden-transactions.webp?v=babd826b" width="1100" height="393" alt="" loading=lazy decoding=async></div>
+      <div class="tile t2 card"><img src="/assets/motion/full-golden.webp?v=c2af2a4e" width="1600" height="1000" alt="The whole Golden window: the Overview with net worth, this month&#x27;s cash, spending and the plan." loading=lazy decoding=async></div>
+      <p class="line">Encrypted on your computer · <b>Free for 14 days, then $39.99 once</b> · Mac or Windows</p>
     </div>
   </section>
 
@@ -323,46 +355,47 @@
       <svg class="bk-icon icon fin-icon ic-golden" viewBox="100 100 824 824" aria-hidden="true"><rect x="103" y="103" width="818" height="818" rx="182" fill="#D4A853"/><path d="M252 660H772" fill="none" stroke="#1C1C1C" stroke-width="64" stroke-linecap="round"/><g class="arrows"><use href="#g-golden"/></g></svg>
       <h2 class="word" id="mo-fin" aria-label="Golden">golden</h2>
       <div class="fin-buy">
-        <p>One-time purchase. Your statements and plan stay on your computer. Try every feature free for 14 days.</p>
-        <div class="row"><a class="btn" href="/golden/#buy" data-paddle-price="pri_01m7h6qqb0y4f9r6mftw05y772" data-success="https://turtlebox.studio/checkout/?done=golden">Buy Golden · $39.99 <span class="arr" aria-hidden="true">→</span></a><a class="btn btn-quiet" href="#try">Download for macOS</a><a class="btn btn-quiet" href="#try">Download for Windows</a></div>
+        <p>Golden Basic is a one-time purchase. Your statements and plan stay on your computer. Try every feature free for 14 days.</p>
+        <div class="row"><a class="btn" href="#buy">See plans and prices <span class="arr" aria-hidden="true">→</span></a><a class="btn btn-quiet" href="#try">Download for macOS</a><a class="btn btn-quiet" href="#try">Download for Windows</a></div>
       </div>
     </div>
   </section>
-  <a class="badge" id="mo-badge" href="#buy" aria-label="Jump to buying"><svg class="bk-icon  ic-golden" viewBox="100 100 824 824" aria-hidden="true"><rect x="103" y="103" width="818" height="818" rx="182" fill="#D4A853"/><path d="M252 660H772" fill="none" stroke="#1C1C1C" stroke-width="64" stroke-linecap="round"/><g class="arrows"><use href="#g-golden"/></g></svg><span class="lbl"><b id="mo-badge-n">01</b> / 09 · <span id="mo-badge-t">Your books</span></span></a>
+  <a class="badge" id="mo-badge" href="#buy" aria-label="Jump to buying"><svg class="bk-icon  ic-golden" viewBox="100 100 824 824" aria-hidden="true"><rect x="103" y="103" width="818" height="818" rx="182" fill="#D4A853"/><path d="M252 660H772" fill="none" stroke="#1C1C1C" stroke-width="64" stroke-linecap="round"/><g class="arrows"><use href="#g-golden"/></g></svg><span class="lbl"><b id="mo-badge-n">01</b> / 10 · <span id="mo-badge-t">Your books</span></span></a>
 </div>
   <section class="app-hero" id="buy">
     <div class="wrap app-hero-grid">
       <div>
         <img class="app-icon app-icon-lg" src="/assets/icons/golden.svg" width="88" height="88" alt="">
         <h2 class="app-title">Golden</h2>
-        <p class="app-headline">See when your household can retire.</p>
-        <p class="lede">Golden turns the statement files your bank and card companies already give you into household books and a retirement plan. It shows the month each of you can retire and what would move that date. Your statements and plan stay on your computer.</p>
-        <div class="app-row-meta"><p class="status status-live">On sale</p><p class="app-kind">Household finance and retirement &middot; a Turtlebox app</p></div>
+        <p class="app-headline">Budget for your dream retirement.</p>
+        <p class="lede">Your spending, investments and retirement plan in one place, private on your computer.</p>
+        <div class="app-row-meta"><p class="status status-live">Available now</p><p class="app-kind">Household finance and retirement &middot; a Turtlebox app</p></div>
       </div>
-      <div class="buy-plate"><p class="price-big"><span class="num">$39.99</span> <span class="price-note">once</span></p><p class="plats">Mac (Apple silicon) and Windows</p><a class="btn btn-buy" href="/golden/#buy" data-paddle-price="pri_01m7h6qqb0y4f9r6mftw05y772" data-success="https://turtlebox.studio/checkout/?done=golden">Buy Golden</a><p class="fine">14-day free trial in the app.</p><div class="plans"><p class="plans-title">Add-on: Turtle AI</p><p class="plans-note">An optional add-on to the Golden purchase, not included in the $39.99 price. It adds Turtle AI, faster cloud AI that you can choose in place of the built-in model, with 1,000 credits a month shared by Golden and CeeVee. It also includes automatic bank and card updates through Plaid when they arrive; until then you import statements as usual.</p><div class="plans-row"><a class="btn btn-quiet btn-plan" href="/golden/#buy" data-paddle-price="pri_01m7h6qqb0y4f9r6mftw05y772 pri_01m7h71ez1v1pen447723fmeje" data-success="https://turtlebox.studio/checkout/?done=golden">Golden $39.99 + add-on <span class="num">$9.97</span> a month</a><a class="btn btn-quiet btn-plan" href="/golden/#buy" data-paddle-price="pri_01m7h6qqb0y4f9r6mftw05y772 pri_01m80z3yfw7nada5c72mp1an4j" data-success="https://turtlebox.studio/checkout/?done=golden">Golden $39.99 + add-on <span class="num">$99.97</span> a year</a></div><p class="fine">You pay $39.99 for Golden once, plus the add-on, which renews until you cancel. Already own Golden? Add it on its own: <a href="/golden/#buy" data-paddle-price="pri_01m7h71ez1v1pen447723fmeje" data-success="https://turtlebox.studio/checkout/?done=golden">$9.97 a month</a> or <a href="/golden/#buy" data-paddle-price="pri_01m80z3yfw7nada5c72mp1an4j" data-success="https://turtlebox.studio/checkout/?done=golden">$99.97 a year</a>.</p></div></div>
+      <div class="buy-plate"><p class="price-big"><span class="num">$39.99</span> <span class="price-note">once</span></p><p class="plats">Mac (Apple silicon) and Windows</p><a class="btn btn-buy" href="/golden/#buy" data-paddle-price="pri_01m7h6qqb0y4f9r6mftw05y772" data-success="https://turtlebox.studio/checkout/?done=golden">Buy Golden Basic</a><p class="fine"><a href="/golden/#try">Try it free for 14 days</a>, with every feature.</p><div class="plans"><p class="plans-title">Or subscribe to Pro or Investor</p><p class="plans-note">Pro and Investor include Golden itself while you subscribe, so there is no need to buy Basic first.</p><p class="plans-note"><strong>Golden Pro.</strong> Everything in Basic, plus Turtle AI, a faster cloud AI, with 1,000 credits a month. Automatic bank and card updates are included when they arrive.</p><div class="plans-row"><a class="btn btn-quiet btn-plan" href="/checkout/?buy=goldenaimonth" aria-label="Golden Pro, $9.97 a month">$9.97 a month</a><a class="btn btn-quiet btn-plan" href="/checkout/?buy=goldenaiyear" aria-label="Golden Pro, $99.97 a year">$99.97 a year</a></div><p class="plans-note"><strong>Golden Investor.</strong> Everything in Pro, plus a side for your business, more than one home, rebalancing for your investments, and 2,000 AI credits a month.</p><div class="plans-row"><a class="btn btn-quiet btn-plan" href="/checkout/?buy=goldeninvestormonth" aria-label="Golden Investor, $19.97 a month">$19.97 a month</a><a class="btn btn-quiet btn-plan" href="/checkout/?buy=goldeninvestoryear" aria-label="Golden Investor, $199.97 a year">$199.97 a year</a></div><p class="fine">Pro and Investor renew until you cancel. <a href="https://goldenplan.ai/#compare">Compare the plans</a></p></div></div>
     </div>
   </section>
   <section class="section trial" id="try" aria-labelledby="try-h">
-    <div class="wrap" data-gh-release="howardcrow3/golden@nightly" data-app="golden">
+    <div class="wrap" data-app="golden">
       <h2 id="try-h">Try Golden free for 14 days</h2>
       <p class="trial-lede">Every feature, no account and no card. When the trial ends, buy a license to keep going.</p>
       <div class="trial-dls">
         <div class="trial-dl trial-dl-mac">
           <h3>Mac <span class="rec">For this computer</span></h3>
           <p class="req">macOS 13 or newer, Apple silicon</p>
-          <a class="btn" data-dl="mac" href="https://turtlebox.studio/api/dl?app=golden&amp;os=mac&amp;to=https%3A%2F%2Fgithub.com%2Fhowardcrow3%2Fgolden%2Freleases%2Ftag%2Fnightly">Download for Mac</a>
+          <a class="btn" data-dl="mac" href="https://turtlebox.studio/api/dl?app=golden&amp;os=mac&amp;to=https%3A%2F%2Fdl.turtlebox.studio%2Fgolden%2Flatest%2FGolden-macOS-arm64.dmg">Download for Mac</a>
           <p class="file" data-file="mac">Golden for Mac (.dmg)</p>
           <p class="fine">If your Mac says it can't check the app, right-click it and choose Open.</p>
         </div>
         <div class="trial-dl trial-dl-win">
           <h3>Windows <span class="rec">For this computer</span></h3>
           <p class="req">Windows 10 or 11, 64-bit</p>
-          <a class="btn" data-dl="win" href="https://turtlebox.studio/api/dl?app=golden&amp;os=win&amp;to=https%3A%2F%2Fgithub.com%2Fhowardcrow3%2Fgolden%2Freleases%2Ftag%2Fnightly">Download for Windows</a>
+          <a class="btn" data-dl="win" href="https://turtlebox.studio/api/dl?app=golden&amp;os=win&amp;to=https%3A%2F%2Fdl.turtlebox.studio%2Fgolden%2Flatest%2FGolden-Windows-x64-setup.exe">Download for Windows</a>
           <p class="file" data-file="win">Golden for Windows (setup .exe)</p>
           <p class="fine">The installer isn't code-signed yet, so Windows may warn you. Choose More info, then Run anyway.</p>
         </div>
       </div>
-      <p class="fine trial-note">This is the latest build of Golden, updated as we work on it.</p>
+      <p class="fine trial-note">This is the latest release of Golden. Once it&#x27;s installed, Golden offers each new release from inside the app.</p>
+      <p class="fine trial-note"><a href="/golden/notes/">What&rsquo;s new in each version</a></p>
     </div>
   </section>
 <script>
@@ -371,7 +404,7 @@
   document.documentElement.setAttribute('data-os', /Windows/.test(ua) ? 'win' : (/Mac/.test(ua) ? 'mac' : ''));
   document.querySelectorAll('[data-gh-release]').forEach(function (box) {
     var r = box.getAttribute('data-gh-release').split('@');
-    fetch('https://api.github.com/repos/' + r[0] + '/releases/tags/' + r[1], { headers: { Accept: 'application/vnd.github+json' } })
+    fetch('https://api.github.com/repos/' + r[0] + (r[1] === 'latest' ? '/releases/latest' : '/releases/tags/' + r[1]), { headers: { Accept: 'application/vnd.github+json' } })
       .then(function (res) { return res.ok ? res.json() : null; })
       .then(function (rel) {
         if (!rel || !rel.assets) return;
@@ -386,36 +419,92 @@
 </script>
 <script>
 (function () {
-  function src() {
-    var q = location.search, r = document.referrer || '', m = (q.match(/[?&]utm_medium=([^&]*)/) || [])[1] || '';
-    if (/[?&](gclid|gbraid|wbraid|msclkid|fbclid)=/.test(q) || /^(cpc|ppc|paid|display|paidsocial)$/i.test(m)) return 'ad';
-    if (/^(social|community|forum|referral)$/i.test(m) || /reddit\.|news\.ycombinator|facebook\.|twitter\.|x\.com|t\.co\/|linkedin\.|youtube\.|discord|mastodon|bsky\./.test(r)) return 'community';
-    if (!r || r.indexOf(location.origin) === 0 || /turtlebox\.studio|backer\.live|highturtle\./.test(r)) return m ? 'other' : 'direct';
-    return 'other';
-  }
+  if (window.tbAttr) return;
+  function param(k) { var m = location.search.match(new RegExp('[?&]' + k + '=([^&#]*)')); try { return m ? decodeURIComponent(m[1].replace(/\+/g, ' ')) : ''; } catch (e) { return ''; } }
+  function tag(s) { return String(s || '').toLowerCase().replace(/[^a-z0-9._-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40); }
+  function host() { try { return new URL(document.referrer).hostname.replace(/^www\./, ''); } catch (e) { return ''; } }
+  window.tbAttr = function () {
+    var q = location.search, r = document.referrer || '', m = param('utm_medium'), h = host(), src, ch;
+    if (/[?&](gclid|gbraid|wbraid|msclkid|fbclid|rdt_cid)=/.test(q) || /^(cpc|ppc|paid|display|paidsocial)$/i.test(m)) src = 'ad';
+    else if (/^(social|community|forum|referral)$/i.test(m) || /reddit\.|news\.ycombinator|facebook\.|twitter\.|x\.com|t\.co\/|linkedin\.|youtube\.|discord|mastodon|bsky\./.test(r)) src = 'community';
+    else if (!r || r.indexOf(location.origin) === 0 || /turtlebox\.studio|backer\.live|ceevee\.jobs|goldenplan\.ai|timeboxai\.co|highturtle\./.test(r)) src = m ? 'other' : 'direct';
+    else src = 'other';
+    ch = param('utm_source');
+    if (!ch) ch = /[?&](gclid|gbraid|wbraid)=/.test(q) ? 'google' : /[?&]msclkid=/.test(q) ? 'bing' : /[?&]fbclid=/.test(q) ? 'facebook' : /[?&]rdt_cid=/.test(q) ? 'reddit' : '';
+    if (!ch && h && !/(^|\.)(turtlebox\.studio|backer\.live|ceevee\.jobs|goldenplan\.ai|timeboxai\.co|highturtle\.(com|ai))$/.test(h)) ch = h.replace(/^(old|new|m|l|lm)\./, '').replace(/\.(com|org|net|io|co|studio|live|ai)$/, '').replace(/^t$/, 'twitter').replace(/^news\.ycombinator$/, 'hackernews');
+    /* i: "1" in our own browsers (marked by the Google tag snippet, turtlebox/gtag.py): the downloads counter and the
+       dashboard leave those clicks and checkouts out. */
+    var i = ''; try { if (localStorage.getItem('tb_internal') === '1') i = '1'; } catch (e) {}
+    return { src: src, ch: tag(ch || 'direct'), t: tag(param('utm_campaign')), v: tag(param('utm_content')), i: i };
+  };
+  /* The same tags as query parameters, for links to /api/dl and the shared checkout page. */
+  window.tbAttrQuery = function () {
+    var a = window.tbAttr(), out = '';
+    for (var k in a) if (a[k]) out += '&' + k + '=' + encodeURIComponent(a[k]);
+    return out;
+  };
+})();
+</script>
+<script>
+(function () {
+  /* Keeps the visit's tags across links within the site, so a Download click on another page still knows its ad.
+     "/#download" on the page you are on becomes "#download" (a full load of "/" would drop ?utm_...), and a link to
+     another page of this site carries the utm_* and click-id parameters the visit arrived with. Nothing is stored. */
+  var CARRY = /^(utm_(source|medium|campaign|content|term)|gclid|gbraid|wbraid|msclkid|fbclid|rdt_cid)$/;
   document.addEventListener('click', function (e) {
-    var a = e.target.closest && e.target.closest('a[href^="https://turtlebox.studio/api/dl?"]');
-    if (!a) return;
-    if (a.href.indexOf('&src=') < 0) a.href += '&src=' + src();
-    /* trial_download for the GTM container (GA4 key event, imported into Google Ads). */
-    var q = function (k) { return (a.href.match(new RegExp('[?&]' + k + '=([^&]*)')) || [])[1] || ''; };
-    window.dataLayer = window.dataLayer || [];
-    window.dataLayer.push({ event: 'trial_download', app: q('app'), os: q('os') });
+    var a = e.target.closest && e.target.closest('a[href]');
+    if (!a || a.target === '_blank' || e.defaultPrevented) return;
+    var u; try { u = new URL(a.href); } catch (x) { return; }
+    if (u.origin !== location.origin || !location.search) return;
+    if (u.pathname === location.pathname && u.search === '' && u.hash) { a.setAttribute('href', u.hash); return; }
+    if (/[?&]utm_/.test(u.search)) return;
+    var cur = new URLSearchParams(location.search), keep = [];
+    cur.forEach(function (v, k) { if (CARRY.test(k)) keep.push([k, v]); });
+    if (!keep.length) return;
+    keep.forEach(function (p) { u.searchParams.set(p[0], p[1]); });
+    a.setAttribute('href', u.pathname + u.search + u.hash);
   }, true);
+  var SEL = 'a[href^="https://turtlebox.studio/api/dl?"], a[href^="https://turtlebox.studio/checkout/?buy="]';
+  /* Tags on the links from the start too, so a middle click, "open in new tab" or a copied link keeps them. */
+  var tagAll = function () { document.querySelectorAll(SEL).forEach(function (a) { if (a.href.indexOf('&src=') < 0) a.href += window.tbAttrQuery(); }); };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', tagAll); else tagAll();
+  var onClick = function (e) {
+    var a = e.target.closest && e.target.closest(SEL);
+    if (!a) return;
+    if (a.href.indexOf('&src=') < 0) a.href += window.tbAttrQuery();
+    if (a.href.indexOf('/api/dl?') < 0) return;
+    /* trial_download straight to GA4 (key event, imported into Google Ads). Sent as a beacon so it survives the download. */
+    var q = function (k) { return (a.href.match(new RegExp('[?&]' + k + '=([^&]*)')) || [])[1] || ''; };
+    if (window.gtag) gtag('event', 'trial_download', { app: q('app'), os: q('os'), test: decodeURIComponent(q('t')), variant: decodeURIComponent(q('v')), transport_type: 'beacon' });
+  };
+  document.addEventListener('click', onClick, true);
+  document.addEventListener('auxclick', onClick, true);
 })();
 </script>
 
+  <section class="section" id="banks" aria-labelledby="banks-h">
+    <div class="wrap">
+      <p class="soon">Coming to Golden Pro and Golden Investor</p>
+      <h2 id="banks-h">Link your banks. Skip the downloads.</h2>
+      <p class="lede">Connect your bank and card accounts through Plaid, and your balances and transactions will arrive in Golden on their own. No more signing in to every bank to download statements.</p>
+      <ol class="points bank-steps"><li><h3>Pick your bank</h3><p>Press Link a bank in Golden. Plaid opens in your browser, and you find your bank there.</p></li><li><h3>Sign in with your bank</h3><p>You sign in through Plaid, never in Golden. Golden doesn&#x27;t see your password.</p></li><li><h3>Get on with your day</h3><p>Golden checks for new transactions about once a day, or whenever you press Sync now, and sorts them into your categories.</p></li></ol>
+      <figure class="bank-shot"><img src="/assets/screens/golden-banks.webp" width="1568" height="1040" alt="Linked banks in Golden: three made-up banks, each syncing, with buttons to pause or unlink." loading="lazy" decoding="async"></figure>
+      <ul class="points bank-points"><li><h3>Your books stay on your computer</h3><p>Transactions pass through our sync service on their way to you. It keeps no copy, and Golden saves them in the encrypted database on your computer. Plaid makes the connection under its own privacy policy.</p></li><li><h3>Nothing counted twice</h3><p>Use linked banks and statement files together. When a statement covers the same month, it replaces the bank&#x27;s lines.</p></li><li><h3>You&#x27;re in charge</h3><p>Pause or unlink any bank whenever you like. Unlinking takes out the lines it brought in and leaves your statements alone.</p></li><li><h3>Always optional</h3><p>Golden starts in Private mode and sends no bank data until you link a bank. Statement files work in every plan.</p></li></ul>
+      <p class="fine">Until it opens, you can import statements in any plan. Pro and Investor include bank linking at no extra cost when it arrives. <a href="#buy">See plans</a></p>
+    </div>
+  </section>
   <section class="section" aria-labelledby="what-h">
     <div class="wrap">
       <h2 id="what-h">What Golden does</h2>
       <div class="fgroups">
-        <div class="fgroup"><h3>Your books</h3><ul><li><h4>Statements in, books out</h4><p>Import CSV, OFX or text PDF statements one at a time, a whole folder at once, or from a folder Golden watches. Each import is checked against the closing balance the statement prints.</p></li><li><h4>Counted once, never twice</h4><p>Import the same month as CSV and OFX, or a statement that overlaps the last one, and each line still counts once. Transfers between your accounts, card payments, refunds and trades inside an investment account are never counted as spending or income.</p></li><li><h4>Categories that learn</h4><p>Fix a category once and Golden remembers that merchant. The built-in model suggests categories for lines it hasn&#x27;t seen.</p></li><li><h4>Ask in plain words</h4><p>Ask “what did we spend on groceries last quarter?” and get an answer taken only from your own books.</p></li><li><h4>Month close</h4><p>Check a finished month, read a short summary, and lock it so nothing changes by accident. Reopen it if you need to.</p></li><li><h4>Paystubs and withholding</h4><p>Paste a paystub to add pay to the plan, and check whether enough tax is being taken out of each paycheck.</p></li></ul></div>
-        <div class="fgroup"><h3>Spending and saving</h3><ul><li><h4>Where the money goes</h4><p>Budgets, cash flow by week, month, quarter or year, and a flow chart of money in and out with a slider for each year.</p></li><li><h4>What repeats</h4><p>Golden finds your subscriptions, bills and paychecks, adds up what they cost in a year, and shows when the next one is due.</p></li><li><h4>What stands out</h4><p>Plain-language notes on last month: what went up, what went down, and anything unusual.</p></li><li><h4>Debts and goals</h4><p>Compare paying debts off by highest rate or smallest balance, see what extra money saves, and track savings goals against their dates.</p></li><li><h4>Net worth over time</h4><p>Everything you own and owe, a month-end history, and a 12-month forecast of where you&#x27;re headed.</p></li></ul></div>
+        <div class="fgroup"><h3>Your books</h3><ul><li><h4>Statements in, books out</h4><p>Import CSV, OFX or text PDF statements one at a time, a whole folder at once, or from a folder Golden watches. A CSV with unfamiliar columns shows its first rows so you can pick which column is which. Each import is checked against the closing balance the statement prints.</p></li><li><h4>Scan, name and file</h4><p>Scan a stack of bills and statements from your scanner or phone camera, or drop files in an Inbox folder. Golden splits the stack, names each one by company and date, files it in a Golden folder in Documents, brings in its transactions once, and matches each bill to its payment. A transaction you add by hand gives way to the bank&#x27;s copy when it arrives.</p></li><li><h4>Counted once, never twice</h4><p>Import the same month as CSV and OFX, or a statement that overlaps the last one, and each line still counts once. Transfers between your accounts, card payments, refunds and trades inside an investment account are never counted as spending or income.</p></li><li><h4>Categories that learn</h4><p>Fix a category once and Golden remembers that merchant, with Undo if it guessed wrong. The built-in model suggests categories for lines it hasn&#x27;t seen.</p></li><li><h4>Rules you can check first</h4><p>Build a rule from the merchant, amount, account or whose it is, then rename, file, tag, set personal or business, or hide the line. Golden shows every line a rule would change before it changes anything.</p></li><li><h4>Every change on record</h4><p>Each line shows when it came in and every later change, and who made it: you, a rule, bank sync or Ask. Undo puts back the newest change, and deleted lines wait 30 days in Recently deleted.</p></li><li><h4>Tidy names and categories</h4><p>Golden groups look-alike merchants, such as AMZN and Amazon, so you can merge them into one name. Add, rename, merge and hide categories, put them under a parent such as Food or Home (totals and budgets roll up), drag them into order, and a change follows into budgets, rules and Schedule C lines. Save a search as a view to open again.</p></li><li><h4>Splits, notes and tags</h4><p>Split one purchase across categories, add a note or tag to any line, and fix many lines at once in the list or on a board. A refund is paired with its purchase and marked Refunded.</p></li><li><h4>Ask in plain words</h4><p>Ask “what did we spend on groceries last quarter?” and get an answer taken only from your own books.</p></li><li><h4>Month close</h4><p>Check a finished month, read a short summary, and lock it so nothing changes by accident. Reopen it if you need to.</p></li><li><h4>Paystubs and withholding</h4><p>Paste a paystub to add pay to the plan, and check whether enough tax is being taken out of each paycheck.</p></li><li><h4>Social Security and investments</h4><p>Open your Social Security Statement and Golden sets that person&#x27;s benefit from it. Add a brokerage statement and Golden fills in each account&#x27;s owner, value, holdings and activity, with Undo. Import a positions file, or type in holdings by hand.</p></li></ul></div>
+        <div class="fgroup"><h3>Spending and saving</h3><ul><li><h4>Where the money goes</h4><p>Cash flow by week, month, quarter or year, Spending and Income reports, and a map of money in and out with a slider for each year.</p></li><li><h4>A Monday recap</h4><p>Each week on Overview: last week&#x27;s spending, how budgets are pacing, bills due soon, and the share of income you kept. Ask can suggest one batch of rule, category and budget changes for you to approve.</p></li><li><h4>Budgets that roll over</h4><p>A monthly budget for each category, with unspent money carried into next month and what&#x27;s left to assign from the income you expect. Fill it from your average spending, group it into fixed, flexible and non-monthly, and export it as a spreadsheet.</p></li><li><h4>A budget grid</h4><p>Cash flow by category, month by month, year by year or by decade: what happened behind today and what you plan ahead, typed straight into future months.</p></li><li><h4>Safe to spend</h4><p>How much is safe to spend today, a bills calendar, and every dated paycheck and bill for the next 13 weeks.</p></li><li><h4>What repeats</h4><p>Golden finds your subscriptions, bills and paychecks, adds up what they cost in a year, shows when the next one is due, and keeps a list of the ones you mean to cancel.</p></li><li><h4>What stands out</h4><p>Plain-language notes on last month: what went up, what went down, and anything unusual. Keep watch lists for the categories and merchants you want to keep an eye on.</p></li><li><h4>Debts and goals</h4><p>Compare paying debts off by highest rate or smallest balance, see what extra money saves, see what a mortgage offset account saves in interest, and set goals to save up or pay down a debt, each with its pace and the date you&#x27;ll reach it.</p></li><li><h4>Net worth over time</h4><p>A chart of everything you own and owe by kind, with your plan&#x27;s likely path after today, a detail panel for any month or year, and account groups you can fold and reorder. Add an account, asset or debt from a picker, including ones you type in by hand.</p></li></ul></div>
         <div class="fgroup"><h3>Personal and business</h3><ul><li><h4>One set of books, two sides</h4><p>Run a small business from the same accounts? Turn on the business side, mark a business account or a single line, and switch Overview, Budgets, Safe to spend, Ask and exports between Personal, Business and All. Personal plus Business always adds up to All.</p></li><li><h4>Mixed spending, sorted</h4><p>Golden remembers which side each merchant belongs on, asks about lines that look like business, and splits one purchase across both sides by amount or by a share you save. Owner draws count as transfers, not income.</p></li><li><h4>Schedule C summary</h4><p>Business income and expenses by Schedule C line, with business meals at 50%, ready for you or your tax preparer.</p></li><li><h4>Quarterly estimated tax</h4><p>The next 1040-ES payment and its due date, using the safe harbor from last year&#x27;s tax, the withholding on your paystubs and the payments you&#x27;ve already made.</p></li><li><h4>Your books feed the plan</h4><p>Use your real business profit and personal spending as the starting point for the retirement plan, in one click.</p></li></ul></div>
-        <div class="fgroup"><h3>Your retirement</h3><ul><li><h4>When you could retire</h4><p>The earliest age that meets the success target you choose, for each of you, with milestones such as your FI number, Coast FI, Social Security, Medicare and required withdrawals.</p></li><li><h4>The chance it lasts</h4><p>Thousands of market paths drawn from historical returns, with a fan chart of good and rough outcomes. Backtest the plan against real past markets.</p></li><li><h4>Safe spending</h4><p>The most you can spend each year at the comfort level you pick, with spending rules and the order to draw from your accounts.</p></li><li><h4>Progress against the plan</h4><p>See how your real net worth is tracking against what the plan expected, with check-ins along the way.</p></li><li><h4>A score for your plan</h4><p>A checklist of what&#x27;s missing and warnings where the plan may be less accurate than it looks.</p></li></ul></div>
-        <div class="fgroup"><h3>Taxes</h3><ul><li><h4>Federal, state and local income tax</h4><p>Every state, with its own rules for pensions, military retired pay, Social Security and extra deductions at 65, plus city and county taxes such as every Maryland and Indiana county, New York City and Yonkers.</p></li><li><h4>The federal details</h4><p>The alternative minimum tax, the SALT cap, investment income tax, the senior deductions, and Social Security taxed by the IRS rules.</p></li><li><h4>Roth conversions</h4><p>Compare fixed or bracket-filling conversions side by side, including ones sized to stay under the first Medicare surcharge.</p></li><li><h4>Medicare and required withdrawals</h4><p>Medicare premiums with the two-year income lookback, required minimum distributions, and giving straight from an IRA.</p></li><li><h4>Gains and subsidies</h4><p>How much gain you can take at 0% tax, and where the health insurance subsidy cliff sits.</p></li><li><h4>Self-employed</h4><p>Self-employment tax, the QBI deduction, and how much you can put in a Solo 401(k) or SEP IRA.</p></li></ul></div>
-        <div class="fgroup"><h3>Big decisions</h3><ul><li><h4>Ask “what if”</h4><p>Type “what if we both retire at 62” and see the plan with and without the change. Save scenarios and compare up to three.</p></li><li><h4>When to claim Social Security</h4><p>Outcomes for each claiming age, and the age where waiting pays off.</p></li><li><h4>Home and family</h4><p>Rent or buy, paying off the mortgage, downsizing, and children&#x27;s childcare, college and tax credit.</p></li><li><h4>Health care</h4><p>Estimates for health care and long-term care costs that you can adjust, with long-term care prices for your state.</p></li><li><h4>Investments and estate</h4><p>A check-up of your mix, fees and concentration, plus estate tax, the inherited IRA ten-year rule, early-withdrawal plans and donor-advised fund bunching.</p></li></ul></div>
-        <div class="fgroup"><h3>Your data</h3><ul><li><h4>Encrypted on your computer</h4><p>The database is encrypted, with the key in your computer&#x27;s keychain. Private by default: a Privacy page lists every outside service and what it would send, and nothing leaves your computer unless you turn it on.</p></li><li><h4>A document vault that reads</h4><p>Keep tax forms, statements and receipts in the encrypted vault, including scans and phone photos. Golden reads them with your computer&#x27;s own text recognition, so nothing is sent anywhere, and matches each receipt to the charge it paid for, tip included.</p></li><li><h4>Hide amounts</h4><p>One click hides dollar amounts when you share your screen.</p></li><li><h4>Reports and plan files</h4><p>Save a printable plan report with CSV and JSON data, or share your plan as a file.</p></li><li><h4>AI that stays home</h4><p>The built-in AI model runs on your computer. Turtle AI, a faster cloud model, is an optional add-on used only after you choose it. AI assistants you connect get read-only access, so they can look at your plan but never change it.</p></li><li><h4>Two people, one plan</h4><p>Every account and income belongs to one of you or to both, including pensions, employer match and HSA.</p></li></ul></div>
+        <div class="fgroup"><h3>Your retirement</h3><ul><li><h4>Guided setup</h4><p>Six short steps (people, income, savings, spending, home and goals), filled in from your statements where Golden can, with the answer updating as you go. Then a Refine list shows every value Golden assumed for you, to keep or change.</p></li><li><h4>When you could retire</h4><p>The earliest age that meets the success target you choose, for each of you, with milestones such as your FI number, Coast FI, Social Security, Medicare and required withdrawals.</p></li><li><h4>The chance it lasts</h4><p>Thousands of market paths drawn from historical returns, with a fan chart of good and rough outcomes. Backtest the plan against real past markets and compare stock mixes side by side.</p></li><li><h4>Safe spending</h4><p>The most you can spend each year at the comfort level you pick, with spending rules and the order to draw from your accounts.</p></li><li><h4>Progress against the plan</h4><p>See how your real net worth is tracking against what the plan expected, with check-ins along the way.</p></li><li><h4>A score for your plan</h4><p>Your plan in one sentence, plan health ratings, and a checklist of what&#x27;s missing with a button that jumps to the fix. Golden lets you know with a notification when something new needs a look.</p></li><li><h4>Bad luck, tested</h4><p>Run the plan through a crash the year you retire, two bad years in a row, a lost decade and lower returns, next to real past markets.</p></li><li><h4>Life events</h4><p>One-off costs and windfalls you can switch on and off, a move to another state, a rental property check, savings targets, needs a spending rule never cuts below, and this year&#x27;s 401(k), IRA and HSA limits.</p></li></ul></div>
+        <div class="fgroup"><h3>Taxes</h3><ul><li><h4>Federal, state and local income tax</h4><p>Every state, with its own rules for pensions, military retired pay, Social Security and extra deductions at 65, plus city and county taxes such as every Maryland and Indiana county, New York City and Yonkers.</p></li><li><h4>The federal details</h4><p>The alternative minimum tax, the SALT cap, investment income tax, the senior deductions, and Social Security taxed by the IRS rules.</p></li><li><h4>Roth conversions</h4><p>Compare fixed or bracket-filling conversions side by side, including ones sized to stay under the first Medicare surcharge. Find a better tax plan tries withdrawal orders and conversions together and ranks what&#x27;s left.</p></li><li><h4>Medicare and required withdrawals</h4><p>Medicare premiums with the two-year income lookback, required minimum distributions, and giving straight from an IRA.</p></li><li><h4>Gains and subsidies</h4><p>How much gain you can take at 0% tax, and where the health insurance subsidy cliff sits.</p></li><li><h4>Self-employed</h4><p>Self-employment tax, the QBI deduction, and how much you can put in a Solo 401(k) or SEP IRA.</p></li><li><h4>Stock pay</h4><p>Calculators for RSU vests and ESPP purchases, and stock option grants (ISO and NSO) with vesting, the spread, how much ISO spread fits under the AMT this year, and future vests added to your plan.</p></li></ul></div>
+        <div class="fgroup"><h3>Big decisions</h3><ul><li><h4>Ask “what if”</h4><p>Type “what if we both retire at 62” and see the plan with and without the change. Save scenarios and compare up to three.</p></li><li><h4>Alternate plans</h4><p>Keep a Base plan and make alternates that hold only what is different, such as another retirement year or a move. Choose which income, children and events are in each one, and compare them against Base.</p></li><li><h4>Explore the plan</h4><p>Build a chart from any yearly figure, open any year in detail, see each person&#x27;s life map and a heatmap of income by tax rate, look through the simulated futures from worst to best, and compare your real savings with what the plan expected.</p></li><li><h4>Costs that come back, and the surviving partner</h4><p>Plan for a new car, roof or furnace every so many years, and see how the plan holds up for each of you if the other dies, with the life insurance that would keep it whole.</p></li><li><h4>Your estate</h4><p>An estate report of what your heirs and causes would receive after taxes and costs, and a checklist of the documents your family needs, worked out from your household, with a will worksheet to get started. It is not legal advice.</p></li><li><h4>When to claim Social Security</h4><p>Outcomes for each claiming age, and the age where waiting pays off.</p></li><li><h4>Home and family</h4><p>Rent or buy, paying off the mortgage, downsizing, and children&#x27;s childcare, college and tax credit.</p></li><li><h4>Health care</h4><p>Estimates for health care and long-term care costs that you can adjust, with long-term care prices for your state.</p></li><li><h4>Investments and estate</h4><p>A check-up of your mix, fees and concentration, plus estate tax, the inherited IRA ten-year rule, early-withdrawal plans and donor-advised fund bunching.</p></li></ul></div>
+        <div class="fgroup"><h3>Your AI, your choice</h3><ul><li><h4>AI that stays home</h4><p>The built-in AI model runs on your computer. It suggests categories, names and files your statements, explains plan results and answers your what-if questions, and an activity log shows what it did.</p></li><li><h4>Optional Turtle AI</h4><p>A faster cloud model, included in Golden Pro and Golden Investor and used only after you choose it. If the cloud isn&#x27;t available, Golden goes back to the model on your computer.</p></li><li><h4>Works with your AI assistant</h4><p>Turn on assistant access and Claude Desktop, or any assistant app that supports MCP, can look at your books and plan, try a what-if and check your tax estimate, all read from Golden on your computer. One click adds Golden to Claude Desktop. Access is off until you turn it on, every request is logged, and the Privacy page shows that your assistant app can now send what it reads to its own service.</p></li><li><h4>Suggestions you approve</h4><p>Let an assistant suggest changes too, and it can propose a category, a note, a budget, a goal, a scenario or a subscription to cancel. Nothing changes until you press Approve in Golden.</p></li></ul></div>
+        <div class="fgroup"><h3>Your data</h3><ul><li><h4>Encrypted on your computer</h4><p>The database is encrypted, with the key in your computer&#x27;s keychain. Private mode is the default: a Privacy page lists every outside service and what it would send, and your statements and plan stay on your computer unless you turn something on. Delete everything in one step whenever you like.</p></li><li><h4>Scheduled backups</h4><p>Encrypted backups of your database on a schedule, every Sunday at 2 AM unless you pick another time, keeping the last 10 in the folder you choose. Settings shows when the last one ran and whether it worked. Export a full backup to move to another computer and restore it there.</p></li><li><h4>Excel workbook</h4><p>Save a formatted Excel workbook of your household: accounts, transactions, spending by category, mine, yours and ours, budgets, the plan, the projection and your scenarios. Transactions also export as CSV.</p></li><li><h4>Mine, yours and ours</h4><p>Every account, line and split part belongs to one of you or to both, and each person&#x27;s pensions, employer match and HSA count in the plan.</p></li><li><h4>Two computers, one household</h4><p>Share one household with your partner, each on your own computer, through a shared folder. Changes are encrypted and signed, and either of you can keep an account or a line private.</p></li><li><h4>A document vault that reads</h4><p>Keep tax forms, statements and receipts in the encrypted vault, including scans and phone photos. Golden reads them with your computer&#x27;s own text recognition, so nothing is sent anywhere, and matches each receipt to the charge it paid for, tip included.</p></li><li><h4>Hide amounts</h4><p>One click hides dollar amounts when you share your screen.</p></li><li><h4>Reports and plan files</h4><p>Save the plan report or a month close straight to PDF, with CSV and JSON data, or share your plan as a file. Group accounts (Kids, Rental, Emergency) for subtotals, and compare your yearly returns with the S&amp;P 500.</p></li><li><h4>Updates you control</h4><p>Golden tells you when a new version is ready. Nothing installs until you press Install, and each update is checked against our signature first.</p></li></ul></div>
       </div>
     </div>
   </section>
@@ -424,15 +513,15 @@
       <div class="car" data-carousel role="region" aria-roledescription="carousel" aria-labelledby="screens-h">
         <div class="car-head">
           <h2 id="screens-h">See Golden</h2>
-          <p class="car-count num" data-car-count aria-live="polite">9 screens</p>
+          <p class="car-count num" data-car-count aria-live="polite">10 screens</p>
         </div>
         <div class="car-stage">
           <ol class="car-track" tabindex="0" aria-label="Golden screenshots">
-            <li class="car-slide"><figure class="shot"><a class="shot-link" href="/assets/screens/golden-overview.webp?v=d21326d4"><img src="/assets/screens/golden-overview.webp?v=d21326d4" width="1600" height="1000" alt="Golden&#x27;s Overview with this month&#x27;s income, spending and savings, notes on what stood out last month, a month-close summary and net worth." decoding="async"></a><figcaption>Your household at a glance: what came in this month, what you kept, what stood out, and what you&#x27;re worth.</figcaption></figure></li><li class="car-slide"><figure class="shot"><a class="shot-link" href="/assets/screens/golden-business.webp?v=e32ab12b"><img src="/assets/screens/golden-business.webp?v=e32ab12b" width="1600" height="1000" alt="Golden&#x27;s business taxes: the next quarterly estimated payment with the safe harbor and payments already made, and a Schedule C summary by line." loading="lazy" decoding="async"></a><figcaption>Run a small business from the same accounts? See its Schedule C and the next quarterly tax payment, with what you&#x27;ve already paid.</figcaption></figure></li><li class="car-slide"><figure class="shot"><a class="shot-link" href="/assets/screens/golden-plan.webp?v=ee18f8d0"><img src="/assets/screens/golden-plan.webp?v=ee18f8d0" width="1600" height="1000" alt="Golden&#x27;s retirement plan: an 89% chance the money lasts to 95, a fan chart of outcomes and a histogram of final balances." loading="lazy" decoding="async"></a><figcaption>The chance your money lasts, with the range of good and rough outcomes.</figcaption></figure></li><li class="car-slide"><figure class="shot"><a class="shot-link" href="/assets/screens/golden-whatif.webp?v=40bfe63f"><img src="/assets/screens/golden-whatif.webp?v=40bfe63f" width="1600" height="1000" alt="Golden&#x27;s What if screen showing the plan moving from 89% to 84% if one partner retires at 58." loading="lazy" decoding="async"></a><figcaption>Ask “what if” in plain words and see the plan before and after the change.</figcaption></figure></li><li class="car-slide"><figure class="shot"><a class="shot-link" href="/assets/screens/golden-retirewhen.webp?v=7c35967d"><img src="/assets/screens/golden-retirewhen.webp?v=7c35967d" width="1600" height="1000" alt="Golden&#x27;s safe spending and earliest retirement age results, with the chance of success at each age." loading="lazy" decoding="async"></a><figcaption>How much you could spend each year, and the earliest age you could retire.</figcaption></figure></li><li class="car-slide"><figure class="shot"><a class="shot-link" href="/assets/screens/golden-ss.webp?v=9c46c3cf"><img src="/assets/screens/golden-ss.webp?v=9c46c3cf" width="1600" height="1000" alt="Golden&#x27;s Social Security table comparing claiming at every age from 62 to 70, with what&#x27;s left for heirs and the chance the plan works." loading="lazy" decoding="async"></a><figcaption>Compare Social Security claiming ages, and see when waiting pays off.</figcaption></figure></li><li class="car-slide"><figure class="shot"><a class="shot-link" href="/assets/screens/golden-sankey.webp?v=21a195e6"><img src="/assets/screens/golden-sankey.webp?v=21a195e6" width="1600" height="1000" alt="Golden&#x27;s flow chart of where a year&#x27;s money goes, with milestones and the extra a Solo 401(k) or SEP IRA could save." loading="lazy" decoding="async"></a><figcaption>Where the money goes in each year of the plan, and the milestones along the way.</figcaption></figure></li><li class="car-slide"><figure class="shot"><a class="shot-link" href="/assets/screens/golden-roth.webp?v=51ce3679"><img src="/assets/screens/golden-roth.webp?v=51ce3679" width="1600" height="1000" alt="Golden&#x27;s Roth conversion table comparing no conversions with filling the 12%, 22% and 24% brackets and staying under the Medicare surcharge." loading="lazy" decoding="async"></a><figcaption>Compare Roth conversion strategies by tax paid, what&#x27;s left for heirs and the chance the plan works.</figcaption></figure></li><li class="car-slide"><figure class="shot"><a class="shot-link" href="/assets/screens/golden-transactions.webp?v=efdaaf4a"><img src="/assets/screens/golden-transactions.webp?v=efdaaf4a" width="1600" height="1000" alt="Golden&#x27;s Transactions list with categories, notes, splits and a Personal or Business side for each line." loading="lazy" decoding="async"></a><figcaption>Every transaction from your statements, sorted into categories and sides you can fix in one click.</figcaption></figure></li>
+            <li class="car-slide"><figure class="shot"><a class="shot-link" href="/assets/screens/golden-overview.webp?v=c2af2a4e"><img src="/assets/screens/golden-overview.webp?v=c2af2a4e" width="1600" height="1000" alt="Golden&#x27;s Overview with net worth, this month&#x27;s cash in and out, spending so far, the chance the retirement plan works, the week&#x27;s bills, the budget and goals." decoding="async"></a><figcaption>Your household at a glance: what you&#x27;re worth, what came in and went out this month, what&#x27;s due, and whether you&#x27;re on track.</figcaption></figure></li><li class="car-slide"><figure class="shot"><a class="shot-link" href="/assets/screens/golden-goals.webp?v=faa978c0"><img src="/assets/screens/golden-goals.webp?v=faa978c0" width="1600" height="1000" alt="Golden&#x27;s Goals screen with Save up and Pay down, $24,460 saved toward four example goals, and each goal&#x27;s progress: ahead, at risk, no date or reached." loading="lazy" decoding="async"></a><figcaption>Save up for what matters and pay down what you owe. Each goal shows whether it&#x27;s ahead, on track or at risk, and when you&#x27;ll reach it.</figcaption></figure></li><li class="car-slide"><figure class="shot"><a class="shot-link" href="/assets/screens/golden-business.webp?v=8b82ff04"><img src="/assets/screens/golden-business.webp?v=8b82ff04" width="1600" height="1000" alt="Golden&#x27;s business taxes: the next quarterly estimated payment worked out from the year&#x27;s business lines, the payments already made, and the start of the Schedule C summary." loading="lazy" decoding="async"></a><figcaption>Run a small business from the same accounts? See its Schedule C and the next quarterly tax payment, with what you&#x27;ve already paid.</figcaption></figure></li><li class="car-slide"><figure class="shot"><a class="shot-link" href="/assets/screens/golden-plan.webp?v=d1a8fa50"><img src="/assets/screens/golden-plan.webp?v=d1a8fa50" width="1600" height="1000" alt="Golden&#x27;s retirement plan: a 94% chance the money lasts to 95, a fan chart of outcomes and a histogram of final balances." loading="lazy" decoding="async"></a><figcaption>The chance your money lasts, with the range of good and rough outcomes.</figcaption></figure></li><li class="car-slide"><figure class="shot"><a class="shot-link" href="/assets/screens/golden-whatif.webp?v=10f8e16b"><img src="/assets/screens/golden-whatif.webp?v=10f8e16b" width="1600" height="1000" alt="Golden&#x27;s What if screen: the plan moves from 94% to 82% if one partner retires at 57, and to 99% if the household spends $90,000 a year." loading="lazy" decoding="async"></a><figcaption>Ask “what if” in plain words and see the plan before and after the change.</figcaption></figure></li><li class="car-slide"><figure class="shot"><a class="shot-link" href="/assets/screens/golden-retirewhen.webp?v=61565e2f"><img src="/assets/screens/golden-retirewhen.webp?v=61565e2f" width="1600" height="1000" alt="Golden&#x27;s safe spending and earliest retirement age results, with the chance of success at each age." loading="lazy" decoding="async"></a><figcaption>How much you could spend each year, and the earliest age you could retire.</figcaption></figure></li><li class="car-slide"><figure class="shot"><a class="shot-link" href="/assets/screens/golden-ss.webp?v=eb928fb5"><img src="/assets/screens/golden-ss.webp?v=eb928fb5" width="1600" height="1000" alt="Golden&#x27;s Social Security table comparing claiming at every age from 62 to 70, with what&#x27;s left for heirs and the chance the plan works." loading="lazy" decoding="async"></a><figcaption>Compare Social Security claiming ages, and see when waiting pays off.</figcaption></figure></li><li class="car-slide"><figure class="shot"><a class="shot-link" href="/assets/screens/golden-sankey.webp?v=a6156478"><img src="/assets/screens/golden-sankey.webp?v=a6156478" width="1600" height="1000" alt="Golden&#x27;s flow chart of where a year&#x27;s money goes, with money in and out and a plan health check below it." loading="lazy" decoding="async"></a><figcaption>Where the money goes in each year of the plan, and a health check on the plan as a whole.</figcaption></figure></li><li class="car-slide"><figure class="shot"><a class="shot-link" href="/assets/screens/golden-roth.webp?v=a349458f"><img src="/assets/screens/golden-roth.webp?v=a349458f" width="1600" height="1000" alt="Golden&#x27;s Roth conversion table comparing no conversions with filling the 12%, 22% and 24% brackets and staying under the Medicare surcharge." loading="lazy" decoding="async"></a><figcaption>Compare Roth conversion strategies by tax paid, what&#x27;s left for heirs and the chance the plan works.</figcaption></figure></li><li class="car-slide"><figure class="shot"><a class="shot-link" href="/assets/screens/golden-transactions.webp?v=7d96aac6"><img src="/assets/screens/golden-transactions.webp?v=7d96aac6" width="1600" height="1000" alt="Golden&#x27;s Transactions list with categories, notes, splits and a Personal or Business side for each line." loading="lazy" decoding="async"></a><figcaption>Every transaction from your statements, sorted into categories and sides you can fix in one click.</figcaption></figure></li>
           </ol>
           <button type="button" class="car-side car-side-prev" data-car-prev aria-label="Previous screen"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" class="car-side car-side-next" data-car-next aria-label="Next screen"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
         </div>
-        <div class="car-foot"><div class="car-dots"><button type="button" class="car-dot" data-car-dot aria-label="Screen 1: Your household at a glance: what came in this month, what you kept, what stood out, and what you&#x27;re worth."></button><button type="button" class="car-dot" data-car-dot aria-label="Screen 2: Run a small business from the same accounts? See its Schedule C and the next quarterly tax payment, with what you&#x27;ve already paid."></button><button type="button" class="car-dot" data-car-dot aria-label="Screen 3: The chance your money lasts, with the range of good and rough outcomes."></button><button type="button" class="car-dot" data-car-dot aria-label="Screen 4: Ask “what if” in plain words and see the plan before and after the change."></button><button type="button" class="car-dot" data-car-dot aria-label="Screen 5: How much you could spend each year, and the earliest age you could retire."></button><button type="button" class="car-dot" data-car-dot aria-label="Screen 6: Compare Social Security claiming ages, and see when waiting pays off."></button><button type="button" class="car-dot" data-car-dot aria-label="Screen 7: Where the money goes in each year of the plan, and the milestones along the way."></button><button type="button" class="car-dot" data-car-dot aria-label="Screen 8: Compare Roth conversion strategies by tax paid, what&#x27;s left for heirs and the chance the plan works."></button><button type="button" class="car-dot" data-car-dot aria-label="Screen 9: Every transaction from your statements, sorted into categories and sides you can fix in one click."></button></div><p class="fine">Screens shown with sample data.</p></div>
+        <div class="car-foot"><div class="car-dots"><button type="button" class="car-dot" data-car-dot aria-label="Screen 1: Your household at a glance: what you&#x27;re worth, what came in and went out this month, what&#x27;s due, and whether you&#x27;re on track."></button><button type="button" class="car-dot" data-car-dot aria-label="Screen 2: Save up for what matters and pay down what you owe. Each goal shows whether it&#x27;s ahead, on track or at risk, and when you&#x27;ll reach it."></button><button type="button" class="car-dot" data-car-dot aria-label="Screen 3: Run a small business from the same accounts? See its Schedule C and the next quarterly tax payment, with what you&#x27;ve already paid."></button><button type="button" class="car-dot" data-car-dot aria-label="Screen 4: The chance your money lasts, with the range of good and rough outcomes."></button><button type="button" class="car-dot" data-car-dot aria-label="Screen 5: Ask “what if” in plain words and see the plan before and after the change."></button><button type="button" class="car-dot" data-car-dot aria-label="Screen 6: How much you could spend each year, and the earliest age you could retire."></button><button type="button" class="car-dot" data-car-dot aria-label="Screen 7: Compare Social Security claiming ages, and see when waiting pays off."></button><button type="button" class="car-dot" data-car-dot aria-label="Screen 8: Where the money goes in each year of the plan, and a health check on the plan as a whole."></button><button type="button" class="car-dot" data-car-dot aria-label="Screen 9: Compare Roth conversion strategies by tax paid, what&#x27;s left for heirs and the chance the plan works."></button><button type="button" class="car-dot" data-car-dot aria-label="Screen 10: Every transaction from your statements, sorted into categories and sides you can fix in one click."></button></div><p class="fine">Screens shown with sample data.</p></div>
       </div>
     </div>
   </section>
@@ -469,45 +558,97 @@
     <div class="wrap">
       <h2 id="facts-h">Price and requirements</h2>
       <dl class="facts">
-        <div><dt>Price</dt><dd>$39.99 once for Golden. One license is for up to 2 of your computers.</dd></div>
-        <div><dt>Add-on</dt><dd>Turtle AI is optional and not included in the $39.99: $9.97 a month or $99.97 a year on top, renewing until you cancel. It adds faster cloud AI and, when they arrive, automatic bank and card updates through Plaid.</dd></div>
+        <div><dt>Golden Basic</dt><dd>$39.99 once. One license, of any kind, is for up to 2 of your computers.</dd></div>
+        <div><dt>Golden Pro</dt><dd>$9.97 a month or $99.97 a year, renewing until you cancel. It includes Golden itself and adds Turtle AI, a faster cloud AI, with 1,000 credits a month and, when they arrive, automatic bank and card updates through Plaid.</dd></div>
+        <div><dt>Golden Investor</dt><dd>$19.97 a month or $199.97 a year, renewing until you cancel. Everything in Pro, plus a side for your business, more than one home, rebalancing for your investments, and 2,000 credits a month.</dd></div>
         <div><dt>Trial</dt><dd>14 days with every feature, no account and no card.</dd></div>
         <div><dt>Computers</dt><dd>A Mac with Apple silicon running macOS 13 or newer, or Windows 10 or 11 (64-bit).</dd></div>
         <div><dt>Where it works</dt><dd>United States households. Five states&#x27; income tax (AR, MD, MN, NY and VT) is approximate for now.</dd></div>
-        <div><dt>What goes over the internet</dt><dd>Update and license checks only, unless you turn on something that needs more, such as Turtle AI. Your statements and plan never leave your computer on their own.</dd></div>
+        <div><dt>What goes over the internet</dt><dd>Update and license checks, and anonymous counts of which features are used (never amounts, names, files or anything you type). Anything more, such as Turtle AI or a backup folder in cloud storage, only after you turn it on. Your statements and plan never leave your computer on their own.</dd></div>
+        <div><dt>What it installs</dt><dd>The Golden app and nothing else. It runs only while it is open and does not start at login.</dd></div>
         <div><dt>Before you rely on it</dt><dd>Golden is an educational planning tool, not tax, legal or investment advice. You accept its terms when you first open it.</dd></div>
       </dl>
-      <p class="fine facts-fine"><a href="/refund.html">Refund policy</a> &middot; <a href="/terms.html">Terms</a> &middot; <a href="/privacy.html">Privacy</a></p>
+      <p class="fine facts-fine"><a href="/refund.html">Refund policy</a> &middot; <a href="/terms.html">Terms</a> &middot; <a href="/privacy.html">Privacy</a> &middot; <a href="https://goldenplan.ai/help.html">Help</a> &middot; <a href="https://goldenplan.ai/support.html#uninstall">Uninstalling</a> &middot; <a href="/golden/notes/">Release notes</a></p>
     </div>
   </section>
 </main>
 <footer class="site-footer">
   <div class="wrap"><p class="fine paddle-note">Checkout and payment are processed by Paddle.com, our Merchant of Record, which also handles billing questions, sales tax and refunds.</p></div>
   <div class="wrap foot">
-    <p>Turtlebox makes Backer, CeeVee and Golden. Also from us: <a href="https://highturtle.com">High Turtle</a>.</p>
+    <p>Turtlebox makes Backer, CeeVee, Golden and TimeBox. Also from us: <a href="https://highturtle.com">High Turtle</a>.</p>
       <!-- legal:footer -->
       <p class="legal-links"><a href="/terms.html">Terms</a> &middot; <a href="/refund.html">Refunds</a> &middot; <a href="/privacy.html">Privacy</a> &middot; <a href="/contact.html">Contact</a></p>
       <p>&copy; 2026 High Turtle LLC. Turtlebox is a trading name of High Turtle LLC.</p>
       <!-- /legal:footer -->
   </div>
 </footer>
-  <script src="/assets/site.js?v=tb17" defer></script>
+  <script src="/assets/site.js?v=tb22" defer></script>
+<script>
+(function () {
+  if (window.tbAttr) return;
+  function param(k) { var m = location.search.match(new RegExp('[?&]' + k + '=([^&#]*)')); try { return m ? decodeURIComponent(m[1].replace(/\+/g, ' ')) : ''; } catch (e) { return ''; } }
+  function tag(s) { return String(s || '').toLowerCase().replace(/[^a-z0-9._-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40); }
+  function host() { try { return new URL(document.referrer).hostname.replace(/^www\./, ''); } catch (e) { return ''; } }
+  window.tbAttr = function () {
+    var q = location.search, r = document.referrer || '', m = param('utm_medium'), h = host(), src, ch;
+    if (/[?&](gclid|gbraid|wbraid|msclkid|fbclid|rdt_cid)=/.test(q) || /^(cpc|ppc|paid|display|paidsocial)$/i.test(m)) src = 'ad';
+    else if (/^(social|community|forum|referral)$/i.test(m) || /reddit\.|news\.ycombinator|facebook\.|twitter\.|x\.com|t\.co\/|linkedin\.|youtube\.|discord|mastodon|bsky\./.test(r)) src = 'community';
+    else if (!r || r.indexOf(location.origin) === 0 || /turtlebox\.studio|backer\.live|ceevee\.jobs|goldenplan\.ai|timeboxai\.co|highturtle\./.test(r)) src = m ? 'other' : 'direct';
+    else src = 'other';
+    ch = param('utm_source');
+    if (!ch) ch = /[?&](gclid|gbraid|wbraid)=/.test(q) ? 'google' : /[?&]msclkid=/.test(q) ? 'bing' : /[?&]fbclid=/.test(q) ? 'facebook' : /[?&]rdt_cid=/.test(q) ? 'reddit' : '';
+    if (!ch && h && !/(^|\.)(turtlebox\.studio|backer\.live|ceevee\.jobs|goldenplan\.ai|timeboxai\.co|highturtle\.(com|ai))$/.test(h)) ch = h.replace(/^(old|new|m|l|lm)\./, '').replace(/\.(com|org|net|io|co|studio|live|ai)$/, '').replace(/^t$/, 'twitter').replace(/^news\.ycombinator$/, 'hackernews');
+    /* i: "1" in our own browsers (marked by the Google tag snippet, turtlebox/gtag.py): the downloads counter and the
+       dashboard leave those clicks and checkouts out. */
+    var i = ''; try { if (localStorage.getItem('tb_internal') === '1') i = '1'; } catch (e) {}
+    return { src: src, ch: tag(ch || 'direct'), t: tag(param('utm_campaign')), v: tag(param('utm_content')), i: i };
+  };
+  /* The same tags as query parameters, for links to /api/dl and the shared checkout page. */
+  window.tbAttrQuery = function () {
+    var a = window.tbAttr(), out = '';
+    for (var k in a) if (a[k]) out += '&' + k + '=' + encodeURIComponent(a[k]);
+    return out;
+  };
+})();
+</script><script>
+(function () {
+  if (window.tbPurchase) return;
+  window.tbPurchase = function (d, app, url) {
+    d = d || {}; var t = d.totals || {}, cd = d.custom_data || {}, gone = false;
+    var go = function () { if (url && !gone) { gone = true; location.href = url; } };
+    if (window.gtag) gtag('event', 'purchase', {
+      transaction_id: d.transaction_id || '', value: Number(t.total) || 0, currency: d.currency_code || 'USD',
+      app: app || '', test: cd.test || '', variant: cd.variant || '',
+      items: (d.items || []).map(function (x) { return { item_id: x.price_id, item_name: (x.product && x.product.name) || app, price: Number(x.totals && x.totals.total) || 0, quantity: x.quantity || 1 }; }),
+      event_callback: go, event_timeout: 2000
+    });
+    setTimeout(go, 2500);
+  };
+})();
+</script>
 <script src="https://cdn.paddle.com/paddle/v2/paddle.js"></script>
 <script>
 (function () {
   if (!window.Paddle) return;
-  Paddle.Initialize({ token: 'live_07ce70479acc6466ead095e609c' });
+  var APPS = {"pri_01m7esmmmhtvqh0518kmb0xqdq": "backer", "pri_01m7h6mzqfxxp3y3b2vdr9zhfj": "ceevee", "pri_01m7h6qqb0y4f9r6mftw05y772": "golden"}, open = null;
+  Paddle.Initialize({ token: 'live_07ce70479acc6466ead095e609c', eventCallback: function (ev) {
+    if (!ev || ev.name !== 'checkout.completed' || !open) return;
+    var it = ((ev.data || {}).items || [])[0] || {};
+    window.tbPurchase(ev.data, APPS[it.price_id] || '', open.getAttribute('data-success'));
+  } });
   document.querySelectorAll('[data-paddle-price]').forEach(function (b) {
     b.addEventListener('click', function (ev) {
       ev.preventDefault();
+      open = b;
       Paddle.Checkout.open({
         items: b.getAttribute('data-paddle-price').split(' ').filter(Boolean).map(function (id) { return { priceId: id, quantity: 1 }; }),
-        settings: { displayMode: 'overlay', theme: 'light', successUrl: b.getAttribute('data-success') }
+        settings: { displayMode: 'overlay', theme: 'light' },
+        customData: (function () { var a = window.tbAttr ? window.tbAttr() : {}, d = { source: a.src || '', channel: a.ch || '', test: a.t || '', variant: a.v || '' }; if (a.i) d.internal = '1'; return d; })()
       });
     });
   });
 })();
 </script>
-<script src="/assets/motion.js?v=mo2" defer></script>
+<script src="/assets/motion.js?v=mo3" defer></script>
 </body>
 </html>

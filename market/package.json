@@ -1,0 +1,10 @@
+{
+  "name": "highturtle-market",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Prices, history and news for High Turtle's apps, asked for in groups so no request says who follows what",
+  "main": "src/index.mjs",
+  "scripts": { "test": "node --test", "local": "node local/server.mjs", "local:key": "node local/server.mjs --save-key" },
+  "engines": { "node": ">=22" }
+}

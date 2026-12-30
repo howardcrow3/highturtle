@@ -45,7 +45,9 @@ export const LIMITS = {
   perInstallPerMinute: 10,
   perInstallConcurrent: 3,
   paidCredits: 1000,
-  trialCredits: 50,
+  investorCredits: 2000, // Golden Investor: double Golden Pro (Howard, 2026-12-19)
+  trialCredits: 100, // enough for one job application: a tailored resume, a cover letter and a little chat (Howard, 2026-12-24)
+  trialMonthlyCredits: 50_000, // all trial use together, a month: $50. Override with TRIAL_MONTHLY_CREDITS.
   sessionSec: 3600,
 };
 
@@ -145,16 +147,22 @@ export function readCeeveeLicence(token, publicKeyHex) {
 
 const GRANTS = new Set(['active', 'trialing', 'past_due']); // billing/src/access.mjs, past_due policy "grant"
 
-// subscriptions: rows from highturtle-billing-subscriptions. Returns 'turtle-ai', 'turtle-ai-ceevee' or null.
+// subscriptions: rows from highturtle-billing-subscriptions. Returns 'golden-investor', 'turtle-ai' (Golden Pro),
+// 'turtle-ai-ceevee' or null. prices.goldenInvestor (optional) holds the Golden Investor prices.
+// Each app has its own Turtle AI add-on (Howard, 2026-12-14): Golden's prices give Turtle AI in Golden only, and
+// CeeVee's prices in CeeVee only. Someone who wants it in both buys both.
 export function planFor(app, subscriptions, prices) {
-  let best = null;
+  const mine = app === 'ceevee' ? prices.ceevee : prices.golden;
+  const investor = app === 'ceevee' ? new Set() : (prices.goldenInvestor || new Set());
+  const plan = app === 'ceevee' ? 'turtle-ai-ceevee' : 'turtle-ai';
+  let found = null;
   for (const s of subscriptions || []) {
     if (!GRANTS.has(s.status)) continue;
     const owned = new Set([s.price_id, ...(s.items || []).map((i) => i.price_id ?? i.price?.id)].filter(Boolean));
-    if ([...owned].some((p) => prices.golden.has(p))) return 'turtle-ai';
-    if (app === 'ceevee' && [...owned].some((p) => prices.ceevee.has(p))) best = 'turtle-ai-ceevee';
+    if ([...owned].some((p) => investor.has(p))) return 'golden-investor';
+    if ([...owned].some((p) => mine.has(p))) found = plan;
   }
-  return best;
+  return found;
 }
 
 // ---------- session tokens (HMAC, bound to app and install) ----------
@@ -190,9 +198,18 @@ export const creditsFor = (model, inputTokens, outputTokens) =>
 
 // The usage row a plan draws on: one per month for paid plans, one for life for the trial.
 export function bucketFor(plan, customerId, ms) {
+  // A CeeVee install with no licence yet (the 14-day trial): one grant per install key, for life.
+  if (plan === 'trial-install') return { key: `ceevee-install#${customerId}#trial`, limit: LIMITS.trialCredits, resetsAt: null };
   if (plan === 'trial') return { key: `${customerId}#trial`, limit: LIMITS.trialCredits, resetsAt: null };
-  return { key: `${customerId}#${monthOf(ms)}`, limit: LIMITS.paidCredits, resetsAt: nextMonthStart(ms) };
+  // Each add-on has its own 1,000 credits; Golden's keeps the original key so this month's count carries on.
+  // Golden Investor shares Golden's row, so an upgrade mid-month keeps the month's count and just raises the cap.
+  const app = plan === 'turtle-ai-ceevee' ? 'ceevee#' : '';
+  const limit = plan === 'golden-investor' ? LIMITS.investorCredits : LIMITS.paidCredits;
+  return { key: `${customerId}#${app}${monthOf(ms)}`, limit, resetsAt: nextMonthStart(ms) };
 }
+export const isTrial = (plan) => plan === 'trial' || plan === 'trial-install';
+// Every trial draws on this too, so trial spend as a whole stays under a monthly cap whatever the number of installs.
+export const trialPool = (ms, limit = LIMITS.trialMonthlyCredits) => ({ key: `trial-pool#${monthOf(ms)}`, limit, resetsAt: nextMonthStart(ms) });
 const meter = (bucket, used) => ({ used, limit: bucket.limit, resetsAt: bucket.resetsAt });
 
 // ---------- request validation ----------
@@ -299,9 +316,17 @@ export function makeApp(deps) {
     return 'trial';
   }
 
+  // A CeeVee install with no licence gets its own small trial, once per install key.
+  async function resolveInstallTrial(install) {
+    const bucket = bucketFor('trial-install', install, now());
+    if ((await deps.usage.get(bucket.key)) >= bucket.limit) fail(402, 'NO_PLAN', 'the free trial credits for this computer are used up; Turtle AI needs a subscription');
+    return 'trial-install';
+  }
+  const poolFor = () => trialPool(now(), deps.trialMonthlyCredits ?? LIMITS.trialMonthlyCredits);
+
   function checkMode(mode, plan) {
     if (mode === 'off') fail(503, 'PAUSED', 'Turtle AI is paused; using this computer instead');
-    if (mode === 'paid-only' && plan === 'trial') fail(503, 'PAUSED', 'Turtle AI trials are paused for now');
+    if (mode === 'paid-only' && isTrial(plan)) fail(503, 'PAUSED', 'Turtle AI trials are paused for now');
   }
 
   // In-flight count per install, in 5-minute windows (longer than the Lambda timeout). A count left behind by a
@@ -323,17 +348,29 @@ export function makeApp(deps) {
     const model = models[req.modelKey];
     const worst = creditsFor(model, req.inTokens, req.task.maxTokens);
     const bucket = bucketFor(sess.plan, sess.cust, now());
+    // Trials count against the monthly pool first, so a full pool never leaves a stray reservation on the install.
+    const pool = isTrial(sess.plan) ? poolFor() : null;
+    if (pool && (await deps.usage.reserve(pool.key, worst, pool.limit)) === null) fail(402, 'CREDITS', 'free trial AI is full for this month; using this computer');
     const used = await deps.usage.reserve(bucket.key, worst, bucket.limit);
-    if (used === null) fail(402, 'CREDITS', sess.plan === 'trial' ? 'the free trial is used up' : 'this month\'s cloud credits are used up');
-    return { model, worst, bucket };
+    if (used === null) {
+      if (pool) await deps.usage.adjust(pool.key, -worst).catch(() => {});
+      fail(402, 'CREDITS', isTrial(sess.plan) ? 'the free trial is used up' : 'this month\'s cloud credits are used up');
+    }
+    return { model, worst, bucket, pool, app: sess.app, plan: sess.plan };
   }
   // Charges what Bedrock actually reports, even when that is above the reservation (token estimates are rough).
   async function settle(r, inputTokens, outputTokens) {
     const credits = creditsFor(r.model, inputTokens || 0, outputTokens || 0);
     const used = await deps.usage.adjust(r.bucket.key, credits - r.worst);
+    if (r.pool) await deps.usage.adjust(r.pool.key, credits - r.worst).catch(() => {});
+    // One small row per day, app and kind (trial or paid): what the High Turtle dashboard's AI spend tab reads. No content.
+    await deps.spend?.({ day: new Date(now()).toISOString().slice(0, 10), app: r.app, kind: isTrial(r.plan) ? 'trial' : 'paid', credits })?.catch?.(() => {});
     return { usage: { inputTokens, outputTokens, credits }, credits: meter(r.bucket, used) };
   }
-  const refund = (r) => deps.usage.adjust(r.bucket.key, -r.worst).catch(() => {});
+  const refund = (r) => Promise.all([
+    deps.usage.adjust(r.bucket.key, -r.worst).catch(() => {}),
+    r.pool ? deps.usage.adjust(r.pool.key, -r.worst).catch(() => {}) : null,
+  ]);
 
   const bedrockRequest = (req, model) => ({ modelId: model.id, system: req.system, messages: req.messages, maxTokens: req.task.maxTokens });
 
@@ -365,10 +402,13 @@ export function makeApp(deps) {
 
       if (route === 'POST /v1/session') {
         if (mode === 'off') fail(503, 'PAUSED', 'Turtle AI is paused; using this computer instead');
-        const cust = await customerFor(who.app, input?.licence);
+        // CeeVee without a licence is a trial install; every other app needs its licence.
+        const noLicence = who.app === 'ceevee' && !input?.licence;
+        const cust = noLicence ? who.install : await customerFor(who.app, input?.licence);
         ctx.account = accountHash(cust);
-        const plan = await resolvePlan(who.app, cust);
+        const plan = noLicence ? await resolveInstallTrial(who.install) : await resolvePlan(who.app, cust);
         checkMode(mode, plan);
+        if (isTrial(plan) && (await deps.usage.get(poolFor().key)) >= poolFor().limit) fail(402, 'CREDITS', 'free trial AI is full for this month; using this computer');
         const exp = Math.floor(now() / 1000) + LIMITS.sessionSec;
         const token = signSession(keys.session, { app: who.app, install: who.install, cust, plan, exp });
         const bucket = bucketFor(plan, cust, now());

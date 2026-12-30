@@ -37,6 +37,8 @@ jobs:
       GOLDEN_PRICE_ID: ${{ vars.GOLDEN_PRICE_ID }}
       GOLDEN_PLAID_PRICE_ID: ${{ vars.GOLDEN_PLAID_PRICE_ID }}
       GOLDEN_PLAID_YEARLY_PRICE_ID: ${{ vars.GOLDEN_PLAID_ANNUAL }}
+      GOLDEN_INVESTOR_PRICE_ID: ${{ vars.GOLDEN_INVESTOR_PRICE_ID }}
+      GOLDEN_INVESTOR_YEARLY_PRICE_ID: ${{ vars.GOLDEN_INVESTOR_ANNUAL }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

@@ -14,10 +14,10 @@ The pages live at `https://turtlebox.studio/backer/` and ship with the Turtlebox
 `backer/build.py` fills in `backer/config.json` and writes the pages into `turtlebox/backer/`, plus `turtlebox/assets/backer.css` and the self-hosted fonts. The deploy workflow runs it automatically. Unset download and checkout links show as "Coming soon". The footer and policy links come from `legal/` (see `legal/README.md`).
 
 ```json
-{ "base_url": "https://<update-host>/backer", "checkout_url": "https://… (Paddle checkout link)", "price": "$29", "support_email": "…" }
+{ "base_url": "https://dl.turtlebox.studio/backer", "checkout_url": "https://… (Paddle checkout link)", "price": "$29", "support_email": "…" }
 ```
 
-`base_url` is where the release pipeline serves `latest.json` and `download/…`. This site only links there and reads `latest.json`.
+`base_url` is our own download host (bucket and CloudFront from `infra/ceevee-updates/template.yaml`, shared by every app). Backer's release job uploads `latest/Backer-macOS-arm64.dmg`, `latest/Backer-Windows-x64.msi`, `releases/<version>/…` and `latest.json` there. The buttons go through `/api/dl` so each download is counted, then redirect to those files. Backer's in-app update feed stays on its own update host (stack `backer-updates`), so installed copies are not affected.
 
 ## Steps, in order
 

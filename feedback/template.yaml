@@ -14,7 +14,19 @@ Parameters:
     Description: Route 53 zone that holds DomainName (the workflow looks it up).
   AllowedOrigins:
     Type: CommaDelimitedList
-    Default: https://highturtle.com,https://www.highturtle.com,https://highturtle.ai,https://www.highturtle.ai,https://turtlebox.studio,https://www.turtlebox.studio,https://backer.live,https://www.backer.live
+    Default: https://highturtle.com,https://www.highturtle.com,https://highturtle.ai,https://www.highturtle.ai,https://turtlebox.studio,https://www.turtlebox.studio,https://backer.live,https://www.backer.live,https://ceevee.jobs,https://www.ceevee.jobs,https://goldenplan.ai,https://www.goldenplan.ai,https://timeboxai.co,https://www.timeboxai.co
+
+  TurnstileSecret:
+    Type: String
+    NoEcho: true
+    Default: 'off'
+    Description: Cloudflare Turnstile secret key. When set, website submissions must carry a Turnstile token. "off" (or empty) turns the check off.
+
+  PowKey:
+    Type: String
+    NoEcho: true
+    Default: 'off'
+    Description: HMAC key for the website proof-of-work check (the deploy keeps it in SSM /highturtle/feedback/pow-key). "off" turns the check off.
 
 Resources:
   FeedbackTable:
@@ -67,6 +79,22 @@ Resources:
       KeySchema:
         - { AttributeName: pk, KeyType: HASH }
 
+  # Monday email notices (src/notice.mjs): one row per opted-in address plus its confirm/stop tokens.
+  # Unconfirmed rows expire after a week (TTL). Holds the address only, never any app data.
+  NoticesTable:
+    Type: AWS::DynamoDB::Table
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      TableName: highturtle-notices
+      BillingMode: PAY_PER_REQUEST
+      PointInTimeRecoverySpecification: { PointInTimeRecoveryEnabled: true }
+      AttributeDefinitions:
+        - { AttributeName: pk, AttributeType: S }
+      KeySchema:
+        - { AttributeName: pk, KeyType: HASH }
+      TimeToLiveSpecification: { AttributeName: expiresAt, Enabled: true }
+
   FunctionLogs:
     Type: AWS::Logs::LogGroup
     Properties:
@@ -89,19 +117,33 @@ Resources:
           FEEDBACK_TABLE: !Ref FeedbackTable
           LIMITS_TABLE: !Ref LimitsTable
           USAGE_TABLE: !Ref UsageTable
+          NOTICES_TABLE: !Ref NoticesTable
+          NOTICE_FROM: 'Golden by Turtlebox <account@turtlebox.studio>'
+          SES_CONFIG_SET: highturtle
+          DOMAIN_NAME: !Ref DomainName
           BLOCKED_INSTALLS: ''
           ALLOWED_ORIGINS: !Join [',', !Ref AllowedOrigins]
+          TURNSTILE_SECRET: !Ref TurnstileSecret
+          POW_KEY: !Ref PowKey
       Policies:
         - Statement:
             - Effect: Allow
               Action: dynamodb:PutItem
               Resource: !GetAtt FeedbackTable.Arn
             - Effect: Allow
-              Action: [dynamodb:PutItem, dynamodb:UpdateItem]
+              Action: [dynamodb:PutItem, dynamodb:UpdateItem, dynamodb:GetItem]
               Resource: !GetAtt LimitsTable.Arn
             - Effect: Allow
               Action: dynamodb:UpdateItem
               Resource: !GetAtt UsageTable.Arn
+            - Effect: Allow
+              Action: [dynamodb:PutItem, dynamodb:GetItem, dynamodb:DeleteItem]
+              Resource: !GetAtt NoticesTable.Arn
+            - Effect: Allow
+              Action: ses:SendEmail
+              Resource:
+                - !Sub arn:aws:ses:${AWS::Region}:${AWS::AccountId}:identity/turtlebox.studio
+                - !Sub arn:aws:ses:${AWS::Region}:${AWS::AccountId}:configuration-set/highturtle
       Events:
         Submit:
           Type: HttpApi
@@ -109,6 +151,21 @@ Resources:
         Usage:
           Type: HttpApi
           Properties: { ApiId: !Ref Api, Method: POST, Path: /v1/usage }
+        Challenge:  # proof-of-work challenge for the website forms (core.mjs makeChallenge)
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Method: GET, Path: /v1/challenge }
+        Notice:  # signed request from an app: subscribe, send or stop (src/notice.mjs)
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Method: POST, Path: /v1/notice }
+        NoticeConfirm:
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Method: GET, Path: /v1/notice/confirm }
+        NoticeStop:
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Method: GET, Path: /v1/notice/stop }
+        NoticeStopOneClick:  # mail apps' one-click unsubscribe (RFC 8058)
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Method: POST, Path: /v1/notice/stop }
         Health:
           Type: HttpApi
           Properties: { ApiId: !Ref Api, Method: GET, Path: /v1/health }

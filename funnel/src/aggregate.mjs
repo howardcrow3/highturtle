@@ -36,13 +36,22 @@ function appOfItems(items, idx) {
 
 const cents = (v) => (v == null || v === '' ? 0 : Math.round(Number(v)) || 0);
 
+// What a paid transaction earns after tax and Paddle's fee, in cents.
+export function netCents(t) {
+  const pt = t.details?.payout_totals || t.details?.totals || {};
+  return cents(pt.earnings ?? (cents(pt.total) - cents(pt.tax) - cents(pt.fee)));
+}
+
+export function appOfTransaction(t, idx) { return appOfItems(t.items, idx).app; }
+
 export function emptyDay() {
   return {
-    visits: null, ad_clicks: null, // GA4, filled once it is connected
-    downloads_requested: 0, downloads_delivered: 0,
+    visits: null, ad_clicks: null, visits_mobile: null, visits_engaged: null, // GA4, filled once it is connected
+    downloads_requested: 0, downloads_delivered: 0, downloads_untagged: 0, downloads_mobile: 0,
+    link_requests: 0, link_requests_mobile: 0,
     checkout_opened: 0, checkout_details: 0, paid_new: 0, renewals: 0,
     gross_cents: 0, net_cents: 0, refunds: 0, refund_cents: 0,
-    active_installs: null, trials: null, paid_installs: null, errors: null,
+    active_installs: null, trials: null, trials_started: null, paid_installs: null, errors: null,
     feedback: 0, rating_sum: 0, rating_n: 0, issues: 0,
   };
 }
@@ -83,7 +92,7 @@ export function addTransactions(series, sources, txns, idx) {
         if (recurring) c.renewals++; else c.paid_new++;
         const pt = t.details?.payout_totals || t.details?.totals || {};
         c.gross_cents += cents(pt.total) - cents(pt.tax);
-        c.net_cents += cents(pt.earnings ?? (cents(pt.total) - cents(pt.tax) - cents(pt.fee)));
+        c.net_cents += netCents(t);
       }
       if (!recurring) sources[app][src].paid++;
     }
@@ -123,6 +132,7 @@ export function addUsage(series, items) {
     if (!c) continue;
     c.active_installs = it.n || 0;
     c.trials = it['lic:trial'] || 0;
+    c.trials_started = Number(it['trial_day:0']) || 0; // installs on the first day of their trial
     c.paid_installs = it['lic:paid'] || 0;
     let errs = 0;
     for (const [k, v] of Object.entries(it)) if (k.startsWith('e:')) errs += Number(v) || 0;
@@ -142,6 +152,23 @@ export function addUsage(series, items) {
       features[app][m[1]][m[2]] += Number(v) || 0;
     }
   }
+  // Job boards people asked an app to follow (counters "b:<domain>|<method>"), over the last 30 days of data.
+  const boardDays = Object.keys(Object.values(series)[0] || {}).slice(-30);
+  const boardMap = {};
+  for (const it of items) {
+    const [app, d] = String(it.pk).split('#');
+    if (!boardDays.includes(d)) continue;
+    for (const [k, v] of Object.entries(it)) {
+      const m = /^b:([^|]+)\|(direct|feed|email_alert|extension|unsupported)$/.exec(k);
+      if (!m) continue;
+      boardMap[app] ??= {};
+      boardMap[app][m[1]] ??= { domain: m[1], direct: 0, feed: 0, email_alert: 0, extension: 0, unsupported: 0, total: 0 };
+      boardMap[app][m[1]][m[2]] += Number(v) || 0;
+      boardMap[app][m[1]].total += Number(v) || 0;
+    }
+  }
+  const boards = {};
+  for (const [app, b] of Object.entries(boardMap)) boards[app] = Object.values(b).sort((x, y) => y.total - x.total || x.domain.localeCompare(y.domain));
   const cohorts = {};
   for (const [app, { it }] of Object.entries(latest)) {
     const n = it.n || 0;
@@ -165,7 +192,7 @@ export function addUsage(series, items) {
     featureList[app] = Object.entries(f).map(([id, v]) => ({ id, ...v }))
       .sort((a, b) => (b.reach ?? -1) - (a.reach ?? -1) || b.used - a.used);
   }
-  return { features: featureList, cohorts, latestUsageDay: Object.fromEntries(Object.entries(latest).map(([a, v]) => [a, v.d])) };
+  return { features: featureList, boards, cohorts, latestUsageDay: Object.fromEntries(Object.entries(latest).map(([a, v]) => [a, v.d])) };
 }
 
 // Feedback rows, read with a projection that never includes the message or email: { app, createdAt, rating, category }.
@@ -181,15 +208,23 @@ export function addFeedback(series, rows) {
   }
 }
 
-// Download counters: { pk: "dl#backer#2026-12-05", clicked, requested, delivered, "src:ad": 3, "os:mac": 2 }.
-// clicked = Download buttons (turtlebox.studio/api/dl), requested = the older email-a-link form.
+// Download counters: { pk: "dl#backer#2026-12-05", clicked, requested, delivered, "src:ad": 3, "os:mac": 2,
+// "dev:clicked:mobile": 1 }. clicked = Download button clicks on our pages (they carry src) = downloads_requested;
+// requested = "email me a link" requests (the "on your phone?" form) = link_requests, kept apart from downloads;
+// delivered = emailed links opened; dev:<field>:mobile|desktop = phone or computer, from the user agent (since Dec 13);
+// untagged = /api/dl hits without the page's tags (copied links, previews; before Dec 12 these were in clicked),
+// bot = crawlers by user agent (not shown).
 export function addDownloads(series, sources, items) {
   for (const it of items) {
     const [, app, d] = String(it.pk).split('#');
     const c = cell(series, app, d);
     if (!c) continue;
-    c.downloads_requested += (Number(it.clicked) || 0) + (Number(it.requested) || 0);
+    c.downloads_requested += Number(it.clicked) || 0;
+    c.link_requests += Number(it.requested) || 0;
+    c.downloads_mobile += Number(it['dev:clicked:mobile']) || 0;
+    c.link_requests_mobile += Number(it['dev:requested:mobile']) || 0;
     c.downloads_delivered += Number(it.delivered) || 0;
+    c.downloads_untagged += Number(it.untagged) || 0;
     for (const [k, v] of Object.entries(it)) {
       const m = /^src:(.+)$/.exec(k);
       if (!m) continue;
@@ -200,12 +235,16 @@ export function addDownloads(series, sources, items) {
   }
 }
 
-// GA4 rows (once connected): { app, date: "2026-12-05", sessions, adClicks }.
+// GA4 rows (once connected): { app, date: "2026-12-05", sessions, adClicks, mobile, engaged }. mobile = sessions on
+// a phone or tablet; engaged = GA4 engaged sessions (10+ seconds, 2+ pages or a key event), to tell real visits from
+// accidental taps.
 export function addSite(series, rows) {
   for (const r of rows) {
     const c = cell(series, r.app, r.date);
     if (!c) continue;
     c.visits = (c.visits || 0) + (Number(r.sessions) || 0);
     if (r.adClicks != null) c.ad_clicks = (c.ad_clicks || 0) + (Number(r.adClicks) || 0);
+    if (r.mobile != null) c.visits_mobile = (c.visits_mobile || 0) + (Number(r.mobile) || 0);
+    if (r.engaged != null) c.visits_engaged = (c.visits_engaged || 0) + (Number(r.engaged) || 0);
   }
 }

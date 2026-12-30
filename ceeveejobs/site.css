@@ -1,0 +1,93 @@
+/* ceevee.jobs: the few things CeeVee's site adds to backer.live's dark stylesheet (backerlive/site.css). Loaded last. */
+
+/* Download section before the first public release: release news in a panel the size of the download cards */
+.cv-soon { margin-top: var(--space-lg); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-xl); align-items: center;
+  padding: var(--space-xl); border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--sidebar); }
+.cv-soon h3 { font-size: 1.25rem; letter-spacing: -0.015em; color: var(--ink); }
+.cv-soon p { margin-top: var(--space-xs); color: var(--body); line-height: 1.6; }
+.cv-soon .notify-form .fine { margin-top: 0; }
+@media (max-width: 860px) { .cv-soon { grid-template-columns: minmax(0, 1fr); padding: var(--space-lg); } }
+
+/* Turtle AI add-on under the price */
+.cv-addon { margin-top: var(--space-lg); display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-xl); align-items: center;
+  padding: var(--space-lg) var(--space-xl); border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--sidebar); }
+.cv-addon h3 { font-size: 1.0625rem; color: var(--ink); }
+.cv-addon p { margin-top: var(--space-xs); color: var(--body); line-height: 1.6; max-width: 44rem; }
+.cv-addon .plans-row { margin: 0; flex-direction: column; }
+.cv-addon .btn-plan { min-width: 11rem; justify-content: center; }
+@media (max-width: 860px) { .cv-addon { grid-template-columns: minmax(0, 1fr); padding: var(--space-lg); } .cv-addon .plans-row { flex-direction: row; } }
+
+/* "Everything in CeeVee": the grouped feature list on the dark ground */
+.cv .fgroup p { color: var(--body); line-height: 1.55; }
+#everything-h, #pricing-h, #facts-h { font-size: clamp(1.75rem, 3.5vw, 2.5rem); letter-spacing: -0.03em; }
+@media (max-width: 1000px) { .fgroups { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .fgroups { grid-template-columns: minmax(0, 1fr); } }
+
+/* Support: a small tag for a section about something not in the app yet */
+.support .cv-soon-tag { display: flex; width: fit-content; align-items: center; min-height: 26px; padding: 0 12px; border-radius: var(--r-pill);
+  background: var(--accent-soft); color: var(--accent); font: 500 0.8125rem/1 var(--sans); }
+
+/* The CeeVee privacy notice and terms of use (the same text as turtlebox.studio/ceevee/privacy and /terms) */
+.cv-notice .page-head { padding-top: var(--space-3xl); }
+.cv-notice .page-head h1 { font-size: clamp(2.25rem, 5vw, 3.25rem); letter-spacing: -0.03em; color: var(--ink); }
+.cv-notice .page-head p { margin-top: var(--space-sm); color: var(--body); }
+.cv-notice .prose-help { max-width: var(--measure-prose, 46rem); }
+.cv-notice .prose-help h2 { margin-top: var(--space-xl); font-size: 1.375rem; color: var(--ink); }
+.cv-notice .prose-help p, .cv-notice .prose-help li { margin-top: var(--space-sm); line-height: 1.65; color: var(--body); }
+.cv-notice .prose-help ul, .cv-notice .prose-help ol { padding-left: 1.25rem; }
+.cv-notice .prose-help ul { list-style: disc; }
+.cv-notice .prose-help strong { color: var(--ink); }
+
+/* "Everything in CeeVee" folds away, so the page stays a short read */
+.cv-all { margin-top: var(--space-md); }
+.cv-all summary { display: inline-flex; align-items: center; gap: 10px; min-height: var(--button-h-lg, 48px); padding: 0 20px; cursor: pointer; list-style: none;
+  border: 1px solid var(--line); border-radius: var(--r-sm); color: var(--ink); font: 500 0.9375rem/1.3 var(--sans); }
+.cv-all summary::-webkit-details-marker { display: none; }
+.cv-all summary::after { content: ""; width: 8px; height: 8px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: translateY(-2px) rotate(45deg); transition: transform .2s; }
+.cv-all[open] summary::after { transform: translateY(2px) rotate(-135deg); }
+.cv-all summary:hover { background: var(--hover); }
+.cv-all summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Help: the list of articles, and one article */
+.help { padding-block: var(--space-3xl); }
+.help h1 { font-size: clamp(2rem, 4.5vw, 2.75rem); letter-spacing: -0.03em; color: var(--ink); text-wrap: balance; }
+.help .lede { margin-top: var(--space-sm); color: var(--body); }
+.help [hidden] { display: none; }
+.help-search { display: block; margin-top: var(--space-xl); max-width: 32rem; color: var(--ink); font-weight: 500; }
+.help-search input { display: block; width: 100%; margin-top: 8px; min-height: var(--button-h-lg, 48px); padding: 0 16px; border: 1px solid var(--line);
+  border-radius: var(--r-sm); background: var(--sidebar); color: var(--ink); font: 400 1rem/1.3 var(--sans); }
+.help-search input::placeholder { color: var(--body); opacity: 1; }
+.help-search input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+#help-none { margin-top: var(--space-lg); color: var(--body); }
+.help-groups { margin-top: var(--space-xl); columns: 2; column-gap: var(--space-3xl); }
+.help-group { break-inside: avoid; padding-bottom: var(--space-xl); }
+.help-group h2 { font-size: 1.25rem; letter-spacing: -0.015em; color: var(--ink); }
+.help-group ul { margin-top: var(--space-xs); padding: 0; list-style: none; }
+.help-group a { display: block; padding: 10px 0; text-decoration: none; }
+.help-group strong { display: block; color: var(--ink); font-weight: 500; }
+.help-group span { display: block; margin-top: 2px; color: var(--body); font-size: 0.9375rem; line-height: 1.5; }
+.help-group a:hover strong { text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 760px) { .help-groups { columns: 1; } }
+.help-article > * { max-width: 44rem; }
+.help-crumb { margin-bottom: var(--space-md); color: var(--body); font-size: 0.9375rem; }
+.help-article article { margin-top: var(--space-xl); color: var(--body); line-height: 1.65; }
+.help-article h2 { margin-top: var(--space-xl); font-size: 1.375rem; letter-spacing: -0.015em; color: var(--ink); }
+.help-article article > :first-child { margin-top: 0; }
+.help-article article p, .help-article article ul, .help-article article ol, .help-table { margin-top: var(--space-sm); }
+.help-article article ul, .help-article article ol { padding-left: 1.5rem; }
+.help-article article ul { list-style: disc; }
+.help-article article ol { list-style: decimal; }
+.help-article article li { margin-top: 8px; padding-left: 4px; }
+.help-article strong, .help-article em { color: var(--ink); }
+.help-article strong { font-weight: 600; }
+.help-article em { font-style: normal; font-weight: 500; }
+.help-article code { font-family: var(--mono, ui-monospace, Menlo, monospace); font-size: 0.875em; overflow-wrap: anywhere; }
+.help-table { overflow-x: auto; }
+.help-table table { width: 100%; border-collapse: collapse; font-size: 0.9375rem; }
+.help-table th, .help-table td { padding: 10px 16px 10px 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; min-width: 8rem; }
+.help-table th { color: var(--ink); font-weight: 500; }
+.help-near { margin-top: var(--space-2xl, 48px); display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-md); }
+.help-near a { color: var(--ink); }
+.help-near span { display: block; color: var(--body); font-size: 0.875rem; }
+.help-stuck { margin-top: var(--space-xl); color: var(--body); }
+@media (max-width: 560px) { .help-table th, .help-table td { min-width: 0; padding-right: 10px; font-size: 0.875rem; } }

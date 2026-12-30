@@ -5,7 +5,9 @@
   python3 backer/build.py --artifact DIR  write review copies into DIR (placeholders left visible, Google Fonts, inline CSS)
 
 Config values:
-  base_url        update hosting address, ending in /backer, for example https://dxxxx.cloudfront.net/backer
+  base_url        where the installers and latest.json are served, https://dl.turtlebox.studio/backer (our own domain:
+                  Google Ads wants software downloadable from the advertiser's site). Backer's release job uploads
+                  latest/Backer-macOS-arm64.dmg, latest/Backer-Windows-x64.msi and latest.json there.
   checkout_url    Paddle checkout link for "Buy now" (the old key fastspring_url is still read)
   price           Backer's price as shown on the page, for example $29
   support_email   support address shown on the pages
@@ -23,8 +25,9 @@ from site_legal import footer_block, todo, PADDLE_FOOTNOTE  # policy links and l
 sys.path.insert(0, OUT)
 from nav import nav_links  # same menu as the other Turtlebox pages
 from gtag import add_tag  # Google tag on every Turtlebox page
-from dlcount import dl_url, SRC_JS  # counted download links for the funnel dashboard
+from dlcount import dl_url, SRC_JS, ATTR_JS, PADDLE_CUSTOM_DATA, PURCHASE_JS  # counted downloads and checkout attribution for the funnel dashboard
 from showcase import gallery, feature_groups, BACKER_FEATURES  # screenshots and feature list, shared with the other app pages
+import release_notes  # plain-language release notes, shared by every site
 import motion  # scroll scenes at the top of the page, shared with the other app pages
 TB_V = re.search(r'V = "(\w+)"', open(os.path.join(OUT, "build.py")).read()).group(1)  # same cache tag as the Turtlebox pages
 
@@ -70,7 +73,7 @@ HEADER = f'''<header class="site-header">
 def footer(extra=""):
     return f'''<footer class="site-footer">
   <div class="wrap">
-    <p class="bk-privacy"><strong>Privacy.</strong> Backer sends nothing anywhere except update checks to our server and the purchase page. There is no telemetry. This website uses Google Analytics and Google Ads to count visits and measure our ads; see the <a href="/privacy.html#website">privacy notice</a> and &ldquo;Cookie choices&rdquo; below.</p>
+    <p class="bk-privacy"><strong>Privacy.</strong> Backer never sends your files, folder names or backups anywhere. It checks for updates, confirms your license key, and sends anonymous daily usage counts that never identify you or your computer (<a href="/privacy.html">details</a>). This website uses Google Analytics and Google Ads to count visits and measure our ads; see the <a href="/privacy.html#website">privacy notice</a> and &ldquo;Cookie choices&rdquo; below.</p>
     {PADDLE_FOOTNOTE}
     <div class="foot" style="margin-top:var(--space-sm)">
       <p><a href="/backer/releases.html">Releases</a> &middot; <a href="/backer/notes.html">Release notes</a> &middot; <a href="/backer/report.html">Report an issue</a> &middot; <a href="/apps/">Apps</a> &middot; <a href="https://highturtle.com">High Turtle</a></p>
@@ -101,19 +104,24 @@ VERSION_JS = '''<script>
 })();
 </script>'''
 
-PADDLE_JS = '''<script src="https://cdn.paddle.com/paddle/v2/paddle.js"></script>
+PADDLE_JS = ATTR_JS + PURCHASE_JS + '''
+<script src="https://cdn.paddle.com/paddle/v2/paddle.js"></script>
 <script>
 /* Paddle checkout (overlay). The client-side token and price ID are public by design. If Paddle.js does not
    load, the Buy buttons fall back to the pricing section. */
 (function () {
   if (!window.Paddle) return;
-  Paddle.Initialize({ token: '{{TOKEN}}' });
+  /* On payment: the GA4 purchase event, then the thank-you page (Paddle itself does not redirect). */
+  Paddle.Initialize({ token: '{{TOKEN}}', eventCallback: function (ev) {
+    if (ev && ev.name === 'checkout.completed') window.tbPurchase(ev.data, 'backer', 'https://turtlebox.studio/backer/thanks.html');
+  } });
   document.querySelectorAll('[data-paddle-buy]').forEach(function (b) {
     b.addEventListener('click', function (e) {
       e.preventDefault();
       Paddle.Checkout.open({
         items: [{ priceId: '{{PRICE_ID}}', quantity: 1 }],
-        settings: { displayMode: 'overlay', theme: 'light', successUrl: 'https://turtlebox.studio/backer/thanks.html' }
+        settings: { displayMode: 'overlay', theme: 'light' },
+        customData: {{CUSTOM_DATA}}
       });
     });
   });
@@ -121,9 +129,50 @@ PADDLE_JS = '''<script src="https://cdn.paddle.com/paddle/v2/paddle.js"></script
 </script>'''
 
 MOTION = motion.scenes("backer",
-    [("Buy Backer", "{{CHECKOUT_URL}}", " data-paddle-buy"), ("Try free for 14 days", "#download", "")],
+    [("Buy Backer", "{{CHECKOUT_URL}}", " data-paddle-buy"), ("Try free for 14 days", "#try", "")],
     [("Buy Backer · {{PRICE}}", "{{CHECKOUT_URL}}", " data-paddle-buy"), ("Download for macOS", "#download", ""), ("Download for Windows", "#download", "")],
     "#download")
+
+# Shown only on phones and tablets (html[data-os="other"], set before first paint by the page's head script): Backer
+# can't be installed there, so the visitor asks for an email with a link back to this page, campaign tags kept, to
+# download it on their computer. Posts to the downloads function (lambda/downloads.py, remind=1), which counts the
+# request per test for the dashboard's "Links emailed". Works without JavaScript (then the confirmation page).
+PHONE_FORM = '''<form class="notify-form dl-phone" id="dl-phone" action="https://turtlebox.studio/api/download" method="POST">
+        <h3 class="dl-phone-h">On your phone? Get it on your computer.</h3>
+        <p>Backer runs on a Mac or Windows PC. We&rsquo;ll email you a link to open there, so you can download it and start the free trial.</p>
+        <input type="hidden" name="app" value="backer"><input type="hidden" name="remind" value="1">
+        <input type="hidden" name="source"><input type="hidden" name="ch"><input type="hidden" name="t"><input type="hidden" name="v">
+        <label for="dl-phone-email">Your email</label>
+        <div class="notify-row">
+          <input id="dl-phone-email" name="email" type="email" autocomplete="email" inputmode="email" required placeholder="you@example.com">
+          <button class="btn" type="submit">Email me the link</button>
+        </div>
+        <p class="hp" aria-hidden="true"><label>Leave this empty <input type="text" name="_gotcha" tabindex="-1" autocomplete="off"></label></p>
+        <p class="fine">You&rsquo;ll also join the High Turtle list for occasional release news. Unsubscribe any time. <a href="/privacy.html">Privacy</a></p>
+        <p class="dl-phone-done" role="status" hidden>Sent. Open the email on your computer to download Backer.</p>
+      </form>
+      <script>
+      (function () {
+        var f = document.getElementById('dl-phone');
+        if (!f) return;
+        f.addEventListener('submit', function (e) {
+          var a = window.tbAttr ? window.tbAttr() : {};
+          f.source.value = a.src || ''; f.ch.value = a.ch || ''; f.t.value = a.t || ''; f.v.value = a.v || '';
+          if (window.gtag) gtag('event', 'trial_link_request', { app: 'backer', test: a.t || '', variant: a.v || '' });
+          if (location.hostname !== 'turtlebox.studio' || !window.fetch) return; /* plain form post: confirmation page */
+          e.preventDefault();
+          var btn = f.querySelector('button'); btn.disabled = true;
+          fetch(f.action, { method: 'POST', headers: { accept: 'application/json' }, body: new URLSearchParams(new FormData(f)) })
+            .then(function (r) { return r.json(); })
+            .then(function (j) {
+              if (!j.ok) throw new Error(j.error || 'failed');
+              f.querySelector('.notify-row').hidden = true;
+              f.querySelector('.dl-phone-done').hidden = false;
+            })
+            .catch(function () { btn.disabled = false; f.submit(); });
+        });
+      })();
+      </script>'''
 
 INDEX = '''
   <main id="main">
@@ -131,30 +180,31 @@ INDEX = '''
     <section class="bk-hero" id="download"><div class="wrap">
       <img class="app-icon app-icon-lg" src="/assets/icons/backer.svg" width="88" height="88" alt="">
       <h2 class="app-title">Backer</h2>
-      <p class="app-headline">Back up your photos and videos.</p>
-      <p class="lede">Backer copies your photo, video and other folders from a Mac or PC to a Synology or other NAS you own, on a schedule, as files change or on demand. It checks every copy and lets you know if something goes wrong. <strong>It never deletes anything on the NAS without asking.</strong> No cloud, no subscription.</p>
-      <div class="app-row-meta"><p class="status status-live">On sale</p><p class="app-kind">Photo and video backup &middot; a Turtlebox app</p></div>
+      <p class="app-headline">Your backup says it worked. Did it?</p>
+      <p class="lede">Backups fail quietly, and you find out the day you need the file. Backer copies your photos, videos and other folders from a Mac or PC to a Synology or other NAS you own, shows you after every run what it copied and what it skipped, and alerts you when a backup fails or stalls. Every file is checked as it's copied and again every week. <strong>It never deletes anything on the NAS without asking.</strong> No cloud, no subscription.</p>
+      <div class="app-row-meta"><p class="status status-live">Available now</p><p class="app-kind">Photo and video backup &middot; a Turtlebox app</p></div>
 
       <div class="buy">
         <a class="btn btn-buy" href="{{CHECKOUT_URL}}" data-paddle-buy>Buy Backer &middot; {{PRICE}}</a>
         <p class="buy-note">One-time purchase. One license key covers every 1.x version on two computers, Mac or Windows. <a href="#pricing">What you get</a></p>
       </div>
 
-      <h2 class="try-h">Not sure yet? Try it free for 14 days.</h2>
+      <h2 class="try-h" id="try">Find out what your backup is missing. Try it free for 14 days.</h2>
+      ''' + PHONE_FORM + '''
       <div class="downloads downloads-trial">
         <div class="dl dl-mac">
           <h2>macOS <span class="rec">For this computer</span></h2>
           <p class="req">macOS 13 or newer · Apple silicon</p>
           <p class="note">Signed and notarized by Apple. Not available for Intel Macs.</p>
-          <a class="btn" href="{{BASE_URL}}/download/Backer-macOS-arm64.dmg">Download for macOS</a>
+          <a class="btn" href="{{BASE_URL}}/latest/Backer-macOS-arm64.dmg">Download for macOS</a>
           <p class="file">Backer-macOS-arm64.dmg</p>
         </div>
         <div class="dl dl-win">
           <h2>Windows <span class="rec">For this computer</span></h2>
           <p class="req">Windows 10 or 11 · 64-bit</p>
-          <p class="note">The installer is not code-signed yet, so Windows may warn you. <a href="#install">What to expect</a>.</p>
-          <a class="btn" href="{{BASE_URL}}/download/Backer-Windows-x64-setup.exe">Download for Windows</a>
-          <p class="file">Backer-Windows-x64-setup.exe</p>
+          <p class="note">The installer is code-signed.</p>
+          <a class="btn" href="{{BASE_URL}}/latest/Backer-Windows-x64.msi">Download for Windows</a>
+          <p class="file">Backer-Windows-x64.msi</p>
         </div>
       </div>
       <div class="meta">
@@ -224,12 +274,15 @@ INDEX = '''
         <div>
           <h3>macOS</h3>
           <p>Open the DMG and drag <strong>Backer</strong> to <strong>Applications</strong>. The app is signed and notarized.</p>
+          <p><strong>Uninstall:</strong> choose <span class="kbd">Quit Backer and stop backups</span> from the menu bar icon, then drag Backer from Applications to the Trash. To remove its settings and background helper as well, delete <code>~/Library/Application Support/Backer</code>, <code>~/Library/LaunchAgents/com.backer.agent.plist</code> and <code>~/Library/LaunchAgents/studio.turtlebox.backer.login.plist</code>. Your backups on the NAS stay where they are.</p>
         </div>
         <div>
           <h3>Windows</h3>
-          <p>Run the installer. It is not yet code-signed, so Windows SmartScreen may say &ldquo;unknown publisher&rdquo;. Click <span class="kbd">More info</span>, then <span class="kbd">Run anyway</span>.</p>
+          <p>Run the installer and follow its steps. The installer is code-signed.</p>
+          <p><strong>Uninstall:</strong> choose <span class="kbd">Quit Backer and stop backups</span> from the tray icon, then open <span class="kbd">Settings</span>, <span class="kbd">Apps</span>, <span class="kbd">Installed apps</span>, find Backer and choose <span class="kbd">Uninstall</span>. To remove its settings and background helper as well, delete the folder <code>%LOCALAPPDATA%\Backer</code> and the task <code>BackerAgent</code> in Task Scheduler. Your backups on the NAS stay where they are.</p>
         </div>
       </div>
+      <div class="prose"><p>Backer installs one app. It also runs a small background helper that carries out your scheduled backups and starts when you log in, and it shows an icon in the menu bar or system tray. You can turn off opening at login in Settings. Backer installs no other software.</p></div>
     </div></section>
 
     <section class="section" id="help" aria-labelledby="help-h"><div class="wrap">
@@ -262,13 +315,13 @@ THANKS = '''
         <h2>macOS</h2>
         <p class="req">macOS 13 or newer · Apple silicon</p>
         <p class="note">Open the DMG and drag Backer to Applications.</p>
-        <a class="btn" href="{{BASE_URL}}/download/Backer-macOS-arm64.dmg">Download for macOS</a>
+        <a class="btn" href="{{BASE_URL}}/latest/Backer-macOS-arm64.dmg">Download for macOS</a>
       </div>
       <div class="dl dl-win">
         <h2>Windows</h2>
         <p class="req">Windows 64-bit</p>
-        <p class="note">If SmartScreen says &ldquo;unknown publisher&rdquo;, click <span class="kbd">More info</span>, then <span class="kbd">Run anyway</span>.</p>
-        <a class="btn" href="{{BASE_URL}}/download/Backer-Windows-x64-setup.exe">Download for Windows</a>
+        <p class="note">Run the installer and follow its steps.</p>
+        <a class="btn" href="{{BASE_URL}}/latest/Backer-Windows-x64.msi">Download for Windows</a>
       </div>
     </div>
     <p>Need help? <a href="/backer/report.html">Report an issue</a> or write to <a class="support-mail" href="mailto:{{SUPPORT_EMAIL}}">{{SUPPORT_EMAIL}}</a>.</p>
@@ -327,6 +380,7 @@ REPORT = '''
       </div>
       <p class="hp" aria-hidden="true"><label>Leave this empty <input type="text" name="website" tabindex="-1" autocomplete="off"></label></p>
       <p class="notice">Please do not include passwords or license keys. Reports are stored privately by Turtlebox and read only by the people who make Backer.</p>
+      {{TURNSTILE}}
       <div><button class="btn" type="submit" id="send">Send report</button></div>
       <p class="form-msg" id="status" role="status"></p>
     </form>
@@ -359,6 +413,31 @@ REPORT = '''
   function clearAll() { fields.forEach(function (n) { setErr(n, ''); }); status.textContent = ''; status.className = 'form-msg'; }
   function fail(msg) { status.className = 'form-msg bad'; status.textContent = msg; }
 
+  // Spam check: the feedback service hands out a small puzzle (find n where SHA-256(salt + n) matches), and the page
+  // solves it in the background while the form is filled in. People never see it; scripts must spend CPU per report.
+  var pow = null;
+  function hex(buf) { return Array.prototype.map.call(new Uint8Array(buf), function (b) { return ('0' + b.toString(16)).slice(-2); }).join(''); }
+  function solve() {
+    pow = fetch(form.action.replace(/feedback$/, 'challenge'), { cache: 'no-store' })
+      .then(function (r) { return r.status === 200 ? r.json() : null; })      // 404: the check is off
+      .then(function (c) {
+        if (!c || !window.crypto || !crypto.subtle || !window.TextEncoder) return null;
+        var enc = new TextEncoder(), n = 0;
+        function step() {
+          var batch = [];
+          for (var i = 0; i < 200 && n + i <= c.maxnumber; i++) batch.push(crypto.subtle.digest('SHA-256', enc.encode(c.salt + (n + i))));
+          return Promise.all(batch).then(function (hs) {
+            for (var j = 0; j < hs.length; j++) if (hex(hs[j]) === c.challenge) return { challenge: c.challenge, salt: c.salt, number: n + j, signature: c.signature };
+            n += hs.length;
+            return n > c.maxnumber ? null : step();
+          });
+        }
+        return step();
+      })
+      .catch(function () { return null; });
+  }
+  solve();
+
   form.addEventListener('submit', function (e) {
     e.preventDefault();                   // reports go to the Turtlebox feedback service (AWS) as JSON
     if (!window.fetch) { fail('Your browser cannot send this form. Write to {{SUPPORT_EMAIL}} instead.'); return; }
@@ -369,17 +448,26 @@ REPORT = '''
     if (!d.details) { setErr('details', 'Describe what happened.'); first = first || 'details'; }
     if (d.email && !/^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/.test(d.email)) { setErr('email', 'That email address does not look right.'); first = first || 'email'; }
     if (first) { document.getElementById(first).focus(); return; }
+    var human = form.elements['cf-turnstile-response'];
+    var work = pow;   // Cloudflare Turnstile token, when the check is on
+    if (human && !human.value) { fail('One moment: the check that you are a person is still running. Try again in a few seconds.'); return; }
     var msg = 'What happened:\\n' + d.details;
     if (d.steps) msg += '\\n\\nSteps to reproduce:\\n' + d.steps;
     if (d.nas) msg += '\\n\\nNAS: ' + d.nas;
     var body = { app: 'backer', category: 'issue', subject: d.summary, message: msg, platform: d.platform, hp: form.elements.website.value };
     if (d.version) body.appVersion = d.version;
     if (d.email) body.email = d.email;
+    if (human) body.turnstile = human.value;
     send.disabled = true; status.textContent = 'Sending…';
-    fetch(form.action, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+    work.then(function (solved) {
+      if (solved) body.pow = solved;
+      return fetch(form.action, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { s: r.status, j: j }; }); })
       .then(function (x) {
         send.disabled = false;
+        if (x.s !== 201 && window.turnstile) { try { window.turnstile.reset(); } catch (e) {} }   // each token works once
+        if (x.s !== 201) solve();                                                                 // so does each puzzle
         if (x.s === 201) {
           form.hidden = true; document.getElementById('done').hidden = false;
           if (x.j.id) { document.getElementById('ref').textContent = String(x.j.id).slice(0, 8).toUpperCase(); document.getElementById('ref-wrap').hidden = false; }
@@ -387,6 +475,8 @@ REPORT = '''
         } else if (x.s === 400 && x.j.error) {
           if (/email/.test(x.j.error)) { setErr('email', 'That email address does not look right.'); document.getElementById('email').focus(); }
           else fail('That did not go through: ' + x.j.error + '. Check the form, or write to {{SUPPORT_EMAIL}}.');
+        } else if (x.s === 403 && /human check/.test(x.j.error || '')) {
+          fail('We could not confirm you are a person. Reload the page and try again, or write to {{SUPPORT_EMAIL}}.');
         } else if (x.s === 429) {
           fail('Too many reports from your network right now. Try again in an hour, or write to {{SUPPORT_EMAIL}}.');
         } else {
@@ -467,23 +557,20 @@ def releases_body(rels):
             + "".join(rows) + '<a class="btn" href="/backer/">Back to Backer</a></main>')
 
 def notes_body(rels):
-    if not rels:
-        return '<main id="main" class="bk-simple wrap"><h1>Release notes</h1><p class="lede">No releases are published yet.</p><a class="btn" href="/backer/">Back to Backer</a></main>'
-    rows = []
-    for r in rels:
-        body = re.sub(r"\*\*Full Changelog\*\*:.*", "", r["body"]).strip()
-        rows.append(f'<article class="rel" id="{_html.escape(r["tag"])}"><h2>{_html.escape(r["name"])}</h2>'
-                    f'<p class="req">{_date(r["date"])} · <a href="/backer/releases.html#{_html.escape(r["tag"])}">Download</a></p>'
-                    f'<div class="prose">{md(body) or "<p>No notes for this release.</p>"}</div></article>')
-    return ('<main id="main" class="bk-simple wrap"><h1>Release notes</h1>'
-            '<p class="lede">What changed in each version of Backer, newest first.</p>'
-            + "".join(rows) + '<a class="btn" href="/backer/">Back to Backer</a></main>')
+    """Plain-language notes from turtlebox/release-notes/backer.json (shared with backer.live). A release published on
+    GitHub before its notes are written still gets a row, so no version is missing."""
+    tags = {r["tag"].lstrip("v") for r in rels}
+    inner = release_notes.body(
+        "backer", published=[(r["tag"], r["date"]) for r in rels if not r.get("prerelease")],
+        download=lambda v: f"/backer/releases.html#v{v}" if v in tags else "/backer/#download",
+        back=("/backer/", "Back to Backer"))
+    return f'<main id="main" class="rn-page wrap">{inner}</main>'
 
 PAGES = [  # file, title, description, body, extra script, noindex
-    ("index.html", "Backer photo and video backup", "Backer backs up your photos, videos and other folders from a Mac or PC to a NAS over SMB, SFTP or NFS, on a schedule, as files change or on demand. It never deletes anything on the NAS without asking. No cloud, no subscription.", INDEX, VERSION_JS, False),
+    ("index.html", "Backer: backups that tell you when they fail", "Backups fail quietly. Backer backs up your photos, videos and other folders from a Mac or PC to a NAS you own, shows what every run copied and skipped, and alerts you when a backup fails. It never deletes anything on the NAS without asking. No cloud, no subscription.", INDEX, VERSION_JS, False),
     ("thanks.html", "Thanks for buying Backer", "", THANKS, "", True),
     ("releases.html", "Backer releases and downloads", "Every Backer release with download links for macOS and Windows.", None, "", False),
-    ("notes.html", "Backer release notes", "What changed in each version of Backer.", None, "", False),
+    ("notes.html", "Backer release notes", "Every version of Backer and what is new, better or fixed in each.", None, "", False),
     ("report.html", "Report an issue with Backer", "Tell us what went wrong with Backer.", REPORT, "", False),
     ("report-sent.html", "Report received", "", SENT, "", True),
 ]
@@ -536,11 +623,35 @@ def render(cfg, artifact):
         out[fname] = page
     return out
 
+TURNSTILE_JS = '<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>'
+
+def turnstile(s, cfg, theme="light"):
+    """The report form's Cloudflare Turnstile widget (spam check), when backer/config.json has turnstile_site_key.
+    The key is public; its secret half is the TURNSTILE_SECRET GitHub secret the feedback service checks tokens with.
+    Without a key the placeholder is dropped and the form works as before."""
+    key = (cfg.get("turnstile_site_key") or "").strip()
+    if "{{TURNSTILE}}" not in s:
+        return s
+    if not key:
+        return s.replace("      {{TURNSTILE}}\n", "").replace("{{TURNSTILE}}", "")
+    assert re.fullmatch(r"[0-9A-Za-z_-]{10,64}", key), "turnstile_site_key looks wrong"
+    widget = (f'<div class="cf-turnstile" data-sitekey="{key}" data-theme="{theme}" data-size="flexible" data-action="report"></div>\n'
+              f'      {TURNSTILE_JS}')
+    return s.replace("{{TURNSTILE}}", widget)
+
 def fill(s, cfg):
     """Fill placeholders. Anything not configured yet is shown honestly as "Coming soon" instead of a dead link."""
+    s = turnstile(s, cfg, cfg.get("turnstile_theme", "light"))
     soon = '<span class="btn" aria-disabled="true">Coming soon</span>'
-    if not cfg["base_url"].strip():
-        # No update host yet: link the installers from the newest published GitHub release instead.
+    if cfg["base_url"].strip():
+        # Installers on our download host; every button goes through /api/dl so downloads are counted.
+        base = cfg["base_url"].strip().rstrip("/")
+        def dl(m):
+            os_name = "mac" if "macOS" in m.group(0) else "win"
+            return m.group(0).replace(m.group(1), _html.escape(dl_url("backer", os_name, m.group(1).replace("{{BASE_URL}}", base))))
+        s = re.sub(r'<a class="btn" href="(\{\{BASE_URL\}\}/latest/[^"]*)">.*?</a>', dl, s)
+    else:
+        # No download host: link the installers from the newest published GitHub release instead.
         latest = {}
         for rel in load_releases()[:1]:
             for a in rel.get("assets", []):
@@ -551,7 +662,7 @@ def fill(s, cfg):
             os_name = "mac" if "macOS" in m.group(1) else "win"
             url = latest.get(os_name)
             return m.group(0).replace(m.group(1), _html.escape(dl_url("backer", os_name, url))) if url else soon
-        s = re.sub(r'<a class="btn" href="(\{\{BASE_URL\}\}/download/[^"]*)">.*?</a>', dl, s)
+        s = re.sub(r'<a class="btn" href="(\{\{BASE_URL\}\}/latest/[^"]*)">.*?</a>', dl, s)
         s = re.sub(r'<p class="file">Backer-[^<]*</p>', "", s)
     paddle = bool(cfg.get("paddle_client_token", "").strip() and cfg.get("paddle_price_id", "").strip())
     checkout = (cfg.get("checkout_url") or cfg.get("fastspring_url") or "").strip()
@@ -562,9 +673,9 @@ def fill(s, cfg):
     if "data-paddle-buy" not in s:  # the Paddle footnote belongs only on pages with a Buy button
         s = s.replace("    " + PADDLE_FOOTNOTE + "\n", "")
     if paddle:
-        s = s.replace("</body>", PADDLE_JS.replace("{{TOKEN}}", cfg["paddle_client_token"].strip())
+        s = s.replace("</body>", PADDLE_JS.replace("{{TOKEN}}", cfg["paddle_client_token"].strip()).replace("{{CUSTOM_DATA}}", PADDLE_CUSTOM_DATA)
                       .replace("{{PRICE_ID}}", cfg["paddle_price_id"].strip()) + "\n</body>", 1) if "data-paddle-buy" in s else s
-    if "turtlebox.studio/api/dl?" in s:
+    if "turtlebox.studio/api/dl?" in s or "turtlebox.studio/checkout/?buy=" in s:
         s = s.replace("</body>", SRC_JS + "\n</body>", 1)
     price = (cfg.get("price") or "").strip()
     s = s.replace("{{PRICE}}", price.replace("&", "&amp;").replace("<", "&lt;") if price else todo("Backer price, e.g. $29"))

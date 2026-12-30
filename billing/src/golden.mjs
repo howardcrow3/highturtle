@@ -24,11 +24,13 @@ export async function goldenPublicKey(seed) {
   return jwk.x; // JWK x is already base64url without padding
 }
 
-export function goldenPayload({ issued, plaidUntil = null, buyer, core }) {
+export function goldenPayload({ issued, plaidUntil = null, buyer, core, tier }) {
   // Field order matches Rust's LicensePayload. `core` says whether the key unlocks the app (false: the
   // bank add-on bought on its own). Left out, the key is the legacy form, which the app treats as the app.
   const p = { product: 'golden', major: MAJOR, issued, plaid_until: plaidUntil, buyer };
   if (typeof core === 'boolean') p.core = core;
+  // "pro" or "investor": the subscription paid through plaid_until. A subscription unlocks the app while paid.
+  if (tier === 'pro' || tier === 'investor') p.tier = tier;
   return JSON.stringify(p);
 }
 
@@ -51,17 +53,21 @@ export function addMonths(isoDay, n) {
 }
 
 /** Licence fields for a completed transaction: what was bought and the add-on's paid-through date. */
-export function goldenFields(txn, { priceId, plaidPriceId, plaidYearlyPriceId }) {
-  let core = 0, plaid = 0, yearly = false;
+export function goldenFields(txn, { priceId, plaidPriceId, plaidYearlyPriceId, investorPriceId, investorYearlyPriceId }) {
+  let core = 0, plaid = 0, investor = 0, yearly = false;
   for (const i of txn.items || []) {
     const id = i.price?.id;
     if (id && id === priceId) core += i.quantity || 1;
     else if (id && id === plaidPriceId) plaid += i.quantity || 1;
     else if (id && id === plaidYearlyPriceId) { plaid += i.quantity || 1; yearly = true; }
+    else if (id && id === investorPriceId) investor += i.quantity || 1;
+    else if (id && id === investorYearlyPriceId) { investor += i.quantity || 1; yearly = true; }
   }
-  if (!core && !plaid) return null;
+  if (!core && !plaid && !investor) return null;
   const issued = day(txn.billedAt) || day(txn.createdAt);
   if (!issued) throw new Error(`no date on transaction ${txn.id}`);
-  const plaidUntil = plaid ? (day(txn.billingPeriod?.endsAt) || addMonths(issued, yearly ? 12 : 1)) : null;
-  return { core, plaid, issued, plaidUntil };
+  const sub = plaid || investor;
+  const plaidUntil = sub ? (day(txn.billingPeriod?.endsAt) || addMonths(issued, yearly ? 12 : 1)) : null;
+  const tier = investor ? 'investor' : plaid ? 'pro' : null;
+  return tier ? { core, plaid, issued, plaidUntil, tier } : { core, plaid, issued, plaidUntil };
 }

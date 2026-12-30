@@ -1,0 +1,142 @@
+name: Golden bank sync (try Plaid's test bank)
+
+# Asks Plaid's sandbox (made-up banks, made-up people) for what Golden's bank sync reads, and prints
+# the answers so the app's code can be checked against them. Run it by hand only.
+# - It reads the Plaid test keys from the golden-plaid function's own settings, keeps them in this
+#   run's memory and never prints them. This repository's logs are public.
+# - It stops before calling Plaid unless the function is set to the sandbox.
+# - It changes nothing in AWS. The test connections it makes are removed at the end.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: golden-plaid-test
+  cancel-in-progress: false
+
+jobs:
+  try:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: us-east-2
+      - name: Ask the test bank
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat > "$RUNNER_TEMP/try.mjs" <<'JS'
+          import { execFileSync } from "node:child_process";
+
+          const env = JSON.parse(execFileSync("aws", ["lambda", "get-function-configuration", "--function-name", "golden-plaid",
+            "--query", "Environment.Variables", "--output", "json"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] })) ?? {};
+          const hide = [env.PLAID_CLIENT_ID, env.PLAID_SECRET].filter(Boolean);
+          const say = (...parts) => {
+            let s = parts.map((p) => (typeof p === "string" ? p : JSON.stringify(p))).join(" ");
+            for (const h of hide) s = s.replaceAll(h, "[hidden]");
+            console.log(s);
+          };
+          if (env.PLAID_ENV !== "sandbox") {
+            say("The service isn't set to Plaid's sandbox, so this stops here. Nothing was sent to Plaid.");
+            process.exit(1);
+          }
+          if (hide.length !== 2) {
+            say("The service has no Plaid keys, so there is nothing to try.");
+            process.exit(1);
+          }
+          for (const h of hide) console.log(`::add-mask::${h}`);
+
+          const call = async (path, body) => {
+            const r = await fetch(`https://sandbox.plaid.com${path}`, {
+              method: "POST",
+              headers: { "content-type": "application/json" },
+              body: JSON.stringify({ client_id: env.PLAID_CLIENT_ID, secret: env.PLAID_SECRET, ...body }),
+              signal: AbortSignal.timeout(60_000),
+            });
+            const j = await r.json();
+            for (const k of ["access_token", "public_token", "link_token"]) if (typeof j[k] === "string") hide.push(j[k]);
+            return { status: r.status, body: j };
+          };
+          const show = (name, r) => say("ANSWER", { name, ...r });
+          const pause = (ms) => new Promise((r) => setTimeout(r, ms));
+          const made = [];
+
+          async function connect(name, products, username, institution = "ins_109508") {
+            const p = await call("/sandbox/public_token/create", {
+              institution_id: institution, initial_products: products,
+              options: { override_username: username, override_password: "pass_good" },
+            });
+            if (p.status !== 200) { show(`${name}: create`, p); return null; }
+            const x = await call("/item/public_token/exchange", { public_token: p.body.public_token });
+            if (x.status !== 200) { show(`${name}: exchange`, x); return null; }
+            made.push(x.body.access_token);
+            return x.body.access_token;
+          }
+          /** Some answers take the test bank a little while to prepare. */
+          async function ready(path, body, waiting) {
+            let r;
+            for (let i = 0; i < 12; i++) {
+              r = await call(path, body);
+              if (!waiting(r)) break;
+              await pause(5000);
+            }
+            return r;
+          }
+          const notReady = (r) => r.body?.error_code === "PRODUCT_NOT_READY";
+
+          try {
+            // The same requests the service sends for each kind of new connection.
+            const kinds = {
+              bank: { products: ["transactions"], optional_products: ["investments", "liabilities"] },
+              investments: { products: ["investments"], optional_products: ["transactions", "liabilities"] },
+              loan: { products: ["liabilities"], optional_products: ["transactions", "investments"] },
+            };
+            const link = {
+              client_name: "Golden", language: "en", country_codes: ["US"], user: { client_user_id: "golden-test" },
+              ...(env.PLAID_REDIRECT_URI ? { redirect_uri: env.PLAID_REDIRECT_URI } : {}),
+            };
+            for (const [kind, products] of Object.entries(kinds)) show(`link: ${kind}`, await call("/link/token/create", { ...link, ...products }));
+
+            for (const [name, products, user] of [
+              ["bank", ["transactions", "investments", "liabilities"], "user_good"],
+              ["activity", ["transactions"], "user_transactions_dynamic"],
+              ["brokerage", ["investments"], "user_good"],
+              ["loans", ["liabilities"], "user_loan_loc"],
+            ]) {
+              const access_token = await connect(name, products, user);
+              if (!access_token) continue;
+              show(`${name}: /accounts/get`, await call("/accounts/get", { access_token }));
+              if (products.includes("transactions")) {
+                const t = await ready("/transactions/sync", { access_token, count: 500 }, (r) => notReady(r) || r.body?.added?.length === 0);
+                const n = t.body.added?.length;
+                if (n > 12) t.body.added = t.body.added.slice(0, 12);
+                delete t.body.next_cursor;
+                show(`${name}: /transactions/sync (${n} lines, 12 shown)`, t);
+              }
+              if (products.includes("investments")) show(`${name}: /investments/holdings/get`, await ready("/investments/holdings/get", { access_token }, notReady));
+              else show(`${name}: /investments/holdings/get, not asked for`, await call("/investments/holdings/get", { access_token }));
+              if (products.includes("liabilities")) show(`${name}: /liabilities/get`, await ready("/liabilities/get", { access_token }, notReady));
+              if (name === "bank") {
+                show("bank: link, sign in again", await call("/link/token/create", { ...link, access_token }));
+                await call("/sandbox/item/reset_login", { access_token });
+                show("bank: /accounts/get after its sign-in lapsed", await call("/accounts/get", { access_token }));
+                show("bank: /transactions/sync after its sign-in lapsed", await call("/transactions/sync", { access_token }));
+              }
+            }
+          } finally {
+            for (const access_token of made) {
+              const r = await call("/item/remove", { access_token }).catch(() => ({ status: 0 }));
+              say("Removed a test connection:", r.status);
+            }
+          }
+          JS
+          node "$RUNNER_TEMP/try.mjs"

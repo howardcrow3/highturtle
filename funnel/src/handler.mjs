@@ -5,15 +5,20 @@
 //     snapshot for signed-in people, and the Access list for admins.
 import { gzipSync, gunzipSync } from 'node:zlib';
 import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
-import { DynamoDBDocumentClient, GetCommand, PutCommand, DeleteCommand, ScanCommand, BatchGetCommand, QueryCommand } from '@aws-sdk/lib-dynamodb';
-import { SecretsManagerClient, GetSecretValueCommand } from '@aws-sdk/client-secrets-manager';
+import { DynamoDBDocumentClient, GetCommand, PutCommand, DeleteCommand, ScanCommand, BatchGetCommand, QueryCommand, UpdateCommand } from '@aws-sdk/lib-dynamodb';
+import { SecretsManagerClient, GetSecretValueCommand, PutSecretValueCommand } from '@aws-sdk/client-secrets-manager';
 import { SESv2Client, SendEmailCommand, ListContactsCommand, GetContactCommand } from '@aws-sdk/client-sesv2';
 import { LambdaClient, InvokeCommand } from '@aws-sdk/client-lambda';
 import * as auth from './auth.mjs';
-import { buildSnapshot, paddleClient, loadCatalog } from './collect.mjs';
-import { ga4SiteRows } from './ga4.mjs';
+import { buildSnapshot, paddleClient, loadCatalog, perfKey } from './collect.mjs';
+import { ga4SiteRows, ga4AttrRows } from './ga4.mjs';
 import { newsletterRows } from './newsletter.mjs';
 import { authUrl, exchangeCode } from './google.mjs';
+import * as reddit from './reddit.mjs';
+import { dashboardFile, pageResponse } from './pages.mjs';
+import { publicRow, statusUpdate } from './support.mjs';
+import { teamSet, isTeamFeedback } from './team.mjs';
+import { spendKeys, spendSummary } from './ai-spend.mjs';
 
 const env = process.env;
 const db = DynamoDBDocumentClient.from(new DynamoDBClient({}));
@@ -47,16 +52,17 @@ async function batchGet(table, keys) {
   return out;
 }
 
-// Only these feedback fields are read: never the message, email or install key.
+// Only these feedback fields are read: never the message or install key. The email is read only so collect can leave
+// the team's own entries out (it never reaches the snapshot). Items marked spam are not counted.
 async function feedbackRows(app, since) {
   const out = []; let start;
   do {
     const r = await db.send(new QueryCommand({
       TableName: env.FEEDBACK_TABLE, IndexName: 'app-createdAt',
       KeyConditionExpression: 'app = :a AND createdAt >= :s', ExpressionAttributeValues: { ':a': app, ':s': since },
-      ProjectionExpression: 'app, createdAt, rating, category', ExclusiveStartKey: start,
+      ProjectionExpression: 'app, createdAt, rating, category, email, #st', ExpressionAttributeNames: { '#st': 'status' }, ExclusiveStartKey: start,
     }));
-    out.push(...r.Items); start = r.LastEvaluatedKey;
+    out.push(...r.Items.filter((i) => i.status !== 'spam').map(({ status, ...rest }) => rest)); start = r.LastEvaluatedKey;
   } while (start);
   return out;
 }
@@ -111,6 +117,7 @@ async function secret(id) {
   return JSON.parse(s.SecretString);
 }
 const paddleKey = async () => (await secret(env.BILLING_SECRET)).PADDLE_API_KEY;
+const REDDIT_STATE_COOKIE = 'ht_dash_reddit';
 const GOOGLE_REDIRECT = () => `${env.SITE}/api/dashboard/google/callback`;
 let googleCache;
 async function googleCfg() {
@@ -127,22 +134,62 @@ async function ga4Reader(slugs) {
   try {
     const cfg = await secret(env.GA4_SECRET);
     if (!cfg?.property_id || !cfg?.service_account?.private_key) return null;
-    return (days) => ga4SiteRows(cfg, days, slugs);
+    return { site: (days) => ga4SiteRows(cfg, days, slugs), tags: (days) => ga4AttrRows(cfg, days, slugs) };
   } catch (e) {
     if (e.name === 'ResourceNotFoundException') return null;
-    return async () => { throw e; };
+    const fail = async () => { throw e; };
+    return { site: fail, tags: fail };
+  }
+}
+
+// Reddit Ads: Secrets Manager highturtle/reddit-ads holds { client_id, client_secret } (from the deploy workflow),
+// plus refresh_token once an owner connects it on the dashboard, and optional ad_account_id, app, user_agent.
+const REDDIT_REDIRECT = () => `${env.SITE}/api/dashboard/reddit/callback`;
+async function redditCfg() {
+  try { return await secret(env.REDDIT_SECRET); } catch (e) { if (e.name === 'ResourceNotFoundException') return {}; throw e; }
+}
+async function saveRedditCfg(cfg) {
+  await new SecretsManagerClient({}).send(new PutSecretValueCommand({ SecretId: env.REDDIT_SECRET, SecretString: JSON.stringify(cfg) }));
+}
+
+// Reads the last two weeks from Reddit into ads#perf#reddit#<day> items. Returns the status line (never numbers
+// that matter: logs are private, but the status shows on the dashboard only).
+export async function redditPull(experiments) {
+  let cfg;
+  try { cfg = await redditCfg(); } catch (e) { return 'error: ' + e.message; }
+  if (!cfg.client_id || !cfg.client_secret) return 'not connected: add the Reddit app secrets (see funnel/README.md, Reddit Ads)';
+  if (!cfg.refresh_token) return 'not connected: an owner clicks "Connect Reddit Ads" on the Experiments tab';
+  try {
+    const { items, refreshToken, accountId } = await reddit.pull(cfg, experiments);
+    if (refreshToken || (!cfg.ad_account_id && accountId)) await saveRedditCfg({ ...cfg, ...(refreshToken ? { refresh_token: refreshToken } : {}), ad_account_id: cfg.ad_account_id || accountId });
+    for (const item of items) await store.put({ pk: perfKey('reddit', item.date), json: JSON.stringify(item) });
+    const served = items.reduce((n, it) => n + it.rows.length, 0);
+    return served ? `ok: ${items.length} days read` : 'ok: connected, nothing served in the last two weeks';
+  } catch (e) {
+    console.log(JSON.stringify({ reddit: e.message }));
+    return 'error: ' + e.message;
   }
 }
 
 export async function collect() {
+  const redditStatus = await redditPull(loadCatalog().experiments || { tests: [] });
   let paddle = null;
   try { const k = await paddleKey(); if (k) paddle = paddleClient(k); } catch (e) { console.log(JSON.stringify({ paddleKey: e.message })); }
+  const ga4 = await ga4Reader(loadCatalog().apps.map((a) => a.slug));
+  let teamEmails = auth.owners(env);
+  try { teamEmails = (await auth.listPeople({ store, env })).map((p) => p.email); } catch (e) { console.log(JSON.stringify({ team: e.message })); }
+  const countFrom = (await store.get('setting#countFrom').catch(() => null))?.value || '';
   const snap = await buildSnapshot({
+    teamEmails,
+    countFrom,
     paddle,
     usageItems: (keys) => batchGet(env.USAGE_TABLE, keys),
     feedbackRows,
     downloadItems: (keys) => batchGet(T, keys),
-    siteRows: await ga4Reader(loadCatalog().apps.map((a) => a.slug)),
+    siteRows: ga4?.site || null,
+    attrVisitRows: ga4?.tags || null,
+    adPerfItems: (keys) => batchGet(T, keys),
+    redditStatus,
   });
   const data = gzipSync(JSON.stringify(snap));
   await store.put({ pk: 'snapshot#latest', data, generatedAt: snap.generatedAt });
@@ -175,30 +222,57 @@ const sameOrigin = (event) => {
   return !o || env.SITE_ORIGINS.split(',').includes(o);
 };
 
-const verifyPage = (t) => html(200, `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sign in</title>
+const esc = (v) => String(v).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+const verifyPage = (t, next) => html(200, `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Log in</title>
 <body style="font-family:system-ui,sans-serif;max-width:28rem;margin:15vh auto;padding:0 1rem;color:#2e3033">
-<h1 style="font-size:1.4rem">High Turtle dashboard</h1>
-<form method="post" action="/api/dashboard/verify"><input type="hidden" name="t" value="${t.replace(/[^A-Za-z0-9_-]/g, '')}">
-<button style="font:inherit;font-weight:600;background:#17181a;color:#f6f6f5;border:0;border-radius:3px;padding:12px 20px;cursor:pointer">Continue to the dashboard</button></form>`);
+<h1 style="font-size:1.4rem">High Turtle</h1>
+<form method="post" action="/api/dashboard/verify"><input type="hidden" name="t" value="${t.replace(/[^A-Za-z0-9_-]/g, '')}"><input type="hidden" name="next" value="${esc(auth.safeNext(next))}">
+<button style="font:inherit;font-weight:600;background:#17181a;color:#f6f6f5;border:0;border-radius:3px;padding:12px 20px;cursor:pointer">Continue and log in</button></form>`);
+
+// The site's log-in page (a static page on S3) with a message and where to return afterwards.
+const loginPage = (why, next) => {
+  const q = new URLSearchParams(why || {});
+  q.set('next', auth.safeNext(next));
+  return `/login.html?${q}`;
+};
+const signedIn = (to, s) => ({ ...redirect(to), cookies: [...auth.signInCookies(s), auth.hintCookie()] });
+
+async function snapshotResponse() {
+  const item = await store.get('snapshot#latest');
+  if (!item) return json(200, { empty: true });
+  return { statusCode: 200, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' }, body: gunzipSync(Buffer.from(item.data)).toString() };
+}
 
 export async function http(event) {
   const method = event.requestContext?.http?.method || 'GET';
+  // The dashboard pages themselves (/dashboard, /dashboard/, /dashboard/*): the page and its script only for people
+  // signed in with access, the sign-in page for everyone else.
+  if (/^\/dashboard(\/|$)/.test(event.rawPath || '')) {
+    if (method !== 'GET' && method !== 'HEAD') return json(405, { ok: false });
+    const who = await auth.sessionFrom(event.headers, event.cookies, { store, env });
+    const name = dashboardFile(event.rawPath, !!who);
+    // Signed out: the site's log-in page, coming back here afterwards.
+    if (name === 'login') return redirect(loginPage(null, '/dashboard/'));
+    return name ? pageResponse(name) : json(404, { ok: false, error: 'not_found' });
+  }
   const path = (event.rawPath || '/').replace(/^\/api\/dashboard/, '') || '/';
   const ctx = { store, env };
   // 400, not 403: highturtle.com's CloudFront turns origin 403s into its 404 page.
   if (method === 'POST' && !sameOrigin(event)) return json(400, { ok: false, error: 'origin' });
 
   if (path === '/login' && method === 'POST') {
-    const r = await auth.startLogin(body(event).email, { ...ctx, sendMail });
+    const b = body(event);
+    const r = await auth.startLogin(b.email, { ...ctx, sendMail, next: b.next });
     return json(r.ok ? 202 : 400, r);
   }
   // Sign in with Google (same OAuth client as turtlebox.studio accounts; its redirect URI list must include
   // https://highturtle.com/api/dashboard/google/callback).
   if (path === '/google/start' && method === 'GET') {
     const g = await googleCfg();
-    if (!g) return redirect('/dashboard/index.html?google=off');
+    const next = event.queryStringParameters?.next;
+    if (!g) return redirect(loginPage({ google: 'off' }, next));
     const { state, nonce, cookie } = await auth.startGoogle(ctx);
-    return redirect(authUrl({ clientId: g.id, redirectUri: GOOGLE_REDIRECT(), state, nonce }), { 'set-cookie': cookie });
+    return { ...redirect(authUrl({ clientId: g.id, redirectUri: GOOGLE_REDIRECT(), state, nonce })), cookies: [cookie, auth.nextCookie(next)] };
   }
   if (path === '/google/callback' && method === 'GET') {
     const q = event.queryStringParameters || {};
@@ -210,29 +284,65 @@ export async function http(event) {
         exchange: ({ code, nonce }) => exchangeCode({ code, nonce, clientId: g.id, clientSecret: g.secret, redirectUri: GOOGLE_REDIRECT() }),
       }) : null;
     } catch (e) { console.log(JSON.stringify({ google: e.message })); }
-    if (s === 'denied') return redirect('/dashboard/index.html?denied=1');
-    return s ? redirect('/dashboard/index.html', { 'set-cookie': auth.setCookie(s) }) : redirect('/dashboard/index.html?link=expired');
+    const next = auth.nextFromCookie(event.headers, event.cookies);
+    if (s === 'denied') return redirect(loginPage({ denied: '1' }, next));
+    return s ? signedIn(next, s) : redirect(loginPage({ link: 'expired' }, next));
+  }
+  // Connect Reddit Ads (owners and admins only): Reddit's consent page, then back here with a code that becomes the
+  // read-only (adsread) refresh token kept in Secrets Manager. The state is one-time and tied to this browser.
+  if (path === '/reddit/start' || path === '/reddit/callback') {
+    const who = await auth.sessionFrom(event.headers, event.cookies, ctx);
+    if (!who) return redirect(loginPage(null, '/dashboard/#experiments'));
+    if (who.role !== 'owner' && who.role !== 'admin') return redirect('/dashboard/?reddit=denied#experiments');
+    const cfg = await redditCfg().catch(() => ({}));
+    if (!cfg.client_id || !cfg.client_secret) return redirect('/dashboard/?reddit=no-app#experiments');
+    if (path === '/reddit/start') {
+      const state = reddit.newState();
+      await store.put({ pk: 'oauth#reddit#' + auth.sha(state), email: who.email, expiresAt: Math.floor(Date.now() / 1000) + 600 });
+      return { ...redirect(reddit.authorizeUrl({ clientId: cfg.client_id, redirectUri: REDDIT_REDIRECT(), state })),
+        cookies: [`${REDDIT_STATE_COOKIE}=${state}; Path=/api/dashboard/reddit; Max-Age=600; Secure; HttpOnly; SameSite=Lax`] };
+    }
+    const q = event.queryStringParameters || {};
+    const clear = `${REDDIT_STATE_COOKIE}=; Path=/api/dashboard/reddit; Max-Age=0; Secure; HttpOnly; SameSite=Lax`;
+    const cookieState = auth.cookieNamed(REDDIT_STATE_COOKIE, event.headers, event.cookies);
+    const item = q.state && q.state === cookieState && q.state.length < 100 ? await store.del('oauth#reddit#' + auth.sha(q.state)) : null;
+    if (!item || item.expiresAt * 1000 < Date.now() || item.email !== who.email) return { ...redirect('/dashboard/?reddit=expired#experiments'), cookies: [clear] };
+    if (q.error || !q.code) return { ...redirect('/dashboard/?reddit=declined#experiments'), cookies: [clear] };
+    try {
+      const t = await reddit.exchangeCode(cfg, { code: q.code, redirectUri: REDDIT_REDIRECT() });
+      await saveRedditCfg({ ...cfg, refresh_token: t.refresh_token, connected_by: who.email, connected_at: new Date().toISOString() });
+    } catch (e) {
+      console.log(JSON.stringify({ redditConnect: e.message }));
+      return { ...redirect('/dashboard/?reddit=failed#experiments'), cookies: [clear] };
+    }
+    // Pull right away so the Experiments tab shows Reddit on the next load.
+    await new LambdaClient({}).send(new InvokeCommand({ FunctionName: env.AWS_LAMBDA_FUNCTION_NAME, InvocationType: 'Event', Payload: JSON.stringify({ job: 'collect' }) }));
+    return { ...redirect('/dashboard/?reddit=connected#experiments'), cookies: [clear] };
   }
   // GET only shows a button: mail scanners that open links must not use up the one-time token.
-  if (path === '/verify' && method === 'GET') return verifyPage(event.queryStringParameters?.t || '');
+  if (path === '/verify' && method === 'GET') return verifyPage(event.queryStringParameters?.t || '', event.queryStringParameters?.next);
   if (path === '/verify' && method === 'POST') {
-    const s = await auth.finishLogin(body(event).t, ctx);
-    return s ? redirect('/dashboard/index.html', { 'set-cookie': auth.setCookie(s) }) : redirect('/dashboard/index.html?link=expired');
+    const b = body(event);
+    const s = await auth.finishLogin(b.t, ctx);
+    const next = auth.safeNext(b.next);
+    return s ? signedIn(next, s) : redirect(loginPage({ link: 'expired' }, next));
   }
 
-  const who = await auth.sessionOf(auth.cookieValue(event.headers, event.cookies), ctx);
-  if (path === '/me') return json(200, who ? { signedIn: true, ...who } : { signedIn: false });
+  // Read-only token (scripts): the snapshot only, see auth.readTokenOk.
+  if (path === '/data' && method === 'GET' && auth.readTokenOk(event.headers, env)) return snapshotResponse();
+
+  const who = await auth.sessionFrom(event.headers, event.cookies, ctx);
+  // Keeps the readable hint in step with the real session (see auth.HINT).
+  if (path === '/me') return { ...json(200, who ? { signedIn: true, ...who } : { signedIn: false }), cookies: [who ? auth.hintCookie() : auth.clearHint()] };
+  if (path === '/logout' && method === 'POST' && !who) return { ...json(200, { ok: true }), cookies: [...auth.clearCookies(), auth.clearHint()] };
   if (!who) return json(401, { ok: false, error: 'signed_out' });
 
   if (path === '/logout' && method === 'POST') {
-    await store.del('sess#' + auth.sha(auth.cookieValue(event.headers, event.cookies)));
-    return json(200, { ok: true }, { 'set-cookie': auth.clearCookie() });
+    for (const raw of auth.cookiesNamed(auth.COOKIE, event.headers, event.cookies).slice(0, 4)) await store.del('sess#' + auth.sha(raw));
+    // Clears the cookie at both paths it has been set at (/api/dashboard before the pages moved behind sign-in).
+    return { ...json(200, { ok: true }), cookies: [...auth.clearCookies(), auth.clearHint()] };
   }
-  if (path === '/data' && method === 'GET') {
-    const item = await store.get('snapshot#latest');
-    if (!item) return json(200, { empty: true });
-    return { statusCode: 200, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' }, body: gunzipSync(Buffer.from(item.data)).toString() };
-  }
+  if (path === '/data' && method === 'GET') return snapshotResponse();
   if (path === '/refresh' && method === 'POST') {
     await new LambdaClient({}).send(new InvokeCommand({ FunctionName: env.AWS_LAMBDA_FUNCTION_NAME, InvocationType: 'Event', Payload: JSON.stringify({ job: 'collect' }) }));
     return json(202, { ok: true });
@@ -246,6 +356,9 @@ export async function http(event) {
     const apps = q.app && q.app !== 'all' ? slugs.filter((a) => a === q.app || a === `${q.app}-site`) : slugs;
     const items = [];
     for (const a of apps) items.push(...(await feedbackEntries(a, since)));
+    // Our own entries (sent with a dashboard person's email) are marked; the tab hides them unless asked.
+    const team = teamSet((await auth.listPeople(ctx)).map((p) => p.email));
+    for (const it of items) if (isTeamFeedback(it, team)) it.team = true;
     items.sort((x, y) => (x.createdAt < y.createdAt ? 1 : -1));
     // Keep the response well under the 6 MB Lambda limit (messages can be 5,000 characters).
     const out = []; let bytes = 0;
@@ -256,8 +369,49 @@ export async function http(event) {
     }
     return json(200, { items: out, truncated: out.length < items.length });
   }
+  // Support inbox: mail from the support address, newest first. Message text is private to signed-in people.
+  if (path === '/support' && method === 'GET') {
+    const items = []; let start;
+    do {
+      const r = await db.send(new QueryCommand({ TableName: env.SUPPORT_TABLE, KeyConditionExpression: 'pk = :p', ExpressionAttributeValues: { ':p': 'mail' }, ScanIndexForward: false, ExclusiveStartKey: start }));
+      items.push(...r.Items); start = r.LastEvaluatedKey;
+    } while (start && items.length < 1000);
+    return json(200, { items: items.map(publicRow), truncated: !!start });
+  }
+  if (path === '/support/status' && method === 'POST') {
+    // Viewers read; owners and admins triage.
+    if (who.role !== 'owner' && who.role !== 'admin') return json(403, { ok: false });
+    const b = body(event);
+    const u = statusUpdate(b.id, b.status, who.email);
+    if (!u) return json(400, { ok: false, error: 'bad_request' });
+    try { await db.send(new UpdateCommand({ TableName: env.SUPPORT_TABLE, ...u })); } catch (e) {
+      if (e.name === 'ConditionalCheckFailedException') return json(404, { ok: false, error: 'not_found' });
+      throw e;
+    }
+    return json(200, { ok: true });
+  }
+  // AI spend: the Turtle AI service's daily counters, last 30 days, in dollars. Counts and money only, no content.
+  if (path === '/ai-spend' && method === 'GET') {
+    const rows = await batchGet(env.AI_USAGE_TABLE, spendKeys(Date.now()));
+    return json(200, spendSummary(rows, Date.now()));
+  }
   if (path === '/newsletter' && method === 'GET') return json(200, { items: await newsletter() });
   const admin = who.role === 'owner' || who.role === 'admin';
+  // "Count from" (Access panel): the Funnel tab ignores everything before this date. Empty clears it.
+  if (path === '/settings' && method === 'GET') {
+    const cf = await store.get('setting#countFrom');
+    return json(200, { countFrom: cf?.value || '', setBy: cf?.by, setAt: cf?.at });
+  }
+  if (path === '/settings' && method === 'POST') {
+    if (!admin) return json(403, { ok: false });
+    const v = String(body(event).countFrom || '');
+    const today = new Date().toISOString().slice(0, 10);
+    if (v && (!/^\d{4}-\d{2}-\d{2}$/.test(v) || v > today)) return json(400, { ok: false, error: 'bad_date' });
+    if (v) await store.put({ pk: 'setting#countFrom', value: v, by: who.email, at: new Date().toISOString() });
+    else await store.del('setting#countFrom');
+    await new LambdaClient({}).send(new InvokeCommand({ FunctionName: env.AWS_LAMBDA_FUNCTION_NAME, InvocationType: 'Event', Payload: JSON.stringify({ job: 'collect' }) }));
+    return json(200, { ok: true, countFrom: v });
+  }
   if (path === '/people' && method === 'GET') return admin ? json(200, { people: await auth.listPeople(ctx) }) : json(403, { ok: false });
   if (path === '/people' && method === 'POST') {
     if (!admin) return json(403, { ok: false });

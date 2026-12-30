@@ -1,7 +1,7 @@
 name: Site check (read-only)
 
 # Fetches the live turtlebox.studio pages (and highturtle.com, which should not carry it) and reports
-# whether the Google tag is in the HTML and whether Google serves that container. Changes nothing.
+# whether the Google tag (gtag.js for the GA4 stream) is in the HTML and whether Google serves it. Changes nothing.
 
 on:
   workflow_dispatch:
@@ -14,21 +14,17 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     env:
-      GTM_ID: GTM-TZCX2QL8
+      GA_ID: G-CGE32J3G3E
     steps:
       - name: Tag in the live HTML
         run: |
-          for u in https://turtlebox.studio/ https://turtlebox.studio/apps/ https://turtlebox.studio/backer/ https://turtlebox.studio/ceevee/ https://turtlebox.studio/golden/ https://turtlebox.studio/checkout/ https://turtlebox.studio/account/ https://turtlebox.studio/terms.html https://highturtle.com/; do
+          for u in https://turtlebox.studio/ https://turtlebox.studio/apps/ https://turtlebox.studio/backer/ https://turtlebox.studio/ceevee/ https://turtlebox.studio/golden/ https://turtlebox.studio/checkout/ https://turtlebox.studio/account/ https://turtlebox.studio/terms.html https://backer.live/ https://highturtle.com/; do
             body=$(curl -sL -A "Mozilla/5.0" "$u")
-            n=$(printf '%s' "$body" | grep -c "$GTM_ID" || true)
-            echo "::notice title=$u::$n lines mention $GTM_ID"
+            n=$(printf '%s' "$body" | grep -c "$GA_ID" || true)
+            echo "::notice title=$u::$n lines mention $GA_ID"
           done
           curl -sI https://highturtle.com/ | grep -i -E "^(content-security-policy|x-cache|age|last-modified):" || true
-      - name: Container served by Google
+      - name: Tag served by Google
         run: |
-          code=$(curl -s -o gtm.js -w "%{http_code}" "https://www.googletagmanager.com/gtm.js?id=$GTM_ID")
-          echo "::notice title=gtm.js::HTTP $code, $(wc -c < gtm.js) bytes"
-          ids=$(grep -oE '"(G|AW|GT|UA)-[A-Z0-9-]+"' gtm.js | sort -u | tr '\n' ' ' || true)
-          echo "::notice title=tags in container::${ids:-none found}"
-          code=$(curl -s -o /dev/null -w "%{http_code}" "https://www.googletagmanager.com/ns.html?id=$GTM_ID")
-          echo "::notice title=ns.html::HTTP $code"
+          code=$(curl -s -o gtag.js -w "%{http_code}" "https://www.googletagmanager.com/gtag/js?id=$GA_ID")
+          echo "::notice title=gtag.js::HTTP $code, $(wc -c < gtag.js) bytes"

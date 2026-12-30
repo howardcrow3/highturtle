@@ -1,0 +1,97 @@
+name: TimeBox sync deploy
+
+# Sets up https://sync.turtlebox.studio: stack timebox-sync in us-east-2 and its certificate, timebox-sync-cert, in
+# us-east-1. The code and templates are in service/ of the public timebox repository, at the commit named below. To put
+# a new version live, change that commit. Safe to re-run. The table and the bucket stay even if the stack is deleted.
+# To turn sync off, set the reserved concurrency of the function timebox-sync to 0 in the AWS console.
+
+on:
+  push:
+    branches: [main]
+    paths: [".github/workflows/timebox-sync-deploy.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: timebox-sync-deploy
+  cancel-in-progress: false
+
+env:
+  TIMEBOX: howardcrow3/timebox
+  COMMIT: 74f9d936b7e9a63357595984e81c9fd3e98b3366
+  DOMAIN: sync.turtlebox.studio
+  ZONE: turtlebox.studio
+
+jobs:
+  # Without the AWS keys, because it runs code from many places.
+  build:
+    runs-on: ubuntu-24.04-arm
+    # The same system as on Lambda.
+    container: public.ecr.aws/amazonlinux/amazonlinux:2023
+    timeout-minutes: 40
+    steps:
+      - run: dnf install -y -q git tar gzip gcc gcc-c++ cmake perl
+      - uses: actions/checkout@v4
+        with: { repository: "${{ env.TIMEBOX }}", ref: "${{ env.COMMIT }}", persist-credentials: false }
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo test --locked -p timebox-sync -p timebox-service
+      - run: cargo build --locked --release -p timebox-service
+      - run: mkdir -p out/build && cp target/release/timebox-service out/build/bootstrap && strip out/build/bootstrap && cp service/*.yaml out/ && ls -l out/build
+      - uses: actions/upload-artifact@v4
+        with: { name: service, path: out }
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: service }
+      - run: chmod +x build/bootstrap
+      - uses: aws-actions/setup-sam@v2
+        with: { use-installer: true }
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: us-east-2
+      - name: Deploy
+        run: |
+          set -euo pipefail
+          zone=$(aws route53 list-hosted-zones-by-name --dns-name "$ZONE." --query "HostedZones[?Name=='$ZONE.'].Id | [0]" --output text | sed 's#/hostedzone/##')
+          aws cloudformation deploy --region us-east-1 --template-file cert.yaml --stack-name timebox-sync-cert \
+            --no-fail-on-empty-changeset --tags app=timebox-sync --parameter-overrides "HostedZoneId=$zone" "DomainName=$DOMAIN"
+          cert=$(aws cloudformation describe-stacks --region us-east-1 --stack-name timebox-sync-cert --query "Stacks[0].Outputs[0].OutputValue" --output text)
+          sam deploy --template-file template.yaml --stack-name timebox-sync --resolve-s3 --capabilities CAPABILITY_IAM \
+            --no-confirm-changeset --no-fail-on-empty-changeset --tags app=timebox-sync \
+            --parameter-overrides "HostedZoneId=$zone" "DomainName=$DOMAIN" "CertificateArn=$cert" AlertEmail=info@turtlebox.studio
+      - name: Say what went wrong
+        if: failure()
+        run: |
+          aws cloudformation describe-stack-events --stack-name timebox-sync --output text \
+            --query "StackEvents[?ends_with(ResourceStatus, 'FAILED')].[LogicalResourceId, ResourceStatusReason]" | sed -E 's/[0-9]{12}/<account>/g' | head -20
+      - name: Let the spending alert count what is tagged
+        run: |
+          # AWS knows a tag only about a day after its first use, so this can take a second run.
+          if aws ce update-cost-allocation-tags-status --cost-allocation-tags-status TagKey=app,Status=Active > answer.txt 2>&1 \
+            && ! grep -q TagKey answer.txt; then echo "The alert is on"
+          else cat answer.txt; echo "::warning title=Spending alert::Not on yet. If AWS does not know the tag, run this again in a day."; fi
+      - name: The function's own address must refuse
+        run: |
+          url=$(aws cloudformation describe-stacks --stack-name timebox-sync --query "Stacks[0].Outputs[?OutputKey=='FunctionUrl'].OutputValue" --output text)
+          for i in $(seq 1 20); do curl -fsS -o /dev/null "https://$DOMAIN/health" && break; sleep 15; done
+          got=$(curl -s -o /dev/null -w '%{http_code}' "${url}health"); echo "direct: $got"; [ "$got" = 403 ]
+
+  # A real device, a second one and an AI service against the live address. They delete what they made.
+  check:
+    needs: deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: { repository: "${{ env.TIMEBOX }}", ref: "${{ env.COMMIT }}", persist-credentials: false }
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo test --locked -p timebox-service --test sync
+        env: { SYNC_SITE: "https://sync.turtlebox.studio" }

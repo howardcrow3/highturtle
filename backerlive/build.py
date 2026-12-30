@@ -4,7 +4,7 @@
   python3 backer/fetch_releases.py      first, for the download links, releases and release notes
   python3 backerlive/build.py           writes backerlive/site/
 
-Everything about Backer lives on backer.live: the product page with the motion scenes, downloads, releases, release
+Everything about Backer lives on backer.live: the one-page product page, downloads, releases, release
 notes, support, issue reports, the thank-you page and the policy pages Paddle asks for. Only payment happens on
 turtlebox.studio, whose shared checkout page opens the Paddle checkout for Backer (turtlebox.studio/checkout/?buy=backer)
 and sends the buyer back to backer.live/thanks.html. Orders and keys are in the Turtlebox account (turtlebox.studio/account/).
@@ -20,7 +20,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 OUT = os.path.join(HERE, "site")
 TB = os.path.join(ROOT, "turtlebox")
-V = "bl2"  # cache tag for this site's CSS and JS
+V = "bl6"  # cache tag for this site's CSS and JS
 
 DOMAIN = "https://backer.live"
 BUY = "https://turtlebox.studio/checkout/?buy=backer"
@@ -37,8 +37,8 @@ def load(name, path):
 bp = load("backer_pages", os.path.join(ROOT, "backer", "build.py"))   # Backer page text (shared with turtlebox.studio/backer/)
 lp = load("legal_pages", os.path.join(ROOT, "legal", "build.py"))     # policy text (shared with the other sites)
 import motion                                   # noqa: E402  (turtlebox/, on sys.path via backer/build.py)
-from showcase import SCREENS                    # noqa: E402
 from site_legal import footer_block, PADDLE_FOOTNOTE  # noqa: E402
+from gtag import add_tag  # noqa: E402  Google tag and consent banner, the same as turtlebox.studio
 
 CFG = json.load(open(os.path.join(ROOT, "backer", "config.json")))
 PRICE = CFG["price"]
@@ -110,7 +110,7 @@ def header(current=""):
 def footer():
     return f'''<footer class="site-footer">
   <div class="wrap">
-    <p class="bk-privacy"><strong>Privacy.</strong> Backer sends nothing anywhere except update checks to our server and the purchase page. There is no telemetry. This website has no tracking scripts and sets no cookies.</p>
+    <p class="bk-privacy"><strong>Privacy.</strong> Backer never sends your files, folder names or backups anywhere. It checks for updates, confirms your license key, and sends anonymous daily usage counts that never identify you or your computer (<a href="https://turtlebox.studio/privacy.html">details</a>). This website uses Google Analytics to count visits and see which of our ads work; in the EEA, the UK and Switzerland only if you accept. <a href="/privacy.html#website">Privacy notice</a></p>
     {PADDLE_FOOTNOTE}
     <div class="foot" style="margin-top:var(--space-sm)">
       <p><a href="/#download">Download</a> &middot; <a href="/releases.html">Releases</a> &middot; <a href="/notes.html">Release notes</a> &middot; <a href="/support.html">Support</a> &middot; <a href="/report.html">Report an issue</a> &middot; <a href="{ACCOUNT}">Your orders and keys</a> &middot; <a href="https://turtlebox.studio">Turtlebox</a></p>
@@ -120,7 +120,7 @@ def footer():
 </footer>'''
 
 
-def page(path, title, desc, body, current="", noindex=False, motion_page=False, extra=""):
+def page(path, title, desc, body, current="", noindex=False, extra=""):
     canonical = DOMAIN + path
     meta = f'<meta name="description" content="{e(desc)}">\n' if desc else ""
     if noindex:
@@ -128,9 +128,6 @@ def page(path, title, desc, body, current="", noindex=False, motion_page=False, 
     css = (f'<link rel="stylesheet" href="/assets/styles.css?v={V}">\n'
            f'<link rel="stylesheet" href="/assets/store.css?v={V}">\n'
            f'<link rel="stylesheet" href="/assets/backer.css?v={V}">\n')
-    if motion_page:
-        css += f'<link rel="stylesheet" href="/assets/motion.css?v={V}">\n'
-        extra = (extra + f'\n<script src="/assets/motion.js?v={V}" defer></script>').strip()
     css += f'<link rel="stylesheet" href="/assets/site.css?v={V}">'
     return f'''<!doctype html>
 <html lang="en" data-theme="dark">
@@ -170,13 +167,16 @@ def localize(s):
     s = s.replace(' data-paddle-buy', '')
     for a, b in (('/backer/report.html', '/report.html'), ('/backer/releases.html', '/releases.html'),
                  ('/backer/notes.html', '/notes.html'), ('href="/backer/"', 'href="/"'),
-                 ('href="/account/"', f'href="{ACCOUNT}"'), ('href="/apps/"', 'href="https://turtlebox.studio/apps/"')):
+                 ('href="/account/"', f'href="{ACCOUNT}"'), ('href="/apps/"', 'href="https://turtlebox.studio/apps/"'),
+                 ('<p class="fine">Included in the Mac and Windows downloads on this page.</p>',
+                  '<p class="fine">Included in the Mac and Windows downloads on this page. '
+                  '<a href="/support.html#assistants">How to connect Claude or ChatGPT</a>.</p>')):
         s = s.replace(a, b)
     return s
 
 
 def fill(s):
-    cfg = dict(CFG, checkout_url=BUY, paddle_client_token="")  # checkout happens on turtlebox.studio, not here
+    cfg = dict(CFG, checkout_url=BUY, paddle_client_token="", turnstile_theme="dark")  # checkout happens on turtlebox.studio, not here
     s = bp.fill(s, cfg)
     if LATEST:  # show the current version without a request
         s = s.replace('<span id="version-wrap" hidden>Version <span id="version"></span></span>',
@@ -185,12 +185,193 @@ def fill(s):
 
 
 # ---------- pages ----------
-MOTION = motion.scenes("backer",
-    [("Buy Backer", BUY, ""), ("Try free for 14 days", "#download", "")],
-    [(f"Buy Backer · {PRICE}", BUY, ""), ("Download for macOS", "#download", ""), ("Download for Windows", "#download", "")],
-    "#download")
-assert bp.MOTION in bp.INDEX
-INDEX = bp.INDEX.replace(bp.MOTION, MOTION)
+# The home page is a plain one-page site that scrolls normally (no pinned or 3D scroll scenes). Its words and
+# screenshots come from the same sources as turtlebox.studio/backer/: the benefit chapters in turtlebox/motion.py,
+# and the download, assistants, pricing, install and help sections of backer/build.py.
+from brandmarks import CLAUDE, OPENAI  # noqa: E402  (turtlebox/)
+
+P = motion.PAGES["backer"]
+
+
+def section(sid):
+    m = re.search(rf'    <section class="section" id="{sid}".*?</section>', bp.INDEX, re.S)
+    assert m, sid
+    return m.group(0)
+
+
+def shot(name, alt, eager=False):
+    w, h = motion.SIZES[name]
+    lazy = "" if eager else ' loading="lazy" decoding="async"'
+    return f'<img src="{motion.url(name)}" width="{w}" height="{h}" alt="{e(alt)}"{lazy}>'
+
+
+def feature_rows():
+    rows = []
+    for i, ch in enumerate(P["chapters"]):
+        bens = "".join(f"<h3>{e(h)}</h3><p>{e(t)}</p>" for h, t in ch["benefits"])
+        name, alt = ch["a"]
+        tall = " bl-tall" if motion.ar(name) < 1.6 else ""
+        rows.append(f'''
+      <article class="bl-row{" bl-flip" if i % 2 else ""} reveal">
+        <div class="bl-copy"><p class="bl-eyebrow"><span class="num">{i + 1:02d}</span> {e(ch["eyebrow"])}</p>{bens}</div>
+        <figure class="bl-fig{tall}">{shot(name, alt)}</figure>
+      </article>''')
+    return "".join(rows)
+
+
+DL = re.search(r'      <div class="downloads downloads-trial">.*?\n      <div class="meta">.*?</div>', bp.INDEX, re.S).group(0)
+
+INDEX = f'''
+  <main id="main" class="bl">
+    <section class="bl-hero" aria-labelledby="bl-h1"><div class="wrap">
+      <div class="bl-hero-copy">
+        <p class="bl-app"><img src="/assets/icons/backer.svg" width="56" height="56" alt=""><span>Backer</span></p>
+        <h1 id="bl-h1">Your backup says it worked. Did it?</h1>
+        <p class="lede">{e(P["intro"])}</p>
+        <div class="bl-cta">
+          <a class="btn btn-buy" href="{BUY}">Buy Backer &middot; {e(PRICE)}</a>
+          <a class="btn btn-quiet btn-lg" href="#download">Try free for 14 days</a>
+        </div>
+        <p class="bl-note">One-time purchase. Two computers, Mac or Windows. Every 1.x update included.</p>
+        <div class="bl-works"><div class="ww-marks">{CLAUDE}{OPENAI}</div><p>{e(P["works_with"])}</p></div>
+      </div>
+      <figure class="bl-hero-shot">{shot(P["collage"]["center"][0], P["collage"]["center"][1], eager=True)}</figure>
+    </div></section>
+
+    <section class="bl-facts" aria-label="At a glance"><div class="wrap">
+      <ul>
+        <li><b>Alerts when a backup fails</b><span>Tries again, then tells you why</span></li>
+        <li><b>Every skipped file listed</b><span>Grouped by cause, with the fix</span></li>
+        <li><b>Every copy checked twice</b><span>As it&rsquo;s copied, and again every week</span></li>
+        <li><b>Nothing deleted</b><span>Never removes files on the NAS without asking</span></li>
+      </ul>
+    </div></section>
+
+    <section class="section bl-features" id="features" aria-labelledby="features-h"><div class="wrap">
+      <h2 id="features-h">What Backer does</h2>{feature_rows()}
+    </div></section>
+
+    <section class="section bl-download" id="download" aria-labelledby="download-h"><div class="wrap">
+      <h2 id="download-h">Try it free for 14 days</h2>
+      <p class="lede">Every feature, no sign-up and no card. When you are ready, one key unlocks it.</p>
+{DL}
+    </div></section>
+
+{section("assistants")}
+
+{section("pricing")}
+
+{section("install")}
+
+{section("help")}
+
+    <section class="bl-end" aria-labelledby="end-h"><div class="wrap">
+      <img src="/assets/icons/backer.svg" width="72" height="72" alt="">
+      <h2 id="end-h">Don&rsquo;t find out the day you need the file.</h2>
+      <p>{e(P["finale"])}</p>
+      <div class="bl-cta"><a class="btn btn-buy" href="{BUY}">Buy Backer &middot; {e(PRICE)}</a><a class="btn btn-quiet btn-lg" href="#download">Download the free trial</a></div>
+    </div></section>
+  </main>'''
+
+REVEAL = """<script>
+/* Sections fade in once as they come into view. Without scripting, or with reduced motion, everything just shows. */
+(function () {
+  if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  document.documentElement.classList.add('js-reveal');
+  var io = new IntersectionObserver(function (es) {
+    es.forEach(function (x) { if (x.isIntersecting) { x.target.classList.add('in'); io.unobserve(x.target); } });
+  }, { rootMargin: '0px 0px -10% 0px' });
+  document.querySelectorAll('.reveal').forEach(function (el) { io.observe(el); });
+})();
+</script>"""
+
+
+ASSIST_PROMPT = ("Help me connect the Backer backup app to you, so you can check on my backups and run them.\n\n"
+ "Backer has a local MCP server. It is a program on my computer, started with one argument, mcp-bridge. No URL, account or password is needed.\n"
+ "- Mac: /Applications/Backer.app/Contents/MacOS/backer-agent\n"
+ "- Windows: C:\\Program Files\\Backer\\backer-agent.exe\n"
+ "Backer shows the exact settings for this computer under Settings, Connect an assistant, with a Copy button.\n\n"
+ "Please:\n"
+ "1. Ask whether I use a Mac or Windows, if you can't tell.\n"
+ "2. Tell me exactly where to add a local (STDIO) MCP server in this app, and what to paste or type, one step at a time. If you can make the change yourself, do it.\n"
+ "3. Remind me to quit and reopen this app afterwards.\n"
+ "4. Then try listing my Backer jobs. The first time, Backer holds the request until I open Backer, go to Settings, AI assistants, and click Allow next to this app. Tell me to do that, then try again.")
+
+MAC_AGENT = "/Applications/Backer.app/Contents/MacOS/backer-agent"
+WIN_AGENT = r"C:\Program Files\Backer\backer-agent.exe"
+CLAUDE_MAC = json.dumps({"mcpServers": {"backer": {"command": MAC_AGENT, "args": ["mcp-bridge"]}}}, indent=2)
+CLAUDE_WIN = json.dumps({"mcpServers": {"backer": {"command": WIN_AGENT, "args": ["mcp-bridge"]}}}, indent=2)
+CODEX_MAC = f'[mcp_servers.backer]\ncommand = "{MAC_AGENT}"\nargs = ["mcp-bridge"]'
+CODEX_WIN = f"[mcp_servers.backer]\ncommand = '{WIN_AGENT}'\nargs = [\"mcp-bridge\"]"
+
+def copyblock(text, label, cls=""):
+    """A block of text with a Copy button (the page script wires the buttons; without it the text can still be selected)."""
+    return (f'<div class="copy{(" " + cls) if cls else ""}"><pre aria-label="{e(label)}"><code>{e(text)}</code></pre>'
+            f'<button type="button" class="btn btn-quiet btn-small copy-btn" data-copy hidden>Copy</button></div>')
+
+def os_pair(mac, win, label):
+    return copyblock(mac, label + " (Mac)", "os-mac") + copyblock(win, label + " (Windows)", "os-win")
+
+ASSIST_SECTION = f"""
+    <section id="assistants" class="prose">
+      <h2>Connect Backer to Claude or ChatGPT</h2>
+      <p>Backer includes a local <abbr title="Model Context Protocol">MCP</abbr> server, so an AI assistant on your computer can check on your backups and run them for you. It runs on your computer, not in the cloud, so use the assistant&rsquo;s desktop app. Nothing gets an answer until you allow that app in Backer, and an assistant can never delete files from your NAS.</p>
+
+      <h3>The quick way: let the assistant walk you through it</h3>
+      <p>Copy this and paste it into a new chat in the Claude or ChatGPT desktop app. The assistant will tell you what to do, step by step.</p>
+      {copyblock(ASSIST_PROMPT, "Message to paste into Claude or ChatGPT", "copy-prompt")}
+
+      <h3>Or set it up yourself</h3>
+      <div class="os-pick" role="radiogroup" aria-label="Your computer">
+        <label><input type="radio" name="os" id="os-mac" value="mac" checked> Mac</label>
+        <label><input type="radio" name="os" id="os-win" value="win"> Windows</label>
+      </div>
+      <p class="fine">The settings below assume Backer is in its usual place. Backer shows the exact settings for this computer under <span class="kbd">Settings</span>, then <span class="kbd">Connect an assistant</span>, with a <span class="kbd">Copy</span> button.</p>
+
+      <h3>Claude desktop app</h3>
+      <ol class="steps">
+        <li>In Claude, open <span class="kbd">Settings</span>, then <span class="kbd">Developer</span>, and click <span class="kbd">Edit Config</span>. This opens the file <code class="os-mac-i">claude_desktop_config.json</code><span class="os-mac-i"> in <code>~/Library/Application Support/Claude</code></span><span class="os-win-i"><code>claude_desktop_config.json</code> in <code>%APPDATA%\\Claude</code></span>.</li>
+        <li>If the file is empty or only has <code>{{}}</code>, replace everything with the text below. If it already has <code>"mcpServers"</code>, add just the <code>"backer"</code> entry inside it.</li>
+        <li>Save the file, then quit Claude completely (<span class="os-mac-i">Claude menu, Quit</span><span class="os-win-i">right-click Claude in the system tray, Quit</span>) and open it again.</li>
+        <li>Ask Claude &ldquo;What Backer jobs do I have?&rdquo; Then open Backer, go to <span class="kbd">Settings</span>, <span class="kbd">AI assistants</span>, and click <span class="kbd">Allow</span> next to Claude. Ask again.</li>
+      </ol>
+      {os_pair(CLAUDE_MAC, CLAUDE_WIN, "Claude config")}
+
+      <h3>ChatGPT desktop app</h3>
+      <p>ChatGPT on the web can&rsquo;t reach programs on your computer, so use the ChatGPT desktop app.</p>
+      <ol class="steps">
+        <li>In ChatGPT, open <span class="kbd">Settings</span>, then <span class="kbd">MCP servers</span>, and add a server.</li>
+        <li>Name it <code>backer</code> and choose <span class="kbd">STDIO</span>.</li>
+        <li>For the command, paste the path below. Add one argument: <code>mcp-bridge</code>. Save, then quit and reopen ChatGPT.</li>
+        <li>Ask ChatGPT &ldquo;What Backer jobs do I have?&rdquo; Then open Backer, go to <span class="kbd">Settings</span>, <span class="kbd">AI assistants</span>, and click <span class="kbd">Allow</span> next to ChatGPT. Ask again.</li>
+      </ol>
+      {os_pair(MAC_AGENT, WIN_AGENT, "Command")}
+      <p>The ChatGPT desktop app shares these settings with OpenAI&rsquo;s Codex. If you prefer a settings file, add this to <code>~/.codex/config.toml</code> instead, then restart ChatGPT or Codex:</p>
+      {os_pair(CODEX_MAC, CODEX_WIN, "Codex config")}
+
+      <h3>If it doesn&rsquo;t connect</h3>
+      <ul>
+        <li><strong>The assistant can&rsquo;t find Backer.</strong> Make sure Backer is running, and copy the exact settings from Backer&rsquo;s <span class="kbd">Settings</span>, <span class="kbd">Connect an assistant</span>, in case Backer is installed somewhere else.</li>
+        <li><strong>The assistant waits or says it was refused.</strong> Open Backer&rsquo;s <span class="kbd">Settings</span>, <span class="kbd">AI assistants</span>. The app will be listed as <em>Waiting for you</em>: click <span class="kbd">Allow</span>. You can revoke it there any time.</li>
+        <li><strong>On Windows</strong>, every assistant is listed as one &ldquo;unverified&rdquo; program, because Windows can&rsquo;t tell which program is on the other end. Allowing it allows any assistant on this computer that you have added Backer to.</li>
+      </ul>
+      <p>An approved assistant can list your jobs, read run summaries and logs, test the NAS connection, run, pause and resume jobs, change schedules, delete a whole job when you give its exact name (files on the NAS are never touched), and ask you to set up a new job. It can&rsquo;t delete files from your NAS or choose which folders are backed up or where they go.</p>
+    </section>"""
+
+COPY_JS = """<script>
+(function () {
+  var win = /Windows/i.test(navigator.userAgent), r = document.getElementById(win ? 'os-win' : 'os-mac'); if (r) r.checked = true;
+  if (!navigator.clipboard) return;
+  document.querySelectorAll('[data-copy]').forEach(function (b) {
+    b.hidden = false;
+    b.addEventListener('click', function () {
+      var t = b.parentNode.querySelector('code').textContent;
+      navigator.clipboard.writeText(t).then(function () { b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy'; }, 1600); },
+        function () { b.textContent = 'Select and copy'; });
+    });
+  });
+})();
+</script>"""
 
 SUPPORT_BODY = f'''
   <main id="main" class="bk-simple wrap support">
@@ -198,7 +379,7 @@ SUPPORT_BODY = f'''
     <p class="lede">Answers to the common questions, and how to reach us when they are not enough. We usually reply within two business days.</p>
 
     <nav class="support-jump" aria-label="On this page">
-      <a href="#install">Install</a><a href="#license">License key</a><a href="#trial">Trial</a><a href="#nas">Connecting a NAS</a><a href="#orders">Orders and refunds</a><a href="#help">Get help</a>
+      <a href="#install">Install</a><a href="#license">License key</a><a href="#trial">Trial</a><a href="#nas">Connecting a NAS</a><a href="#assistants">Claude and ChatGPT</a><a href="#orders">Orders and refunds</a><a href="#help">Get help</a>
     </nav>
 
     <section id="install" class="prose">
@@ -206,7 +387,11 @@ SUPPORT_BODY = f'''
       <h3>macOS</h3>
       <p>Backer needs macOS 13 or newer on Apple silicon. Open the DMG and drag <strong>Backer</strong> to <strong>Applications</strong>. The app is signed and notarized by Apple. It lives in the menu bar.</p>
       <h3>Windows</h3>
-      <p>Backer needs Windows 10 or 11, 64-bit. Run the installer. It is not code-signed yet, so Windows SmartScreen may say &ldquo;unknown publisher&rdquo;. Click <span class="kbd">More info</span>, then <span class="kbd">Run anyway</span>. Backer lives in the system tray.</p>
+      <p>Backer needs Windows 10 or 11, 64-bit. Run the installer and follow its steps. The installer is code-signed. Backer lives in the system tray.</p>
+      <p>Backer installs one app. It also runs a small background helper that carries out your scheduled backups and starts when you log in, and it shows an icon in the menu bar or system tray. You can turn off opening at login in Settings. Backer installs no other software.</p>
+      <h3 id="uninstall">Uninstall</h3>
+      <p><strong>macOS:</strong> choose <span class="kbd">Quit Backer and stop backups</span> from the menu bar icon, then drag Backer from Applications to the Trash. To remove its settings and background helper as well, delete <code>~/Library/Application Support/Backer</code>, <code>~/Library/LaunchAgents/com.backer.agent.plist</code> and <code>~/Library/LaunchAgents/studio.turtlebox.backer.login.plist</code>. Your backups on the NAS stay where they are.</p>
+      <p><strong>Windows:</strong> choose <span class="kbd">Quit Backer and stop backups</span> from the tray icon, then open <span class="kbd">Settings</span>, <span class="kbd">Apps</span>, <span class="kbd">Installed apps</span>, find Backer and choose <span class="kbd">Uninstall</span>. To remove its settings and background helper as well, delete the folder <code>%LOCALAPPDATA%\Backer</code> and the task <code>BackerAgent</code> in Task Scheduler. Your backups on the NAS stay where they are.</p>
       <p><a href="/#download">Download Backer</a> &middot; <a href="/releases.html">Every release</a> &middot; <a href="/notes.html">What changed</a></p>
       <p>Backer updates itself: when a new 1.x version is out, the app offers it.</p>
     </section>
@@ -239,6 +424,8 @@ SUPPORT_BODY = f'''
       </ul>
     </section>
 
+{ASSIST_SECTION}
+
     <section id="orders" class="prose">
       <h2>Orders, receipts and refunds</h2>
       <p>Our orders are processed by Paddle.com, our online reseller and Merchant of Record, which handles payment, sales tax, receipts and refunds. Checkout opens on turtlebox.studio, the Turtlebox store, and brings you back here when you are done.</p>
@@ -265,12 +452,12 @@ def legal(fname):
 
 
 PAGES = [  # path, file, title, description, body, current nav, noindex
-    ("/", "index.html", "Backer: photo and video backup to your NAS",
-     "Backer backs up your photos, videos and other folders from a Mac or PC to a NAS you own, on a schedule or as files change. It checks every copy and never deletes anything on the NAS without asking. One-time $4.99, no subscription.",
+    ("/", "index.html", "Backer: backups that tell you when they fail",
+     "Backups fail quietly. Backer backs up your photos and videos to a NAS you own, shows what every run copied and skipped, and alerts you when a backup fails. Never deletes without asking. One-time $4.99, no subscription.",
      INDEX, "", False),
-    ("/support.html", "support.html", "Backer support", "Install Backer, activate your license key, connect your NAS, and get help.", SUPPORT_BODY, "support", False),
+    ("/support.html", "support.html", "Backer support", "Install Backer, activate your license key, connect your NAS, connect Claude or ChatGPT, and get help.", SUPPORT_BODY, "support", False),
     ("/releases.html", "releases.html", "Backer releases and downloads", "Every Backer release with download links for macOS and Windows.", bp.releases_body(RELEASES), "download", False),
-    ("/notes.html", "notes.html", "Backer release notes", "What changed in each version of Backer.", bp.notes_body(RELEASES), "", False),
+    ("/notes.html", "notes.html", "Backer release notes", "Every version of Backer and what is new, better or fixed in each.", bp.notes_body(RELEASES), "", False),
     ("/report.html", "report.html", "Report an issue with Backer", "Tell us what went wrong with Backer.", bp.REPORT, "support", False),
     ("/report-sent.html", "report-sent.html", "Report received", "", bp.SENT, "", True),
     ("/thanks.html", "thanks.html", "Thanks for buying Backer", "", bp.THANKS, "", True),
@@ -281,9 +468,7 @@ PAGES = [  # path, file, title, description, body, current nav, noindex
     ("/404.html", "404.html", "Page not found | Backer", "", NOT_FOUND, "", True),
 ]
 
-MOTION_SHOTS = sorted({n for ch in motion.PAGES["backer"]["chapters"] for n in (ch["a"][0], (ch.get("b") or ("",))[0]) if n}
-                      | {motion.PAGES["backer"]["float"][0], motion.PAGES["backer"]["collage"]["center"][0]}
-                      | set(motion.PAGES["backer"]["collage"]["corners"]))
+MOTION_SHOTS = sorted({ch["a"][0] for ch in motion.PAGES["backer"]["chapters"]} | {motion.PAGES["backer"]["collage"]["center"][0]})
 
 
 def copy(src, dst):
@@ -297,13 +482,13 @@ def main():
     os.makedirs(OUT)
     for path, fname, title, desc, body, cur, noindex in PAGES:
         is_index = fname == "index.html"
-        html_ = page(path, title, desc, body, cur, noindex, motion_page=is_index)
-        html_ = fill(html_)
+        html_ = page(path, title, desc, body, cur, noindex, extra=REVEAL if is_index else (COPY_JS if fname == "support.html" else ""))
+        html_ = add_tag(fill(html_))
         open(os.path.join(OUT, fname), "w").write(html_)
     A = os.path.join(OUT, "assets")
     os.makedirs(A)
     open(os.path.join(A, "styles.css"), "w").write(dark_css())
-    for f in ("store.css", "motion.css", "motion.js"):
+    for f in ("store.css",):
         copy(os.path.join(TB, "assets", f), os.path.join(A, f))
     copy(os.path.join(ROOT, "backer", "backer.css"), os.path.join(A, "backer.css"))
     copy(os.path.join(HERE, "site.css"), os.path.join(A, "site.css"))
@@ -312,8 +497,6 @@ def main():
     copy(os.path.join(TB, "assets", "icons", "backer.svg"), os.path.join(A, "icons", "backer.svg"))
     for n in MOTION_SHOTS:
         copy(os.path.join(TB, "assets", "motion", n + ".webp"), os.path.join(A, "motion", n + ".webp"))
-    for key, _, _ in SCREENS["backer"]:
-        copy(os.path.join(TB, "assets", "screens", key + ".webp"), os.path.join(A, "screens", key + ".webp"))
     static = os.path.join(HERE, "static")
     for dirpath, _, files in os.walk(static):
         for f in files:
@@ -329,7 +512,7 @@ def main():
     left = [f for f in os.listdir(OUT) if f.endswith(".html") and "{{" in open(os.path.join(OUT, f)).read()]
     if left:
         raise SystemExit(f"unfilled placeholders in {left}")
-    print(f"backer.live built into {os.path.relpath(OUT, ROOT)}/ ({len(PAGES)} pages, {len(MOTION_SHOTS)} motion shots)")
+    print(f"backer.live built into {os.path.relpath(OUT, ROOT)}/ ({len(PAGES)} pages, {len(MOTION_SHOTS) } screenshots)")
 
 
 if __name__ == "__main__":

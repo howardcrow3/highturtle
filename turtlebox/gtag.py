@@ -1,19 +1,23 @@
-"""Google tag for turtlebox.studio, with Google Consent Mode v2. Every Turtlebox page carries it first in <head>:
-turtlebox/build.py, backer/build.py and legal/build.py add it through add_tag(); /account/ is hand-written and
-is refreshed by retag().
+"""Google tag for turtlebox.studio and backer.live, with Google Consent Mode v2. Every page carries it first in <head>:
+turtlebox/build.py, backer/build.py, backerlive/build.py and legal/build.py add it through add_tag(); hand-written pages
+are refreshed by retag().
+
+It loads gtag.js for the GA4 property directly (GA_ID; no Tag Manager container), which sends one page_view per page.
 
 Consent: visitors in the EEA, UK and Switzerland start with every Google storage DENIED and see a small banner
 (Accept / Reject, equal weight). Everyone else starts with analytics and ad measurement granted. Ad personalization
 (remarketing) is denied for everyone: we only measure our own ads. The choice is kept in localStorage
 ("tb_consent") and can be changed from the "Cookie choices" link the script adds to the footer's policy links.
 
-Events the pages push for the GTM container (GTM-TZCX2QL8, see ads/gtm-import.json):
-  purchase        from /checkout/ on Paddle checkout.completed, GA4 ecommerce format, plus "app"
-  trial_download  from app pages when a counted download link is clicked, plus "app" and "os"
+Events the pages send with gtag('event', ...) (mark both as key events in GA4 and import them into Google Ads):
+  purchase        on Paddle checkout.completed (shared /checkout/ page and in-page Buy buttons), GA4 ecommerce format
+                  plus "app", "test" and "variant"
+  trial_download  when a counted download link is clicked, plus "app", "os", "test" and "variant"
 """
 import re
 
-GTM_ID = "GTM-TZCX2QL8"
+GA_ID = "G-CGE32J3G3E"  # GA4 web stream (property 564968252)
+OLD_GTM_ID = "GTM-TZCX2QL8"  # the Tag Manager container the pages used before; retag() swaps it out
 
 # Google's consent-mode regions: EEA countries, the UK and Switzerland.
 CONSENT_REGIONS = ["AT", "BE", "BG", "HR", "CY", "CZ", "DK", "EE", "FI", "FR", "DE", "GR", "HU", "IE", "IT", "LV", "LT",
@@ -21,6 +25,23 @@ CONSENT_REGIONS = ["AT", "BE", "BG", "HR", "CY", "CZ", "DK", "EE", "FI", "FR", "
 
 GTAG = """<!-- gtag -->
 <script>
+  /* Our own browsers (High Turtle team) stay out of the numbers: ?tb_internal=1 marks this browser (kept in
+     localStorage "tb_internal"), ?tb_internal=0 unmarks it. A marked browser sends nothing to Google Analytics, and
+     tbAttr() (turtlebox/dlcount.py) tags its downloads and checkouts as internal so the dashboard leaves them out.
+     tb_chain=<host>,<host> carries the mark across our other sites (allowlisted hosts only), so one click from the
+     dashboard's "Exclude this browser" button marks every site. */
+  (function () { try {
+    var q = location.search, m = /[?&]tb_internal=([01])(&|$)/.exec(q);
+    if (m) { if (m[1] === '1') localStorage.setItem('tb_internal', '1'); else localStorage.removeItem('tb_internal'); }
+    if (localStorage.getItem('tb_internal') === '1') window['ga-disable-%s'] = true;
+    var c = /[?&]tb_chain=([a-z.,]{1,200})(&|$)/.exec(q);
+    if (m && c) {
+      var hosts = c[1].split(','), next = hosts.shift();
+      var ok = ['turtlebox.studio', 'backer.live', 'ceevee.jobs', 'goldenplan.ai', 'timeboxai.co'];
+      if (next === 'highturtle.com') location.replace('https://highturtle.com/dashboard/?excluded=' + m[1]);
+      else if (ok.indexOf(next) >= 0) location.replace('https://' + next + '/?tb_internal=' + m[1] + (hosts.length ? '&tb_chain=' + hosts.join(',') : ''));
+    }
+  } catch (e) {} })();
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
   gtag('consent', 'default', {ad_storage: 'denied', analytics_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', region: %s, wait_for_update: 500});
@@ -28,9 +49,10 @@ GTAG = """<!-- gtag -->
   (function () { var c = null; try { c = localStorage.getItem('tb_consent'); } catch (e) {}
     if (c === 'granted' || c === 'denied') gtag('consent', 'update', {ad_storage: c, analytics_storage: c, ad_user_data: c}); })();
   gtag('set', 'ads_data_redaction', true);
-  dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
+  gtag('js', new Date());
+  gtag('config', '%s');
 </script>
-<script async src="https://www.googletagmanager.com/gtm.js?id=%s"></script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=%s"></script>
 <script>
 /* Cookie banner for the EEA, UK and Switzerland (guessed from the time zone; Google's own region check backs it up),
    and a "Cookie choices" link in the footer for everyone. */
@@ -74,7 +96,7 @@ GTAG = """<!-- gtag -->
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ready); else ready();
 })();
 </script>
-<!-- /gtag -->""" % (str(CONSENT_REGIONS).replace(" ", ""), GTM_ID)
+<!-- /gtag -->""" % (GA_ID, str(CONSENT_REGIONS).replace(" ", ""), GA_ID, GA_ID)
 
 _OLD = re.compile(r"<!-- gtag -->.*?<!-- /gtag -->\n?|<script>\s*window\.dataLayer = window\.dataLayer \|\| \[\];.*?"
                   r"<script async src=\"https://www\.googletagmanager\.com/gtm\.js\?id=GTM-TZCX2QL8\"></script>\n?"
@@ -83,13 +105,13 @@ _OLD = re.compile(r"<!-- gtag -->.*?<!-- /gtag -->\n?|<script>\s*window\.dataLay
 
 def add_tag(html):
     """Put the Google tag first in <head>, once."""
-    if GTM_ID in html or "<head>" not in html:
+    if "<!-- gtag -->" in html or GA_ID in html or OLD_GTM_ID in html or "<head>" not in html:
         return html
     return html.replace("<head>", "<head>\n" + GTAG, 1)
 
 
 def retag(html):
     """Swap whatever version of the tag a page carries for the current one (for hand-written pages)."""
-    if GTM_ID not in html:
+    if "<!-- gtag -->" not in html and OLD_GTM_ID not in html:
         return add_tag(html)
     return _OLD.sub(lambda m: GTAG + "\n", html, count=1)

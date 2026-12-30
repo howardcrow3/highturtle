@@ -18,6 +18,13 @@
 .buy-note { font-size: 1rem; max-width: 30em; }
 .try-h { margin-top: var(--space-2xl); font-size: 1.375rem; line-height: 1.25; letter-spacing: -0.015em; font-weight: 600; }
 .downloads-trial { margin-top: var(--space-md); }
+/* Phones and tablets: email a link to the computer first (Backer installs only on a Mac or PC). */
+.dl-phone { display: none; margin-top: var(--space-md); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); padding: var(--space-lg); max-width: 36rem; }
+html[data-os="other"] .dl-phone { display: flex; }
+.dl-phone-h { font-size: 1.25rem; line-height: 1.25; letter-spacing: -0.015em; font-weight: 600; }
+.dl-phone .btn { min-height: var(--input-h); }
+.dl-phone-done { font-weight: 600; color: var(--ink); }
+html[data-os="other"] .downloads-trial { margin-top: var(--space-xl); }
 .downloads-trial .btn, html[data-os] .downloads-trial .btn { background: transparent; color: var(--ink); }
 .downloads-trial .btn:hover { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 

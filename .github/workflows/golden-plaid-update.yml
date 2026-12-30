@@ -2,6 +2,8 @@ name: Golden bank-sync service (code update)
 
 # Updates only the code of the golden-plaid Lambda from howardcrow3/golden (services/plaid-server).
 # The function's settings (Plaid keys, environment, return address) are left exactly as they are.
+# Golden's repository went private in December 2026, so this can no longer read its code. Use Golden's own
+# workflow "Plaid service (code update)" instead; golden-plaid-role-setup.yml gives it the access it needs.
 # Run it by hand from the Actions tab after a change to services/plaid-server is merged in golden.
 
 on:

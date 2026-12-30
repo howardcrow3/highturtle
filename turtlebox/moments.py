@@ -38,80 +38,80 @@ def fan():
 MOMENTS = {
     # ------------------------------------------------------------- Golden
     "g-books": '''
-<div class="row" style="justify-content:space-between"><span class="k">November 2026 · All accounts</span><span class="pill line">Month</span></div>
+<div class="row" style="justify-content:space-between"><span class="k">December 2026 · All accounts</span><span class="pill line">Month</span></div>
 <div class="tiles" style="margin-top:14px">
-  <div class="tile2"><div class="k">Income</div><div class="big" data-count="18410" data-fmt="$" data-a=".05" data-b=".55">$0</div></div>
-  <div class="tile2"><div class="k">Spending</div><div class="big" data-count="4637" data-fmt="$" data-a=".1" data-b=".6">$0</div></div>
-  <div class="tile2" style="background:var(--accent-soft)"><div class="k">Kept</div><div class="big" data-count="13774" data-fmt="$" data-a=".15" data-b=".65">$0</div></div>
+  <div class="tile2"><div class="k">Net worth</div><div class="big" data-count="1525846" data-fmt="$" data-a=".05" data-b=".55">$0</div></div>
+  <div class="tile2"><div class="k">Spent so far</div><div class="big" data-count="5210" data-fmt="$" data-a=".1" data-b=".6">$0</div></div>
+  <div class="tile2" style="background:var(--accent-soft)"><div class="k">Cash this month</div><div class="big" data-count="9633" data-fmt="$" data-a=".15" data-b=".65">$0</div></div>
 </div>
-<div style="margin-top:16px" data-var="--d" data-a=".2" data-b=".7"><div class="row" style="justify-content:space-between"><span class="k">You kept</span><b data-count="75" data-fmt="%" data-a=".2" data-b=".7">0%</b></div><div class="meter" style="margin-top:6px;--fill:75%"><i></i></div></div>
+<div style="margin-top:16px" data-var="--d" data-a=".2" data-b=".7"><div class="row" style="justify-content:space-between"><span class="k">You kept</span><b data-count="65" data-fmt="%" data-a=".2" data-b=".7">0%</b></div><div class="meter" style="margin-top:6px;--fill:65%"><i></i></div></div>
 <div class="k" style="margin-top:18px">What stands out</div>
 <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">
-  <span class="pill gold" data-at=".55">Groceries $134 over budget</span>
-  <span class="pill line" data-at=".65">Utilities up $70 on September</span>
-  <span class="pill ok" data-at=".75">Kept 74% in October</span>
+  <span class="pill ok" data-at=".55">$123 less than last month by now</span>
+  <span class="pill line" data-at=".65">$1,548 of the budget left</span>
+  <span class="pill gold" data-at=".75">Kitchen remodel at risk</span>
 </div>''',
     "g-counted": '''
-<div class="row" style="justify-content:space-between"><span class="k">Imported: Visa card, November (CSV and OFX)</span><span class="pill ok pop" data-at=".8">Balance matches statement ✓</span></div>
+<div class="row" style="justify-content:space-between"><span class="k">Imported: Visa card, December (CSV and OFX)</span><span class="pill ok pop" data-at=".8">Balance matches statement ✓</span></div>
 <div style="margin-top:10px">
-  <div class="txn" data-at=".05"><span class="d">Nov 28</span><span>Safeway #1432</span><span class="pill line">Groceries</span><span class="amt">−$107.40</span></div>
-  <div class="txn dupe" data-at=".38"><span class="d">Nov 28</span><span>SAFEWAY 1432 <small class="k">(OFX copy)</small></span><span class="pill warn pop" data-at=".42">Counted once</span><span class="amt">−$107.40</span></div>
-  <div class="txn" data-at=".15"><span class="d">Nov 26</span><span>Trader Joe's #188</span><span class="pill line">Groceries</span><span class="amt">−$52.94</span></div>
-  <div class="txn" data-at=".22"><span class="d">Nov 26</span><span>Payment to card ending 4021</span><span class="pill gold pop" data-at=".5">Transfer · not spending</span><span class="amt">−$2,300.00</span></div>
-  <div class="txn" data-at=".3"><span class="d">Nov 25</span><span>Client lunch, Cafe Flora</span><span class="pill gold pop" data-at=".6">Business meals</span><span class="amt">−$51.95</span></div>
+  <div class="txn" data-at=".05"><span class="d">Dec 16</span><span>PCC Community Markets</span><span class="pill line">Groceries</span><span class="amt">−$148.89</span></div>
+  <div class="txn dupe" data-at=".38"><span class="d">Dec 16</span><span>PCC COMMUNITY MARKETS <small class="k">(OFX copy)</small></span><span class="pill warn pop" data-at=".42">Counted once</span><span class="amt">−$148.89</span></div>
+  <div class="txn" data-at=".15"><span class="d">Dec 16</span><span>Amazon</span><span class="pill line">Shopping</span><span class="amt">−$72.10</span></div>
+  <div class="txn" data-at=".22"><span class="d">Nov 24</span><span>Visa card payment</span><span class="pill gold pop" data-at=".5">Transfer · not spending</span><span class="amt">−$1,598.58</span></div>
+  <div class="txn" data-at=".3"><span class="d">Nov 17</span><span>Client lunch, Lola</span><span class="pill gold pop" data-at=".6">Business meals</span><span class="amt">−$52.71</span></div>
 </div>''',
     "g-last": f'''
 <div class="row" style="gap:clamp(16px,4cqw,34px);align-items:center">
-  <div class="m-gauge" data-var="--g" data-a=".05" data-b=".6"><svg viewBox="0 0 120 120"><circle class="ring-bg" cx="60" cy="60" r="50"/><circle class="ring" cx="60" cy="60" r="50" style="--len:{2*3.14159*50*0.89:.1f}"/></svg><div class="val big" data-count="89" data-fmt="%" data-a=".05" data-b=".6">0%</div></div>
+  <div class="m-gauge" data-var="--g" data-a=".05" data-b=".6"><svg viewBox="0 0 120 120"><circle class="ring-bg" cx="60" cy="60" r="50"/><circle class="ring" cx="60" cy="60" r="50" style="--len:{2*3.14159*50*0.94:.1f}"/></svg><div class="val big" data-count="94" data-fmt="%" data-a=".05" data-b=".6">0%</div></div>
   <div><div class="k">Chance the money lasts to 95</div><div style="font-size:clamp(18px,3.6cqw,28px);font-weight:600;letter-spacing:-.02em;margin-top:6px">On track</div>
   <div class="k" style="margin-top:8px">400 market paths drawn from history</div><span class="pill ok pop" data-at=".62" style="margin-top:12px">Backtested since 1928</span></div>
 </div>
 <div style="margin-top:18px">{fan()}</div>
-<div class="row k" style="justify-content:space-between;margin-top:6px"><span>2027</span><span>Middle outcome <b data-count="2683812" data-fmt="$M" data-a=".4" data-b=".95">$0</b> at 95</span><span>2067</span></div>''',
+<div class="row k" style="justify-content:space-between;margin-top:6px"><span>2027</span><span>Middle outcome <b data-count="2105842" data-fmt="$M" data-a=".4" data-b=".95">$0</b> at 95</span><span>2066</span></div>''',
     "g-retire": '''
 <div class="row" style="justify-content:space-between;align-items:flex-start"><div><div class="k">Earliest age that works in 85% of trials</div>
-<div class="big" style="font-size:clamp(40px,11cqw,84px);margin-top:6px">Retire at <span data-count="63" data-from="56" data-a=".2" data-b=".8">56</span></div></div>
-<span class="pill gold pop" data-at=".8">About $81,500 a year is safe</span></div>
-<div style="margin-top:18px">''' + bars([(56, 42), (57, 54), (58, 63), (59, 70), (60, 76), (61, 79), (62, 85), (63, 89)], 63, 100, 0) + "</div>",
+<div class="big" style="font-size:clamp(40px,11cqw,84px);margin-top:6px">Retire at <span data-count="60" data-from="55" data-a=".2" data-b=".8">55</span></div></div>
+<span class="pill gold pop" data-at=".8">About $103,400 a year is safe</span></div>
+<div style="margin-top:18px">''' + bars([(55, 43), (56, 55), (57, 63), (58, 71), (59, 77), (60, 85)], 60, 100, 0) + "</div>",
     "g-whatif": '''
-<div class="bubble me" style="display:block;width:max-content"><span data-type="What if Sam retires at 58?" data-a=".02" data-b=".3"></span></div>
+<div class="bubble me" style="display:block;width:max-content"><span data-type="What if Sam retires at 57?" data-a=".02" data-b=".3"></span></div>
 <div class="k" style="margin-top:18px" data-at=".33">Golden ran the plan with and without the change</div>
 <div class="row" style="margin-top:10px;gap:clamp(14px,4cqw,40px);align-items:flex-end" data-at=".36">
-  <div><div class="k">Now</div><div class="big" style="font-size:clamp(40px,12cqw,92px)">89%</div></div>
+  <div><div class="k">Now</div><div class="big" style="font-size:clamp(40px,12cqw,92px)">94%</div></div>
   <div style="font-size:clamp(24px,6cqw,48px);color:var(--body);padding-bottom:.3em">→</div>
-  <div><div class="k">With the change</div><div class="big" style="font-size:clamp(40px,12cqw,92px);color:#8f3b2a" data-count="84" data-from="89" data-fmt="%" data-a=".45" data-b=".8">89%</div></div>
+  <div><div class="k">With the change</div><div class="big" style="font-size:clamp(40px,12cqw,92px);color:#8f3b2a" data-count="82" data-from="94" data-fmt="%" data-a=".45" data-b=".8">94%</div></div>
 </div>
-<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px"><span class="pill warn pop" data-at=".82">Down 5 points · close, worth a look</span><span class="btn-mini ink pop" data-at=".9">Save as scenario</span></div>''',
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px"><span class="pill warn pop" data-at=".82">Down 13 points · close, worth a look</span><span class="btn-mini ink pop" data-at=".9">Save as scenario</span></div>''',
     "g-ss": '''
 <div class="row" style="justify-content:space-between;align-items:flex-start"><div><div class="k">When to claim Social Security · chance the plan works</div>
-<div class="big" style="font-size:clamp(30px,7.5cqw,58px);margin-top:6px">Claim at 67</div></div><span class="pill gold pop" data-at=".85">Most left for heirs: $3.51M</span></div>
-<div style="margin-top:18px">''' + bars([(62, 82), (63, 82), (64, 84), (65, 86), (66, 87), (67, 89), (68, 91), (69, 93), (70, 93)], 67, 100, 60) + "</div>",
+<div class="big" style="font-size:clamp(30px,7.5cqw,58px);margin-top:6px">Claim at 69</div></div><span class="pill gold pop" data-at=".85">Most left for heirs: $2.87M</span></div>
+<div style="margin-top:18px">''' + bars([(62, 85), (63, 89), (64, 91), (65, 93), (66, 96), (67, 97), (68, 97), (69, 97), (70, 97)], 69, 100, 60) + "</div>",
     "g-tax": '''
 <div class="k">Roth conversions · left for heirs, after tax</div>
-<div class="big" style="font-size:clamp(28px,7cqw,54px);margin:6px 0 14px">+<span data-count="203691" data-fmt="$" data-a=".45" data-b=".9">$0</span> for heirs</div>
+<div class="big" style="font-size:clamp(28px,7cqw,54px);margin:6px 0 14px">+<span data-count="123152" data-fmt="$" data-a=".45" data-b=".9">$0</span> for heirs</div>
 <div class="hbars">
-  <div class="hb" data-var="--grow" data-a=".05" data-b=".5" style="--w:84%"><span>No conversions</span><i></i><em>$3.51M</em></div>
-  <div class="hb hi" data-var="--grow" data-a=".1" data-b=".55" style="--w:100%"><span>Fill the 12% bracket</span><i></i><em>$3.71M</em></div>
-  <div class="hb" data-var="--grow" data-a=".15" data-b=".6" style="--w:78%"><span>Fill the 22% bracket</span><i></i><em>$3.37M</em></div>
-  <div class="hb" data-var="--grow" data-a=".2" data-b=".65" style="--w:72%"><span>Fill the 24% bracket</span><i></i><em>$3.26M</em></div>
-  <div class="hb" data-var="--grow" data-a=".25" data-b=".7" style="--w:82%"><span>Stay under the Medicare surcharge</span><i></i><em>$3.47M</em></div>
+  <div class="hb" data-var="--grow" data-a=".05" data-b=".5" style="--w:87%"><span>No conversions</span><i></i><em>$2.80M</em></div>
+  <div class="hb hi" data-var="--grow" data-a=".1" data-b=".55" style="--w:100%"><span>Fill the 12% bracket</span><i></i><em>$2.93M</em></div>
+  <div class="hb" data-var="--grow" data-a=".15" data-b=".6" style="--w:73%"><span>Fill the 22% bracket</span><i></i><em>$2.66M</em></div>
+  <div class="hb" data-var="--grow" data-a=".2" data-b=".65" style="--w:60%"><span>Fill the 24% bracket</span><i></i><em>$2.54M</em></div>
+  <div class="hb" data-var="--grow" data-a=".25" data-b=".7" style="--w:82%"><span>Stay under the Medicare surcharge</span><i></i><em>$2.75M</em></div>
 </div>''',
     "g-flow": '''
-<div class="row" style="justify-content:space-between"><span class="k">Where the money goes · 2026, age 54</span><span class="pill ok pop" data-at=".8">On track: works in 89% of futures</span></div>
-<svg class="flow" viewBox="0 0 600 260" style="width:100%;height:auto;display:block;margin-top:12px" data-var="--d" data-a=".05" data-b=".75"><rect x="0" y="20" width="14" height="210" rx="3" fill="#3f6b4a"/><g style="transform-box:fill-box;transform-origin:0 50%;transform:scaleX(var(--d,0))"><path d="M14,20 C300,20 300,4 566,4 L566,89 C300,89 300,105 14,105 Z" fill="#cfd9cc" opacity=".85"/><path d="M14,105 C300,105 300,120 566,120 L566,161 C300,161 300,146 14,146 Z" fill="#e9cfc6" opacity=".85"/><path d="M14,146 C300,146 300,176 566,176 L566,260 C300,260 300,230 14,230 Z" fill="#d8e4d4" opacity=".85"/></g><rect x="566" y="4" width="14" height="85" rx="3" fill="#1c1c1c" data-at=".55"/><text x="560" y="52" text-anchor="end" font-size="15" font-weight="600" fill="#1c1c1c" data-at=".6">Living</text><rect x="566" y="120" width="14" height="41" rx="3" fill="#8f3b2a" data-at=".6"/><text x="560" y="146" text-anchor="end" font-size="15" font-weight="600" fill="#8f3b2a" data-at=".65">Taxes</text><rect x="566" y="176" width="14" height="84" rx="3" fill="#3f6b4a" data-at=".65"/><text x="560" y="223" text-anchor="end" font-size="15" font-weight="600" fill="#3f6b4a" data-at=".7">Saved</text><text x="22" y="130" font-size="15" font-weight="600" fill="#1c1c1c">Wages and business</text></svg>
+<div class="row" style="justify-content:space-between"><span class="k">Where the money goes · 2026, age 55</span><span class="pill ok pop" data-at=".8">On track: works in 94% of futures</span></div>
+<svg class="flow" viewBox="0 0 600 260" style="width:100%;height:auto;display:block;margin-top:12px" data-var="--d" data-a=".05" data-b=".75"><rect x="0" y="20" width="14" height="210" rx="3" fill="#3f6b4a"/><g style="transform-box:fill-box;transform-origin:0 50%;transform:scaleX(var(--d,0))"><path d="M14,20 C300,20 300,4 566,4 L566,97 C300,97 300,113 14,113 Z" fill="#cfd9cc" opacity=".85"/><path d="M14,113 C300,113 300,128 566,128 L566,166 C300,166 300,151 14,151 Z" fill="#e9cfc6" opacity=".85"/><path d="M14,151 C300,151 300,181 566,181 L566,260 C300,260 300,230 14,230 Z" fill="#d8e4d4" opacity=".85"/></g><rect x="566" y="4" width="14" height="93" rx="3" fill="#1c1c1c" data-at=".55"/><text x="560" y="56" text-anchor="end" font-size="15" font-weight="600" fill="#1c1c1c" data-at=".6">Living</text><rect x="566" y="128" width="14" height="38" rx="3" fill="#8f3b2a" data-at=".6"/><text x="560" y="152" text-anchor="end" font-size="15" font-weight="600" fill="#8f3b2a" data-at=".65">Taxes</text><rect x="566" y="181" width="14" height="79" rx="3" fill="#3f6b4a" data-at=".65"/><text x="560" y="226" text-anchor="end" font-size="15" font-weight="600" fill="#3f6b4a" data-at=".7">Saved</text><text x="22" y="130" font-size="15" font-weight="600" fill="#1c1c1c">Wages and business</text></svg>
 <div class="row" style="justify-content:space-between;margin-top:10px;font-size:clamp(11px,2cqw,14px)">
-  <div><div class="k">Money in</div><b data-count="240000" data-fmt="$" data-a=".05" data-b=".6">$0</b> wages and business</div>
-  <div style="text-align:right"><div class="k">Money out</div>Living <b data-count="97200" data-fmt="$" data-a=".3" data-b=".75">$0</b> · Taxes <b data-count="46619" data-fmt="$" data-a=".35" data-b=".8">$0</b> · Saved <b data-count="96181" data-fmt="$" data-a=".4" data-b=".85">$0</b></div>
+  <div><div class="k">Money in</div><b data-count="222000" data-fmt="$" data-a=".05" data-b=".6">$0</b> wages and business</div>
+  <div style="text-align:right"><div class="k">Money out</div>Living <b data-count="98000" data-fmt="$" data-a=".3" data-b=".75">$0</b> · Taxes <b data-count="40046" data-fmt="$" data-a=".35" data-b=".8">$0</b> · Saved <b data-count="83954" data-fmt="$" data-a=".4" data-b=".85">$0</b></div>
 </div>''',
     "g-biz": '''
 <div class="row" style="justify-content:space-between"><div class="seg" data-var="--seg" data-a=".1" data-b=".35"><i></i><span>Personal</span><span class="cur">Business</span><span>All</span></div><span class="pill line">2026</span></div>
 <div class="tile2" style="margin-top:16px;background:var(--accent-soft)"><div class="k">Quarterly estimated tax · payment 4 of 4 due Jan 15</div>
-<div class="big" style="font-size:clamp(34px,9cqw,70px);margin-top:6px" data-count="12397" data-fmt="$" data-a=".2" data-b=".7">$0</div>
-<div class="k" style="margin-top:4px">$19,597 for the year · $7,200 already paid</div></div>
+<div class="big" style="font-size:clamp(34px,9cqw,70px);margin-top:6px" data-count="14972" data-fmt="$" data-a=".2" data-b=".7">$0</div>
+<div class="k" style="margin-top:4px">$29,372 for the year · $14,400 already paid</div></div>
 <div class="k" style="margin-top:16px">Schedule C, 2026</div>
-<div class="txn" data-at=".45"><span class="d">Line 1</span><span>Gross receipts</span><span></span><span class="amt">$67,739</span></div>
-<div class="txn" data-at=".52"><span class="d">Line 24b</span><span>Deductible meals (half of $362)</span><span></span><span class="amt">$181</span></div>
-<div class="txn" data-at=".6" style="border:0"><span class="d">Line 31</span><b>Net profit</b><span></span><b class="amt" data-count="63025" data-fmt="$" data-a=".6" data-b=".9">$0</b></div>''',
+<div class="txn" data-at=".45"><span class="d">Line 1</span><span>Gross receipts</span><span></span><span class="amt">$114,138</span></div>
+<div class="txn" data-at=".52"><span class="d">Line 24b</span><span>Deductible meals (half of $692)</span><span></span><span class="amt">$346</span></div>
+<div class="txn" data-at=".6" style="border:0"><span class="d">Line 31</span><b>Net profit</b><span></span><b class="amt" data-count="101099" data-fmt="$" data-a=".6" data-b=".9">$0</b></div>''',
     # ------------------------------------------------------------- CeeVee
     "c-fit": '''
 <div class="row" style="justify-content:space-between;margin-bottom:12px"><span class="k">New this morning · 4 jobs</span><span class="pill line">All job types</span></div>

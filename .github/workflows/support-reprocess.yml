@@ -1,0 +1,36 @@
+name: Support inbox reprocess
+
+# Reads again every raw message in the support bucket that has no row in the support table (for example mail dropped by an
+# earlier bug) by invoking the inbound Lambda for it. Safe to re-run: stored messages are skipped. Prints counts only.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  reprocess:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: us-east-2
+      - name: Reprocess
+        run: |
+          set -euo pipefail
+          B=highturtle-support-mail-$(aws sts get-caller-identity --query Account --output text)
+          aws s3api list-objects-v2 --bucket "$B" --prefix in/ --query 'Contents[].Key' --output text | tr '\t' '\n' | grep -v 'AMAZON_SES_SETUP_NOTIFICATION' | sort > /tmp/keys
+          aws dynamodb query --table-name highturtle-support --key-condition-expression 'pk = :p' --expression-attribute-values '{":p":{"S":"mail"}}' --projection-expression s3Key --query 'Items[].s3Key.S' --output text | tr '\t' '\n' | sort > /tmp/done
+          comm -23 /tmp/keys /tmp/done > /tmp/todo
+          n=0
+          while read -r k; do
+            [ -z "$k" ] && continue
+            jq -nc --arg b "$B" --arg k "$k" '{Records:[{s3:{bucket:{name:$b},object:{key:$k}}}]}' > /tmp/ev.json
+            aws lambda invoke --function-name highturtle-support-inbound --cli-binary-format raw-in-base64-out --payload fileb:///tmp/ev.json /tmp/out.json >/dev/null
+            n=$((n+1))
+          done < /tmp/todo
+          echo "::notice title=reprocess::re-read $n message(s) with no row (of $(wc -l < /tmp/keys) raw)"

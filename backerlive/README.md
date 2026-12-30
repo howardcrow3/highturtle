@@ -1,6 +1,6 @@
 # backer.live
 
-Backer's own website. Everything about Backer is here: the product page with the motion scenes, downloads, releases,
+Backer's own website. Everything about Backer is here: a one-page product page that scrolls normally, downloads, releases,
 release notes, support, issue reports, the thank-you page after a purchase, and the terms, refund, privacy and contact
 pages Paddle asks for. Only payment happens elsewhere: Buy buttons go to `https://turtlebox.studio/checkout/?buy=backer`,
 the shared Turtlebox checkout page, which opens the Paddle checkout for Backer and returns the buyer to

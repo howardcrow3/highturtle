@@ -30,13 +30,19 @@ item per app per UTC day in `highturtle-usage` (`pk` = `backer#2026-12-05`) and 
   "used_7d":  ["backer.job.create"],     // catalog ids used in the last 7 days
   "used_30d": ["backer.job.create", "backer.schedule.set"],
   "settings": { "schedule": "daily", "verify": true },   // options in use: short ids, short fixed values
-  "errors":   { "E_DEST_FULL": 1 }       // error codes only, never messages
+  "errors":   { "E_DEST_FULL": 1 },      // error codes only, never messages
+  "boards":   { "indeed.com": { "email_alert": 2, "extension": 1 }, "example.org": { "unsupported": 1 } }
 }
 ```
 
 Signals per feature: `opened` = its screen or panel was shown, `used` = its main action completed,
 `abandoned` = started but cancelled or failed. Leave out zero counts; a feature nobody touches simply never
 appears, and the report lists it against the catalog as unused.
+
+`boards` (CeeVee's "Add a job board") says which sites people asked the app to follow and how each request was
+handled: `direct` (read through a supported system), `feed` (open feed), `email_alert` (read from the person's job
+alert emails), `extension` (captured while browsing) or `unsupported` (could not follow). Keys are bare site domains
+only (`indeed.com`), at most 60 per summary. A web address, search, page, port or account is refused.
 
 **Refused by the server:** any other field, ids that are not `<app>.<lower_snake parts>`, setting values or error
 codes with spaces, slashes or capitals in the wrong place, non-integer or negative counts, a future install week.
@@ -78,3 +84,4 @@ feedback, for the 9 AM triage. Counters per app-day:
 | `r7:<id>`, `r30:<id>` | installs that used the feature in the last 7 / 30 days; reach = `r30:<id>` / `n` |
 | `s:<name>=<value>` | installs with that setting |
 | `e:<code>` | errors |
+| `b:<domain>\|<method>` | job board requests by site and how they were handled; the dashboard's "Job boards people asked for" table |

@@ -107,3 +107,22 @@ test('isoWeek', () => {
   assert.equal(isoWeek(NOW), '2026-W49');
   assert.equal(isoWeek(Date.UTC(2027, 0, 1)), '2026-W53');
 });
+
+test('requested job boards are counted by domain and method only', () => {
+  const ok = validateUsage(summary({ app: 'ceevee', features: {}, used_7d: [], used_30d: [], boards: { 'indeed.com': { email_alert: 2, extension: 1 }, 'acme.co.uk': { unsupported: 1 } } }), NOW);
+  assert.equal(ok.ok, true);
+  const c = usageCounters(ok.summary);
+  assert.equal(c['b:indeed.com|email_alert'], 2);
+  assert.equal(c['b:indeed.com|extension'], 1);
+  assert.equal(c['b:acme.co.uk|unsupported'], 1);
+});
+
+test('board keys that are not plain site domains are refused', () => {
+  for (const bad of ['https://indeed.com/jobs?q=nurse', 'indeed.com/jobs', 'INDEED.com', '10.0.0.1', 'localhost', 'me@indeed.com', 'indeed.com:8080', 'a b.com', '']) {
+    const r = validateUsage(summary({ boards: { [bad]: { direct: 1 } } }), NOW);
+    assert.equal(r.ok, false, `${bad} should be refused`);
+  }
+  assert.equal(validateUsage(summary({ boards: { 'indeed.com': { sneaky: 1 } } }), NOW).ok, false);
+  assert.equal(validateUsage(summary({ boards: { 'indeed.com': { direct: -1 } } }), NOW).ok, false);
+  assert.equal(validateUsage(summary({ boards: [] }), NOW).ok, false);
+});
