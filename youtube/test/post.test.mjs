@@ -75,8 +75,8 @@ test('the example is valid, and its description has chapters, tagged links and t
   const d = yt.description(example, ch);
   assert.match(d, /^00:00 What/m);
   assert.match(d, /goldenplan\.ai\/help\/first-statements\.html\?utm_source=youtube/);
-  assert.match(d, /not financial advice/);
-  assert.match(d, /made with AI/);
+  assert.match(d, /not financial, tax or legal advice/);
+  assert.match(d, /AI-generated/);
 });
 
 test('mistakes are caught before anything is sent', () => {
@@ -209,5 +209,32 @@ test('publishing a video that is already public only adds it to the playlist, on
   s.videos.vid1.status = { privacyStatus: 'public' };
   await yt.publish(s.yt, ch, 'vid1'); await yt.publish(s.yt, ch, 'vid1');
   assert.deepEqual([s.puts, s.items.length], [0, 1]);
+  s.close();
+});
+
+test('the plan a video needs is named under the site link, with a link to the plans', () => {
+  const d = yt.description({ ...example, plan: 'Basic', plan_note: 'Cloud credits come with Pro.' }, ch).split('\n\n');
+  const i = d.findIndex((p) => p.startsWith('Try Golden: '));
+  assert.equal(d[i + 1], `Plan: Golden Basic. Cloud credits come with Pro.\nCompare plans: https://goldenplan.ai/?utm_source=youtube&utm_medium=video&utm_campaign=learn-golden&utm_content=${example.slug}#pricing`);
+});
+
+test('a video without one of the app\'s plans is caught before anything is sent', () => {
+  assert.match(yt.problems({ ...example, plan: undefined }, ch, { now: NOW }).join(), /"plan" must be one of Basic, Pro, Investor/);
+  assert.match(yt.problems({ ...example, plan: 'Free' }, ch, { now: NOW }).join(), /"plan"/);
+  assert.deepEqual(yt.problems({ ...example, plan: undefined }, { ...ch, plans: undefined }, { now: NOW }), []);
+});
+
+test('setting the plan on a video already up adds or replaces one line, in the same change as the version', async () => {
+  const s = await fake(); await yt.post(s.yt, ch, await video()); const before = s.puts;
+  s.videos.vid1.snippet = { title: 'T', description: 'About it.\n\nTry Golden: https://goldenplan.ai/?utm_content=x\n\nChapters\n00:00 Hi', tags: ['a'] };
+  await yt.setVersion(s.yt, ch, 'vid1', '0.26.1', { plan: 'Pro' });
+  await yt.setVersion(s.yt, ch, 'vid1', '0.26.1', { plan: 'Basic' });
+  const want = 'About it.\n\nTry Golden: https://goldenplan.ai/?utm_content=x\n\nPlan: Golden Basic.\nCompare plans: https://goldenplan.ai/?utm_content=x#pricing\n\nChapters\n00:00 Hi\n\nFilmed in Golden 0.26.1.';
+  assert.equal(s.videos.vid1.snippet.description, want);
+  await yt.setVersion(s.yt, ch, 'vid1', '0.26.1', { plan: 'Basic' });
+  await yt.setVersion(s.yt, ch, 'vid1', '0.26.1');
+  assert.equal(s.videos.vid1.snippet.description, want);
+  assert.equal(s.puts - before, 2);
+  await assert.rejects(yt.setVersion(s.yt, ch, 'vid1', '0.26.1', { plan: 'Free' }), /"plan"/);
   s.close();
 });

@@ -13,13 +13,15 @@ node youtube/post.mjs preview  path/video.json  # what would be posted; sends no
 node youtube/post.mjs post     path/video.json  # upload it and set the date
 node youtube/post.mjs schedule path/video.json --at 2027-02-02T09:00:00-08:00
 node youtube/post.mjs publish  path/video.json  # make it public now and add it to the playlist
-node youtube/post.mjs version  --id VIDEO_ID --app-version 0.26.0   # for a video already up
+node youtube/post.mjs version  --id VIDEO_ID --app-version 0.26.0 --plan Basic   # for a video already up
 ```
 
 - **With `publish_at`**, `post` makes the video public at that time. **Without it**, the video stays
   private and out of the public playlist; `schedule` or `publish` adds it to the playlist.
 - **App version:** `app_version` is required. It is the version the video was filmed in, and goes in the tags ("Golden 0.26.0")
   and on the last line of the description ("Filmed in Golden 0.26.0."), because YouTube doesn't show tags to viewers.
+- **Plan:** `plan` is required: the cheapest plan that has what the video teaches (Basic, Pro or Investor). It goes under the
+  "Try Golden" link, with a link to the plans on the site. `plan_note` is an optional sentence for anything shown from a higher plan.
 - **Order:** upload private, add thumbnail, captions and playlist, then set the date. If any of those fail, the video stays
   private with no date. Run the same command again: it carries on and does not upload twice (it matches on the title).
 - **Two versions with one title:** `post` and `schedule` stop rather than guess. Name the video with `--id`, for example

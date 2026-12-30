@@ -10,10 +10,11 @@
     "ai_made": true,
     "help_url": "https://goldenplan.ai/help/",
     "site_url": "https://goldenplan.ai/",
+    "plans": { "names": ["Basic", "Pro", "Investor"], "anchor": "#pricing" },
     "campaign": "learn-golden",
     "footer": [
-      "Golden is educational and gives estimates. It is not financial advice.",
-      "The presenter and voice in this video are made with AI. The household shown is made up."
+      "Golden is for education and information. It is not financial, tax or legal advice.",
+      "The Riveras are a made-up household, and the presenter and voice are AI-generated."
     ],
     "tags": ["Golden finance app", "personal finance", "budgeting", "net worth", "retirement planning"]
   }
