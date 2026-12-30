@@ -25,7 +25,7 @@ env:
   ZONE: turtlebox.studio
   # Who can sign in, neither of them secret. The client ID of the web client "TimeBox sync" at Google and the Services
   # ID at Apple. An empty one hides its button.
-  GOOGLE_CLIENT: ''
+  GOOGLE_CLIENT: 323514690528-ijtpkth68vq3asccrhlt6shbr4b4uo54.apps.googleusercontent.com
   APPLE_CLIENT: ''
 
 jobs:
