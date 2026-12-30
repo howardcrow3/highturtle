@@ -663,7 +663,8 @@ def help_videos():
 
 
 def help_article(a):
-    vids = [v for v in VIDEOS if a["slug"] in v["articles"]]
+    # One video per article: the one that names it earliest in its list.
+    vids = sorted((v for v in VIDEOS if a["slug"] in v["articles"]), key=lambda v: v["articles"].index(a["slug"]))[:1]
     lead, rest = a["blocks"][0], a["blocks"][1:]
     pic = ""
     if a["picture"]:
