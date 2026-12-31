@@ -7,20 +7,20 @@ import { issueGoldenToken, goldenFields } from './golden.mjs';
 import { goldenEmail } from './golden-email.mjs';
 import { newsUrl } from './newsletter.mjs';
 
+// Whether this customer bought the app in a completed transaction other than `thisTxn`, so an add-on
+// renewal key keeps unlocking it instead of being a bank-connections-only key.
+export async function ownsGoldenApp(store, priceId, customerId, thisTxn = null) {
+  if (!customerId || !priceId) return false;
+  const rows = await store.listTransactions(customerId);
+  return rows.some((t) => t.transaction_id !== thisTxn && t.status === 'completed'
+    && (t.items || []).some((i) => i.price_id === priceId));
+}
+
 export function makeGoldenFulfillment({ cfg, store, paddle, sendEmail, log }) {
   const ids = {
     priceId: cfg.goldenPriceId, plaidPriceId: cfg.goldenPlaidPriceId, plaidYearlyPriceId: cfg.goldenPlaidYearlyPriceId,
     investorPriceId: cfg.goldenInvestorPriceId, investorYearlyPriceId: cfg.goldenInvestorYearlyPriceId,
   };
-
-  // Whether this customer already bought the app in an earlier completed transaction, so an add-on
-  // renewal key keeps unlocking it instead of being a bank-connections-only key.
-  async function ownsApp(customerId, thisTxn) {
-    if (!customerId || !ids.priceId) return false;
-    const rows = await store.listTransactions(customerId);
-    return rows.some((t) => t.transaction_id !== thisTxn && t.status === 'completed'
-      && (t.items || []).some((i) => i.price_id === ids.priceId));
-  }
 
   return async function onPurchase(txn) {
     if (!ids.priceId && !ids.plaidPriceId && !ids.plaidYearlyPriceId && !ids.investorPriceId && !ids.investorYearlyPriceId) return;
@@ -46,7 +46,7 @@ export function makeGoldenFulfillment({ cfg, store, paddle, sendEmail, log }) {
         return;
       }
 
-      const core = fields.core > 0 || (await ownsApp(txn.customerId, txn.id));
+      const core = fields.core > 0 || (await ownsGoldenApp(store, ids.priceId, txn.customerId, txn.id));
       const token = await issueGoldenToken(cfg.goldenSigningKey, {
         issued: fields.issued, plaidUntil: fields.plaidUntil, buyer: txn.customerId, core, tier: fields.tier,
       });

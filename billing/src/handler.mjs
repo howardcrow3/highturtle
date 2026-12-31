@@ -7,6 +7,7 @@
 //   GET  /api/billing/me        JSON: signed in?, email, access, subscriptions, purchases (account page)
 //   POST /api/billing/portal    signed-in only: mints a Paddle customer portal session, 303 to it
 //   POST /api/billing/signout   clears the session cookie
+//   POST /api/billing/golden/*  the Golden app asks about its subscription (golden-subscription.mjs)
 
 import { Paddle, Environment } from '@paddle/paddle-node-sdk';
 import { SESv2Client, SendEmailCommand } from '@aws-sdk/client-sesv2';
@@ -15,6 +16,7 @@ import { DynamoStore } from './store.mjs';
 import { routeEvent } from './events.mjs';
 import { makeBackerFulfillment } from './fulfillment.mjs';
 import { makeGoldenFulfillment } from './golden-fulfillment.mjs';
+import { makeGoldenApi, isGoldenPath } from './golden-subscription.mjs';
 import { makeCheckoutConsent } from './newsletter.mjs';
 import { makeCeeveeFulfillment, makeCeeveeRefund } from './ceevee-fulfillment.mjs';
 import { makeCeeveeApi, isCeeveePath } from './ceevee-api.mjs';
@@ -52,6 +54,8 @@ export function makeApp(deps) {
   const { cfg, store, paddle, sendEmail } = deps;
   const backerApi = deps.backer ? makeBackerApi({ cfg, store: deps.backer, log, now: deps.now }) : null;
   const ceeveeApi = deps.ceevee ? makeCeeveeApi({ cfg, ceevee: deps.ceevee, log, now: deps.now }) : null;
+
+  const goldenApi = makeGoldenApi({ cfg, store, paddle, log, now: deps.now });
 
   async function webhook(event) {
     const signature = header(event, 'paddle-signature');
@@ -253,6 +257,7 @@ export function makeApp(deps) {
     try {
       if (ceeveeApi && isCeeveePath(path)) return await ceeveeApi(event, method, path);
       if (backerApi && isBackerPath(path)) return await backerApi(event, method, path);
+      if (isGoldenPath(path)) return await goldenApi(event, method, path);
       if (path === '/api/billing/webhook' && method === 'POST') return await webhook(event);
       if (path === '/api/billing/google/start' && method === 'GET') return googleStart();
       if (path === '/api/billing/google/callback' && method === 'GET') return await googleCallback(event);
