@@ -3,6 +3,7 @@
 
 import { createHash, createHmac, createPublicKey, verify, randomUUID, randomBytes, timingSafeEqual } from 'node:crypto';
 import { validateUsage, usageCounters, USAGE_LIMITS } from './usage.mjs';
+import { validateProblem, PROBLEM_LIMITS } from './problem.mjs';
 
 export const APPS = ['backer', 'ceevee', 'golden', 'timebox', 'highturtle-site', 'turtlebox-site'];
 export const CATEGORIES = ['feature', 'issue', 'praise', 'other'];
@@ -224,6 +225,7 @@ export function makeApp(deps) {
       return json(200, makeChallenge(deps.powKey, now()));
     }
     if (method === 'POST' && path.endsWith('/v1/usage')) return usage(event);
+    if (method === 'POST' && path.endsWith('/v1/problem')) return problem(event);
     if (deps.notice) {
       const t = event.queryStringParameters?.t;
       if (method === 'POST' && path.endsWith('/v1/notice')) return notice(event);
@@ -375,6 +377,24 @@ export function makeApp(deps) {
 
     const day = new Date(now()).toISOString().slice(0, 10);
     await deps.store.addCounters(`${v.summary.app}#${day}`, usageCounters(v.summary));
+    return json(202, { ok: true });
+  }
+
+  // One failure in an app (see problem.mjs). Unsigned for the same reason as usage.
+  async function problem(event) {
+    let raw = event.body || '';
+    if (event.isBase64Encoded) raw = Buffer.from(raw, 'base64').toString('utf8');
+    if (Buffer.byteLength(raw) > PROBLEM_LIMITS.bodyBytes) return json(413, { error: 'request is too large' });
+    let input;
+    try { input = JSON.parse(raw); } catch { return json(400, { error: 'body is not valid JSON' }); }
+    const v = validateProblem(input);
+    if (!v.ok) return json(400, { error: v.error });
+    const ip = event.requestContext?.http?.sourceIp || 'unknown';
+    const ipHash = createHash('sha256').update(`problem:${ip}`).digest('hex').slice(0, 32);
+    const busy = () => json(429, { error: 'too many problems, try again later' });
+    if ((await deps.store.hit(`pip#${ipHash}#${Math.floor(now() / 3_600_000)}`, 2 * 3600)) > PROBLEM_LIMITS.perIpPerHour) return busy();
+    if ((await deps.store.hit(`day#problem#${Math.floor(now() / 86_400_000)}`, 2 * 86400)) > PROBLEM_LIMITS.perDay) return busy();
+    (deps.log ?? console.log)(JSON.stringify({ problem: v.problem }));
     return json(202, { ok: true });
   }
 }

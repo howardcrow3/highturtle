@@ -3,6 +3,20 @@
  "name": "TimeBox",
  "versions": [
   {
+   "version": "0.1.6",
+   "date": "2026-12-30",
+   "summary": "Clearer steps for connecting Gmail.",
+   "groups": [
+    {
+     "h": "Improved",
+     "items": [
+      "When signing in does not finish, the page in the browser says why.",
+      "Before you connect Gmail, TimeBox tells you to tick the box on Google’s page that lets it read your email. Without it, Gmail can’t be connected."
+     ]
+    }
+   ]
+  },
+  {
    "version": "0.1.5",
    "date": "2026-12-30",
    "summary": "Sync your devices by signing in, with no code to type.",

@@ -151,6 +151,9 @@ Resources:
         Usage:
           Type: HttpApi
           Properties: { ApiId: !Ref Api, Method: POST, Path: /v1/usage }
+        Problem:  # one failure in an app (src/problem.mjs)
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Method: POST, Path: /v1/problem }
         Challenge:  # proof-of-work challenge for the website forms (core.mjs makeChallenge)
           Type: HttpApi
           Properties: { ApiId: !Ref Api, Method: GET, Path: /v1/challenge }
