@@ -4,6 +4,33 @@
  "footnote": "Golden is educational and is not financial, tax or legal advice.",
  "versions": [
   {
+   "version": "0.29.0", "date": "2026-12-31",
+   "summary": "Every edit opens in the right-hand pane, on/off settings are slider switches, and loans use the payment Golden found. The plan counts the yearly tax on interest and dividends, BrokerageLink money counts once, and holdings get their real names.",
+   "groups": [
+    {"h": "New", "items": [
+     "Every edit opens in the pane on the right, on every screen.",
+     "On/off settings are slider switches.",
+     "Loans use the payment Golden found on a statement or in your accounts, and the plan stops it at payoff.",
+     "Holdings open in the side pane, with a Price you paid box and Undo.",
+     "Retirement shows the tax on interest and dividends for each year."
+    ]},
+    {"h": "Fixed", "items": [
+     "Your plan's chance may move: the yearly tax on interest and dividends lowers it a little, and loan payments that stop at payoff raise it. Add any missing loan rates.",
+     "BrokerageLink money inside a 401(k) counts once.",
+     "Holdings get their real names, and long names no longer run into the figures.",
+     "American Express PDF statements bring in their transactions.",
+     "Pay renamed on Retirement no longer comes back twice, and a home value typed there stays.",
+     "A second stock vest on the same day no longer replaces the first.",
+     "Net worth's year buttons always work, and a loan's guessed past is drawn fainter."
+    ]},
+    {"h": "Improved", "items": [
+     "Investments sits above Planning in the sidebar.",
+     "Setup starts from your statement files.",
+     "Typing Salary or Paycheck in the category picker finds Net pay."
+    ]}
+   ]
+  },
+  {
    "version": "0.28.0", "date": "2026-12-30",
    "summary": "Retirement by stages, one schedule for every loan, and screens that work in January before statements arrive. Accounts are told apart by their full number, and investment trades no longer count as spending.",
    "groups": [
