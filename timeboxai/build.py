@@ -317,7 +317,7 @@ SUPPORT_BODY = f'''
       <p>TimeBox works with Claude Desktop and Claude Code on the same computer.</p>
       <ul>
         <li><strong>Claude Desktop:</strong> under <span class="kbd">Connections</span>, choose <span class="kbd">Turn on in Claude Desktop</span>, then restart Claude.</li>
-        <li><strong>Claude Code:</strong> choose <span class="kbd">Copy the command for Claude Code</span> and paste it in a terminal.</li>
+        <li><strong>Claude Code:</strong> choose <span class="kbd">Turn on in Claude Code</span>, then start a new session there. This needs version 0.1.7.</li>
       </ul>
       <p>From version 0.1.2, Claude on the web and your phone works too, through <a href="#sync">sync</a>. It sees only the tasks an AI added and the ones you share with it, and never one about an email.</p>
       <p>Then ask Claude to put its questions in TimeBox. It reads your answers when you ask it to, or on a schedule you give it. On the same computer, Claude can see your tasks and notes, but not the text of your emails. It can&rsquo;t delete anything or send email.</p>
