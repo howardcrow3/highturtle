@@ -28,7 +28,8 @@ Orders and keys stay in the Turtlebox account (`turtlebox.studio/account/`).
 - `videos.json` lists the tutorial videos, with their pictures in `videos/<name>.webp` (1280 x 720). They show at the top of the help
   articles they name (one per article: the video that names it earliest in its list), on `/help.html` (the first three) and on `/help/videos.html` (all). To add one, add its line and picture;
   to put it on the site, fill in `published` with the day it went public on YouTube, never before.
-  A video filmed in a version (`golden`) that is not in the release notes yet also waits for it. `npm run help:site` does not
+  A video filmed in a version (`golden`) that is not in the release notes yet also waits for it.
+  A `note` is shown under the title wherever the video is. `npm run help:site` does not
   touch these files. Nothing loads from YouTube until someone presses play, as the privacy notice says (`legal/build.py`).
 - `static/` is copied as is (touch icon, social preview image `assets/og.png`).
 - Report an issue posts to the AWS feedback service (`feedback/`) as app `golden`, category `issue`; goldenplan.ai is on its

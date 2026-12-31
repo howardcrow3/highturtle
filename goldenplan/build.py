@@ -26,7 +26,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 OUT = os.path.join(HERE, "site")
 TB = os.path.join(ROOT, "turtlebox")
-V = "gp5"  # cache tag for this site's CSS
+V = "gp6"  # cache tag for this site's CSS
 
 DOMAIN = "https://goldenplan.ai"
 CHECKOUT = "https://turtlebox.studio/checkout/?buy="
@@ -597,6 +597,7 @@ def is_new(a):
 # One line per video, in the order to watch them. "published" is the day it went public on YouTube: a video without one is left
 # out, so leave it empty until the video is public. "golden" is the version it was filmed in: a video also waits until that
 # version is in the release notes, so it never shows something people can't download. "articles" are the help articles that show it, the main one first.
+# "note" (optional) is said under the title everywhere the video shows, for something people must know before they watch.
 # Nothing is loaded from YouTube until someone presses play: the picture is ours, and VIDEO_JS swaps it for YouTube's player.
 VIDEOS = [v for v in json.load(open(os.path.join(HERE, "videos.json"))) if v["published"] and number(v["golden"]) <= number(LATEST)]
 for v in VIDEOS:
@@ -611,16 +612,17 @@ clock = lambda s: f"{s // 60}:{s % 60:02d}"
 def video(v, h="", steps=False):
     """The picture is a plain link to the video, so it works without JavaScript. h: heading tag for the title, if it is not above."""
     title, m, s = e(v["title"]), v["seconds"] // 60, v["seconds"] % 60
+    note = f'<span class="hv-say">{e(v["note"])}</span>' if v.get("note") else ""
     more = f'<a href="/help/{v["articles"][0]}.html">Read the steps</a>' if steps and v["articles"] else ""
     return (f'<figure class="help-video"><a class="hv-play" href="https://www.youtube.com/watch?v={v["youtube"]}" data-yt="{v["youtube"]}" data-title="{title}" '
             f'aria-label="Play video: {title}, {m} min {s} sec"><img src="/assets/videos/{v["name"]}.webp" width="1280" height="720" alt="" loading="lazy" decoding="async">'
             f'<span class="hv-btn" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>Play {clock(v["seconds"])}</span></a>'
-            f'<figcaption>{f"<{h}>{title}</{h}>" if h else f"<strong>{title}</strong>"}{more}</figcaption></figure>')
+            f'<figcaption>{f"<{h}>{title}</{h}>" if h else f"<strong>{title}</strong>"}{note}{more}</figcaption></figure>')
 
 
 def video_data(videos):
     """What search engines read, so a page can show up as a video result."""
-    data = [{"@context": "https://schema.org", "@type": "VideoObject", "name": v["title"], "description": v["summary"],
+    data = [{"@context": "https://schema.org", "@type": "VideoObject", "name": v["title"], "description": " ".join(filter(None, [v["summary"], v.get("note")])),
              "thumbnailUrl": f"{DOMAIN}/assets/videos/{v['name']}.webp", "uploadDate": v["published"],
              "duration": f"PT{v['seconds'] // 60}M{v['seconds'] % 60}S", "embedUrl": f"https://www.youtube-nocookie.com/embed/{v['youtube']}"} for v in videos]
     return f'<script type="application/ld+json">{json.dumps(data).replace("<", chr(92) + "u003c")}</script>' if data else ""
