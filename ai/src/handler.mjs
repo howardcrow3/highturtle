@@ -85,8 +85,9 @@ const usage = {
     try {
       const out = await ddb.send(new UpdateCommand({
         TableName: env.USAGE_TABLE, Key: { pk: key },
-        UpdateExpression: 'ADD used :n SET updatedAt = :t, capacity = :cap',
+        UpdateExpression: 'ADD used :n SET updatedAt = :t, #cap = :cap',
         ConditionExpression: 'attribute_not_exists(used) OR used <= :max',
+        ExpressionAttributeNames: { '#cap': 'capacity' }, // a DynamoDB reserved word: written plainly, every call is refused
         ExpressionAttributeValues: { ':n': amount, ':max': limit - amount, ':t': new Date().toISOString(), ':cap': limit },
         ReturnValues: 'UPDATED_NEW',
       }));
