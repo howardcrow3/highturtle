@@ -5,7 +5,7 @@ Google's review of the app's Gmail access reads it. It is checked against the ap
 before a TimeBox version that keeps or sends anything new is out. Sync is described in docs/SYNC.md of the timebox
 repository, and how long backups last comes from service/template.yaml there.
 """
-UPDATED = "30 December 2026"
+UPDATED = "31 December 2026"
 
 NOTICE = f"""  <div class="wrap page-head">
     <h1>TimeBox privacy notice</h1>
@@ -14,7 +14,7 @@ NOTICE = f"""  <div class="wrap page-head">
   <section class="section" aria-label="Privacy">
     <div class="wrap prose-help">
       <p>TimeBox runs on your computer or iPhone. Your tasks, email and voice are kept or handled there, and we can&rsquo;t see them. If you turn on sync, your tasks also pass through our sync service, encrypted so that only your devices can read them. The one exception is the tasks you share with Claude on the web, explained <a href="#web">below</a>. The text of your emails never goes to us.</p>
-      <p>This notice covers the TimeBox app for Mac, Windows and iPhone and its sync service. Sync, Claude on the web and the free trial start with version 0.1.2, and signing in to sync with version 0.1.5. The <a href="/privacy.html">website privacy notice</a> covers our websites, our email list and anything you send us, and says who we are and what rights you have.</p>
+      <p>This notice covers the TimeBox app for Mac, Windows and iPhone and its sync service. Sync, Claude on the web and the free trial start with version 0.1.2, signing in to sync with version 0.1.5, and failure codes with version 0.1.7. The <a href="/privacy.html">website privacy notice</a> covers our websites, our email list and anything you send us, and says who we are and what rights you have.</p>
 
       <h2>What stays on your computer</h2>
       <ul>
@@ -23,21 +23,31 @@ NOTICE = f"""  <div class="wrap page-head">
         <li>Your Google sign-in and, if you use sync, this computer&rsquo;s sync keys, in your computer&rsquo;s own password store (Keychain on a Mac, Credential Manager on Windows). TimeBox never sees your Google password.</li>
         <li>What the local AI reads and writes, and what you say to Voice. Both run on your computer.</li>
         <li>The day your free trial started, in the data folder and the password store. It is not sent to us.</li>
+        <li>A log of what failed in TimeBox, with the message you saw, which can hold an email address. We get it only if you send it to us. It is a text file, and &ldquo;Show the log&rdquo; under Connections opens its folder.</li>
         <li>Files you export. An export is a table of all your tasks and their history, including email tasks, saved in your Downloads folder.</li>
       </ul>
 
       <h2 id="iphone">On an iPhone</h2>
-      <p>The iPhone app keeps your tasks, its sync keys and the day your trial started on the phone in the same way, the last two in its Keychain. It has no Gmail, local AI, Voice or update checks, so nothing about those applies to it. Exports are saved in the app&rsquo;s folder in Files. Its updates come from Apple. If you use a test version from TestFlight, Apple collects crash reports, usage and the feedback you send, and shows them to us, under <a href="https://www.apple.com/legal/privacy/data/en/test-flight/">Apple&rsquo;s own notice</a>.</p>
+      <p>The iPhone app keeps your tasks, its sync keys and the day your trial started on the phone in the same way, the last two in its Keychain. It keeps the same log of failures and sends the same <a href="#failures">failure codes</a>. It has no Gmail, local AI, Voice or update checks, so nothing about those applies to it. Exports are saved in the app&rsquo;s folder in Files. Its updates come from Apple. If you use a test version from TestFlight, Apple collects crash reports, usage and the feedback you send, and shows them to us, under <a href="https://www.apple.com/legal/privacy/data/en/test-flight/">Apple&rsquo;s own notice</a>.</p>
 
       <h2>What TimeBox sends over the internet</h2>
       <ul>
         <li><strong>Update checks</strong> go to dl.turtlebox.studio, and to GitHub if that does not answer: a request for the update file list. They see your IP address, as any website would.</li>
+        <li><strong>Failure codes, unless you turn them off,</strong> go to feedback.turtlebox.studio. See <a href="#failures">When something fails</a>.</li>
         <li><strong>The local AI and Voice, only if you turn them on,</strong> are downloaded once from Hugging Face, a model host. They see your IP address too. Nothing about you or your tasks is sent.</li>
         <li><strong>Gmail, only if you connect it,</strong> goes directly between your computer and Google.</li>
         <li><strong>Sync, only if you turn it on,</strong> goes to sync.turtlebox.studio. If you sign in for it, your browser also goes to Apple or Google. See <a href="#sync">Sync between your devices</a>.</li>
         <li><strong>Claude, only if you connect it.</strong> See <a href="#claude">Claude on your computer</a> and <a href="#web">Claude on the web and your phone</a>.</li>
       </ul>
       <p>TimeBox has no advertising, no trackers and no usage statistics.</p>
+
+      <h2 id="failures">When something fails</h2>
+      <p>When something in TimeBox fails, or it closes by itself, it sends us a short code so that we can fix it. This is on from the start. TimeBox says so the first time you open it, with a button to turn it off, and you can change it later under Connections, &ldquo;When something fails&rdquo;.</p>
+      <ul>
+        <li><strong>What is sent:</strong> what failed and why, picked from a fixed list, for example <code>connect_google.no_mail_permission</code>, or for a crash the place in TimeBox&rsquo;s code. With it go TimeBox&rsquo;s version and whether the device is a Mac, a Windows PC or an iPhone.</li>
+        <li><strong>What is not:</strong> your tasks, anything from your email or Google account, the message on your screen, your name or address, or any number for you or your device. We can&rsquo;t tell whether two codes came from the same person.</li>
+        <li><strong>How long:</strong> the codes are deleted after 30 days. Our service sees your IP address, as any website would, and does not store it. To stop abuse it keeps a scrambled form (a hash) of it for two hours. It runs at Amazon Web Services in the United States.</li>
+      </ul>
 
       <h2 id="google">Your Google account</h2>
       <p>This section is about connecting Gmail. Signing in with Google to sync your devices is separate, gives no access to your mail, and is described under <a href="#sync">Sync</a>.</p>
@@ -91,7 +101,7 @@ NOTICE = f"""  <div class="wrap page-head">
       </ul>
 
       <h2>Legal basis</h2>
-      <p>Where the law asks us for one: we run update checks and sync to provide the app you asked for (our contract with you), and limit abuse of the sync service because we have a legitimate interest in keeping it working.</p>
+      <p>Where the law asks us for one: we run update checks and sync to provide the app you asked for (our contract with you), and use failure codes and limit abuse of our services because we have a legitimate interest in keeping TimeBox working.</p>
 
       <h2>Changes and questions</h2>
       <p>If what TimeBox does with your data changes, we will update this page and the date at the top before that version is out. Questions? Write to <a href="mailto:info@turtlebox.studio">info@turtlebox.studio</a>, or see <a href="/contact.html">how to reach us</a>.</p>

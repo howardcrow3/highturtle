@@ -488,7 +488,7 @@ APP_PAGES = {
             ("Price", "Free for 14 days, with every feature. The price after that is not set yet. When the trial ends, TimeBox is view only: you can still look at everything and export it."),
             ("Computers", "A Mac with Apple silicon running macOS 13 or newer, or Windows (64-bit)."),
             ("Local AI", "Optional. Reading email and drafting replies needs additional components of 2.5 GB, or 5 GB on a computer with 16 GB of memory or more, and voice needs 1 GB. They are shared with your other Turtlebox apps, so you may have them already."),
-            ("What goes over the internet", "Update checks. If you turn them on: Gmail, directly between your computer and Google, and a one-time download for the local AI. If you connect Claude, it reads your tasks and notes when you ask it to. If you turn on sync, your tasks, encrypted on your computer first."),
+            ("What goes over the internet", "Update checks, and a short code when something fails, which you can turn off. If you turn them on: Gmail, directly between your computer and Google, and a one-time download for the local AI. If you connect Claude, it reads your tasks and notes when you ask it to. If you turn on sync, your tasks, encrypted on your computer first."),
             ("Account", "None needed. TimeBox works without connecting anything."),
         ],
         "help": "",

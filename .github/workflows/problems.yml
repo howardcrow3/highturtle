@@ -1,0 +1,39 @@
+# Read-only. Prints the failures apps sent (feedback/PROBLEMS.md), encrypted to the key it is given: the logs here are public.
+# Run it with feedback/problems.sh.
+name: Read app problems
+run-name: Read app problems ${{ inputs.tag }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      key: { type: string, required: true, description: "Public key, DER in base64" }
+      hours: { type: string, default: "24" }
+      tag: { type: string, default: "" }
+
+permissions:
+  contents: read
+
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env: { KEY: "${{ inputs.key }}", HOURS: "${{ inputs.hours }}" }
+    steps:
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: us-east-2
+      - run: |
+          set -euo pipefail
+          [[ $HOURS =~ ^[0-9]{1,3}$ ]]
+          cd "$(mktemp -d)"
+          printf %s "$KEY" | base64 -d | openssl pkey -pubin -inform DER -out key.pem
+          aws logs filter-log-events --log-group-name /aws/lambda/highturtle-feedback --start-time $((($(date +%s) - HOURS * 3600) * 1000)) \
+            --filter-pattern '"{\"problem\":"' --output json > got.json
+          jq -c '.events[] | (.timestamp / 1000 | floor | todate) as $at | .message | capture("(?<p>\\{\"problem\":.*\\})").p | fromjson.problem + {at: $at}' got.json > out.json
+          openssl rand -hex 32 > pass
+          openssl enc -aes-256-cbc -pbkdf2 -pass file:pass -in out.json -out data
+          openssl pkeyutl -encrypt -pubin -inkey key.pem -pkeyopt rsa_padding_mode:oaep -pkeyopt rsa_oaep_md:sha256 -in pass -out key.enc
+          echo "key:$(base64 -w0 key.enc)"
+          base64 -w 76 data | sed 's/^/data:/'
