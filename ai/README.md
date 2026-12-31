@@ -130,8 +130,8 @@ BlackUmber, which holds the news search key and each app's monthly limit. Any ot
 `202 {"status":"working","retry_after":5}` until it is ready: send the same body again, which costs nothing. Then
 `200 {"status":"ready","as_of","company":{"name","website","press_page"},"stories":[{"headline","summary","date","kind","sources":[{"title","outlet","url","date","from"}]}],"note"}`.
 
-Limits: 10 new lookups a day per install and 150 a day in total (`429 NEWS_LIMIT`). It answers `503 NEWS_OFF` until the
-repository variable `COMPANY_NEWS_URL` is set. BlackUmber's copy of the token comes from the secret
+Limits: 10 new lookups a day per install and 150 a day in total (`429 NEWS_LIMIT`). BlackUmber's address is
+`https://blackumber.com` unless the repository variable `COMPANY_NEWS_URL` says otherwise. BlackUmber's copy of the token comes from the secret
 `highturtle/company-news`. Nothing is stored here and company names are not logged.
 
 ### `GET /v1/usage`
