@@ -1672,6 +1672,40 @@
     },
     {
      "kind": "heading",
+     "text": "BrokerageLink inside a 401(k)"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "A BrokerageLink account sits inside your 401(k), so its money is on two statements: its own, and one line of the 401(k)'s. When Golden has both, the money counts once, in the BrokerageLink account with the investments it holds. The 401(k) shows the rest."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Open the 401(k) from "
+      },
+      {
+       "kind": "link",
+       "text": "Accounts",
+       "link": {
+        "to": "screen",
+        "target": "Accounts"
+       }
+      },
+      {
+       "kind": "text",
+       "text": " to see what's inside it and what the whole plan comes to. That total matches NetBenefits when both statements are for the same day. With no statement for the BrokerageLink account, its line stays in the 401(k), so nothing goes missing."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
      "text": "Several papers in one file"
     },
     {
@@ -2072,7 +2106,7 @@
      "parts": [
       {
        "kind": "text",
-       "text": "To treat that store the same way every time, tick "
+       "text": "To treat that store the same way every time, turn on "
       },
       {
        "kind": "bold",
@@ -2126,7 +2160,7 @@
      "parts": [
       {
        "kind": "text",
-       "text": "Type in the blank row at the top to add a purchase by hand. When the statement arrives, its line takes over and keeps your category and note."
+       "text": "Type in the blank row at the top to add one by hand. When the statement arrives, its line takes over and keeps your category and note."
       }
      ]
     },
@@ -2758,7 +2792,7 @@
        },
        {
         "kind": "text",
-        "text": " and untick "
+        "text": " and turn off "
        },
        {
         "kind": "bold",
@@ -3571,7 +3605,7 @@
      "parts": [
       {
        "kind": "text",
-       "text": "Choose how far to look: "
+       "text": "Choose how far to look, from either view: "
       },
       {
        "kind": "bold",
@@ -3620,7 +3654,7 @@
      "parts": [
       {
        "kind": "text",
-       "text": "Each kind of savings follows your plan, so you can see which is spent first. Under the chart, Golden says the order it uses, the year it first needs retirement money, and the year savings run out if they do. To change the order, see "
+       "text": "Each kind of savings follows your plan, so you can see which is spent first. Click the info button beside the chart's colors for the order it uses, when it first needs retirement money, and how loans and balloon payments are paid. To change the order, see "
       },
       {
        "kind": "link",
@@ -3695,7 +3729,7 @@
       [
        {
         "kind": "text",
-        "text": "Open "
+        "text": "Click "
        },
        {
         "kind": "bold",
@@ -4967,7 +5001,7 @@
      "parts": [
       {
        "kind": "text",
-       "text": "Every loan has a last payment. Golden works out when yours is, and what you'd save by getting there sooner."
+       "text": "Golden works out when your last payment is and what paying sooner saves."
       }
      ]
     },
@@ -5018,7 +5052,7 @@
      "parts": [
       {
        "kind": "text",
-       "text": "The payoff date and interest still to pay follow. Until then, Golden uses typical figures and marks them "
+       "text": "No payment typed? Golden uses the one on the loan's statement, or the one it sees leaving your accounts, and says which. With no payment anywhere, it uses typical figures marked "
       },
       {
        "kind": "bold",
@@ -5026,7 +5060,20 @@
       },
       {
        "kind": "text",
-       "text": ". An unknown rate never counts as 0%."
+       "text": "."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "bold",
+       "text": "Add the real rate."
+      },
+      {
+       "kind": "text",
+       "text": " Without it, the whole payment counts as paying the loan down, so the loan looks paid off sooner than it really will be. In your plan, payments stop when the loan is gone."
       }
      ]
     },
@@ -5134,7 +5181,7 @@
      "parts": [
       {
        "kind": "text",
-       "text": "If something is missing, such as the rate, the loan says what to add. Until then its payments aren't split. Credit cards aren't split either, because a card's interest is a line of its own."
+       "text": "With no rate, payments aren't split. Credit cards aren't split either, because a card's interest is a line of its own."
       }
      ]
     },
@@ -5180,7 +5227,7 @@
       },
       {
        "kind": "text",
-       "text": " draws each loan from the first balance Golden knows to its last payment. Point at a month to see what each loan owes then, with its interest and pay down. Click a loan to see it alone."
+       "text": " draws each loan from the first balance Golden knows to its last payment. It starts today if any past isn't known. Point at a month to see what each loan owes then, with its interest and pay down. Click a loan to see it alone."
       }
      ]
     },
@@ -5189,7 +5236,7 @@
      "parts": [
       {
        "kind": "text",
-       "text": "A balloon, or anything left at the end, shows as a cliff. Pick another way to pay and a dashed line shows planned payments."
+       "text": "A balloon shows as a cliff. Pick another way to pay and a dashed line shows planned payments."
       }
      ]
     },
@@ -5210,19 +5257,7 @@
       },
       {
        "kind": "text",
-       "text": ". Golden shows how many months sooner it ends and how much less interest you'd pay. You can turn it into a goal and follow it on "
-      },
-      {
-       "kind": "link",
-       "text": "Goals",
-       "link": {
-        "to": "screen",
-        "target": "Goals"
-       }
-      },
-      {
-       "kind": "text",
-       "text": "."
+       "text": ". Golden shows how many months sooner it ends and the interest you'd save."
       }
      ]
     },
@@ -5377,7 +5412,7 @@
      "parts": [
       {
        "kind": "text",
-       "text": "Lenders count interest by day, and some add fees. A month or so is normal. If it's more, check the balance, rate and payment."
+       "text": "Lenders count interest by day, and some add fees. A month or so is normal."
       }
      ]
     }
@@ -5543,7 +5578,7 @@
       },
       {
        "kind": "text",
-       "text": " and works out what you owed in earlier months. Without the rate, it shows today's amount for the months before and claims no change until then. Older loan statements fill in the real past."
+       "text": " and works out what you owed in earlier months. Without the rate, it uses the first amount it knows for the months before. That's a guess, so it's drawn fainter, with a note. Older loan statements fill in the real past."
       }
      ]
     },
@@ -7206,7 +7241,7 @@
       },
       {
        "kind": "text",
-       "text": ", then "
+       "text": ", then click "
       },
       {
        "kind": "bold",
@@ -8319,7 +8354,7 @@
       },
       {
        "kind": "text",
-       "text": " is the last month you can borrow, and the years after it are the time to pay the money back. If you only pay interest until then, tick the box for that. Golden shows the payment before and after, so the jump doesn't surprise you."
+       "text": " is the last month you can borrow, and the years after it are the time to pay the money back. If you only pay interest until then, turn on the switch for that, so the payments don't count as paying it down. Golden shows the payment before and after, so the jump doesn't surprise you."
       }
      ]
     },
@@ -8370,15 +8405,7 @@
      "parts": [
       {
        "kind": "text",
-       "text": "It can be. Type 0 and Golden counts no interest, so every payment lowers what you owe. If you leave the rate empty, Golden doesn't treat it as 0%. It uses a typical rate for the payoff date and marks it "
-      },
-      {
-       "kind": "bold",
-       "text": "assumed"
-      },
-      {
-       "kind": "text",
-       "text": " until you give yours."
+       "text": "It can be. Type 0 and Golden counts no interest, so every payment lowers what you owe. If you leave the rate empty, the whole payment also counts as paying the loan down, but Golden warns you: the loan will really last longer. Add the rate as soon as you find it."
       }
      ]
     },
@@ -8819,7 +8846,7 @@
        },
        {
         "kind": "text",
-        "text": ", then "
+        "text": ", then click "
        },
        {
         "kind": "bold",
@@ -9471,7 +9498,7 @@
       [
        {
         "kind": "text",
-        "text": "Tax is worked out on all of it, federal and state."
+        "text": "Tax is worked out on all of it, federal and state. That includes the year's interest and dividends on savings outside retirement accounts, spent or not."
        }
       ],
       [
@@ -9593,7 +9620,7 @@
       },
       {
        "kind": "text",
-       "text": " card to see every part of it, what your statements say beside it, and why Reports and Cash flow show another total."
+       "text": " card to see every part of it, what your statements say beside it, and why Reports and Cash flow show another total. A loan's payments stop in the plan when it's paid off. Property tax and insurance carry on."
       }
      ]
     },
@@ -11243,7 +11270,7 @@
      "parts": [
       {
        "kind": "text",
-       "text": "Lenders often collect property tax and insurance along with the loan. Enter the yearly amounts and tick "
+       "text": "Lenders often collect property tax and insurance along with the loan. Enter the yearly amounts and turn on "
       },
       {
        "kind": "bold",
@@ -14253,7 +14280,7 @@
       },
       {
        "kind": "text",
-       "text": ", open "
+       "text": ", click "
       },
       {
        "kind": "bold",
@@ -14543,7 +14570,7 @@
        },
        {
         "kind": "text",
-        "text": ", if you tick the box for it."
+        "text": ", if you turn it on."
        }
       ]
      ]
@@ -14795,7 +14822,7 @@
      "parts": [
       {
        "kind": "text",
-       "text": "Golden looks for a new version when it opens and about once an hour. To stop that, untick "
+       "text": "Golden looks for a new version when it opens and about once an hour. To stop that, turn off "
       },
       {
        "kind": "bold",
@@ -15432,6 +15459,19 @@
     },
     {
      "kind": "heading",
+     "text": "What gets taxed along the way"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Part of your return arrives as interest and dividends. Outside retirement accounts, that part is taxed every year, even if you leave it invested. Bonds pay more of it than stocks, so your mix changes your tax too. The rest is taxed only when you sell."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
      "text": "What's left out"
     },
     {
@@ -15661,6 +15701,23 @@
      ]
     },
     {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Savings follow your accounts until you type your own. If the plan starts from much more or less than they hold, Golden says so under the chance. Click "
+      },
+      {
+       "kind": "bold",
+       "text": "Use your accounts"
+      },
+      {
+       "kind": "text",
+       "text": " and the plan follows them again."
+      }
+     ]
+    },
+    {
      "kind": "heading",
      "text": "Prefer to be asked?"
     },
@@ -15802,6 +15859,15 @@
         "text": "Press Enter."
        }
       ]
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "To fix a trip, click it. It opens on the right and saves as you type."
+      }
      ]
     },
     {
@@ -16338,7 +16404,7 @@
        },
        {
         "kind": "text",
-        "text": " in the same place, tick "
+        "text": " in the same place, turn on "
        },
        {
         "kind": "bold",
@@ -16370,7 +16436,7 @@
      "parts": [
       {
        "kind": "text",
-       "text": "If the payment is already part of the spending in your plan, tick "
+       "text": "If the payment is already part of the spending in your plan, turn on "
       },
       {
        "kind": "bold",
@@ -16528,7 +16594,19 @@
      "parts": [
       {
        "kind": "text",
-       "text": "It also shows its number, if Golden knows it, and where the account came from. A home shows its value, address and loans instead."
+       "text": "It also shows its number, if Golden knows it, and where the account came from. A home shows its value, address and loans instead. A 401(k) shows any "
+      },
+      {
+       "kind": "link",
+       "text": "BrokerageLink account inside it",
+       "link": {
+        "to": "article",
+        "slug": "files-golden-reads"
+       }
+      },
+      {
+       "kind": "text",
+       "text": "."
       }
      ]
     },
@@ -17371,15 +17449,23 @@
      "parts": [
       {
        "kind": "text",
-       "text": "For a plan you only see online, use "
+       "text": "For a plan you only see online, press "
       },
       {
        "kind": "bold",
-       "text": "Add an investment by hand"
+       "text": "Add by hand"
       },
       {
        "kind": "text",
-       "text": " near the bottom of "
+       "text": " beside "
+      },
+      {
+       "kind": "bold",
+       "text": "What you own"
+      },
+      {
+       "kind": "text",
+       "text": " on "
       },
       {
        "kind": "link",
@@ -17391,7 +17477,15 @@
       },
       {
        "kind": "text",
-       "text": ". You can also import a positions file (CSV) there."
+       "text": ". A pane opens on the right, and what you type saves by itself. To bring in many at once, press "
+      },
+      {
+       "kind": "bold",
+       "text": "Import a file"
+      },
+      {
+       "kind": "text",
+       "text": " beside it and choose a positions file (CSV)."
       }
      ]
     },
@@ -17427,7 +17521,7 @@
        },
        {
         "kind": "text",
-        "text": " lists each holding once, even if it's in three accounts. Click one to see where it is. Pick "
+        "text": " lists each holding once, even if it's in three accounts. Click one to open it on the right, with each account it is in. Pick "
        },
        {
         "kind": "bold",
@@ -17451,7 +17545,7 @@
        },
        {
         "kind": "text",
-        "text": "."
+        "text": ". Statements shorten names, so Golden looks up the ticker in a list built into the app and shows the full name. Nothing is sent anywhere, and the pane also shows the name on your statement."
        }
       ],
       [
@@ -17525,7 +17619,7 @@
      "parts": [
       {
        "kind": "text",
-       "text": "If a holding has the wrong type or no fee, open it and look under "
+       "text": "If a holding has the wrong type or no fee, click it and look under "
       },
       {
        "kind": "bold",
@@ -17533,7 +17627,7 @@
       },
       {
        "kind": "text",
-       "text": " Your correction is kept when the next statement arrives."
+       "text": " in the pane on the right. Your correction is kept when the next statement arrives. For one you added by hand, you can change everything there, or remove it."
       }
      ]
     },
@@ -18479,6 +18573,16 @@
       [
        {
         "kind": "bold",
+        "text": "Loans:"
+       },
+       {
+        "kind": "text",
+        "text": " the payment on the statement or in your accounts, until the loan is paid off. With no rate, all of it counts as paying the loan down, so add the rate."
+       }
+      ],
+      [
+       {
+        "kind": "bold",
         "text": "Pay:"
        },
        {
@@ -18581,6 +18685,20 @@
         {
          "kind": "text",
          "text": "Balanced: about 60% stocks, growing 4% a year above inflation"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "kind": "text",
+         "text": "Interest and dividends"
+        }
+       ],
+       [
+        {
+         "kind": "text",
+         "text": "Outside retirement accounts, stocks pay 1.5% a year, bonds 4% and cash 2.5%. They are part of your return, and taxed each year"
         }
        ]
       ],
@@ -19979,7 +20097,7 @@
        },
        {
         "kind": "text",
-        "text": " and open "
+        "text": " and click "
        },
        {
         "kind": "bold",
@@ -20415,7 +20533,7 @@
        },
        {
         "kind": "text",
-        "text": ", and tick "
+        "text": ", and turn on "
        },
        {
         "kind": "bold",
@@ -21167,7 +21285,15 @@
       },
       {
        "kind": "text",
-       "text": " means the statement doesn't give a cost. "
+       "text": " means the statement doesn't give a cost. For a holding you added by hand, click it and fill in "
+      },
+      {
+       "kind": "bold",
+       "text": "Price you paid"
+      },
+      {
+       "kind": "text",
+       "text": ". "
       },
       {
        "kind": "bold",
@@ -21569,7 +21695,15 @@
      "parts": [
       {
        "kind": "text",
-       "text": "Golden doesn't look up prices, so type today's. Holdings you add this way show on "
+       "text": "Golden doesn't look up prices, so type today's. If you add "
+      },
+      {
+       "kind": "bold",
+       "text": "Price you paid"
+      },
+      {
+       "kind": "text",
+       "text": ", Portfolio also shows your gain and return. Holdings you add this way show on "
       },
       {
        "kind": "link",
@@ -22009,20 +22143,6 @@
        [
         {
          "kind": "text",
-         "text": "Planning"
-        }
-       ],
-       [
-        {
-         "kind": "text",
-         "text": "Budget, goals, loans, retirement and taxes"
-        }
-       ]
-      ],
-      [
-       [
-        {
-         "kind": "text",
          "text": "Investments"
         }
        ],
@@ -22030,6 +22150,20 @@
         {
          "kind": "text",
          "text": "Portfolio, real estate and, with Investor, your business"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "kind": "text",
+         "text": "Planning"
+        }
+       ],
+       [
+        {
+         "kind": "text",
+         "text": "Budget, goals, loans, retirement and taxes"
         }
        ]
       ],
@@ -23082,7 +23216,7 @@
      "parts": [
       {
        "kind": "text",
-       "text": "Once it's saved, you can also tick "
+       "text": "Once it's saved, you can also turn on "
       },
       {
        "kind": "bold",
@@ -23208,7 +23342,7 @@
      "parts": [
       {
        "kind": "text",
-       "text": "Tick "
+       "text": "Turn on "
       },
       {
        "kind": "bold",
@@ -23520,7 +23654,7 @@
       },
       {
        "kind": "text",
-       "text": " and move it. Tick "
+       "text": " and move it. Turn on "
       },
       {
        "kind": "bold",
@@ -24824,7 +24958,7 @@
      "parts": [
       {
        "kind": "text",
-       "text": "You can also choose the account that pays for it. Untick a line to see your plan without it."
+       "text": "You can also choose the account that pays for it. Turn a line off to see your plan without it."
       }
      ]
     },
@@ -24881,7 +25015,7 @@
        },
        {
         "kind": "text",
-        "text": " card and tick "
+        "text": " card and turn on "
        },
        {
         "kind": "bold",
@@ -24913,7 +25047,7 @@
      "parts": [
       {
        "kind": "text",
-       "text": "Medicare premiums from 65 are included unless you untick them."
+       "text": "Medicare premiums from 65 are included unless you turn that off."
       }
      ]
     },
@@ -25161,7 +25295,7 @@
        },
        {
         "kind": "text",
-        "text": " on money coming in, tick "
+        "text": " on money coming in, turn on "
        },
        {
         "kind": "bold",
@@ -25290,7 +25424,7 @@
      "parts": [
       {
        "kind": "text",
-       "text": "Social Security, unemployment, child support, rent, money from family and payment apps such as Zelle show as income, not as a paycheck. If one of them is your pay, click it and tick "
+       "text": "Social Security, unemployment, child support, rent, money from family and payment apps such as Zelle show as income, not as a paycheck. If one of them is your pay, click it and turn on "
       },
       {
        "kind": "bold",
@@ -25545,15 +25679,7 @@
       },
       {
        "kind": "text",
-       "text": " and enter the number of shares, the date and how it vests. It saves itself once those are in, and stays open so you can correct it. Click "
-      },
-      {
-       "kind": "bold",
-       "text": "Done"
-      },
-      {
-       "kind": "text",
-       "text": " to close it. "
+       "text": " and enter the number of shares, the date and how it vests. It saves itself once those are in, and stays open so you can correct it. Close the panel when you're done. "
       },
       {
        "kind": "bold",
@@ -25570,7 +25696,7 @@
      "parts": [
       {
        "kind": "text",
-       "text": "Tick "
+       "text": "Turn on "
       },
       {
        "kind": "bold",
@@ -26112,7 +26238,7 @@
      "parts": [
       {
        "kind": "text",
-       "text": "See how much of your income falls in each federal tax bracket, year by year. Click a square for the detail. Years with a lot of room in a low bracket stand out."
+       "text": "See how much of your income falls in each federal tax bracket, year by year. Click a square for that year's income, tax and gains. Years with a lot of room in a low bracket stand out."
       }
      ]
     },
@@ -27454,7 +27580,7 @@
       },
       {
        "kind": "text",
-       "text": ", open the card and tick the box that says you pay it in full every month. It won't be treated as debt."
+       "text": ", open the card and turn on the switch that says you pay it in full every month. It won't be treated as debt."
       }
      ]
     },
@@ -28696,7 +28822,15 @@
       },
       {
        "kind": "text",
-       "text": " has a column for each stage. It lists pay, Social Security, rent, spending and taxes for one year of that stage. Click any row to change what's behind it."
+       "text": " has a column for each stage. It lists pay, Social Security, rent, spending and taxes for one year of that stage. Click any row to change what's behind it. "
+      },
+      {
+       "kind": "bold",
+       "text": "Interest and dividends taxed"
+      },
+      {
+       "kind": "text",
+       "text": " is the part of your growth you owe tax on that year, even if you leave it invested."
       }
      ]
     },
@@ -28779,7 +28913,15 @@
       },
       {
        "kind": "text",
-       "text": " takes it out, along with its changes."
+       "text": " takes it out, along with its changes. "
+      },
+      {
+       "kind": "bold",
+       "text": "Undo"
+      },
+      {
+       "kind": "text",
+       "text": " puts it back."
       }
      ]
     },
@@ -29113,7 +29255,7 @@
        },
        {
         "kind": "text",
-        "text": ", then "
+        "text": ", then click "
        },
        {
         "kind": "bold",
@@ -29247,6 +29389,31 @@
       {
        "kind": "text",
        "text": " at the bottom. Your categories and edits stay."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "A 401(k) with BrokerageLink"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "If your 401(k) looks lower than on NetBenefits, look at what's inside it. A "
+      },
+      {
+       "kind": "link",
+       "text": "BrokerageLink account",
+       "link": {
+        "to": "article",
+        "slug": "files-golden-reads"
+       }
+      },
+      {
+       "kind": "text",
+       "text": " counts by itself, so the 401(k) shows the rest. Open the 401(k) from Accounts to see the whole plan."
       }
      ]
     },
