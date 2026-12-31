@@ -125,6 +125,7 @@
 .hv-play:hover .hv-btn { transform: scale(1.08); }
 .help-video figcaption { margin-top: 12px; display: grid; gap: 6px; line-height: 1.45; }
 .help-video figcaption :is(h2, h3, strong) { margin: 0; font-size: 1rem; font-weight: 500; letter-spacing: 0; line-height: 1.4; color: var(--ink); text-wrap: pretty; }
+.help-video .hv-say { font-size: 0.9375rem; line-height: 1.5; color: var(--body); }
 .help-video figcaption a { font-size: 0.9375rem; justify-self: start; }
 .hv-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-flow: dense; gap: var(--space-lg); margin-top: var(--space-md); }
 .hv-grid .help-video { margin: 0; }
