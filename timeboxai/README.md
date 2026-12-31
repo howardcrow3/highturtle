@@ -15,10 +15,10 @@ TimeBox's own website, made the same way as backer.live (`backerlive/`), ceevee.
 
 ## With each TimeBox release
 
-1. Change the version in the links and file names of `"trial"` in `APP_PAGES["timebox"]` (`turtlebox/build.py`). Both sites use it.
-   Releases after 0.1.3 also write `timebox/latest/TimeBox.dmg` and `timebox/latest/TimeBox-setup.exe` at dl.turtlebox.studio. Once one
-   is out, link to those and take the version out of the file names, and this step is no longer needed.
-2. Add the version to `turtlebox/release-notes/timebox.json`. The turtlebox.studio deploy warns when a shipped version is missing there.
+The download links need no change: each release also writes `timebox/latest/TimeBox.dmg` and `timebox/latest/TimeBox-setup.exe` at
+dl.turtlebox.studio, and both sites link to those.
+
+Add the version to `turtlebox/release-notes/timebox.json`. The turtlebox.studio deploy warns when a shipped version is missing there.
 
 When Google has approved the Gmail access, take the sentence about its review out of the trial's `note` and the Gmail part of
 `SUPPORT_BODY` in `build.py`.
