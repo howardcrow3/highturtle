@@ -3,6 +3,19 @@
  "name": "TimeBox",
  "versions": [
   {
+   "version": "0.1.5",
+   "date": "2026-12-30",
+   "summary": "Sync your devices by signing in, with no code to type.",
+   "groups": [
+    {
+     "h": "New",
+     "items": [
+      "Sign in with Google or Apple on each device to keep the same tasks on them. A device that already syncs shows who wants to join, with a number that both devices show, and an Allow button. Codes still work."
+     ]
+    }
+   ]
+  },
+  {
    "version": "0.1.4",
    "date": "2026-12-30",
    "summary": "The page after signing in to Google says what TimeBox does with your mail.",
