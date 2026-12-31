@@ -62,4 +62,6 @@ jobs:
           c=$(curl -s https://turtlebox.studio/api/billing/me || true)
           d=$(curl -s -o /dev/null -w '%{http_code}' -X POST -H 'Content-Type: application/json' -d '{"machine":"smoke-test-machine"}' https://turtlebox.studio/api/ceevee/v1/activate || true)
           echo "::notice title=smoke-ceevee::activate with no key=$d (404 expected once the signing key is set, 503 before)"
+          e=$(curl -s -o /dev/null -w '%{http_code}' -X POST -H 'Content-Type: application/json' -d '{}' https://turtlebox.studio/api/billing/golden/subscription || true)
+          echo "::notice title=smoke-golden::subscription with no key=$e (401 expected)"
           echo "::notice title=smoke::no-signature=$a (400 expected) bad-signature=$b (401 expected) me=$c"

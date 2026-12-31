@@ -83,6 +83,20 @@ not the app. Price IDs are repository variables `GOLDEN_PRICE_ID` and `GOLDEN_PL
 `GOLDEN_SIGNING_KEY` (base64url seed) is created in Secrets Manager by **Billing setup** if missing; the run prints the public key
 (`license_public_key.txt` in the Golden repo). Until the key exists, orders go to `OPS_EMAIL` and stay replayable from Paddle.
 
+### Asked by the app (`src/golden-subscription.mjs`)
+
+Settings > License in Golden calls these with the licence key it holds. The signature is checked first and the customer comes only from
+inside the key. Answers carry no name, email or card, and keys are never logged.
+
+| Endpoint | Answer |
+|---|---|
+| `POST /api/billing/golden/subscription` | `{license}` → `{subscription, license}`: plan, month or year, status, next payment (date, and the exact amount from Paddle), the day it ends if canceled, `can_upgrade`; `license` is a newer key when it was renewed or changed. Both null for keys made by hand |
+| `POST /api/billing/golden/upgrade/preview` | `{license}` → `{due_now_cents, next_payment_cents, next_payment_on, interval, currency}`. Charges nothing |
+| `POST /api/billing/golden/upgrade` | `{license, due_now_cents}` → `{license}`. Moves Pro to Investor on the same subscription and charges the difference now. 409 `price_changed` when it would cost more than agreed (5 cents of drift allowed), 402 `payment_failed` with the plan unchanged, 409 `cannot_upgrade` when past due, paused, canceled or ending. Asking again after it worked charges nothing |
+
+The Paddle API key needs `subscription.read` and `subscription.write`. Without them the app still shows the plan and the date from the
+webhook mirror, without the amount, and offers an email to support in place of the switch.
+
 ## Access rule (`src/access.mjs`)
 
 `active` and `trialing` grant access. `past_due` grants access while Paddle retries (set
@@ -105,7 +119,8 @@ The webhook signing secret (`pdl_ntfset_...`) and the API key (`pdl_live_apikey_
 
 ## Going live
 
-1. Create a new Paddle live API key with customer read and customer portal session write permissions.
+1. Create a new Paddle live API key with customer read, customer portal session write, subscription read
+   and subscription write permissions.
    Add it as the GitHub secret `PADDLE_API_KEY`.
 2. Run the **Billing setup** workflow. It creates the tables, secret, function and the CloudFront route.
 3. In Paddle: Developer tools > Notifications > New destination. URL
