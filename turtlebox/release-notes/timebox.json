@@ -3,6 +3,21 @@
  "name": "TimeBox",
  "versions": [
   {
+   "version": "0.1.7",
+   "date": "2026-12-30",
+   "summary": "Claude Code connects with one button.",
+   "groups": [
+    {
+     "h": "New",
+     "items": [
+      "Turn TimeBox on in Claude Code with one button, under Connections. There is nothing to paste in a terminal any more.",
+      "When something fails, TimeBox sends us a short code that says what failed and why, with its version and the kind of device. It never sends your tasks, your email or who you are. You can turn this off when TimeBox first says so, or later under Connections.",
+      "TimeBox keeps a log of what failed on your computer. “Show the log” under Connections opens it."
+     ]
+    }
+   ]
+  },
+  {
    "version": "0.1.6",
    "date": "2026-12-30",
    "summary": "Clearer steps for connecting Gmail.",
