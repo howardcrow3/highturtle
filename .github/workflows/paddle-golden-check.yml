@@ -1,0 +1,32 @@
+name: Golden license screen (check, read-only)
+
+# Asks live Paddle what Golden's License screen asks: the next payment, and the cost of moving Pro to Investor.
+# Changes and charges nothing. Prints only yes and no, because this log is public. Run by hand.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+      - run: npm ci
+        working-directory: billing
+      - name: Check
+        working-directory: billing
+        env:
+          PADDLE_API_KEY: ${{ secrets.PADDLE_API_KEY }}
+          GOLDEN_PRICE_ID: ${{ vars.GOLDEN_PRICE_ID }}
+          GOLDEN_PLAID_PRICE_ID: ${{ vars.GOLDEN_PLAID_PRICE_ID }}
+          GOLDEN_PLAID_YEARLY_PRICE_ID: ${{ vars.GOLDEN_PLAID_ANNUAL }}
+          GOLDEN_INVESTOR_PRICE_ID: ${{ vars.GOLDEN_INVESTOR_PRICE_ID }}
+          GOLDEN_INVESTOR_YEARLY_PRICE_ID: ${{ vars.GOLDEN_INVESTOR_ANNUAL }}
+        run: node scripts/check-golden.mjs
