@@ -270,6 +270,15 @@ test('publishing a new cut puts it in the old one\'s place in the playlist, and 
   s.close();
 });
 
+test('a third cut is not mistaken for an earlier one with the same title that is already unlisted', async () => {
+  const { s, v } = await recut();
+  s.videos.vid1.snippet.title = v.title; s.videos.vid1.status.privacyStatus = 'unlisted';
+  assert.equal((await yt.post(s.yt, ch, v)).id, 'vid4');
+  assert.equal((await yt.post(s.yt, ch, v)).id, 'vid4');
+  assert.equal(s.inserts, 4);
+  s.close();
+});
+
 test('if the new cut does not go public, the old one stays public and in the playlist', async () => {
   const { s, v } = await recut(); await yt.post(s.yt, ch, v);
   const call = s.yt.call; s.yt.call = (m, p, ...r) => (m === 'PUT' && p === 'videos' ? Promise.reject(new Error('no')) : call(m, p, ...r));

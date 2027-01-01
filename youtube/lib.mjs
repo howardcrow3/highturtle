@@ -183,14 +183,18 @@ export async function channel(yt, ch) {
 }
 
 // By title, or by id when two versions share a title. Never guesses between two, and only finds videos on this channel.
-// `old` is the video a new cut replaces: it may have the same title, and is never taken for the new one.
+// `old` is the video a new cut replaces: it may have the same title, and is never taken for the new one. Nor is an unlisted one.
 export async function findVideo(yt, me, title, id, old) {
   const all = (await yt.pages('playlistItems', { part: 'snippet', playlistId: me.uploads })).map((i) => ({ id: i.snippet.resourceId.videoId, title: i.snippet.title }));
   if (id) {
     if (!all.some((x) => x.id === id)) throw new Error(`Video ${id} is not on this channel.`);
     return id;
   }
-  const hits = all.filter((x) => x.title === title && x.id !== old);
+  let hits = all.filter((x) => x.title === title && x.id !== old);
+  if (old) { // earlier cuts are unlisted and share the title; a new cut is private, or public once published
+    const was = await Promise.all(hits.map(async (x) => (await yt.call('GET', 'videos', { part: 'status', id: x.id })).items?.[0]?.status.privacyStatus));
+    hits = hits.filter((x, i) => was[i] !== 'unlisted');
+  }
   if (hits.length > 1) throw new Error(`Stopped: ${hits.length} videos on the channel are called "${title}" (${hits.map((x) => x.id).join(', ')}). Say which one with --id.`);
   return hits[0]?.id;
 }
