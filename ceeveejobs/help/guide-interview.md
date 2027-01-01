@@ -12,6 +12,8 @@ You cannot guess every question, but you can prepare the stories that answer mos
 
 Read the posting again and choose the three things they need most. For each one, have something real you have done.
 
+Then learn what the company does, who its customers are and one recent piece of news. A question about something they just did shows you looked.
+
 ## Prepare five stories
 
 Pick a time when you fixed a problem, worked with someone difficult, made a mistake, led something, and learned something fast. For each, know four things:
@@ -42,4 +44,4 @@ Test your camera or plan your route the day before. Have the posting, your resum
 
 ## In CeeVee
 
-Press **Practice for this job** on a job to try likely questions and get feedback. See [Get ready for an interview](interviews.md).
+CeeVee writes an interview guide for each interview: what the company does, their process, likely questions with feedback on your answers, and what to ask each person. See [Get ready for an interview](interviews.md).

@@ -21,5 +21,6 @@ CeeVee searches every morning at 7:00, or when your computer next wakes. It has 
 ## Good to know
 
 - **Source** in the Jobs list says where each job came from.
+- **Pay** shows the pay the posting states, such as $120k-$160k. A plus after it, as in $120k-$160k +, means the posting also mentions bonus, equity or commission; point at it to see which. A dash means the posting does not state pay. CeeVee never guesses a figure. Click **Pay** in the header to sort by the top of the range; jobs with no pay listed go last.
 - The built-in list of about 30 well-known companies is off. You can turn it on under **Settings**, **Job search**, but it adds many jobs you did not ask for.
 - To pause searching, choose **Pause background work** from the menu bar or system tray.

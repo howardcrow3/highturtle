@@ -23,7 +23,7 @@ Turtle AI for CeeVee is $4.97 a month or $49.97 a year and includes 1,000 credit
 
 ## What is sent
 
-Only what the feature needs: your resume or profile, the job, and your message. Nothing is kept after the reply. Your email password and the files on your computer are never sent.
+Only what the feature needs: your resume or profile, the job, and your message. If you turn it on for email features, also the employer's emails and the interviewers named in them. Nothing is kept after the reply. Your email password and the files on your computer are never sent.
 
 ## Stop using it
 
