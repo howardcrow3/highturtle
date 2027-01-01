@@ -4,6 +4,37 @@
  "footnote": "Golden is educational and is not financial, tax or legal advice.",
  "versions": [
   {
+   "version": "0.30.0", "date": "2027-01-01",
+   "summary": "Income gets its own screen for paychecks, stock pay and ESPP. Budget handles bills that aren't monthly, Cash flow looks years ahead, and Portfolio lets you choose your target mix. Photographed statements and pictures of checks are read, and every figure Golden read is shown.",
+   "groups": [
+    {"h": "New", "items": [
+     "Income screen for paychecks, company stock, ESPP, stock options and bonuses.",
+     "Budget bills that aren't monthly, such as property tax twice a year, with dates suggested from your payments.",
+     "Cash flow looks 1 to 15 years ahead, or the full plan, and Reports has a Future cash flow map.",
+     "Choose your target mix on Portfolio; Check-up and Rebalance use it.",
+     "Fund fees in Reports from a built-in list of about 26,000 funds, with nothing looked up online.",
+     "Photographed statements and pictures of checks are read, and checks to the IRS or a state go under Taxes.",
+     "Every document shows each figure Golden read and what it did with it.",
+     "One gold ≈ mark beside any figure Golden worked out; click it to type the real one."
+    ]},
+    {"h": "Improved", "items": [
+     "Transfers and loan payments show once, and loans show the same payment and payoff date everywhere.",
+     "Net worth explains its drops and starts the plan from your accounts.",
+     "Retirement spending can follow your budget, your statements or your own amount; childcare and tuition now end.",
+     "IRAs sit under Retirement and HSAs have their own section in Accounts.",
+     "Upload a CSV from an account's own pane."
+    ]},
+    {"h": "Fixed", "items": [
+     "Statements are read again on first open, after a backup. The bond share can change for target-date and equity income funds.",
+     "A bonus no longer drops that employer's paycheck from the plan; it comes back when the plan next refreshes.",
+     "A plan with pay but no Social Security figure gets Golden's estimate on the next save. Type 0 to leave it out.",
+     "Cars lose value over the years you choose, 10 to start; existing cars keep their value until you type the years.",
+     "Backup files from older versions never held mortgages, homes and stock options, so make a new one.",
+     "The tax estimate no longer charges income tax on 401(k) and HSA saving, except where the state does."
+    ]}
+   ]
+  },
+  {
    "version": "0.29.0", "date": "2026-12-31",
    "summary": "Every edit opens in the right-hand pane, on/off settings are slider switches, and loans use the payment Golden found. The plan counts the yearly tax on interest and dividends, BrokerageLink money counts once, and holdings get their real names.",
    "groups": [

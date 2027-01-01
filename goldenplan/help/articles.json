@@ -821,23 +821,15 @@
        },
        {
         "kind": "text",
-        "text": ". Each card says "
+        "text": ". A card marked "
        },
        {
         "kind": "bold",
-        "text": "Yours"
+        "text": "Estimate"
        },
        {
         "kind": "text",
-        "text": " or "
-       },
-       {
-        "kind": "bold",
-        "text": "Assumed"
-       },
-       {
-        "kind": "text",
-        "text": "."
+        "text": " holds a figure Golden worked out for you."
        }
       ],
       [
@@ -851,7 +843,7 @@
        },
        {
         "kind": "text",
-        "text": ". It moves the result more than anything else. Each part has an amount for every stage: now, and after each of you retires. Type a smaller amount under a later stage to trim it then. For a cost that ends, such as tuition, type its last year."
+        "text": ". It moves the result more than anything else. Each part has an amount for every stage: now, and after each of you retires. Type a smaller amount under a later stage to trim it then. For a cost that ends, such as tuition, Golden estimates a last year. Type the real one."
        }
       ],
       [
@@ -913,6 +905,18 @@
        {
         "kind": "bold",
         "text": "Work out the match"
+       },
+       {
+        "kind": "text",
+        "text": ". Company stock, an ESPP, stock options and bonuses come from "
+       },
+       {
+        "kind": "link",
+        "text": "Income",
+        "link": {
+         "to": "screen",
+         "target": "Income"
+        }
        },
        {
         "kind": "text",
@@ -1179,6 +1183,22 @@
        },
        {
         "kind": "bold",
+        "text": "401(k) saving"
+       },
+       {
+        "kind": "text",
+        "text": ", "
+       },
+       {
+        "kind": "bold",
+        "text": "HSA saving"
+       },
+       {
+        "kind": "text",
+        "text": ", "
+       },
+       {
+        "kind": "bold",
         "text": "Filing"
        },
        {
@@ -1233,6 +1253,26 @@
      "kind": "list",
      "ordered": false,
      "items": [
+      [
+       {
+        "kind": "bold",
+        "text": "Wages:"
+       },
+       {
+        "kind": "text",
+        "text": " this year's pay before tax. If your plan only knows what lands in your account, Golden works the pay before tax back from it."
+       }
+      ],
+      [
+       {
+        "kind": "bold",
+        "text": "401(k) and HSA saving:"
+       },
+       {
+        "kind": "text",
+        "text": " what you save from pay before tax. It isn't taxed as income, except by a few states: California and New Jersey tax HSA saving, and Pennsylvania taxes 401(k) saving. HSA saving skips Social Security and Medicare too. Leave out Roth 401(k) saving, which is taxed now."
+       }
+      ],
       [
        {
         "kind": "bold",
@@ -1327,12 +1367,6 @@
       [
        {
         "kind": "text",
-        "text": "401(k) and HSA saving, which would lower the tax"
-       }
-      ],
-      [
-       {
-        "kind": "text",
         "text": "tax credits, such as the child tax credit"
        }
       ],
@@ -1355,7 +1389,7 @@
      "parts": [
       {
        "kind": "text",
-       "text": "So your real return will differ. If you save a lot in a 401(k), the estimate will be too high. You can enter your wages after those savings for a closer income tax figure, though Social Security and Medicare would then come out a little low."
+       "text": "So your real return will differ."
       }
      ]
     },
@@ -1713,7 +1747,7 @@
      "parts": [
       {
        "kind": "text",
-       "text": "If you scan a stack into one PDF, Golden cuts it into separate documents. A combined statement that covers several accounts is read for each of them."
+       "text": "If you scan a stack into one PDF, Golden cuts it into separate documents. A statement for several accounts, such as savings and a loan, is read for each."
       }
      ]
     },
@@ -2802,6 +2836,28 @@
         "kind": "text",
         "text": ". Golden also deletes the counts it hadn't sent yet."
        }
+      ],
+      [
+       {
+        "kind": "bold",
+        "text": "Your license key, if you bought Pro or Investor."
+       },
+       {
+        "kind": "text",
+        "text": " When you open "
+       },
+       {
+        "kind": "link",
+        "text": "Settings, License",
+        "link": {
+         "to": "screen",
+         "target": "Settings > License"
+        }
+       },
+       {
+        "kind": "text",
+        "text": ", Golden sends the key to our store to show your next payment and pick up a renewed key. Nothing about your finances goes with it."
+       }
       ]
      ]
     },
@@ -3472,7 +3528,7 @@
      "parts": [
       {
        "kind": "text",
-       "text": "One number that sums up all your hard work: everything you own, minus everything you owe. Golden adds it up for you and shows how it's grown."
+       "text": "Everything you own, minus everything you owe. Golden shows how it's grown."
       }
      ]
     },
@@ -3546,7 +3602,7 @@
      "parts": [
       {
        "kind": "text",
-       "text": "Below the chart, your accounts are grouped by kind. "
+       "text": "The colors match the groups of accounts below. "
       },
       {
        "kind": "bold",
@@ -3554,7 +3610,7 @@
       },
       {
        "kind": "text",
-       "text": " shows assets and liabilities as dollars or percentages."
+       "text": " shows assets and liabilities as dollars or percents."
       }
      ]
     },
@@ -3645,7 +3701,7 @@
       },
       {
        "kind": "text",
-       "text": " and drag either end, or type a year. Shorter ranges show quarters or months. Golden remembers your choice."
+       "text": ". Shorter ranges show quarters or months."
       }
      ]
     },
@@ -3654,7 +3710,16 @@
      "parts": [
       {
        "kind": "text",
-       "text": "Each kind of savings follows your plan, so you can see which is spent first. Click the info button beside the chart's colors for the order it uses, when it first needs retirement money, and how loans and balloon payments are paid. To change the order, see "
+       "text": "Labels name what changes along the way, such as the year someone stops work. The list below explains each. A balloon payment lowers your savings and the loan together, so your net worth only falls by any tax."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Each kind of savings follows your plan, so you can see which is spent first. Here an HSA is shown together with retirement money, as in your plan. Click the info button beside the chart's colors for the order it uses and when it first needs retirement money. To change the order, see "
       },
       {
        "kind": "link",
@@ -3813,6 +3878,44 @@
     },
     {
      "kind": "heading",
+     "text": "If your plan starts lower than today"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "If you typed your own savings figure into the plan, it stays, even when your accounts hold more. The chart leaves a space after today and says how much isn't in the plan. You haven't lost it."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Click "
+      },
+      {
+       "kind": "bold",
+       "text": "Use your accounts"
+      },
+      {
+       "kind": "text",
+       "text": " to follow your real balances, or "
+      },
+      {
+       "kind": "bold",
+       "text": "Change the figure"
+      },
+      {
+       "kind": "text",
+       "text": " to type another."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
      "text": "Only part of the picture?"
     },
     {
@@ -3820,7 +3923,7 @@
      "parts": [
       {
        "kind": "text",
-       "text": "If two people share your household, choose whose accounts to show. Choose "
+       "text": "If two people share your household, choose whose accounts to show. "
       },
       {
        "kind": "bold",
@@ -3828,7 +3931,7 @@
       },
       {
        "kind": "text",
-       "text": " to come back."
+       "text": " brings it back."
       }
      ]
     }
@@ -4390,7 +4493,19 @@
      "parts": [
       {
        "kind": "text",
-       "text": "You'll find the last 12 months at a glance, the monthly budget, and the rules that file into this category."
+       "text": "You'll find the last 12 months at a glance, its budget, by the month or on set dates, and the rules that file into this category. For spending, you can also say whether it's "
+      },
+      {
+       "kind": "link",
+       "text": "fixed or flexible",
+       "link": {
+        "to": "article",
+        "slug": "budget-year"
+       }
+      },
+      {
+       "kind": "text",
+       "text": "."
       }
      ]
     },
@@ -4924,6 +5039,39 @@
     },
     {
      "kind": "heading",
+     "text": "Can I move from Pro to Investor?"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Yes, and you never pay for both. In "
+      },
+      {
+       "kind": "link",
+       "text": "Settings, License",
+       "link": {
+        "to": "screen",
+        "target": "Settings > License"
+       }
+      },
+      {
+       "kind": "text",
+       "text": ", click "
+      },
+      {
+       "kind": "bold",
+       "text": "Switch to Investor"
+      },
+      {
+       "kind": "text",
+       "text": ". Golden shows what's due today: Investor for the rest of the time you've paid for, less what you already paid for Pro. Nothing is charged until you confirm. If Golden can't make the change itself, the button writes us an email instead, and we make it for you."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
      "text": "What if I stop subscribing?"
     },
     {
@@ -4969,7 +5117,7 @@
       },
       {
        "kind": "text",
-       "text": ". It shows your current plan, today's prices and buttons to buy. During the "
+       "text": ". It shows your plan, how long it's paid for, your next payment and your license key. If there's a plan above yours, you can move up from there. During the "
       },
       {
        "kind": "link",
@@ -5028,7 +5176,7 @@
        },
        {
         "kind": "text",
-        "text": " and click the loan."
+        "text": " and click the pencil on the loan."
        }
       ],
       [
@@ -5052,11 +5200,11 @@
      "parts": [
       {
        "kind": "text",
-       "text": "No payment typed? Golden uses the one on the loan's statement, or the one it sees leaving your accounts, and says which. With no payment anywhere, it uses typical figures marked "
+       "text": "No payment typed? Golden uses the one on the loan's statement, or the one it sees leaving your accounts, and says which. With no payment anywhere, it uses typical figures marked as an "
       },
       {
        "kind": "bold",
-       "text": "assumed"
+       "text": "estimate"
       },
       {
        "kind": "text",
@@ -5082,11 +5230,11 @@
      "parts": [
       {
        "kind": "text",
-       "text": "If the balance is unknown, type it under "
+       "text": "If the balance is unknown, click "
       },
       {
        "kind": "bold",
-       "text": "What you owe today"
+       "text": "Add what you owe"
       },
       {
        "kind": "text",
@@ -5160,7 +5308,7 @@
      "parts": [
       {
        "kind": "text",
-       "text": "Click a loan on "
+       "text": "Open a loan on "
       },
       {
        "kind": "link",
@@ -5227,7 +5375,7 @@
       },
       {
        "kind": "text",
-       "text": " draws each loan from the first balance Golden knows to its last payment. It starts today if any past isn't known. Point at a month to see what each loan owes then, with its interest and pay down. Click a loan to see it alone."
+       "text": " draws each loan from the first balance Golden knows to its last payment. Point at a month to see what each loan owes then, with its interest and pay down. Click a loan to see it alone."
       }
      ]
     },
@@ -5600,7 +5748,19 @@
      "parts": [
       {
        "kind": "text",
-       "text": "A home or car counts at the value you gave it. Update the value now and then to keep the line honest."
+       "text": "A home counts at the value you gave it, so update it now and then. A car can "
+      },
+      {
+       "kind": "link",
+       "text": "lose value",
+       "link": {
+        "to": "article",
+        "slug": "add-home-car-asset"
+       }
+      },
+      {
+       "kind": "text",
+       "text": " each month."
       }
      ]
     },
@@ -5877,7 +6037,7 @@
        [
         {
          "kind": "text",
-         "text": "Dashboard, Net worth, Transactions, Recurring, Portfolio, Loans, Real estate and Ask"
+         "text": "Dashboard, Net worth, Transactions, Income, Recurring, Portfolio, Loans, Real estate and Ask"
         }
        ]
       ],
@@ -6503,7 +6663,7 @@
        },
        {
         "kind": "text",
-        "text": ". Do this for each job, and add the pay to your plan."
+        "text": ". Do this for each job, and add the pay to your plan. If the job is already in your plan, Golden updates it instead of adding it again."
        }
       ],
       [
@@ -6640,7 +6800,19 @@
       },
       {
        "kind": "text",
-       "text": " lists tax payments it found in your statements. Click "
+       "text": " lists tax payments it found in your statements, including checks when the statement shows "
+      },
+      {
+       "kind": "link",
+       "text": "a picture of them",
+       "link": {
+        "to": "article",
+        "slug": "open-the-statement"
+       }
+      },
+      {
+       "kind": "text",
+       "text": ". Click "
       },
       {
        "kind": "bold",
@@ -6673,7 +6845,19 @@
       },
       {
        "kind": "text",
-       "text": " expects them again next time, so the money isn't a surprise."
+       "text": " expects them again next time, so the money isn't a surprise. If you "
+      },
+      {
+       "kind": "link",
+       "text": "budget them on set dates",
+       "link": {
+        "to": "article",
+        "slug": "bills-not-monthly"
+       }
+      },
+      {
+       "kind": "text",
+       "text": ", it uses your dates and amounts."
       }
      ]
     },
@@ -6785,7 +6969,15 @@
        },
        {
         "kind": "text",
-        "text": "."
+        "text": ". If Golden already has a key, click "
+       },
+       {
+        "kind": "bold",
+        "text": "Enter a different key"
+       },
+       {
+        "kind": "text",
+        "text": " first."
        }
       ]
      ]
@@ -6873,7 +7065,27 @@
      "parts": [
       {
        "kind": "text",
-       "text": "Use the same key there. One license covers two computers."
+       "text": "Use the same key there. One license covers two computers. To find it again, open "
+      },
+      {
+       "kind": "link",
+       "text": "Settings, License",
+       "link": {
+        "to": "screen",
+        "target": "Settings > License"
+       }
+      },
+      {
+       "kind": "text",
+       "text": " and click "
+      },
+      {
+       "kind": "bold",
+       "text": "Copy"
+      },
+      {
+       "kind": "text",
+       "text": " beside your key."
       }
      ]
     },
@@ -6886,7 +7098,19 @@
      "parts": [
       {
        "kind": "text",
-       "text": "You may get an email with a new key. Click its button, just as you did the first time. If you miss it for a while, Golden gives you 30 extra days before anything changes."
+       "text": "Golden picks up your new key by itself when you open "
+      },
+      {
+       "kind": "link",
+       "text": "Settings, License",
+       "link": {
+        "to": "screen",
+        "target": "Settings > License"
+       }
+      },
+      {
+       "kind": "text",
+       "text": " while you're online. It also comes by email, and the button there works as it did the first time. If you miss it for a while, Golden gives you 30 extra days before anything changes."
       }
      ]
     },
@@ -6900,6 +7124,212 @@
       {
        "kind": "text",
        "text": "Please don't post your key or send it to anyone, and that includes us. Your order number is all we need to help you."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "csv-to-account",
+   "title": "Add a CSV to an account",
+   "kind": "how-to",
+   "section": "accounts",
+   "summary": "Upload a bank's CSV right from the account it belongs to.",
+   "since": "",
+   "picture": "",
+   "blocks": [
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Got a CSV for a line of credit, a card or a checking account you already have? Put it straight into that account, and Golden never has to ask which one it's from."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Add the file"
+    },
+    {
+     "kind": "list",
+     "ordered": true,
+     "items": [
+      [
+       {
+        "kind": "text",
+        "text": "Click the account's name, on "
+       },
+       {
+        "kind": "link",
+        "text": "Accounts",
+        "link": {
+         "to": "screen",
+         "target": "Accounts"
+        }
+       },
+       {
+        "kind": "text",
+        "text": ", "
+       },
+       {
+        "kind": "link",
+        "text": "Loans",
+        "link": {
+         "to": "screen",
+         "target": "Loans"
+        }
+       },
+       {
+        "kind": "text",
+        "text": " or anywhere else it shows."
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "Click "
+       },
+       {
+        "kind": "bold",
+        "text": "Upload a file"
+       },
+       {
+        "kind": "text",
+        "text": " and choose it. Or drag the file from Finder or File Explorer onto the account."
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "Golden says how many transactions it added. Click "
+       },
+       {
+        "kind": "bold",
+        "text": "See them"
+       },
+       {
+        "kind": "text",
+        "text": " to look them over."
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "You can add several files at once, and add the same file again without counting anything twice."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "What happens to the balance"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "A balance you typed, or one from a statement, stays right as of its date. Older transactions fill in the history and don't move it. Newer ones do."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Loans and lines of credit"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "A payment lowers what you owe, and money you draw raises it. Neither is spending. Only the interest and fees are. A payment that also shows in your checking account counts once."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "When a file doesn't go in"
+    },
+    {
+     "kind": "list",
+     "ordered": false,
+     "items": [
+      [
+       {
+        "kind": "bold",
+        "text": "It has another account's number."
+       },
+       {
+        "kind": "text",
+        "text": " Golden tells you which account, so you can add it there."
+       }
+      ],
+      [
+       {
+        "kind": "bold",
+        "text": "The same transactions are in another account."
+       },
+       {
+        "kind": "text",
+        "text": " Adding them here would count them twice, so Golden stops."
+       }
+      ],
+      [
+       {
+        "kind": "bold",
+        "text": "It's from years ago."
+       },
+       {
+        "kind": "text",
+        "text": " Golden asks first. See "
+       },
+       {
+        "kind": "link",
+        "text": "very old statements",
+        "link": {
+         "to": "article",
+         "slug": "import-statements"
+        }
+       },
+       {
+        "kind": "text",
+        "text": "."
+       }
+      ],
+      [
+       {
+        "kind": "bold",
+        "text": "Golden doesn't know its headings."
+       },
+       {
+        "kind": "text",
+        "text": " "
+       },
+       {
+        "kind": "link",
+        "text": "Pick the columns",
+        "link": {
+         "to": "article",
+         "slug": "csv-columns"
+        }
+       },
+       {
+        "kind": "text",
+        "text": " once."
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "A PDF or an OFX file usually names its own account. If it isn't this one, Golden puts it in the right place and says where it went."
       }
      ]
     }
@@ -7022,7 +7452,19 @@
       },
       {
        "kind": "text",
-       "text": " and enter one of them, or correct a wrong one there."
+       "text": " and enter one of them, or correct a wrong one there. To see everything it did read, "
+      },
+      {
+       "kind": "link",
+       "text": "check the figures",
+       "link": {
+        "to": "article",
+        "slug": "check-figures-read"
+       }
+      },
+      {
+       "kind": "text",
+       "text": "."
       }
      ]
     },
@@ -7342,7 +7784,7 @@
      "parts": [
       {
        "kind": "text",
-       "text": "Nothing is saved yet, so ask as many as you like."
+       "text": "The answer appears right under your question, with the newest one first. Nothing is saved yet, so ask as many as you like."
       }
      ]
     },
@@ -7538,7 +7980,19 @@
      "parts": [
       {
        "kind": "text",
-       "text": "Try one change at a time, with a number and a year. Common questions work without any AI. For looser wording, you can download a model that runs on your computer, using the panel at the bottom of the page. Whatever reads your question, the math is always done by Golden and never by the AI."
+       "text": "Try one change at a time, with a number and a year. Common questions work without any AI. For looser wording, you can download a model that runs on your computer, in "
+      },
+      {
+       "kind": "link",
+       "text": "Settings, AI",
+       "link": {
+        "to": "screen",
+        "target": "Settings > AI"
+       }
+      },
+      {
+       "kind": "text",
+       "text": ". Whatever reads your question, the math is always done by Golden and never by the AI."
       }
      ]
     },
@@ -7808,7 +8262,7 @@
      "parts": [
       {
        "kind": "text",
-       "text": "Restoring adds what's missing. It doesn't overwrite your work, and doing it twice changes nothing."
+       "text": "In an empty copy of Golden, restoring brings everything back as it was. Otherwise, it adds what's missing. It doesn't overwrite your work, and doing it twice changes nothing."
       }
      ]
     },
@@ -8219,7 +8673,7 @@
        },
        {
         "kind": "text",
-        "text": " and click the loan."
+        "text": " and click your loan's pencil."
        }
       ],
       [
@@ -8243,7 +8697,7 @@
      "parts": [
       {
        "kind": "text",
-       "text": "You'll also find them when you click the loan's name anywhere in Golden. A mortgage, a home equity line and a car loan all open the same form. It asks for a few basics first, and the rest is under "
+       "text": "They also open from the loan's name anywhere in Golden. A mortgage, a home equity line and a car loan all open the same form. It asks for a few basics first, and the rest is under "
       },
       {
        "kind": "bold",
@@ -8383,7 +8837,7 @@
       },
       {
        "kind": "text",
-       "text": " under Advanced."
+       "text": " under Advanced. Your plan pays it from savings."
       }
      ]
     },
@@ -8615,11 +9069,11 @@
      "parts": [
       {
        "kind": "text",
-       "text": "Golden takes it from the address on your statements. If it says "
+       "text": "Golden takes it from the address on your statements. If it's marked "
       },
       {
        "kind": "bold",
-       "text": "Assumed: check it"
+       "text": "Estimate"
       },
       {
        "kind": "text",
@@ -8823,7 +9277,7 @@
      "parts": [
       {
        "kind": "text",
-       "text": "Some card companies list purchases as positive numbers. Golden usually notices. If it didn't:"
+       "text": "Some card companies list purchases as positive numbers, and some lenders list your payments as negative ones. Golden usually notices. If it didn't:"
       }
      ]
     },
@@ -9612,7 +10066,7 @@
      "parts": [
       {
        "kind": "text",
-       "text": "If you haven't typed a figure, it's your last 12 months of statements. Golden leaves out what the plan handles separately, such as income tax and loans it pays for you, and one-time costs of $25,000 or more. Open the "
+       "text": "Open the "
       },
       {
        "kind": "bold",
@@ -9620,7 +10074,73 @@
       },
       {
        "kind": "text",
-       "text": " card to see every part of it, what your statements say beside it, and why Reports and Cash flow show another total. A loan's payments stop in the plan when it's paid off. Property tax and insurance carry on."
+       "text": " card. At the top you choose what the plan follows, and see what each choice comes to before you pick it:"
+      }
+     ]
+    },
+    {
+     "kind": "list",
+     "ordered": false,
+     "items": [
+      [
+       {
+        "kind": "bold",
+        "text": "Your budget:"
+       },
+       {
+        "kind": "text",
+        "text": " every category is planned at its budget. One without a budget uses what your statements show. A new plan starts here if you have a budget."
+       }
+      ],
+      [
+       {
+        "kind": "bold",
+        "text": "Your statements:"
+       },
+       {
+        "kind": "text",
+        "text": " what you spent in the last 12 months."
+       }
+      ],
+      [
+       {
+        "kind": "bold",
+        "text": "Your own amount:"
+       },
+       {
+        "kind": "text",
+        "text": " the figures you set, which stay put."
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Golden leaves out what the plan handles separately, such as income tax and loans it pays for you, and one-time costs of $25,000 or more. A loan's payments stop in the plan when it's paid off. Property tax and insurance carry on. Childcare and school stop too, in a year Golden assumes until you type one."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Why Budget and Reports show other totals"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "A budget includes income tax, for example, and Reports includes the car you bought once. At the end of the "
+      },
+      {
+       "kind": "bold",
+       "text": "Spending"
+      },
+      {
+       "kind": "text",
+       "text": " card, open the table that puts them side by side, with a reason for each difference. Every column adds up to its own screen's total."
       }
      ]
     },
@@ -10114,7 +10634,15 @@
      "parts": [
       {
        "kind": "text",
-       "text": "You've been paying into this for years, so let's get your real number into the plan. It takes one download from ssa.gov."
+       "text": "When your plan has your pay, Golden starts you with an estimate of your Social Security, marked "
+      },
+      {
+       "kind": "bold",
+       "text": "Estimate"
+      },
+      {
+       "kind": "text",
+       "text": ". You've been paying into this for years, so let's swap it for your real number. It takes one download from ssa.gov."
       }
      ]
     },
@@ -10185,7 +10713,7 @@
      "parts": [
       {
        "kind": "text",
-       "text": "No statement handy? Golden can estimate it from the pay in your plan. That's rough, because it treats today's pay as if you'd earned it for 35 years. You can also type the yearly amount at full retirement age."
+       "text": "No statement handy? You can type the yearly amount at full retirement age instead. The estimate is rough, because it treats today's pay as if you'd earned it for 35 years. It follows your pay until you give your own figure. Don't expect any Social Security? Type 0 and it stays out."
       }
      ]
     },
@@ -10386,15 +10914,58 @@
       [
        {
         "kind": "text",
-        "text": "Open the receipt that Paddle emailed you."
+        "text": "Open "
+       },
+       {
+        "kind": "link",
+        "text": "Settings, License",
+        "link": {
+         "to": "screen",
+         "target": "Settings > License"
+        }
+       },
+       {
+        "kind": "text",
+        "text": " and click "
+       },
+       {
+        "kind": "bold",
+        "text": "Manage billing"
+       },
+       {
+        "kind": "text",
+        "text": ". Your account page opens in your browser."
        }
       ],
       [
        {
         "kind": "text",
-        "text": "Click the link to manage your subscription, and cancel it there."
+        "text": "Sign in with Google, using the email address you bought Golden with."
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "Click "
+       },
+       {
+        "kind": "bold",
+        "text": "Manage billing"
+       },
+       {
+        "kind": "text",
+        "text": " there, and cancel the subscription."
        }
       ]
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "The receipt that Paddle emailed you has a link that does the same. You can change your card in the same place."
+      }
      ]
     },
     {
@@ -10818,6 +11389,12 @@
         "kind": "text",
         "text": "Money sent to a brokerage account or an IRA."
        }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "Money you borrow from a line of credit. What you buy with it is the spending."
+       }
       ]
      ]
     },
@@ -11215,7 +11792,19 @@
       },
       {
        "kind": "text",
-       "text": "."
+       "text": ". You can also just add the statement on "
+      },
+      {
+       "kind": "link",
+       "text": "Documents",
+       "link": {
+        "to": "screen",
+        "target": "Documents"
+       }
+      },
+      {
+       "kind": "text",
+       "text": ". Golden updates the mortgage you have and fills in a rate you left empty."
       }
      ]
     },
@@ -11570,7 +12159,16 @@
      "parts": [
       {
        "kind": "text",
-       "text": "Your accounts, transactions, notes, categories, rules, budgets, goals, plan and documents."
+       "text": "Everything you entered or imported: accounts, transactions, notes, categories, rules, budgets, goals, loans, homes, plan and documents. If you finished setup on the old computer, you won't be asked again."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Restore the file before you add anything on the new computer. Then it matches the old one exactly."
       }
      ]
     },
@@ -12074,6 +12672,20 @@
        [
         {
          "kind": "text",
+         "text": "Net worth"
+        }
+       ],
+       [
+        {
+         "kind": "text",
+         "text": "What you own minus what you owe, over time"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "kind": "text",
          "text": "Weekly recap"
         }
        ],
@@ -12109,20 +12721,6 @@
         {
          "kind": "text",
          "text": "What you hold, the change, and your largest holdings"
-        }
-       ]
-      ],
-      [
-       [
-        {
-         "kind": "text",
-         "text": "Net worth"
-        }
-       ],
-       [
-        {
-         "kind": "text",
-         "text": "What you own minus what you owe, over time"
         }
        ]
       ],
@@ -12680,7 +13278,7 @@
      "parts": [
       {
        "kind": "text",
-       "text": "Take a photo or use your phone's scan feature, send the file to your computer, and drop it on Documents."
+       "text": "Take a photo or use your phone's scan feature, send the file to your computer, and drop it on Documents. For several pages, take a photo of each and add them all, in any order. When they say they belong together, such as \"Page 1 of 4\", Golden makes one document of them."
       }
      ]
     },
@@ -13356,6 +13954,20 @@
        [
         {
          "kind": "text",
+         "text": "Income"
+        }
+       ],
+       [
+        {
+         "kind": "text",
+         "text": "A paystub, statements that show your pay, or stock pay you add"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "kind": "text",
          "text": "Recurring"
         }
        ],
@@ -13469,7 +14081,7 @@
      "parts": [
       {
        "kind": "text",
-       "text": "Your trial has ended. Your data is safe, and you can still look at and export everything. Enter a license key in "
+       "text": "Your trial or subscription has ended. Your data is safe, and you can still look at and export everything. Choose a plan or enter a license key in "
       },
       {
        "kind": "link",
@@ -14982,6 +15594,15 @@
      "parts": [
       {
        "kind": "text",
+       "text": "The date is the day the paper was issued. A bill that prints only the day it's due says so instead, with \"due\" and that date at the end of its name."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
        "text": "The number at the end is the last four digits of the account. Golden reads all of this from the paper itself, not from the name the file came with."
       }
      ]
@@ -15672,19 +16293,11 @@
       },
       {
        "kind": "bold",
-       "text": "Assumed"
+       "text": "Estimate"
       },
       {
        "kind": "text",
-       "text": " holds a value Golden chose. Click it to put in your own: that card then says "
-      },
-      {
-       "kind": "bold",
-       "text": "Yours"
-      },
-      {
-       "kind": "text",
-       "text": ", and the others stay as they were. For the rest, read "
+       "text": " holds a figure Golden worked out. Click it to put in your own: the mark goes away, and the others stay as they were. For the rest, read "
       },
       {
        "kind": "link",
@@ -15713,7 +16326,7 @@
       },
       {
        "kind": "text",
-       "text": " and the plan follows them again."
+       "text": " and the plan follows them again. If an update moves an older figure to your accounts, Golden tells you once, and you can go back."
       }
      ]
     },
@@ -16506,7 +17119,7 @@
       },
       {
        "kind": "text",
-       "text": " is the best place to check that Golden has your whole picture. Everything you own and owe is in one list, and anything that needs you is marked and explained."
+       "text": " is the best place to check that Golden has your whole picture. Everything you own and owe is in one list, and anything that needs you is marked."
       }
      ]
     },
@@ -16565,6 +17178,18 @@
       },
       {
        "kind": "link",
+       "text": "add a file to it",
+       "link": {
+        "to": "article",
+        "slug": "csv-to-account"
+       }
+      },
+      {
+       "kind": "text",
+       "text": ", "
+      },
+      {
+       "kind": "link",
        "text": "close it",
        "link": {
         "to": "article",
@@ -16619,7 +17244,7 @@
       },
       {
        "kind": "text",
-       "text": " means Golden doesn't know whose an IRA, 401(k) or HSA is. Those always belong to one person, so Golden asks you and never calls them joint."
+       "text": " means Golden doesn't know whose an IRA, 401(k) or HSA is. Those always belong to one person, so Golden asks."
       }
      ]
     },
@@ -16632,7 +17257,15 @@
      "parts": [
       {
        "kind": "text",
-       "text": "Click the sign beside an account to see what it needs. These are the usual ones."
+       "text": "Click the "
+      },
+      {
+       "kind": "bold",
+       "text": "Need something"
+      },
+      {
+       "kind": "text",
+       "text": " tile to list only the accounts with a sign, each with what it needs. Or click the sign itself. The usual ones:"
       }
      ]
     },
@@ -16713,7 +17346,7 @@
        },
        {
         "kind": "text",
-        "text": ", right in the warning. "
+        "text": ". "
        },
        {
         "kind": "bold",
@@ -16747,7 +17380,7 @@
      "parts": [
       {
        "kind": "text",
-       "text": "If your checking account sends money to an account Golden hasn't seen, it makes a placeholder for it, so the money shows as moved and not spent. Add a statement for that account and the placeholder fills in."
+       "text": "If your checking account sends money to an account Golden hasn't seen, it makes a placeholder for it, so the money shows as moved and not spent. Add its statement and the placeholder fills in."
       }
      ]
     },
@@ -16784,7 +17417,7 @@
       },
       {
        "kind": "text",
-       "text": " brings it back. Pay the card again or add its statement, and Golden brings it back by itself."
+       "text": " brings it back. Pay the card again or add its statement, and Golden brings it back."
       }
      ]
     },
@@ -16818,7 +17451,7 @@
      "parts": [
       {
        "kind": "text",
-       "text": "The ones already settled are folded under "
+       "text": "Settled ones are folded under "
       },
       {
        "kind": "bold",
@@ -16847,7 +17480,19 @@
       },
       {
        "kind": "text",
-       "text": " lists files with no figures in them, and why. Often it's a page of terms and there's nothing to do."
+       "text": " lists files with no figures in them, and why. Often it's terms. Matched "
+      },
+      {
+       "kind": "link",
+       "text": "check pictures",
+       "link": {
+        "to": "article",
+        "slug": "open-the-statement"
+       }
+      },
+      {
+       "kind": "text",
+       "text": " leave the list."
       }
      ]
     },
@@ -17545,7 +18190,7 @@
        },
        {
         "kind": "text",
-        "text": ". Statements shorten names, so Golden looks up the ticker in a list built into the app and shows the full name. Nothing is sent anywhere, and the pane also shows the name on your statement."
+        "text": ". Statements shorten names, so Golden looks up the full name in a list built into the app. Nothing is sent anywhere, and the pane also shows the name on your statement."
        }
       ],
       [
@@ -17577,7 +18222,19 @@
        },
        {
         "kind": "text",
-        "text": " shows how much is in stocks, bonds and cash."
+        "text": " shows how much is in stocks, bonds and cash, beside "
+       },
+       {
+        "kind": "link",
+        "text": "your target mix",
+        "link": {
+         "to": "article",
+         "slug": "target-mix"
+        }
+       },
+       {
+        "kind": "text",
+        "text": "."
        }
       ],
       [
@@ -17691,7 +18348,7 @@
       },
       {
        "kind": "text",
-       "text": " has every year. Money you add isn't counted as growth. See "
+       "text": " has every year; click a missing one to fill it in. Money you add isn't counted as growth. See "
       },
       {
        "kind": "link",
@@ -17727,7 +18384,7 @@
    "title": "Read your cash flow",
    "kind": "how-to",
    "section": "everyday",
-   "summary": "See what came in, what went out, what you kept, and what the next months look like.",
+   "summary": "See what came in, what went out, what you kept, and what the months and years ahead look like.",
    "since": "",
    "picture": "Cash flow",
    "blocks": [
@@ -17736,7 +18393,7 @@
      "parts": [
       {
        "kind": "text",
-       "text": "This is the page that answers \"where does it all go?\" It shows what came in, what went out and what you kept, and then looks ahead for you."
+       "text": "This page answers \"where does it all go?\" It shows what came in, what went out and what you kept, and then looks ahead."
       }
      ]
     },
@@ -17872,7 +18529,23 @@
       },
       {
        "kind": "text",
-       "text": " estimates the coming months."
+       "text": " estimates the coming months. Choose "
+      },
+      {
+       "kind": "bold",
+       "text": "1 year"
+      },
+      {
+       "kind": "text",
+       "text": " or "
+      },
+      {
+       "kind": "bold",
+       "text": "2 years"
+      },
+      {
+       "kind": "text",
+       "text": " to see them one by one."
       }
      ]
     },
@@ -17889,13 +18562,31 @@
       [
        {
         "kind": "text",
+        "text": "A category you "
+       },
+       {
+        "kind": "link",
+        "text": "budget on set dates",
+        "link": {
+         "to": "article",
+         "slug": "bills-not-monthly"
+        }
+       },
+       {
+        "kind": "text",
+        "text": ", such as property tax, lands on those dates."
+       }
+      ],
+      [
+       {
+        "kind": "text",
         "text": "Everything else uses your average from up to the last 12 full months. With a year of history, it leans toward the same month last year too, so a December of gifts looks like December."
        }
       ],
       [
        {
         "kind": "text",
-        "text": "Something unusually big, such as a new roof, is left out of the average. Golden names each one, so you can check."
+        "text": "Something unusually big, such as a new roof, is left out of the average. Golden names each one."
        }
       ]
      ]
@@ -17914,6 +18605,109 @@
       {
        "kind": "text",
        "text": "."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "The years ahead"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Choose "
+      },
+      {
+       "kind": "bold",
+       "text": "5 years"
+      },
+      {
+       "kind": "text",
+       "text": ", "
+      },
+      {
+       "kind": "bold",
+       "text": "10 years"
+      },
+      {
+       "kind": "text",
+       "text": ", "
+      },
+      {
+       "kind": "bold",
+       "text": "15 years"
+      },
+      {
+       "kind": "text",
+       "text": ", "
+      },
+      {
+       "kind": "bold",
+       "text": "Full plan"
+      },
+      {
+       "kind": "text",
+       "text": " or your own range, and each bar becomes a year of your "
+      },
+      {
+       "kind": "link",
+       "text": "retirement plan",
+       "link": {
+        "to": "screen",
+        "target": "Retirement"
+       }
+      },
+      {
+       "kind": "text",
+       "text": ", in today's dollars. Above the line is what comes in, and in stripes, what your savings give. Below it is where the money goes. The two sides always match."
+      }
+     ]
+    },
+    {
+     "kind": "list",
+     "ordered": false,
+     "items": [
+      [
+       {
+        "kind": "text",
+        "text": "One-time costs, such as a balloon payment or a new roof, have their own color and their name."
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "A year far bigger than the rest is cut off, with its full amount written on top."
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "Years in gray are what really happened, from your statements. They count your pay after tax, while your plan counts it before."
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Click a year to see which savings pay, what for, and how much. The link under it shows that year as a map."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Does a balloon payment make me poorer?"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Not by itself. Paying off a loan from savings means you own less and owe less, so your net worth stays the same. Selling investments, or taking money out of retirement accounts, can add tax that year, and that part does cost you. Golden shows about how much."
       }
      ]
     },
@@ -18525,11 +19319,11 @@
       },
       {
        "kind": "bold",
-       "text": "Assumed"
+       "text": "Estimate"
       },
       {
        "kind": "text",
-       "text": ", so you always know which numbers are yours and which are its best guess."
+       "text": ", so you always know which numbers are its best guess. Rest the pointer on the mark to see what it comes from. No mark means the figure is yours, or came from your statements."
       }
      ]
     },
@@ -18567,7 +19361,7 @@
        },
        {
         "kind": "text",
-        "text": " your last 12 months, leaving out income tax, transfers, loans the plan already pays, and one-time costs of $25,000 or more."
+        "text": " your budget, if you had one when the plan was made, or else your last 12 months, leaving out income tax, transfers, loans the plan already pays, and one-time costs of $25,000 or more."
        }
       ],
       [
@@ -18587,7 +19381,19 @@
        },
        {
         "kind": "text",
-        "text": " the paychecks it found."
+        "text": " the paychecks it found. Company stock and bonuses you add on "
+       },
+       {
+        "kind": "link",
+        "text": "Income",
+        "link": {
+         "to": "screen",
+         "target": "Income"
+        }
+       },
+       {
+        "kind": "text",
+        "text": " count too."
        }
       ],
       [
@@ -18670,7 +19476,7 @@
        [
         {
          "kind": "text",
-         "text": "Claimed at 67"
+         "text": "Worked out from the pay in your plan, as if earned for 35 years, and claimed at 67. With no pay to go by, it stays out until you add it"
         }
        ]
       ],
@@ -18828,7 +19634,7 @@
        },
        {
         "kind": "bold",
-        "text": "Assumed"
+        "text": "Estimate"
        },
        {
         "kind": "text",
@@ -19694,6 +20500,18 @@
        },
        {
         "kind": "link",
+        "text": "Reports, Fund fees",
+        "link": {
+         "to": "screen",
+         "target": "Reports > fees"
+        }
+       },
+       {
+        "kind": "text",
+        "text": ". The fees tile on "
+       },
+       {
+        "kind": "link",
         "text": "Portfolio",
         "link": {
          "to": "screen",
@@ -19702,29 +20520,13 @@
        },
        {
         "kind": "text",
-        "text": " and find "
-       },
-       {
-        "kind": "bold",
-        "text": "Fund analysis and fees"
-       },
-       {
-        "kind": "text",
-        "text": "."
+        "text": " takes you there too."
        }
       ],
       [
        {
         "kind": "text",
-        "text": "Look at "
-       },
-       {
-        "kind": "bold",
-        "text": "Fund fees"
-       },
-       {
-        "kind": "text",
-        "text": " for the yearly total, and "
+        "text": "Look at the yearly total first, then at "
        },
        {
         "kind": "bold",
@@ -19738,15 +20540,21 @@
       [
        {
         "kind": "text",
-        "text": "If an adviser charges a share of your money, enter it under "
+        "text": "Under "
        },
        {
         "kind": "bold",
-        "text": "Advisory fee"
+        "text": "Each fund's fee"
        },
        {
         "kind": "text",
-        "text": "."
+        "text": ", click a heading to sort. Click a fund to see it, or to type its fee."
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "If an adviser charges a share of your money, enter that percent under the list."
        }
       ]
      ]
@@ -19769,7 +20577,7 @@
       },
       {
        "kind": "bold",
-       "text": "Cheaper funds that do the same job"
+       "text": "Cheaper funds that hold much the same"
       },
       {
        "kind": "text",
@@ -19778,19 +20586,40 @@
      ]
     },
     {
+     "kind": "heading",
+     "text": "Where the fees come from"
+    },
+    {
      "kind": "text",
      "parts": [
       {
        "kind": "text",
-       "text": "Fees come from a table built into Golden, so nothing is looked up online. If a fee is missing or out of date, open the holding under "
+       "text": "Every fund reports its fee to the SEC. Golden carries those figures for about 26,000 funds, so it finds yours by ticker and nothing is looked up online."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Some funds aren't there. The ones made only for a workplace plan, like a stable value fund, don't report. Neither do closed-end funds, in a form Golden can read. Their fee shows as "
       },
       {
        "kind": "bold",
-       "text": "What you own"
+       "text": "Not known"
       },
       {
        "kind": "text",
-       "text": " and type it in."
+       "text": ", and the totals leave them out. A workplace plan lists its fees in a notice it sends each year. Find the fee there, click the fund and type it in. For a fund read from a statement, the box is under "
+      },
+      {
+       "kind": "bold",
+       "text": "Something off?"
+      },
+      {
+       "kind": "text",
+       "text": "."
       }
      ]
     },
@@ -19802,8 +20631,12 @@
      "kind": "text",
      "parts": [
       {
+       "kind": "bold",
+       "text": "What's inside"
+      },
+      {
        "kind": "text",
-       "text": "The same section looks through each fund to what it holds underneath. Three funds can turn out to own mostly the same companies. If a holding couldn't be looked through, add its ticker to its name."
+       "text": " looks through each fund to what it holds underneath: stocks in the US and abroad, bonds, real estate and cash. Three funds can turn out to own mostly the same kind of thing. If a holding couldn't be looked through, add its ticker to its name."
       }
      ]
     },
@@ -19827,7 +20660,19 @@
       [
        {
         "kind": "text",
-        "text": "Find "
+        "text": "On "
+       },
+       {
+        "kind": "link",
+        "text": "Portfolio",
+        "link": {
+         "to": "screen",
+         "target": "Portfolio"
+        }
+       },
+       {
+        "kind": "text",
+        "text": ", find "
        },
        {
         "kind": "bold",
@@ -19835,7 +20680,15 @@
        },
        {
         "kind": "text",
-        "text": " and enter a target for each part."
+        "text": ". It starts from your target on "
+       },
+       {
+        "kind": "bold",
+        "text": "Your mix"
+       },
+       {
+        "kind": "text",
+        "text": ", which is the one for your age until you choose. Change any part to make it your own."
        }
       ],
       [
@@ -20458,11 +21311,11 @@
      "parts": [
       {
        "kind": "text",
-       "text": "The page starts with Golden's guesses, each marked "
+       "text": "The page starts with Golden's starting figures, each marked "
       },
       {
        "kind": "bold",
-       "text": "assumed"
+       "text": "Estimate"
       },
       {
        "kind": "text",
@@ -20621,7 +21474,7 @@
       },
       {
        "kind": "text",
-       "text": ". There are four:"
+       "text": ". There are five:"
       }
      ]
     },
@@ -20662,11 +21515,43 @@
       [
        {
         "kind": "bold",
+        "text": "Future cash flow"
+       },
+       {
+        "kind": "text",
+        "text": ": the same kind of map for a year of your plan."
+       }
+      ],
+      [
+       {
+        "kind": "bold",
         "text": "Estate"
        },
        {
         "kind": "text",
         "text": ": what your family could receive one day, from your retirement plan."
+       }
+      ],
+      [
+       {
+        "kind": "bold",
+        "text": "Fund fees"
+       },
+       {
+        "kind": "text",
+        "text": ": what each fund and any adviser cost you a year. See "
+       },
+       {
+        "kind": "link",
+        "text": "Fund fees and rebalancing",
+        "link": {
+         "to": "article",
+         "slug": "fees-and-rebalancing"
+        }
+       },
+       {
+        "kind": "text",
+        "text": "."
        }
       ]
      ]
@@ -20756,6 +21641,35 @@
       {
        "kind": "text",
        "text": "If you spent more than came in, the map shows the difference coming from savings. It's common in a month with a big one-time bill."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "See a year that hasn't happened yet"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "bold",
+       "text": "Future cash flow"
+      },
+      {
+       "kind": "text",
+       "text": " draws the map from your "
+      },
+      {
+       "kind": "link",
+       "text": "retirement plan",
+       "link": {
+        "to": "screen",
+        "target": "Retirement"
+       }
+      },
+      {
+       "kind": "text",
+       "text": ". It opens on the year that takes the most from your savings. Step through the years with the arrows, or choose one of the years that stand out, such as the one a balloon payment is due. Money taken from savings is on the left, with the kind of savings it comes from."
       }
      ]
     },
@@ -21453,15 +22367,68 @@
       },
       {
        "kind": "text",
-       "text": ", or click "
+       "text": ", or click the year to fill it in yourself."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Add a year yourself"
+    },
+    {
+     "kind": "list",
+     "ordered": true,
+     "items": [
+      [
+       {
+        "kind": "text",
+        "text": "Under "
+       },
+       {
+        "kind": "bold",
+        "text": "Beside the S&P 500"
+       },
+       {
+        "kind": "text",
+        "text": ", click "
+       },
+       {
+        "kind": "bold",
+        "text": "Add a year"
+       },
+       {
+        "kind": "text",
+        "text": "."
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "Pick the year, then type what your investments were worth on January 1 and December 31. If you already typed the year before, leave January 1 blank and it starts where that one ended."
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "Add the money you put in, less what you took out. Golden offers the total of your transfers when it knows them."
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "It saves as you type and takes its place in the list, marked "
       },
       {
        "kind": "bold",
-       "text": "Enter yearly values by hand instead"
+       "text": "by hand"
       },
       {
        "kind": "text",
-       "text": "."
+       "text": ". Click it any time to change or remove it. If your statements give a return for the whole year, the list shows theirs and keeps yours beside it."
       }
      ]
     },
@@ -21479,6 +22446,302 @@
       {
        "kind": "text",
        "text": " lists any statement Golden couldn't use, and why. The usual reason is an account that had just opened: when almost all of its money came in that month, nobody can tell from the statement what it returned."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "target-mix",
+   "title": "Your target mix",
+   "kind": "how-to",
+   "section": "worth",
+   "summary": "Choose the share of stocks and bonds you want, and see what each choice would do.",
+   "since": "",
+   "picture": "",
+   "blocks": [
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "How much in stocks, and how much in bonds? It's one of the biggest choices in investing, so Golden gives you a sensible place to start and lets you try others."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Where it starts"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Golden begins with a target for your age: more stocks while retirement is far off, fewer as it gets closer. "
+      },
+      {
+       "kind": "bold",
+       "text": "Your mix"
+      },
+      {
+       "kind": "text",
+       "text": " on "
+      },
+      {
+       "kind": "link",
+       "text": "Portfolio",
+       "link": {
+        "to": "screen",
+        "target": "Portfolio"
+       }
+      },
+      {
+       "kind": "text",
+       "text": " says the target is estimated from your age until you choose one. If Golden doesn't know your birth date yet, it assumes an age and tells you."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Change it"
+    },
+    {
+     "kind": "list",
+     "ordered": true,
+     "items": [
+      [
+       {
+        "kind": "text",
+        "text": "On "
+       },
+       {
+        "kind": "bold",
+        "text": "Your mix"
+       },
+       {
+        "kind": "text",
+        "text": ", press "
+       },
+       {
+        "kind": "bold",
+        "text": "Change target"
+       },
+       {
+        "kind": "text",
+        "text": ". A pane opens on the right."
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "Pick "
+       },
+       {
+        "kind": "bold",
+        "text": "For your age"
+       },
+       {
+        "kind": "text",
+        "text": ", "
+       },
+       {
+        "kind": "bold",
+        "text": "Conservative"
+       },
+       {
+        "kind": "text",
+        "text": ", "
+       },
+       {
+        "kind": "bold",
+        "text": "Moderate"
+       },
+       {
+        "kind": "text",
+        "text": " or "
+       },
+       {
+        "kind": "bold",
+        "text": "Aggressive"
+       },
+       {
+        "kind": "text",
+        "text": "."
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "For your own percentages, pick "
+       },
+       {
+        "kind": "bold",
+        "text": "Your own"
+       },
+       {
+        "kind": "text",
+        "text": " and type them. Bonds get whatever is left."
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "It saves by itself. "
+      },
+      {
+       "kind": "bold",
+       "text": "Check-up"
+      },
+      {
+       "kind": "text",
+       "text": " and "
+      },
+      {
+       "kind": "bold",
+       "text": "Rebalance"
+      },
+      {
+       "kind": "text",
+       "text": " use the same target."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "See what each one does"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Try as many as you like. Each choice shows:"
+      }
+     ]
+    },
+    {
+     "kind": "list",
+     "ordered": false,
+     "items": [
+      [
+       {
+        "kind": "bold",
+        "text": "Growth"
+       },
+       {
+        "kind": "text",
+        "text": " in a typical year, after inflation."
+       }
+      ],
+      [
+       {
+        "kind": "bold",
+        "text": "Bad year"
+       },
+       {
+        "kind": "text",
+        "text": ", the kind that comes about once in 20."
+       }
+      ],
+      [
+       {
+        "kind": "bold",
+        "text": "Money lasts"
+       },
+       {
+        "kind": "text",
+        "text": ", how often your plan works out in simulated futures if you held that mix. It shows once you have a plan."
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Below that is how much you'd add to or take out of each part to get there."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Nothing is bought or sold, and your plan stays as it is. To use a mix in the plan, set a glide path on "
+      },
+      {
+       "kind": "link",
+       "text": "Retirement",
+       "link": {
+        "to": "screen",
+        "target": "Retirement"
+       }
+      },
+      {
+       "kind": "text",
+       "text": "."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Funds that hold both"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "A target-date fund holds stocks and bonds, so Golden splits it by what's inside. If a fund has no ticker, Golden goes by the year in its name."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "If a share looks wrong, press "
+      },
+      {
+       "kind": "bold",
+       "text": "By type"
+      },
+      {
+       "kind": "text",
+       "text": " in "
+      },
+      {
+       "kind": "bold",
+       "text": "What you own"
+      },
+      {
+       "kind": "text",
+       "text": " to see what counts as what. Click a holding and look under "
+      },
+      {
+       "kind": "bold",
+       "text": "Something off?"
+      },
+      {
+       "kind": "text",
+       "text": " to correct its type."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "These are rules of thumb, not investment advice."
       }
      ]
     }
@@ -21651,6 +22914,64 @@
         }
        ]
       ]
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Cars lose value as they age"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "For a vehicle, "
+      },
+      {
+       "kind": "bold",
+       "text": "Years it takes to lose its value"
+      },
+      {
+       "kind": "text",
+       "text": " starts at 10. Golden lowers the value by the same amount each month, so a $20,000 car is worth $10,000 in five years and nothing in ten. Change the years to suit, or empty the box to keep the value as it is. "
+      },
+      {
+       "kind": "bold",
+       "text": "Something else"
+      },
+      {
+       "kind": "text",
+       "text": " has the box too, empty until you fill it in."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Did you add a car before Golden had this? Click its name on "
+      },
+      {
+       "kind": "link",
+       "text": "Net worth",
+       "link": {
+        "to": "screen",
+        "target": "Net worth"
+       }
+      },
+      {
+       "kind": "text",
+       "text": " and type the years. If you look up a new value later, type it under "
+      },
+      {
+       "kind": "bold",
+       "text": "Worth"
+      },
+      {
+       "kind": "text",
+       "text": ": the car goes down from there, to nothing in the same month as before."
+      }
      ]
     },
     {
@@ -22135,7 +23456,7 @@
        [
         {
          "kind": "text",
-         "text": "Where money goes: cash flow, reports, bills, suggestions"
+         "text": "Where money comes from and goes: cash flow, income, reports, bills, suggestions"
         }
        ]
       ],
@@ -23130,7 +24451,7 @@
      "parts": [
       {
        "kind": "text",
-       "text": "You don't have to start with a blank page. Golden looks at what you really spend and suggests a budget from it, so you can have one in a minute or two."
+       "text": "You don't have to start with a blank page. Golden looks at what you really spend and suggests a budget from it, so you can have one in a minute."
       }
      ]
     },
@@ -23177,7 +24498,7 @@
        },
        {
         "kind": "text",
-        "text": ". To choose some of them, click "
+        "text": ". To choose some, click "
        },
        {
         "kind": "bold",
@@ -23199,7 +24520,7 @@
      "parts": [
       {
        "kind": "text",
-       "text": "Click a category. It opens on the right, with what you spent in it each month and your average. Type your own amount. It saves when you press Enter or click away, and you can change it as often as you like. $0 is fine too: it means you plan to spend nothing there. "
+       "text": "Click a category. It opens on the right, with what you spent in it each month and your average. Type your own amount. It saves when you press Enter or click away. $0 is fine too: it means you plan to spend nothing there. "
       },
       {
        "kind": "bold",
@@ -23274,7 +24595,7 @@
       },
       {
        "kind": "text",
-       "text": ". If you typed a budget for the whole mortgage payment, it now stays at $0 spent. The Budget page says so at the top: click "
+       "text": ". If Golden can't tell the two apart yet, Budget names the loan and what to add. If you typed a budget for the whole mortgage payment, it now stays at $0 spent. The Budget page says so at the top: click "
       },
       {
        "kind": "bold",
@@ -23303,7 +24624,7 @@
      "parts": [
       {
        "kind": "text",
-       "text": "Each category is one line, measured from its plan. Green to the left is what you have left. Red to the right is how far over you went. The biggest overrun comes first. If a line doesn't belong, click the category to see this month's transactions, then change that line's category there."
+       "text": "Each expense is one line, measured from its plan. Green to the left is what you have left. Red to the right is how far over you went. The biggest overrun comes first. If a line doesn't belong, click the category and change that line's category there."
       }
      ]
     },
@@ -23312,24 +24633,37 @@
      "parts": [
       {
        "kind": "text",
-       "text": "The page also tells you when some of this month's expected income \"has no job\" yet, or when your plans add up to more than you expect to earn."
+       "text": "The page also says when some of this month's expected income \"has no job\" yet."
       }
      ]
     },
     {
      "kind": "heading",
-     "text": "Look ahead"
+     "text": "Look at another month"
     },
     {
      "kind": "text",
      "parts": [
       {
+       "kind": "text",
+       "text": "The arrows beside the month go back to your first statement and a year ahead. "
+      },
+      {
        "kind": "bold",
-       "text": "Month by month"
+       "text": "This month"
       },
       {
        "kind": "text",
-       "text": " lays out a whole year. Months behind today show what happened, and months ahead show the plan. Type in a future month to change only that one, such as December for gifts."
+       "text": " brings you back."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "A month ahead shows the plan, with nothing spent yet. If a month's statements aren't in, the page says which accounts it's waiting for. When this month has no spending yet, Budget opens on the newest month that does."
       }
      ]
     },
@@ -23342,15 +24676,93 @@
      "parts": [
       {
        "kind": "text",
-       "text": "Turn on "
+       "text": "Property tax or a yearly insurance bill doesn't belong in every month. "
       },
       {
-       "kind": "bold",
-       "text": "Fixed, flexible and non-monthly"
+       "kind": "link",
+       "text": "Budget it on its dates",
+       "link": {
+        "to": "article",
+        "slug": "bills-not-monthly"
+       }
       },
       {
        "kind": "text",
-       "text": " to group your categories. Non-monthly ones, such as insurance, also show the year so far."
+       "text": " instead."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "To plan income, or see a whole year at once, read "
+      },
+      {
+       "kind": "link",
+       "text": "Income, the year ahead, and fixed or flexible",
+       "link": {
+        "to": "article",
+        "slug": "budget-year"
+       }
+      },
+      {
+       "kind": "text",
+       "text": "."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Your retirement plan can follow it"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "On "
+      },
+      {
+       "kind": "link",
+       "text": "Retirement",
+       "link": {
+        "to": "screen",
+        "target": "Retirement"
+       }
+      },
+      {
+       "kind": "text",
+       "text": ", open the "
+      },
+      {
+       "kind": "bold",
+       "text": "Spending"
+      },
+      {
+       "kind": "text",
+       "text": " card and pick "
+      },
+      {
+       "kind": "bold",
+       "text": "Your budget"
+      },
+      {
+       "kind": "text",
+       "text": ". The plan then moves with your budget. See "
+      },
+      {
+       "kind": "link",
+       "text": "The retirement projection",
+       "link": {
+        "to": "article",
+        "slug": "retirement-projection"
+       }
+      },
+      {
+       "kind": "text",
+       "text": "."
       }
      ]
     },
@@ -23363,7 +24775,7 @@
      "parts": [
       {
        "kind": "text",
-       "text": "It happens to everyone. Change the amount, or see what caused it and carry on. Nothing in Golden locks or scolds."
+       "text": "It happens to everyone. Change the amount, or see what caused it and carry on."
       }
      ]
     }
@@ -23542,7 +24954,7 @@
      "parts": [
       {
        "kind": "text",
-       "text": "For the years ahead, Golden assumes 3% growth a year. Change that under "
+       "text": "For the years ahead, Golden estimates that the value grows 2.5% a year, the same as other prices. Change that under "
       },
       {
        "kind": "bold",
@@ -23550,7 +24962,7 @@
       },
       {
        "kind": "text",
-       "text": "."
+       "text": ", and your plan and Net worth use it too. The chart here is in each year's own dollars. Net worth and Retirement show today's dollars, so their figures are lower."
       }
      ]
     },
@@ -23918,7 +25330,7 @@
       },
       {
        "kind": "text",
-       "text": ". It tries every order with every conversion strategy and lists the ones that leave the most after tax, keeping only plans about as safe as yours. "
+       "text": ". It tries every order with every conversion strategy and lists the ones that leave the most after tax, keeping only plans about as safe as yours. It converts until 75, the age the Roth table starts with. "
       },
       {
        "kind": "bold",
@@ -24290,6 +25702,534 @@
       {
        "kind": "text",
        "text": " subtracts what you owe."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "bills-not-monthly",
+   "title": "Budget for bills that aren't monthly",
+   "kind": "how-to",
+   "section": "everyday",
+   "summary": "Plan property tax, estimated tax and yearly bills in the months they're due.",
+   "since": "",
+   "picture": "",
+   "blocks": [
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Property tax, estimated income tax or a yearly insurance bill would make every month look expensive if you spread it out. Budget it on its dates instead, and it counts only in the months it's due."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Let Golden find them"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Open "
+      },
+      {
+       "kind": "link",
+       "text": "Budget",
+       "link": {
+        "to": "screen",
+        "target": "Budget"
+       }
+      },
+      {
+       "kind": "text",
+       "text": ". Golden looks at what you paid over the last year and lists these under "
+      },
+      {
+       "kind": "bold",
+       "text": "On set dates"
+      },
+      {
+       "kind": "text",
+       "text": ", with the months each one falls in and when the next is due."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "A date marked \"Suggested\" comes from your own payments. Click the category, then "
+      },
+      {
+       "kind": "bold",
+       "text": "Use these dates"
+      },
+      {
+       "kind": "text",
+       "text": ". If you budget it by the month today, that replaces the monthly amount, and "
+      },
+      {
+       "kind": "bold",
+       "text": "Undo"
+      },
+      {
+       "kind": "text",
+       "text": " brings it back."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "The list also says how much to put aside each month to have the money ready. That isn't part of your monthly budget."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Set the dates yourself"
+    },
+    {
+     "kind": "list",
+     "ordered": true,
+     "items": [
+      [
+       {
+        "kind": "text",
+        "text": "Click the category, or "
+       },
+       {
+        "kind": "bold",
+        "text": "Plan another category"
+       },
+       {
+        "kind": "text",
+        "text": "."
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "Choose "
+       },
+       {
+        "kind": "bold",
+        "text": "On set dates"
+       },
+       {
+        "kind": "text",
+        "text": "."
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "Tap the months it's due."
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "Type the day and amount for each one."
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "It saves as you go and repeats every year. To go back, choose "
+      },
+      {
+       "kind": "bold",
+       "text": "Every month"
+      },
+      {
+       "kind": "text",
+       "text": " and type an amount."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "These dates also show in the forecast on Cash flow, in place of Golden's guess."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Estimated tax"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Tax taken from your paycheck and tax you send to the IRS yourself are different things. If the payments you send are filed with the tax from your pay, Budget offers to move them to a category of their own, Estimated tax. Their budget goes with them. "
+      },
+      {
+       "kind": "bold",
+       "text": "Undo"
+      },
+      {
+       "kind": "text",
+       "text": " puts it all back."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Paid with your mortgage?"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "If your lender pays your property tax for you, it's already in your monthly budget as part of the "
+      },
+      {
+       "kind": "link",
+       "text": "loan payment",
+       "link": {
+        "to": "article",
+        "slug": "loans"
+       }
+      },
+      {
+       "kind": "text",
+       "text": ". You don't need to add it again."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "stock-pay",
+   "title": "Company stock, ESPP, options and bonuses",
+   "kind": "how-to",
+   "section": "worth",
+   "summary": "Add the stock and bonuses your work pays, see what you keep, and count each one once.",
+   "since": "",
+   "picture": "Income",
+   "blocks": [
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Pay that comes as shares can feel like a puzzle. "
+      },
+      {
+       "kind": "link",
+       "text": "Income",
+       "link": {
+        "to": "screen",
+        "target": "Income"
+       }
+      },
+      {
+       "kind": "text",
+       "text": " puts the pieces together: what it was worth, what was held back for tax, and what you got to keep."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Which one do I have?"
+    },
+    {
+     "kind": "list",
+     "ordered": false,
+     "items": [
+      [
+       {
+        "kind": "bold",
+        "text": "Company stock (RSUs):"
+       },
+       {
+        "kind": "text",
+        "text": " shares your employer gives you, a few at a time. Their value on the day they vest is income, and some shares are usually held back for tax."
+       }
+      ],
+      [
+       {
+        "kind": "bold",
+        "text": "ESPP:"
+       },
+       {
+        "kind": "text",
+        "text": " your own money, taken from your paychecks, buys your employer's shares at a discount."
+       }
+      ],
+      [
+       {
+        "kind": "bold",
+        "text": "Stock options:"
+       },
+       {
+        "kind": "text",
+        "text": " the right to buy shares later at a set price."
+       }
+      ],
+      [
+       {
+        "kind": "bold",
+        "text": "Bonus:"
+       },
+       {
+        "kind": "text",
+        "text": " cash on top of your regular paycheck."
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Add one"
+    },
+    {
+     "kind": "list",
+     "ordered": true,
+     "items": [
+      [
+       {
+        "kind": "text",
+        "text": "Open "
+       },
+       {
+        "kind": "link",
+        "text": "Income",
+        "link": {
+         "to": "screen",
+         "target": "Income"
+        }
+       },
+       {
+        "kind": "text",
+        "text": " and click "
+       },
+       {
+        "kind": "bold",
+        "text": "+ Add pay"
+       },
+       {
+        "kind": "text",
+        "text": "."
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "Choose what it is. A form opens at the side."
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "Fill in what you know. It saves itself, and you can correct it any time by clicking it in the list."
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "For something that has already happened, choose "
+      },
+      {
+       "kind": "bold",
+       "text": "a stock vest"
+      },
+      {
+       "kind": "text",
+       "text": ", "
+      },
+      {
+       "kind": "bold",
+       "text": "an ESPP purchase"
+      },
+      {
+       "kind": "text",
+       "text": " or "
+      },
+      {
+       "kind": "bold",
+       "text": "an option exercise"
+      },
+      {
+       "kind": "text",
+       "text": " at the bottom. If your broker sent a confirmation, click the arrow beside "
+      },
+      {
+       "kind": "bold",
+       "text": "+ Add pay"
+      },
+      {
+       "kind": "text",
+       "text": " and choose "
+      },
+      {
+       "kind": "bold",
+       "text": "Upload a stock confirmation"
+      },
+      {
+       "kind": "text",
+       "text": ". Golden reads it on your computer."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Company stock"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Give the number of shares, what one is worth now, and the date they were granted. Golden lists each vest to come, with what it's worth and about how many shares you'll keep."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "bold",
+       "text": "Held back for tax, %"
+      },
+      {
+       "kind": "text",
+       "text": " starts at 29.65%, which is 22% federal, Social Security and Medicare. Your state may take more, so copy the total from your last vest if you have it."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "For example, Sam has 100 shares vest at $50. That's $5,000 of income. The company holds back 30 shares for tax, and 70 land in Sam's account, worth $3,500."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "ESPP"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "All Golden needs is how much you put in, as a percent of pay or in dollars a month. It starts with common terms: 15% off, a purchase every 6 months, and a lookback. Change any that differ in your plan."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "With "
+      },
+      {
+       "kind": "bold",
+       "text": "Lookback"
+      },
+      {
+       "kind": "text",
+       "text": " on, the discount comes off the lower of two prices: the one at the start and the one on the day it buys. Add the next date and the share price, and you'll see about how many shares you'd get and how far ahead you'd be."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Counted once"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "The same vest can appear on a paystub, in your brokerage account and on a confirmation. Golden links them and counts it once. Each item says whether it "
+      },
+      {
+       "kind": "bold",
+       "text": "Matches the deposit"
+      },
+      {
+       "kind": "text",
+       "text": ". If it was linked to the wrong one, click it and choose under "
+      },
+      {
+       "kind": "bold",
+       "text": "Where it landed"
+      },
+      {
+       "kind": "text",
+       "text": "."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Shares you've received are investments from then on, so they show on "
+      },
+      {
+       "kind": "link",
+       "text": "Portfolio",
+       "link": {
+        "to": "screen",
+        "target": "Portfolio"
+       }
+      },
+      {
+       "kind": "text",
+       "text": "."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "In your retirement plan"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "bold",
+       "text": "Count stock and bonuses in the plan"
+      },
+      {
+       "kind": "text",
+       "text": " adds each year's vests, your usual bonus, and the ESPP discount. Only the discount counts for an ESPP, because the rest is pay you already have. "
+      },
+      {
+       "kind": "bold",
+       "text": "Count stock options in the plan"
+      },
+      {
+       "kind": "text",
+       "text": " is separate. Share prices move, so you may want to be cautious with both."
       }
      ]
     }
@@ -25394,8 +27334,16 @@
      "kind": "text",
      "parts": [
       {
+       "kind": "link",
+       "text": "Income",
+       "link": {
+        "to": "screen",
+        "target": "Income"
+       }
+      },
+      {
        "kind": "text",
-       "text": "Once Golden has seen some pay, the same page breaks down each paycheck, from gross pay to what reaches your bank. Click "
+       "text": " breaks down each paycheck, from gross pay to what reaches your bank. Click "
       },
       {
        "kind": "bold",
@@ -25403,11 +27351,11 @@
       },
       {
        "kind": "text",
-       "text": ", and Golden matches it to the deposit so your pay counts once. For stock and bonuses, see "
+       "text": " there, and Golden matches it to the deposit so your pay counts once. It's also the place for "
       },
       {
        "kind": "link",
-       "text": "Stock pay and bonuses",
+       "text": "stock and bonuses",
        "link": {
         "to": "article",
         "slug": "stock-pay"
@@ -25454,286 +27402,6 @@
       {
        "kind": "text",
        "text": ", add a name and a word to match, such as \"Coffee\" and \"cafe\". Golden totals it for this month and last."
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "slug": "stock-pay",
-   "title": "Stock pay and bonuses",
-   "kind": "how-to",
-   "section": "worth",
-   "summary": "Add RSU vests, ESPP purchases, options and bonuses so each counts once.",
-   "since": "",
-   "picture": "",
-   "blocks": [
-    {
-     "kind": "text",
-     "parts": [
-      {
-       "kind": "text",
-       "text": "Pay that comes as shares can feel like a puzzle. Golden puts the pieces together: what it was worth, what was held back for tax, and what you got to keep."
-      }
-     ]
-    },
-    {
-     "kind": "heading",
-     "text": "Add one"
-    },
-    {
-     "kind": "list",
-     "ordered": true,
-     "items": [
-      [
-       {
-        "kind": "text",
-        "text": "Open "
-       },
-       {
-        "kind": "link",
-        "text": "Recurring",
-        "link": {
-         "to": "screen",
-         "target": "Recurring"
-        }
-       },
-       {
-        "kind": "text",
-        "text": " and find "
-       },
-       {
-        "kind": "bold",
-        "text": "Stock pay and bonuses"
-       },
-       {
-        "kind": "text",
-        "text": ". If it isn't there yet, open the "
-       },
-       {
-        "kind": "bold",
-        "text": "Income"
-       },
-       {
-        "kind": "text",
-        "text": " card on "
-       },
-       {
-        "kind": "link",
-        "text": "Retirement",
-        "link": {
-         "to": "screen",
-         "target": "Retirement"
-        }
-       },
-       {
-        "kind": "text",
-        "text": "."
-       }
-      ],
-      [
-       {
-        "kind": "text",
-        "text": "Click "
-       },
-       {
-        "kind": "bold",
-        "text": "Upload a confirmation"
-       },
-       {
-        "kind": "text",
-        "text": " and choose the document your broker sent for the vest or purchase. Golden reads it on your computer."
-       }
-      ],
-      [
-       {
-        "kind": "text",
-        "text": "No document? Click "
-       },
-       {
-        "kind": "bold",
-        "text": "Add by hand"
-       },
-       {
-        "kind": "text",
-        "text": " and choose what it is."
-       }
-      ]
-     ]
-    },
-    {
-     "kind": "heading",
-     "text": "What each kind means"
-    },
-    {
-     "kind": "list",
-     "ordered": false,
-     "items": [
-      [
-       {
-        "kind": "bold",
-        "text": "RSUs:"
-       },
-       {
-        "kind": "text",
-        "text": " shares given to you as pay. Their value on the day they vest is income, and some shares are usually held back for tax."
-       }
-      ],
-      [
-       {
-        "kind": "bold",
-        "text": "ESPP:"
-       },
-       {
-        "kind": "text",
-        "text": " shares you buy at a discount with money from your paychecks."
-       }
-      ],
-      [
-       {
-        "kind": "bold",
-        "text": "Options:"
-       },
-       {
-        "kind": "text",
-        "text": " the right to buy shares at a set price."
-       }
-      ],
-      [
-       {
-        "kind": "bold",
-        "text": "Bonus:"
-       },
-       {
-        "kind": "text",
-        "text": " cash pay, on top of your salary."
-       }
-      ]
-     ]
-    },
-    {
-     "kind": "heading",
-     "text": "Counted once"
-    },
-    {
-     "kind": "text",
-     "parts": [
-      {
-       "kind": "text",
-       "text": "The same vest can appear on a paystub, in your brokerage account and on a confirmation. Golden links them and counts it once. Each item says whether it "
-      },
-      {
-       "kind": "bold",
-       "text": "Matches the deposit"
-      },
-      {
-       "kind": "text",
-       "text": "."
-      }
-     ]
-    },
-    {
-     "kind": "text",
-     "parts": [
-      {
-       "kind": "text",
-       "text": "If it was linked to the wrong one, choose the right deposit, or say it was "
-      },
-      {
-       "kind": "bold",
-       "text": "Not deposited into an account here"
-      },
-      {
-       "kind": "text",
-       "text": "."
-      }
-     ]
-    },
-    {
-     "kind": "heading",
-     "text": "An example"
-    },
-    {
-     "kind": "text",
-     "parts": [
-      {
-       "kind": "text",
-       "text": "Sam has 100 shares vest at $50. That's $5,000 of income. The company holds back 30 shares for tax, and 70 land in Sam's account, worth $3,500."
-      }
-     ]
-    },
-    {
-     "kind": "heading",
-     "text": "Shares still to come"
-    },
-    {
-     "kind": "text",
-     "parts": [
-      {
-       "kind": "text",
-       "text": "Click "
-      },
-      {
-       "kind": "bold",
-       "text": "Add a grant"
-      },
-      {
-       "kind": "text",
-       "text": " and enter the number of shares, the date and how it vests. It saves itself once those are in, and stays open so you can correct it. Close the panel when you're done. "
-      },
-      {
-       "kind": "bold",
-       "text": "Coming vests"
-      },
-      {
-       "kind": "text",
-       "text": " lists what's ahead, at the share price you gave."
-      }
-     ]
-    },
-    {
-     "kind": "text",
-     "parts": [
-      {
-       "kind": "text",
-       "text": "Turn on "
-      },
-      {
-       "kind": "bold",
-       "text": "Count these in the plan as pay"
-      },
-      {
-       "kind": "text",
-       "text": " to include them in your retirement plan. Share prices move, so you may want to be cautious here."
-      }
-     ]
-    },
-    {
-     "kind": "heading",
-     "text": "Work out a vest or purchase first"
-    },
-    {
-     "kind": "text",
-     "parts": [
-      {
-       "kind": "link",
-       "text": "Portfolio",
-       "link": {
-        "to": "screen",
-        "target": "Portfolio"
-       }
-      },
-      {
-       "kind": "text",
-       "text": " has a small calculator under "
-      },
-      {
-       "kind": "bold",
-       "text": "Stock pay: RSU vests, ESPP and options"
-      },
-      {
-       "kind": "text",
-       "text": "."
       }
      ]
     }
@@ -25958,7 +27626,7 @@
       [
        {
         "kind": "text",
-        "text": "Golden works out each figure the way every page does and compares them."
+        "text": "Golden works out each figure the way every page does and compares them, down to each loan's payment and interest."
        }
       ],
       [
@@ -26506,6 +28174,210 @@
    ]
   },
   {
+   "slug": "budget-year",
+   "title": "Income, the year ahead, and fixed or flexible",
+   "kind": "how-to",
+   "section": "everyday",
+   "summary": "Check income against its plan, look at twelve months at once, and sort what has to be paid.",
+   "since": "",
+   "picture": "",
+   "blocks": [
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "link",
+       "text": "Budget",
+       "link": {
+        "to": "screen",
+        "target": "Budget"
+       }
+      },
+      {
+       "kind": "text",
+       "text": " has a card for what comes in and a card for what goes out. A link under them opens the whole year."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Income"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "The "
+      },
+      {
+       "kind": "bold",
+       "text": "Income"
+      },
+      {
+       "kind": "text",
+       "text": " card shows what came in against what Golden expects. Green to the right is more than planned, and red to the left is short. Click a line to type your own amount, or choose "
+      },
+      {
+       "kind": "bold",
+       "text": "On set dates"
+      },
+      {
+       "kind": "text",
+       "text": " for a bonus. "
+      },
+      {
+       "kind": "bold",
+       "text": "Plan other income"
+      },
+      {
+       "kind": "text",
+       "text": " adds something new."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Golden expects what usually comes in, plus stock awards and bonuses you've entered. A month with an extra payday plans for it."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Drag a card by the dots beside its name to put Income or Expenses on top. With the keyboard, use the up and down arrows on the dots."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Plan the year"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "bold",
+       "text": "Plan the year, month by month"
+      },
+      {
+       "kind": "text",
+       "text": ", at the bottom of the page, lays out twelve months. Past months show what happened, and months ahead show the plan. A month whose statements aren't in yet says so and shows its plan. Point at a figure to see where it comes from."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Type in a future month to change only that one, such as December for gifts."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "The table also has what your loan payments "
+      },
+      {
+       "kind": "link",
+       "text": "pay down",
+       "link": {
+        "to": "article",
+        "slug": "loans"
+       }
+      },
+      {
+       "kind": "text",
+       "text": ". That isn't spending, so Cash flow leaves it out, but you still have to find the money. One-off costs from your retirement plan have a year and no month, so they are listed below the table. Choose "
+      },
+      {
+       "kind": "bold",
+       "text": "Year"
+      },
+      {
+       "kind": "text",
+       "text": " or "
+      },
+      {
+       "kind": "bold",
+       "text": "Decade"
+      },
+      {
+       "kind": "text",
+       "text": " to see them counted."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Fixed or flexible"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Rent and insurance have to be paid. Groceries and eating out are up to you. Golden sorts each category, and you can change it: click the category and choose "
+      },
+      {
+       "kind": "bold",
+       "text": "Fixed"
+      },
+      {
+       "kind": "text",
+       "text": " or "
+      },
+      {
+       "kind": "bold",
+       "text": "Flexible"
+      },
+      {
+       "kind": "text",
+       "text": ". Turn on "
+      },
+      {
+       "kind": "bold",
+       "text": "Fixed and flexible"
+      },
+      {
+       "kind": "text",
+       "text": " to group your expenses that way."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "A choice on a category also covers its subcategories, unless you choose for one of them yourself. You can change it in "
+      },
+      {
+       "kind": "link",
+       "text": "Settings, Categories",
+       "link": {
+        "to": "screen",
+        "target": "Settings > Categories"
+       }
+      },
+      {
+       "kind": "text",
+       "text": " too, or in the table: point at a row and use the arrows beside its name to move it to the other group."
+      }
+     ]
+    }
+   ]
+  },
+  {
    "slug": "save-up-for-a-goal",
    "title": "Save up for a goal",
    "kind": "how-to",
@@ -26991,11 +28863,11 @@
       [
        {
         "kind": "bold",
-        "text": "Assumed:"
+        "text": "Estimate:"
        },
        {
         "kind": "text",
-        "text": " a value Golden chose, until you type yours."
+        "text": " a figure Golden worked out or started you with, until you give yours."
        }
       ],
       [
@@ -27425,17 +29297,26 @@
       [
        {
         "kind": "text",
-        "text": "Open each debt and check its rate and payment. Until you add your own, Golden uses typical figures and marks them "
+        "text": "Open each debt and check its rate and payment. Until you add your own, Golden uses typical figures and marks each one as an "
        },
        {
         "kind": "bold",
-        "text": "assumed"
+        "text": "estimate"
        },
        {
         "kind": "text",
         "text": "."
        }
       ]
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "A bar shows how much of a loan you've paid, once Golden knows what you borrowed or you set a payoff goal. A card gets a bar only with a goal, because you borrow on it again as you pay."
+      }
      ]
     },
     {
@@ -27580,7 +29461,7 @@
       },
       {
        "kind": "text",
-       "text": ", open the card and turn on the switch that says you pay it in full every month. It won't be treated as debt."
+       "text": ", click the pencil on the card and turn on the switch that says you pay it in full every month. It won't be treated as debt."
       }
      ]
     },
@@ -27682,7 +29563,7 @@
      "parts": [
       {
        "kind": "text",
-       "text": "A loan payment is split once. The interest is spending, and the rest lowers what you owe. If the loan's own account lists its interest, Golden counts that line and treats the whole payment as money moved."
+       "text": "A loan payment is split once. The interest is spending, and the rest lowers what you owe. Both amounts show on its line. If the loan's own account lists its interest, Golden counts that line and treats the whole payment as money moved."
       }
      ]
     },
@@ -27696,6 +29577,31 @@
       {
        "kind": "text",
        "text": "Moving money to savings, an IRA or another bank isn't spending, and money arriving that way isn't income. Golden pairs the two sides when it can see both. When it can only see one, it keeps the other account as a placeholder, unless the last payment was more than a year and a half ago."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "link",
+       "text": "Transactions",
+       "link": {
+        "to": "screen",
+        "target": "Transactions"
+       }
+      },
+      {
+       "kind": "text",
+       "text": " shows a move once, on the account the money left, with the other account's name under it, even when the banks date it a few days apart. Click the line and choose "
+      },
+      {
+       "kind": "bold",
+       "text": "See that side"
+      },
+      {
+       "kind": "text",
+       "text": " for the other one. If two accounts could be the other side, Golden doesn't guess and lists the lines apart."
       }
      ]
     },
@@ -27935,6 +29841,53 @@
       {
        "kind": "text",
        "text": "Under that, Golden shows the last four digits of the account number the statement printed. If the line names the account on the other side of a transfer or payment, you see that number too."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "When you paid by check"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "\"Check Paid\" doesn't say much. If your statement has pictures of the checks you wrote, Golden reads who each one was made out to and names the payment after them. Click the line to see the check itself."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "A check to the IRS goes under Taxes by itself, unless you already filed it somewhere else. Handwriting can be hard to read, so when Golden isn't sure it asks you under "
+      },
+      {
+       "kind": "bold",
+       "text": "Checks to look at"
+      },
+      {
+       "kind": "text",
+       "text": " on Transactions. Correct the name if you need to, pick a category and click "
+      },
+      {
+       "kind": "bold",
+       "text": "That's right"
+      },
+      {
+       "kind": "text",
+       "text": "."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "The picture is read on your own computer."
       }
      ]
     },
@@ -28805,7 +30758,7 @@
       },
       {
        "kind": "text",
-       "text": ". Point at a year to see its amounts."
+       "text": ". Point at a year to see its amounts. Costs that come once, such as a loan's balloon payment or a new roof, have their own color. A bar too long for the chart has a slit across it and its full amount beside it."
       }
      ]
     },
@@ -28998,7 +30951,7 @@
        },
        {
         "kind": "text",
-        "text": " Cash, Investments, Retirement, Tax-free, Home and property, then anything else."
+        "text": " Cash, Investments, Retirement, Health savings, Home and property, then anything else."
        }
       ],
       [
@@ -29026,12 +30979,63 @@
      "kind": "text",
      "parts": [
       {
+       "kind": "text",
+       "text": "Sections go by what the money is for:"
+      }
+     ]
+    },
+    {
+     "kind": "list",
+     "ordered": false,
+     "items": [
+      [
+       {
+        "kind": "bold",
+        "text": "Retirement"
+       },
+       {
+        "kind": "text",
+        "text": " holds your 401(k)s and every IRA, Roth or not."
+       }
+      ],
+      [
+       {
+        "kind": "bold",
+        "text": "Health savings"
+       },
+       {
+        "kind": "text",
+        "text": " holds your HSAs."
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Roth money and 401(k) money are still taxed differently, and your plan counts them that way. To see the split, look at "
+      },
+      {
        "kind": "bold",
-       "text": "Tax-free"
+       "text": "Tax treatment"
       },
       {
        "kind": "text",
-       "text": " holds your HSAs and Roth accounts. You've already paid the tax on a Roth, and an HSA is tax-free when you spend it on health care, so a dollar there goes further than one in a 401(k)."
+       "text": " beside the chart on "
+      },
+      {
+       "kind": "link",
+       "text": "Net worth",
+       "link": {
+        "to": "screen",
+        "target": "Net worth"
+       }
+      },
+      {
+       "kind": "text",
+       "text": "."
       }
      ]
     },
@@ -29789,6 +31793,238 @@
    ]
   },
   {
+   "slug": "check-figures-read",
+   "title": "Check what Golden read",
+   "kind": "how-to",
+   "section": "accounts",
+   "summary": "See every figure Golden read from a statement, and hold it against the paper.",
+   "since": "0.30",
+   "picture": "",
+   "blocks": [
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "You never have to take Golden's word for it. Every statement comes with a list of what was read from it, so you can check it against the paper in a minute."
+      }
+     ]
+    },
+    {
+     "kind": "list",
+     "ordered": true,
+     "items": [
+      [
+       {
+        "kind": "text",
+        "text": "Open "
+       },
+       {
+        "kind": "link",
+        "text": "Documents",
+        "link": {
+         "to": "screen",
+         "target": "Documents"
+        }
+       },
+       {
+        "kind": "text",
+        "text": "."
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "Click the document's status, such as "
+       },
+       {
+        "kind": "bold",
+        "text": "Imported"
+       },
+       {
+        "kind": "text",
+        "text": "."
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "Look under "
+       },
+       {
+        "kind": "bold",
+        "text": "Figures read"
+       },
+       {
+        "kind": "text",
+        "text": "."
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "The figures that matter"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "The first ones are those Golden uses. For a loan that's the statement date, due date, account, balance, interest rate and payment. A bank statement, card, bill or paystub has its own."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Under a figure, a check mark means Golden is using it, such as \"This loan's rate\". If a newer statement or something you typed is used instead, that's said there too."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "bold",
+       "text": "Not read"
+      },
+      {
+       "kind": "text",
+       "text": " means Golden looked for the figure and couldn't make it out. It's never left out quietly."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Does it add up?"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Golden does the statement's own sums again. Do principal, interest and escrow come to the payment? Does a month at the printed rate come to the interest charged? A check mark says yes. A warning gives both amounts, so you know which lines to look at."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Everything else"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "bold",
+       "text": "Couldn't be read"
+      },
+      {
+       "kind": "text",
+       "text": " lists lines that had a label but no clear figure. Below it is every other figure, under the statement's own headings and written as printed. A long list shows its start: click "
+      },
+      {
+       "kind": "bold",
+       "text": "Show all"
+      },
+      {
+       "kind": "text",
+       "text": " for the rest. If the statement has "
+      },
+      {
+       "kind": "link",
+       "text": "pictures of checks",
+       "link": {
+        "to": "article",
+        "slug": "open-the-statement"
+       }
+      },
+      {
+       "kind": "text",
+       "text": ", "
+      },
+      {
+       "kind": "bold",
+       "text": "Checks"
+      },
+      {
+       "kind": "text",
+       "text": " says who each was made out to and for how much."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Correct a figure"
+    },
+    {
+     "kind": "list",
+     "ordered": false,
+     "items": [
+      [
+       {
+        "kind": "bold",
+        "text": "The date, company or account number:"
+       },
+       {
+        "kind": "text",
+        "text": " click "
+       },
+       {
+        "kind": "bold",
+        "text": "Fix details"
+       },
+       {
+        "kind": "text",
+        "text": " at the bottom, enter what's right and click "
+       },
+       {
+        "kind": "bold",
+        "text": "File it again"
+       },
+       {
+        "kind": "text",
+        "text": "."
+       }
+      ],
+      [
+       {
+        "kind": "bold",
+        "text": "A loan's rate, balance or payment:"
+       },
+       {
+        "kind": "text",
+        "text": " click the account's name and change it there."
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "If a photo has several figures missing, take it again with the whole page flat and in good light, then add the new one. See "
+      },
+      {
+       "kind": "link",
+       "text": "A statement won't import",
+       "link": {
+        "to": "article",
+        "slug": "statement-wont-import"
+       }
+      },
+      {
+       "kind": "text",
+       "text": "."
+      }
+     ]
+    }
+   ]
+  },
+  {
    "slug": "import-statements",
    "title": "Import statements",
    "kind": "how-to",
@@ -29898,7 +32134,19 @@
      "parts": [
       {
        "kind": "text",
-       "text": "The arrow on an Add button has "
+       "text": "You can also "
+      },
+      {
+       "kind": "link",
+       "text": "add a file to one account",
+       "link": {
+        "to": "article",
+        "slug": "csv-to-account"
+       }
+      },
+      {
+       "kind": "text",
+       "text": ", from the account itself. And the arrow on an Add button has "
       },
       {
        "kind": "bold",
@@ -29906,7 +32154,7 @@
       },
       {
        "kind": "text",
-       "text": ", which does the same and opens the account."
+       "text": "."
       }
      ]
     },
@@ -30058,7 +32306,19 @@
        },
        {
         "kind": "text",
-        "text": ": its figures are in Golden."
+        "text": ": its figures are in Golden. "
+       },
+       {
+        "kind": "link",
+        "text": "Check them",
+        "link": {
+         "to": "article",
+         "slug": "check-figures-read"
+        }
+       },
+       {
+        "kind": "text",
+        "text": "."
        }
       ],
       [
@@ -30108,7 +32368,7 @@
      "parts": [
       {
        "kind": "text",
-       "text": "Names cut short? Drag the edge of a column heading. Golden remembers the widths."
+       "text": "Names cut short? Drag the edge of a column heading."
       }
      ]
     },
