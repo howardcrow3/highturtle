@@ -2,7 +2,7 @@
 title: Switch from another tracker
 summary: Bring the applications you already have into CeeVee.
 group: Track
-order: 8
+order: 9
 asked: simplify huntr teal notion excel import csv move
 ---
 
