@@ -597,9 +597,11 @@ def is_new(a):
 # One line per video, in the order to watch them. "published" is the day it went public on YouTube: a video without one is left
 # out, so leave it empty until the video is public. "golden" is the version it was filmed in: a video also waits until that
 # version is in the release notes, so it never shows something people can't download. "articles" are the help articles that show it, the main one first.
+# "replaces" (optional) names an older cut, which shows until this one does.
 # "note" (optional) is said under the title everywhere the video shows, for something people must know before they watch.
 # Nothing is loaded from YouTube until someone presses play: the picture is ours, and VIDEO_JS swaps it for YouTube's player.
 VIDEOS = [v for v in json.load(open(os.path.join(HERE, "videos.json"))) if v["published"] and number(v["golden"]) <= number(LATEST)]
+VIDEOS = [v for v in VIDEOS if v["name"] not in {x.get("replaces") for x in VIDEOS}]
 for v in VIDEOS:
     for gone in [s for s in v["articles"] if s not in BY_SLUG]:
         print(f"videos.json: {v['name']} names the help article {gone}, which is not on the site")
