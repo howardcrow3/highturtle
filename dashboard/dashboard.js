@@ -672,7 +672,7 @@
       visits == null ? tile('Site visits', 'Not connected', 'Waiting on Google Analytics', true)
         : tile('Site visits', from('ga4', num(visits)), total('visits_mobile') == null ? '' : `${pct(total('visits_mobile'), visits)} on phones · ${pct(total('visits_engaged') || 0, visits)} engaged`),
       ...(snap.videos?.some((c) => apps().includes(c.app)) ? [tile('Video views', `<a class="src" href="#videos" title="From YouTube. Shows them by video.">${num(videoTotals(apps(), days(), snap.countFrom).views)}</a>`, 'On YouTube and goldenplan.ai')] : []),
-      tile('Downloads', byTag(num(total('downloads_requested')), $('f-app').value, $('f-range').value), `Download button clicks · ${num(total('downloads_mobile'))} from phones` + (total('downloads_untagged') ? ` · ${num(total('downloads_untagged'))} link hits without page tags not counted` : '')),
+      tile('Downloads', byTag(num(total('downloads_requested')), $('f-app').value, $('f-range').value), `Download button clicks · ${num(total('downloads_mobile'))} from phones` + (total('downloads_untagged') ? ` · ${num(total('downloads_untagged'))} link hits that weren't clicks not counted` : '')),
       tile('Links emailed', num(total('link_requests')), `Visitors on a phone who asked for a link to open on their computer · ${num(total('downloads_delivered'))} opened`),
       tile('Checkouts opened', from('paddle', num(total('checkout_opened')))),
       tile('Paid orders', from('paddle', num(total('paid_new'))), `${num(total('renewals'))} renewals`),
