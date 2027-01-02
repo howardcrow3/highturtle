@@ -10,7 +10,7 @@ name: Funnel dashboard deploy
 on:
   push:
     branches: [main]
-    paths: ["funnel/**", "dashboard/**", "turtlebox/apps.json", ".github/workflows/funnel-deploy.yml"]
+    paths: ["funnel/**", "dashboard/**", "turtlebox/apps.json", "youtube/channels.json", ".github/workflows/funnel-deploy.yml"]
   workflow_dispatch:
 
 permissions:
@@ -38,6 +38,7 @@ jobs:
       - name: Bundle the app catalog (price ids -> apps) and the dashboard pages
         run: |
           cp turtlebox/apps.json funnel/src/apps.json
+          cp youtube/channels.json funnel/src/youtube-channels.json
           rm -rf funnel/src/site && mkdir -p funnel/src/site
           cp dashboard/index.html dashboard/dashboard.js dashboard/dashboard.css funnel/src/site/
       - name: Check the owners secret
@@ -122,6 +123,22 @@ jobs:
             aws secretsmanager create-secret --name highturtle/reddit-ads --secret-string "$NEW" >/dev/null
           fi
           if jq -e '.refresh_token' <<<"$NEW" >/dev/null; then echo "Reddit Ads connected"; else echo "::notice title=Reddit Ads::App saved. Now open the dashboard's Experiments tab and click Connect Reddit Ads."; fi
+      - name: YouTube API key (optional) -> Secrets Manager highturtle/youtube
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+        run: |
+          set -euo pipefail
+          # Public view counts only. Without the GitHub secret, a key stored before is kept. Prints no values.
+          if [ -z "${YOUTUBE_API_KEY:-}" ]; then
+            echo "::notice title=YouTube::Not set up. Add the YOUTUBE_API_KEY secret (see funnel/README.md, Video views)."
+            exit 0
+          fi
+          VALUE=$(jq -nc --arg k "$YOUTUBE_API_KEY" '{api_key:$k}')
+          if aws secretsmanager describe-secret --secret-id highturtle/youtube >/dev/null 2>&1; then
+            aws secretsmanager put-secret-value --secret-id highturtle/youtube --secret-string "$VALUE" >/dev/null
+          else
+            aws secretsmanager create-secret --name highturtle/youtube --secret-string "$VALUE" >/dev/null
+          fi
       - name: Function URL may be called publicly (the function does its own sign-in check)
         run: |
           aws lambda add-permission --function-name highturtle-funnel --statement-id url-invoke-fn --action lambda:InvokeFunction \

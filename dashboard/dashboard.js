@@ -57,6 +57,7 @@
     m.value = '3';
     $('updated').textContent = 'Updated ' + new Date(snap.generatedAt).toLocaleString() + (snap.countFrom ? ` · counting from ${snap.countFrom}` : '');
     $('ex-app').innerHTML = sel.innerHTML;
+    $('vd-app').innerHTML = sel.innerHTML;
     const tests = snap.experiments || [];
     $('ex-test').innerHTML = '<option value="all">All tests and traffic</option>' + tests.map((t) => `<option value="${esc(t.id)}">${esc(t.id)} · ${esc(t.name)}</option>`).join('') + '<option value="none">Not in a test</option>';
     render();
@@ -80,6 +81,7 @@
   const METRICS = [
     { key: 'visits', label: 'Site visits' },
     { key: 'visits_mobile', label: 'Site visits on phones' },
+    { key: 'video_views', label: 'Video views' },
     { key: 'downloads_requested', label: 'Downloads' },
     { key: 'link_requests', label: 'Links emailed (phones)' },
     { key: 'checkout_opened', label: 'Checkouts opened' },
@@ -115,11 +117,33 @@
     return t;
   }
 
+  // ---------- where each number comes from ----------
+  // A number links to the page it comes from. Google Ads, Reddit Ads and Paddle open on the account last used there.
+  const YT = 'https://studio.youtube.com';
+  const SOURCES = {
+    ga4: { name: 'Google Analytics', url: () => `https://analytics.google.com/analytics/web/${snap.ga4Property ? `#/p${snap.ga4Property}/reports/intelligenthome` : ''}` },
+    google: { name: 'Google Ads', url: () => 'https://ads.google.com/aw/campaigns' },
+    reddit: { name: 'Reddit Ads', url: () => 'https://ads.reddit.com/' },
+    paddle: { name: 'Paddle', url: () => 'https://vendors.paddle.com/transactions-v2' },
+    subs: { name: 'Paddle', url: () => 'https://vendors.paddle.com/subscriptions-v2' },
+  };
+  const out = (url, text, title, cls = 'src') => `<a class="${cls}" href="${esc(url)}" target="_blank" rel="noopener noreferrer" title="${esc(title)} (opens in a new tab)">${text}</a>`;
+  const from = (key, text) => (text === '–' ? text : out(SOURCES[key].url(), text, `From ${SOURCES[key].name}`));
+  const openSource = (key) => out(SOURCES[key].url(), `${SOURCES[key].name} ↗`, `Open ${SOURCES[key].name}`);
+  // Downloads are our own count: the closest page is their split by channel and link tag on the Experiments tab.
+  const byTag = (text, app, range) => `<a class="src" href="#experiments" data-app="${esc(app)}" data-range="${esc(range)}" title="Counted by our own download links. Shows them by channel and test.">${text}</a>`;
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest?.('a[data-range]');
+    if (!a) return;
+    $('ex-app').value = a.dataset.app; $('ex-range').value = a.dataset.range; $('ex-test').value = 'all'; $('ex-group').value = 'all';
+  });
+
   // ---------- tabs ----------
   function showTab() {
-    const tab = { '#feedback': 'feedback', '#newsletter': 'newsletter', '#experiments': 'experiments', '#support': 'support', '#aispend': 'aispend' }[location.hash] || 'funnel';
+    const tab = { '#feedback': 'feedback', '#newsletter': 'newsletter', '#experiments': 'experiments', '#support': 'support', '#aispend': 'aispend', '#videos': 'videos' }[location.hash] || 'funnel';
     $('view-funnel').hidden = tab !== 'funnel';
     $('view-experiments').hidden = tab !== 'experiments';
+    $('view-videos').hidden = tab !== 'videos';
     $('view-feedback').hidden = tab !== 'feedback';
     $('view-newsletter').hidden = tab !== 'newsletter';
     $('view-support').hidden = tab !== 'support';
@@ -127,8 +151,9 @@
     for (const a of document.querySelectorAll('#tabs a')) {
       if (a.dataset.tab === tab) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     }
-    document.title = { feedback: 'Feedback', support: 'Support', aispend: 'AI spend', newsletter: 'Newsletter', funnel: 'Funnel', experiments: 'Experiments' }[tab] + ' dashboard · High Turtle';
+    document.title = { feedback: 'Feedback', support: 'Support', aispend: 'AI spend', newsletter: 'Newsletter', funnel: 'Funnel', experiments: 'Experiments', videos: 'Videos' }[tab] + ' dashboard · High Turtle';
     if (tab === 'experiments' && snap && !snap.empty) renderExperiments();
+    if (tab === 'videos' && snap && !snap.empty) renderVideos();
     if (tab === 'feedback') loadFeedback();
     if (tab === 'newsletter') loadNewsletter();
     if (tab === 'support') loadSupport();
@@ -501,6 +526,7 @@
   function render() {
     renderTiles(); renderFunnel(); renderTrend(); renderByApp(); renderSources(); renderFeatures(); renderBoards(); renderUnread(); renderCohorts(); renderSubs(); renderStatus();
     if (!$('view-experiments').hidden) renderExperiments();
+    if (!$('view-videos').hidden) renderVideos();
   }
 
   // ---------- experiments: funnel by channel, test and variant ----------
@@ -546,6 +572,8 @@
     const t = $('ex-test').value;
     return t === 'all' ? () => true : t === 'none' ? (r) => !(snap.experiments || []).some((x) => x.id === r.test) : (r) => r.test === t;
   }
+  // An ad platform's name opens it; other channels are plain text.
+  const chan = (c) => (c === 'google' || c === 'reddit' ? from(c, esc(c)) : label(c, 'direct'));
   const label = (s, none) => (s ? esc(s) : `<span class="dash-note">${none}</span>`);
   let exRows = [];
 
@@ -557,10 +585,10 @@
     const tot = attrGroups(exApps(), exDays(), () => 'all', exKeep())[0];
     const rt = tot ? rates(tot) : {};
     $('ex-tiles').innerHTML = [
-      tile('Ad spend', money(tot?.cost_cents ?? null), `${num(tot?.impressions ?? null)} impressions · ${num(tot?.clicks ?? null)} clicks`, !tot?.impressions),
-      tile('Tagged visits', snap.visitTags ? num(tot?.visits ?? 0) : 'Not connected', snap.visitTags ? `${pct(tot?.visits_mobile || 0, tot?.visits)} on phones · ${pct(tot?.visits_engaged || 0, tot?.visits)} engaged` : 'Waiting on Google Analytics', !snap.visitTags),
+      tile('Ad spend', money(tot?.cost_cents ?? null), `${num(tot?.impressions ?? null)} impressions · ${num(tot?.clicks ?? null)} clicks · ${openSource('google')} ${openSource('reddit')}`, !tot?.impressions),
+      tile('Tagged visits', snap.visitTags ? from('ga4', num(tot?.visits ?? 0)) : 'Not connected', snap.visitTags ? `${pct(tot?.visits_mobile || 0, tot?.visits)} on phones · ${pct(tot?.visits_engaged || 0, tot?.visits)} engaged` : 'Waiting on Google Analytics', !snap.visitTags),
       tile('Downloads', num(tot?.downloads ?? 0), `${rate(rt.download_rate)} of ${tot?.visits ? 'visits' : 'ad clicks'} · ${money(rt.cost_per_download == null ? null : Math.round(rt.cost_per_download))} each · ${num(tot?.links ?? 0)} links emailed from phones`),
-      tile('Sales', num(tot?.paid ?? 0), `${num(tot?.checkouts ?? 0)} checkouts · ${money(tot?.net_cents ?? 0)} net · ${money(rt.cost_per_sale == null ? null : Math.round(rt.cost_per_sale))} ad cost each`),
+      tile('Sales', from('paddle', num(tot?.paid ?? 0)), `${num(tot?.checkouts ?? 0)} checkouts · ${money(tot?.net_cents ?? 0)} net · ${money(rt.cost_per_sale == null ? null : Math.round(rt.cost_per_sale))} ad cost each`),
     ].join('');
     $('ex-note').textContent = `${exDays()[0]} to ${exDays().slice(-1)[0]} (UTC)`;
     const head = (group === 'test' ? ['Test', 'Variant'] : group === 'channel' ? ['Channel'] : group === 'channel-test' ? ['Channel', 'Test'] : ['Channel', 'Test', 'Variant']);
@@ -570,7 +598,7 @@
     } else {
       $('ex-table').innerHTML = `<table class="dash-table ex-table"><thead><tr>${head.map((h) => `<th>${h}</th>`).join('')}${cols.map((c) => `<th class="n">${c}</th>`).join('')}</tr></thead><tbody>${exRows.map((g) => {
         const r = rates(g);
-        const names = (group === 'test' ? [label(g.test, 'no test'), label(g.variant, '–')] : group === 'channel' ? [label(g.channel, 'direct')] : group === 'channel-test' ? [label(g.channel, 'direct'), label(g.test, 'no test')] : [label(g.channel, 'direct'), label(g.test, 'no test'), label(g.variant, '–')]);
+        const names = (group === 'test' ? [label(g.test, 'no test'), label(g.variant, '–')] : group === 'channel' ? [chan(g.channel)] : group === 'channel-test' ? [chan(g.channel), label(g.test, 'no test')] : [chan(g.channel), label(g.test, 'no test'), label(g.variant, '–')]);
         return `<tr>${names.map((n) => `<td>${n}</td>`).join('')}<td class="n">${num(g.impressions)}</td><td class="n">${num(g.clicks)}</td><td class="n">${rate(r.ctr, 2)}</td><td class="n">${money(g.cost_cents)}</td><td class="n">${num(g.visits)}</td><td class="n">${pct(g.visits_mobile, g.visits)}</td><td class="n">${pct(g.visits_engaged, g.visits)}</td><td class="n"><b>${num(g.downloads)}</b></td><td class="n">${num(g.links)}</td><td class="n">${rate(r.download_rate)}</td><td class="n">${money(r.cost_per_download == null ? null : Math.round(r.cost_per_download))}</td><td class="n">${num(g.checkouts)}</td><td class="n"><b>${num(g.paid)}</b></td><td class="n">${rate(r.sale_rate)}</td><td class="n">${money(g.net_cents)}</td><td class="n">${money(r.cost_per_sale == null ? null : Math.round(r.cost_per_sale))}</td></tr>`;
       }).join('')}</tbody></table>`;
     }
@@ -616,7 +644,7 @@
         const lead = best != null && g.variant && m.val(g) === best;
         return `<tr${lead ? ' class="ex-lead"' : ''}><td>${lead ? '★ ' : ''}${label(g.variant, 'no variant tag')}</td><td class="n">${num(g.impressions)}</td><td class="n">${num(g.clicks)}</td><td class="n">${num(g.visits)}</td><td class="n">${num(g.downloads)}</td><td class="n">${num(g.paid)}</td><td class="n"><b>${m.fmt(g)}</b></td></tr>`;
       }).join('')}</tbody></table>` : `<p class="dash-empty">No traffic tagged ${esc(t.id)} in this range.</p>`;
-      return `<article class="ex-card"><div class="ex-card-head"><b class="ex-id">${esc(t.id)}</b><span class="ex-name">${esc(t.name)}</span><span class="fb-tag">${esc(t.channel)}</span><span class="dash-note">weeks ${esc(t.weeks || '–')}</span><span class="dash-spacer"></span>${capBar}</div>`
+      return `<article class="ex-card"><div class="ex-card-head"><b class="ex-id">${esc(t.id)}</b><span class="ex-name">${esc(t.name)}</span><span class="fb-tag">${chan(t.channel)}</span><span class="dash-note">weeks ${esc(t.weeks || '–')}</span><span class="dash-spacer"></span>${capBar}</div>`
         + `<p class="dash-note ex-rule">Judged on ${esc(m.label.toLowerCase())}. ${esc(t.decide || '')}</p>${body}</article>`;
     }).join('');
   }
@@ -642,15 +670,16 @@
     const net = total('net_cents'); const refundC = total('refund_cents');
     $('tiles').innerHTML = [
       visits == null ? tile('Site visits', 'Not connected', 'Waiting on Google Analytics', true)
-        : tile('Site visits', num(visits), total('visits_mobile') == null ? '' : `${pct(total('visits_mobile'), visits)} on phones · ${pct(total('visits_engaged') || 0, visits)} engaged`),
-      tile('Downloads', num(total('downloads_requested')), `Download button clicks · ${num(total('downloads_mobile'))} from phones` + (total('downloads_untagged') ? ` · ${num(total('downloads_untagged'))} link hits without page tags not counted` : '')),
+        : tile('Site visits', from('ga4', num(visits)), total('visits_mobile') == null ? '' : `${pct(total('visits_mobile'), visits)} on phones · ${pct(total('visits_engaged') || 0, visits)} engaged`),
+      ...(snap.videos?.some((c) => apps().includes(c.app)) ? [tile('Video views', `<a class="src" href="#videos" title="From YouTube. Shows them by video.">${num(videoTotals(apps(), days(), snap.countFrom).views)}</a>`, 'On YouTube and goldenplan.ai')] : []),
+      tile('Downloads', byTag(num(total('downloads_requested')), $('f-app').value, $('f-range').value), `Download button clicks · ${num(total('downloads_mobile'))} from phones` + (total('downloads_untagged') ? ` · ${num(total('downloads_untagged'))} link hits that weren't clicks not counted` : '')),
       tile('Links emailed', num(total('link_requests')), `Visitors on a phone who asked for a link to open on their computer · ${num(total('downloads_delivered'))} opened`),
-      tile('Checkouts opened', num(total('checkout_opened'))),
-      tile('Paid orders', num(total('paid_new')), `${num(total('renewals'))} renewals`),
-      tile('Net revenue', money(net), `after Paddle fees, ${money(refundC)} refunded`),
-      tile('Refunds', num(total('refunds')), pct(total('refunds') || 0, total('paid_new')) + ' of orders'),
+      tile('Checkouts opened', from('paddle', num(total('checkout_opened')))),
+      tile('Paid orders', from('paddle', num(total('paid_new'))), `${num(total('renewals'))} renewals`),
+      tile('Net revenue', from('paddle', money(net)), `after Paddle fees, ${money(refundC)} refunded`),
+      tile('Refunds', from('paddle', num(total('refunds'))), pct(total('refunds') || 0, total('paid_new')) + ' of orders'),
       tile('Active installs', num(latest('active_installs')), `${num(latest('trials'))} trial · ${num(latest('paid_installs'))} paid · latest day`),
-      tile('Avg rating', ratingN ? (ratingSum / ratingN).toFixed(1) + ' / 5' : '–', `${num(total('feedback'))} feedback · ${num(total('issues'))} issues`),
+      tile('Avg rating', ratingN ? (ratingSum / ratingN).toFixed(1) + ' / 5' : '–', `<a class="src" href="#feedback">${num(total('feedback'))} feedback</a> · ${num(total('issues'))} issues`),
     ].join('');
   }
 
@@ -661,22 +690,23 @@
     const adV = (f) => (ads && ads[f]) || (adsOn ? 0 : null);
     const steps = [
       { label: 'Ad impressions', v: adV('impressions') },
-      { label: 'Ad clicks', v: adV('clicks') },
-      { label: 'Site visits', v: total('visits'), fresh: true }, // includes unpaid visits, so no rate from ad clicks
-      { label: 'Downloads', v: total('downloads_requested') },
+      { label: 'Ad clicks', v: adV('clicks'), more: `From ${openSource('google')} and ${openSource('reddit')}` },
+      { label: 'Site visits', v: total('visits'), fresh: true, src: 'ga4' }, // includes unpaid visits, so no rate from ad clicks
+      { label: 'Downloads', v: total('downloads_requested'), tags: true },
       { label: 'Trials started', v: total('trials_started') },
-      { label: 'Checkout opened', v: total('checkout_opened') },
-      { label: 'Entered details', v: total('checkout_details') },
-      { label: 'Paid', v: total('paid_new') },
+      { label: 'Checkout opened', v: total('checkout_opened'), src: 'paddle' },
+      { label: 'Entered details', v: total('checkout_details'), src: 'paddle' },
+      { label: 'Paid', v: total('paid_new'), src: 'paddle' },
       { label: 'Kept (not refunded)', v: total('paid_new') == null ? null : Math.max(0, total('paid_new') - (total('refunds') || 0)) },
     ];
     const max = Math.max(1, ...steps.map((s) => s.v || 0));
     let html = ''; let prev = null;
     for (const s of steps) {
       const off = s.v == null;
-      html += `<div class="fn-step"><span class="fn-label">${esc(s.label)}</span><div class="fn-track"><div class="fn-bar${off ? ' off' : ''}" style="width:${off ? 100 : Math.max(0.4, (100 * s.v) / max)}%"></div></div><span class="fn-val">${off ? 'not connected' : num(s.v)}</span></div>`;
+      html += `<div class="fn-step"><span class="fn-label">${esc(s.label)}</span><div class="fn-track"><div class="fn-bar${off ? ' off' : ''}" style="width:${off ? 100 : Math.max(0.4, (100 * s.v) / max)}%"></div></div><span class="fn-val">${off ? 'not connected' : s.src ? from(s.src, num(s.v)) : s.tags ? byTag(num(s.v), $('f-app').value, $('f-range').value) : num(s.v)}</span></div>`;
       // The rate sits under the step it describes: "Downloads 79" then "29.2% of site visits".
       if (prev && prev.v && s.v != null && !s.fresh) html += `<div class="fn-conv">${pct(s.v, prev.v)} of ${esc(prev.label.toLowerCase())}</div>`;
+      if (s.more) html += `<div class="fn-conv">${s.more}</div>`;
       if (!off) prev = s;
     }
     $('funnel').innerHTML = html;
@@ -687,19 +717,18 @@
   let showTable = false;
   $('trend-table-btn').addEventListener('click', () => { showTable = !showTable; $('trend-table-btn').setAttribute('aria-pressed', showTable); renderTrend(); });
 
-  function renderTrend() {
-    const metric = METRICS[Number($('f-metric').value)];
-    const ds = days(); const list = apps();
+  const renderTrend = () => drawTrend($('trend'), METRICS[Number($('f-metric').value)], days(), apps(), showTable);
+  function drawTrend(el, metric, ds, list, asTable) {
     const colorOf = (slug) => SERIES[snap.apps.findIndex((a) => a.slug === slug) % SERIES.length];
     const name = (slug) => snap.apps.find((a) => a.slug === slug)?.name || slug;
     const lines = list.map((a) => ({ a, vals: ds.map((d) => snap.series[a]?.[d]?.[metric.key] ?? null) }))
       .filter((l) => l.vals.some((v) => v != null && v !== 0) || list.length === 1);
     const fmt = (v) => (v == null ? '–' : metric.money ? money(v) : num(v));
-    if (showTable) {
-      $('trend').innerHTML = `<div class="dash-scroll"><table class="dash-table"><thead><tr><th>Day (UTC)</th>${lines.map((l) => `<th class="n">${esc(name(l.a))}</th>`).join('')}</tr></thead><tbody>${ds.map((d, i) => `<tr><td>${d}</td>${lines.map((l) => `<td class="n">${fmt(l.vals[i])}</td>`).join('')}</tr>`).reverse().join('')}</tbody></table></div>`;
+    if (asTable) {
+      el.innerHTML = `<div class="dash-scroll"><table class="dash-table"><thead><tr><th>Day (UTC)</th>${lines.map((l) => `<th class="n">${esc(name(l.a))}</th>`).join('')}</tr></thead><tbody>${ds.map((d, i) => `<tr><td>${d}</td>${lines.map((l) => `<td class="n">${fmt(l.vals[i])}</td>`).join('')}</tr>`).reverse().join('')}</tbody></table></div>`;
       return;
     }
-    if (!lines.length || lines.every((l) => l.vals.every((v) => v == null))) { $('trend').innerHTML = `<p class="dash-empty">No ${esc(metric.label.toLowerCase())} data in this range yet.</p>`; return; }
+    if (!lines.length || lines.every((l) => l.vals.every((v) => v == null))) { el.innerHTML = `<p class="dash-empty">No ${esc(metric.label.toLowerCase())} data in this range yet.</p>`; return; }
     const W = 1000, H = 260, L = 48, R = 12, T = 10, B = 26;
     const max = Math.max(1, ...lines.flatMap((l) => l.vals.map((v) => v || 0)));
     const step = niceStep(max / 4, !metric.money);
@@ -717,32 +746,83 @@
       l.vals.forEach((v, i) => { if (v == null) { pen = false; return; } dPath += `${pen ? 'L' : 'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`; pen = true; });
       svg += `<path class="tr-line" d="${dPath}" stroke="${colorOf(l.a)}" vector-effect="non-scaling-stroke"/>`;
     }
-    svg += `<line class="tr-cross" id="cross" y1="${T}" y2="${H - B}" x1="0" x2="0" visibility="hidden" vector-effect="non-scaling-stroke"/>`;
-    svg += `<rect x="${L}" y="0" width="${W - L - R}" height="${H}" fill="transparent" id="hit"/></svg>`;
+    svg += `<line class="tr-cross" data-cross y1="${T}" y2="${H - B}" x1="0" x2="0" visibility="hidden" vector-effect="non-scaling-stroke"/>`;
+    svg += `<rect x="${L}" y="0" width="${W - L - R}" height="${H}" fill="transparent" data-hit/></svg>`;
     const legend = lines.length > 1 ? `<div class="tr-legend">${lines.map((l) => `<span><i style="background:${colorOf(l.a)}"></i>${esc(name(l.a))}</span>`).join('')}</div>` : '';
-    $('trend').innerHTML = svg + legend;
-    const svgEl = $('trend').querySelector('svg'); const tip = $('tip');
-    $('hit').addEventListener('pointermove', (e) => {
+    el.innerHTML = svg + legend;
+    const svgEl = el.querySelector('svg'); const cross = el.querySelector('[data-cross]'); const hit = el.querySelector('[data-hit]'); const tip = $('tip');
+    hit.addEventListener('pointermove', (e) => {
       const r = svgEl.getBoundingClientRect();
       const px = ((e.clientX - r.left) / r.width) * W;
       const i = Math.max(0, Math.min(ds.length - 1, Math.round(((px - L) / (W - L - R)) * (ds.length - 1))));
-      $('cross').setAttribute('x1', x(i)); $('cross').setAttribute('x2', x(i)); $('cross').setAttribute('visibility', 'visible');
+      cross.setAttribute('x1', x(i)); cross.setAttribute('x2', x(i)); cross.setAttribute('visibility', 'visible');
       tip.innerHTML = `<b>${ds[i]}</b><br>` + lines.map((l) => `<i style="background:${colorOf(l.a)}"></i>${esc(name(l.a))}: ${fmt(l.vals[i])}`).join('<br>');
       tip.hidden = false;
       tip.style.left = Math.min(e.clientX + 14, innerWidth - tip.offsetWidth - 8) + 'px';
       tip.style.top = e.clientY + 14 + 'px';
     });
-    $('hit').addEventListener('pointerleave', () => { tip.hidden = true; $('cross').setAttribute('visibility', 'hidden'); });
+    hit.addEventListener('pointerleave', () => { tip.hidden = true; cross.setAttribute('visibility', 'hidden'); });
   }
   // Tick step of 1, 2 or 5 x 10^n (whole numbers for counts), so labels never round to repeats.
   function niceStep(raw, whole) { const v = Math.max(raw, whole ? 1 : 0.01); const p = 10 ** Math.floor(Math.log10(v)); for (const m of [1, 2, 5, 10]) if (m * p >= v) return m * p; return 10 * p; }
+
+  // ---------- videos ----------
+  // A video that came out in the range counts in full; an older one counts what it gained on the days we have.
+  const viewsSince = (v, start) => (v.published.slice(0, 10) >= start ? v.views : Object.entries(v.daily).reduce((n, [d, x]) => n + (d >= start ? x : 0), 0));
+  function videoTotals(appList, dayList, countFrom = '') {
+    const start = [dayList[0], countFrom || ''].sort().pop();
+    const channels = (snap.videos || []).filter((c) => appList.includes(c.app));
+    const videos = channels.flatMap((c) => c.videos.map((v) => ({ ...v, app: c.app, range: viewsSince(v, start) })));
+    // Older videos have no daily numbers before the first stored day, so a range that starts earlier misses some views.
+    const since = channels.filter((c) => c.since > start && c.videos.some((v) => v.published.slice(0, 10) < start)).map((c) => c.since).sort().pop();
+    return { channels, videos, since, views: videos.reduce((n, v) => n + v.range, 0) };
+  }
+  function renderVideos() {
+    const a = $('vd-app').value; const list = a === 'all' ? snap.apps.map((x) => x.slug) : [a];
+    const ds = snap.days.slice(-Number($('vd-range').value));
+    const { channels, videos, since, views } = videoTotals(list, ds);
+    $('vd-note').textContent = `${ds[0]} to ${ds[ds.length - 1]} (UTC)`;
+    if (!channels.length) {
+      const st = String(snap.status?.youtube || '');
+      $('vd-tiles').innerHTML = ''; $('vd-trend').innerHTML = '';
+      $('vd-table').innerHTML = `<p class="dash-empty">${!st || st.startsWith('ok') ? 'No YouTube channel for this app yet.' : `YouTube: ${esc(st)}`}</p>`;
+      return;
+    }
+    // Site visits and downloads from each video's description links, matched by its utm_content.
+    const tags = new Map(attrGroups(list, ds, (r) => `${r.app}|${r.variant}`, (r) => r.channel === 'youtube').map((g) => [g.key, g]));
+    const sum = (rows, f) => rows.reduce((n, x) => n + (x[f] || 0), 0);
+    const all = [...tags.values()]; const pub = videos.filter((v) => v.status === 'public');
+    $('vd-tiles').innerHTML = [
+      tile('Video views', num(views), `${num(sum(videos, 'views'))} all time${since ? ` · older videos counted from ${since}` : ''}`),
+      tile('Public videos', num(pub.length), channels.map((c) => `${out(`${YT}/channel/${c.channel}/analytics`, 'YouTube Studio ↗', 'Open YouTube Studio')} · ${num(c.subscribers)} subscribers`).join('<br>')),
+      tile('Site visits from videos', from('ga4', num(sum(all, 'visits'))), `${pct(sum(all, 'visits_engaged'), sum(all, 'visits'))} engaged`),
+      tile('Downloads from videos', num(sum(all, 'downloads')), 'Counted by our own download links'),
+    ].join('');
+    const tracked = channels.map((c) => c.app);
+    if (ds.some((d) => tracked.some((x) => snap.series[x]?.[d]?.video_views != null))) drawTrend($('vd-trend'), { key: 'video_views', label: 'Video views' }, ds, tracked);
+    else $('vd-trend').innerHTML = '<p class="dash-empty">YouTube gives only the count so far, so views per day start the day after it is connected.</p>';
+    // One row per lesson: cuts with the same title go together, under the public one.
+    const rows = new Map();
+    for (const v of videos) { const k = `${v.app}|${v.title}`; if (!rows.has(k)) rows.set(k, []); rows.get(k).push(v); }
+    const lessons = [...rows.values()].map((cuts) => {
+      cuts.sort((x, y) => (y.status === 'public') - (x.status === 'public') || (x.published < y.published ? 1 : -1));
+      const mine = cuts.map((v) => v.slug && tags.get(`${v.app}|${v.slug}`)).filter(Boolean);
+      return { v: cuts[0], cuts: cuts.length, range: sum(cuts, 'range'), views: sum(cuts, 'views'), likes: sum(cuts, 'likes'), comments: sum(cuts, 'comments'), visits: sum(mine, 'visits'), downloads: sum(mine, 'downloads') };
+    }).sort((x, y) => y.range - x.range || y.views - x.views || (x.v.published < y.v.published ? 1 : -1));
+    const many = tracked.length > 1;
+    $('vd-table').innerHTML = `<table class="dash-table vd-table"><thead><tr><th>Video</th>${many ? '<th>App</th>' : ''}<th>Published</th><th class="n">Views</th><th class="n">All time</th><th class="n">Likes</th><th class="n">Comments</th><th class="n">Site visits</th><th class="n">Downloads</th></tr></thead><tbody>${lessons.map((l) => {
+      const extra = [l.v.status === 'public' ? '' : l.v.status, l.cuts > 1 ? `with ${l.cuts - 1} earlier cut${l.cuts > 2 ? 's' : ''}` : ''].filter(Boolean).join(' · ');
+      return `<tr><td>${out(`https://youtu.be/${l.v.id}`, esc(l.v.title.replace(/ \| [^|]*$/, '')), 'Watch on YouTube')}${extra ? `<div class="dash-note">${esc(extra)}</div>` : ''}</td>${many ? `<td>${esc(appName(l.v.app))}</td>` : ''}<td class="fbx-date">${l.v.published.slice(0, 10)}</td><td class="n"><b>${out(`${YT}/video/${l.v.id}/analytics`, num(l.range), 'From YouTube. Opens this video in YouTube Studio')}</b></td><td class="n">${num(l.views)}</td><td class="n">${num(l.likes)}</td><td class="n">${num(l.comments)}</td><td class="n">${num(l.visits)}</td><td class="n">${num(l.downloads)}</td></tr>`;
+    }).join('')}</tbody></table>`;
+  }
+  for (const id of ['vd-app', 'vd-range']) $(id).addEventListener('change', renderVideos);
 
   function renderByApp() {
     const rows = snap.apps.map((a) => {
       const L = [a.slug];
       return { slug: a.slug, name: a.name, vis: total('visits', L), dl: total('downloads_requested', L), co: total('checkout_opened', L), paid: total('paid_new', L), net: total('net_cents', L), ref: total('refunds', L), act: latest('active_installs', L) };
     }).filter((r) => r.slug !== 'other' || r.vis || r.dl || r.co || r.paid || r.act || r.ref); // every app in the catalog has a row, a new one included
-    $('by-app').innerHTML = rows.length ? `<table class="dash-table"><thead><tr><th>App</th><th class="n">Visits</th><th class="n">Downloads</th><th class="n">Checkouts</th><th class="n">Paid</th><th class="n">Conv.</th><th class="n">Net</th><th class="n">Refunds</th><th class="n">Active</th></tr></thead><tbody>${rows.map((r) => `<tr><td>${esc(r.name)}</td><td class="n">${num(r.vis)}</td><td class="n">${num(r.dl)}</td><td class="n">${num(r.co)}</td><td class="n">${num(r.paid)}</td><td class="n">${pct(r.paid || 0, r.co)}</td><td class="n">${money(r.net)}</td><td class="n">${num(r.ref)}</td><td class="n">${num(r.act)}</td></tr>`).join('')}</tbody></table>` : '<p class="dash-empty">No activity in this range yet.</p>';
+    $('by-app').innerHTML = rows.length ? `<table class="dash-table"><thead><tr><th>App</th><th class="n">Visits</th><th class="n">Downloads</th><th class="n">Checkouts</th><th class="n">Paid</th><th class="n">Conv.</th><th class="n">Net</th><th class="n">Refunds</th><th class="n">Active</th></tr></thead><tbody>${rows.map((r) => `<tr><td>${esc(r.name)}</td><td class="n">${from('ga4', num(r.vis))}</td><td class="n">${byTag(num(r.dl), r.slug, $('f-range').value)}</td><td class="n">${from('paddle', num(r.co))}</td><td class="n">${from('paddle', num(r.paid))}</td><td class="n">${pct(r.paid || 0, r.co)}</td><td class="n">${from('paddle', money(r.net))}</td><td class="n">${from('paddle', num(r.ref))}</td><td class="n" title="From the anonymous usage counts the apps send">${num(r.act)}</td></tr>`).join('')}</tbody></table>` : '<p class="dash-empty">No activity in this range yet.</p>';
   }
 
   function renderSources() {
@@ -754,7 +834,7 @@
     }
     const order = ['ad', 'community', 'direct', 'other', 'unknown'];
     const rows = order.filter((s) => agg[s]);
-    $('by-source').innerHTML = rows.length ? `<table class="dash-table"><thead><tr><th>Source</th><th class="n">Downloads</th><th class="n">Checkouts</th><th class="n">Paid</th><th class="n">Conv.</th></tr></thead><tbody>${rows.map((s) => `<tr><td>${s === 'unknown' ? 'not tagged' : esc(s)}</td><td class="n">${num(agg[s].downloads)}</td><td class="n">${num(agg[s].opened)}</td><td class="n">${num(agg[s].paid)}</td><td class="n">${pct(agg[s].paid, agg[s].opened)}</td></tr>`).join('')}</tbody></table><p class="dash-note">Last 90 days. Checkouts are tagged once the checkout page passes a coarse source to Paddle.</p>` : '<p class="dash-empty">No source data yet.</p>';
+    $('by-source').innerHTML = rows.length ? `<table class="dash-table"><thead><tr><th>Source</th><th class="n">Downloads</th><th class="n">Checkouts</th><th class="n">Paid</th><th class="n">Conv.</th></tr></thead><tbody>${rows.map((s) => `<tr><td>${s === 'unknown' ? 'not tagged' : esc(s)}</td><td class="n">${byTag(num(agg[s].downloads), $('f-app').value, 90)}</td><td class="n">${from('paddle', num(agg[s].opened))}</td><td class="n">${from('paddle', num(agg[s].paid))}</td><td class="n">${pct(agg[s].paid, agg[s].opened)}</td></tr>`).join('')}</tbody></table><p class="dash-note">Last 90 days. Checkouts are tagged once the checkout page passes a coarse source to Paddle.</p>` : '<p class="dash-empty">No source data yet.</p>';
   }
 
   function renderFeatures() {
@@ -787,14 +867,15 @@
   function renderSubs() {
     const rows = [];
     for (const a of apps()) for (const [plan, n] of Object.entries(snap.subscriptions?.[a] || {})) rows.push({ app: snap.apps.find((x) => x.slug === a)?.name || a, plan, n });
-    $('subs').innerHTML = rows.length ? `<table class="dash-table"><thead><tr><th>App</th><th>Plan</th><th class="n">Active now</th></tr></thead><tbody>${rows.map((r) => `<tr><td>${esc(r.app)}</td><td>${esc(r.plan)}</td><td class="n">${num(r.n)}</td></tr>`).join('')}</tbody></table>` : '<p class="dash-empty">No active subscriptions.</p>';
+    $('subs').innerHTML = rows.length ? `<table class="dash-table"><thead><tr><th>App</th><th>Plan</th><th class="n">Active now</th></tr></thead><tbody>${rows.map((r) => `<tr><td>${esc(r.app)}</td><td>${esc(r.plan)}</td><td class="n">${from('subs', num(r.n))}</td></tr>`).join('')}</tbody></table>` : '<p class="dash-empty">No active subscriptions.</p>';
   }
 
   function renderStatus() {
-    const names = { paddle: 'Paddle', usage: 'App usage', feedback: 'Feedback', downloads: 'Downloads', site: 'Website (GA4)', site_tags: 'GA4 campaign tags', ads: 'Ad platforms', reddit: 'Reddit Ads' };
+    const names = { paddle: 'Paddle', usage: 'App usage', feedback: 'Feedback', downloads: 'Downloads', site: 'Website (GA4)', site_tags: 'GA4 campaign tags', ads: 'Ad platforms', reddit: 'Reddit Ads', youtube: 'YouTube' };
+    const open = { paddle: ['paddle'], site: ['ga4'], site_tags: ['ga4'], ads: ['google', 'reddit'], reddit: ['reddit'] };
     $('status').innerHTML = Object.entries(snap.status || {}).map(([k, v]) => {
       const cls = v.startsWith('ok') ? 'st-ok' : v.startsWith('not connected') ? 'st-off' : 'st-bad';
-      return `<li class="${cls}"><b>${esc(names[k] || k)}</b>${esc(v.replace(/^ok: /, ''))}</li>`;
+      return `<li class="${cls}"><b>${esc(names[k] || k)}</b>${esc(v.replace(/^ok: /, ''))}${(open[k] || []).map((x) => ` · ${openSource(x)}`).join('')}${k === 'youtube' ? (snap.videos || []).map((c) => ` · ${out(`${YT}/channel/${c.channel}/analytics`, 'YouTube Studio ↗', 'Open YouTube Studio')}`).join('') : ''}</li>`;
     }).join('');
   }
 

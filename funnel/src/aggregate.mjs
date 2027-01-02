@@ -47,6 +47,7 @@ export function appOfTransaction(t, idx) { return appOfItems(t.items, idx).app; 
 export function emptyDay() {
   return {
     visits: null, ad_clicks: null, visits_mobile: null, visits_engaged: null, // GA4, filled once it is connected
+    video_views: null, // YouTube, from the day after it is connected
     downloads_requested: 0, downloads_delivered: 0, downloads_untagged: 0, downloads_mobile: 0,
     link_requests: 0, link_requests_mobile: 0,
     checkout_opened: 0, checkout_details: 0, paid_new: 0, renewals: 0,

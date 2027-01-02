@@ -12,6 +12,11 @@
     "site_url": "https://goldenplan.ai/",
     "plans": { "names": ["Basic", "Pro", "Investor"], "url": "https://goldenplan.ai/#pricing" },
     "campaign": "learn-golden",
+    "earlier_cuts": [
+      "MnhPm0wLsdk", "MBZOy5Jd8_o", "onJ1bIO4vI0", "PJ7_9ZR80hA", "3nlQuXwwSbM", "Aj-k-53RYKM",
+      "8q1-tIbIp1c", "mmzYDvHG7IA", "kh8g91ANYX8", "ND1UxcB2w0o", "PmoYWcLlORw", "ZiEZ1xTYiqE",
+      "H3vV94LjLEY", "DUj6zKZWC6g", "P8965TMuu7s", "U7BsW_aS1ko", "Hmttx9h18wg", "k_-pE4xX3ZQ"
+    ],
     "footer": [
       "Golden is for education and information. It is not financial, tax or legal advice.",
       "The Riveras are a made-up household, and the presenter and voice are AI-generated."

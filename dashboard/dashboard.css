@@ -155,3 +155,10 @@
 .sp-actions { display:flex; gap:.5rem; flex-wrap:wrap; }
 .sp-text a { text-decoration:underline; }
 .sp-host { color:var(--muted, #66686b); font-size:.85em; }
+
+/* A number that opens where it comes from */
+.dash .src { color: inherit; text-decoration: underline dotted; text-decoration-color: var(--control); text-underline-offset: 3px; }
+.dash .src:hover { text-decoration-style: solid; text-decoration-color: currentColor; }
+/* Videos tab */
+.vd-table { min-width: 820px; }
+.vd-table td { vertical-align: top; }

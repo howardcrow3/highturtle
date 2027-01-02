@@ -69,6 +69,7 @@ Resources:
           BILLING_SECRET: highturtle/billing
           GA4_SECRET: highturtle/ga4
           REDDIT_SECRET: highturtle/reddit-ads
+          YOUTUBE_SECRET: highturtle/youtube
           FROM_ADDR: High Turtle <dashboard@turtlebox.studio>
           SITE: https://highturtle.com
           SITE_ORIGINS: https://highturtle.com,https://www.highturtle.com
@@ -105,6 +106,7 @@ Resources:
                 - !Sub arn:aws:secretsmanager:${AWS::Region}:${AWS::AccountId}:secret:highturtle/billing-*
                 - !Sub arn:aws:secretsmanager:${AWS::Region}:${AWS::AccountId}:secret:highturtle/ga4-*
                 - !Sub arn:aws:secretsmanager:${AWS::Region}:${AWS::AccountId}:secret:highturtle/reddit-ads-*
+                - !Sub arn:aws:secretsmanager:${AWS::Region}:${AWS::AccountId}:secret:highturtle/youtube-*
             # Keeps the Reddit Ads refresh token after an owner connects it (and when Reddit rotates it).
             - Effect: Allow
               Action: secretsmanager:PutSecretValue
