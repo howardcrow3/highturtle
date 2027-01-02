@@ -225,10 +225,11 @@ export function addFeedback(series, rows) {
 }
 
 // Download counters: { pk: "dl#backer#2026-12-05", clicked, requested, delivered, "src:ad": 3, "os:mac": 2,
-// "dev:clicked:mobile": 1 }. clicked = Download button clicks on our pages (they carry src) = downloads_requested;
+// "dev:clicked:mobile": 1 }. clicked = Download button clicks on our pages (they carry c=1) = downloads_requested;
 // requested = "email me a link" requests (the "on your phone?" form) = link_requests, kept apart from downloads;
 // delivered = emailed links opened; dev:<field>:mobile|desktop = phone or computer, from the user agent (since Dec 13);
-// untagged = /api/dl hits without the page's tags (copied links, previews; before Dec 12 these were in clicked),
+// untagged = /api/dl hits without a click (link checkers, previews, copied links; before this fix, link checkers that open
+// the page like a browser were in clicked),
 // bot = crawlers by user agent (not shown).
 export function addDownloads(series, sources, items) {
   for (const it of items) {

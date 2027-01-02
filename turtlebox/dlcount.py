@@ -11,6 +11,7 @@ stored in the browser. It gives four short tags, the same for every app and site
   t    test: utm_campaign (an experiment id such as B3, or Google's numeric campaign id, which the dashboard maps
        back to its experiment through the ads autopilot's daily performance rows)
   v    variant: utm_content (for example "synology-safety", or Google's numeric ad id)
+  c    "1" only on a download link someone clicked; the counter needs it (see onClick below)
   i    "1" in a browser our team marked as internal (see turtlebox/gtag.py); left out of every count
 
 SRC_JS adds them to every counted download link and to every Buy link that goes to the shared turtlebox.studio
@@ -85,6 +86,9 @@ SRC_JS = ATTR_JS + """
     if (!a) return;
     if (a.href.indexOf('&src=') < 0) a.href += window.tbAttrQuery();
     if (a.href.indexOf('/api/dl?') < 0) return;
+    /* c=1: a click. The other tags are on the link from page load, so a link checker that opens the page and then
+       fetches every address on it carries them too; only this tells a person from it. */
+    if (!navigator.webdriver && a.href.indexOf('&c=1') < 0) a.href += '&c=1';
     /* trial_download straight to GA4 (key event, imported into Google Ads). Sent as a beacon so it survives the download. */
     var q = function (k) { return (a.href.match(new RegExp('[?&]' + k + '=([^&]*)')) || [])[1] || ''; };
     if (window.gtag) gtag('event', 'trial_download', { app: q('app'), os: q('os'), test: decodeURIComponent(q('t')), variant: decodeURIComponent(q('v')), transport_type: 'beacon' });
