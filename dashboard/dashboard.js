@@ -143,8 +143,20 @@
   const SITE_NAMES = { 'turtlebox-site': 'turtlebox.studio', 'highturtle-site': 'highturtle.com' };
   const appName = (a) => snap?.apps?.find((x) => x.slug === a)?.name || SITE_NAMES[a] || a;
   const fbType = (f) => f.category || (f.message || f.subject ? 'other' : 'rating');
+  const FB_TYPES = { failed_file: 'Failed statement' };
+  const fbTypeName = (f) => FB_TYPES[fbType(f)] || fbType(f);
   const fbRating = (f) => { const r = Number(f.rating); return r >= 1 && r <= 5 ? Math.round(r) : 0; };
   const fbText = (f) => [f.subject, f.message].filter(Boolean).join(' — ');
+  // A failed-file report is one "label: value" a line under a fixed first line: shown as a list of its details.
+  const fbDetails = (f) => {
+    if (f.category !== 'failed_file') return null;
+    const rows = []; const lines = String(f.message || '').split('\n').slice(1);
+    for (const l of lines) {
+      const m = /^(Where it's from|What went wrong|Kind of file|Pages|Lines|Headings are on line|Headings Golden knows|Other headings|Words Golden knows): (.*)$/.exec(l);
+      if (m) rows.push([m[1], m[2]]); else if (rows.length) rows[rows.length - 1][1] += `\n${l}`; else return null;
+    }
+    return rows.length ? rows : null;
+  };
   const dayOf = (iso) => { const d = new Date(iso); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 
   async function loadFeedback(force) {
@@ -202,14 +214,32 @@
   const FB_COLS = [
     { key: 'date', label: 'Date', val: (f) => f.createdAt },
     { key: 'app', label: 'App', val: (f) => appName(f.app).toLowerCase() },
-    { key: 'type', label: 'Type', val: fbType },
+    { key: 'type', label: 'Type', val: (f) => fbTypeName(f).toLowerCase() },
     { key: 'rating', label: 'Rating', val: fbRating },
     { key: 'text', label: 'Feedback', val: (f) => fbText(f).toLowerCase() },
     { key: 'email', label: 'Reply email', val: (f) => (f.email || '').toLowerCase() },
     { key: 'version', label: 'Version', val: (f) => `${f.appVersion || ''} ${f.platform || ''}`.trim() },
   ];
 
+  // Daily counts of files an app couldn't read, by kind and reason. The words match the ones in the app.
+  const FILE_KINDS = { PDF: 'PDF', PICTURE: 'Picture', CSV: 'CSV spreadsheet', OFX: 'OFX or QFX bank download', FILE: 'Another kind' };
+  const FILE_REASONS = {
+    NO_DATE_COLUMN: 'No date column found', NO_AMOUNT_COLUMN: 'No amount column found', BAD_DATE: "A date couldn't be read",
+    BAD_AMOUNT: "An amount couldn't be read", NOT_TRANSACTIONS: 'Not read as a list of transactions', SEVERAL_ACCOUNTS: 'Several accounts in one file',
+    NOT_OFX: 'Not read as a bank download', EMPTY: 'Empty file', TOO_BIG: 'Over 25 MB', CANNOT_OPEN: "Couldn't be opened", DAMAGED: 'Looks damaged',
+    LOCKED: 'Locked with a password', NO_TEXT: 'No text found', NOT_RECOGNIZED: 'Not recognized as a statement or form',
+    NO_LINES: 'A statement with no transactions read', OTHER: 'Another reason',
+  };
+  function renderUnread() {
+    const app = $('fb-app').value || 'all';
+    const rows = Object.entries(snap?.unread || {}).filter(([a]) => app === 'all' || a === app)
+      .flatMap(([a, list]) => list.map((u) => ({ ...u, app: a }))).sort((x, y) => y.last30 - x.last30);
+    if (!rows.length) { $('unread').innerHTML = '<p class="dash-empty">No failed files counted in the last 30 days. Counts start with the Golden version that sends them.</p>'; return; }
+    $('unread').innerHTML = `<div class="dash-scroll"><table class="dash-table"><thead><tr><th>App</th><th>Kind of file</th><th>What went wrong</th><th class="n">Last 7 days</th><th class="n">Last 30 days</th><th class="n">Last day</th></tr></thead><tbody>${rows.map((u) => `<tr><td>${esc(appName(u.app))}</td><td>${esc(FILE_KINDS[u.kind] || u.kind)}</td><td>${esc(FILE_REASONS[u.reason] || u.reason)}</td><td class="n">${num(u.last7)}</td><td class="n">${num(u.last30)}</td><td class="n">${esc(u.lastDay)}</td></tr>`).join('')}</tbody></table></div>`;
+  }
+
   function renderFeedback() {
+    renderUnread();
     if (!fbItems) return;
     const list = fbFiltered();
     const col = FB_COLS.find((c) => c.key === fbSort.key);
@@ -237,12 +267,13 @@
     const rows = list.map((f) => {
       const r = fbRating(f);
       const t = fbType(f);
+      const details = fbDetails(f);
       const d = new Date(f.createdAt);
       const mail = f.email ? `<a href="mailto:${encodeURIComponent(f.email).replace(/%40/g, '@')}?subject=${encodeURIComponent('Re: your ' + appName(f.app) + ' feedback')}">${esc(f.email)}</a>` : '<span class="dash-note">–</span>';
-      const text = (f.subject ? `<div class="fb-subject">${esc(f.subject)}</div>` : '') + (f.message ? `<div class="fb-msg">${esc(f.message)}</div>` : '') || '<span class="dash-note">Rating only</span>';
+      const text = (f.subject ? `<div class="fb-subject">${esc(f.subject)}</div>` : '') + (details ? `<dl class="fb-details">${details.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` : f.message ? `<div class="fb-msg">${esc(f.message)}</div>` : '') || '<span class="dash-note">Rating only</span>';
       return `<tr><td class="fbx-date"><span title="${esc(d.toLocaleString())}">${esc(d.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }))}</span><div class="dash-note">${esc(d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }))}</div></td>`
         + `<td>${esc(appName(f.app))}</td>`
-        + `<td><span class="fb-tag ${t === 'issue' ? 'issue' : ''}">${esc(t)}</span></td>`
+        + `<td><span class="fb-tag ${t === 'issue' || t === 'failed_file' ? 'issue' : ''}">${esc(fbTypeName(f))}</span></td>`
         + `<td class="fbx-rating">${r ? `<span class="fb-stars" aria-label="${r} out of 5">${'★'.repeat(r)}<span class="fbx-dim">${'★'.repeat(5 - r)}</span></span>` : '<span class="dash-note">–</span>'}</td>`
         + `<td class="fbx-text">${text}</td>`
         + `<td class="fbx-email">${mail}</td>`
@@ -270,12 +301,13 @@
     $('fb-from').value = ''; $('fb-to').value = ''; $('fb-q').value = ''; $('fb-email').checked = false; $('fb-spam').checked = false; $('fb-team').checked = false; $('fb-custom').hidden = true;
     renderFeedback();
   });
+  $('fb-failed').addEventListener('click', () => { $('fb-type').value = 'failed_file'; renderFeedback(); $('fb-table').scrollIntoView({ block: 'nearest' }); });
   $('fb-reload').addEventListener('click', () => loadFeedback(true));
   $('fb-csv').addEventListener('click', () => {
     if (!fbItems) return;
     const cell = (v) => { let t = String(v ?? ''); if (/^[=+\-@\t\r]/.test(t)) t = "'" + t; return /[",\n\r]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; };
     const cols = ['createdAt', 'app', 'type', 'rating', 'subject', 'message', 'email', 'appVersion', 'platform', 'source', 'id'];
-    const lines = [cols.join(',')].concat(fbFiltered().map((f) => cols.map((c) => cell(c === 'type' ? fbType(f) : c === 'app' ? appName(f.app) : c === 'rating' ? fbRating(f) || '' : f[c])).join(',')));
+    const lines = [cols.join(',')].concat(fbFiltered().map((f) => cols.map((c) => cell(c === 'type' ? fbTypeName(f) : c === 'app' ? appName(f.app) : c === 'rating' ? fbRating(f) || '' : f[c])).join(',')));
     const url = URL.createObjectURL(new Blob([lines.join('\r\n')], { type: 'text/csv' }));
     const a = document.createElement('a'); a.href = url; a.download = `feedback-${dayOf(new Date().toISOString())}.csv`; a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
@@ -467,7 +499,7 @@
   });
 
   function render() {
-    renderTiles(); renderFunnel(); renderTrend(); renderByApp(); renderSources(); renderFeatures(); renderBoards(); renderCohorts(); renderSubs(); renderStatus();
+    renderTiles(); renderFunnel(); renderTrend(); renderByApp(); renderSources(); renderFeatures(); renderBoards(); renderUnread(); renderCohorts(); renderSubs(); renderStatus();
     if (!$('view-experiments').hidden) renderExperiments();
   }
 

@@ -24,7 +24,7 @@ app / website ──HTTPS──> API Gateway HTTP API ──> Lambda highturtle-
   "app": "backer",              // backer | ceevee | golden | highturtle-site | turtlebox-site  (required)
   "rating": 4,                  // whole number 1-5            (rating, message or both)
   "message": "Add a schedule",  // up to 5000 characters
-  "category": "feature",        // feature | issue | praise | other   (optional)
+  "category": "feature",        // feature | issue | praise | other | failed_file   (optional)
   "email": "me@example.com",    // optional; checked for a valid address format (max 254 chars)
   "anonymous": false,           // optional; true = the email is dropped and never stored
   "appVersion": "1.2.0",        // optional

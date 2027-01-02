@@ -143,6 +143,7 @@ test('validation rules', () => {
   assert.equal(validate({ app: 'other', rating: 3 }).ok, false);
   assert.equal(validate({ app: 'backer', message: 'x'.repeat(5001) }).ok, false);
   assert.equal(validate({ app: 'backer', message: 'hi', category: 'bogus' }).ok, false);
+  assert.equal(validate({ app: 'golden', message: "Golden couldn't read a file.", category: 'failed_file' }).item.category, 'failed_file');
   assert.equal(validate({ app: 'backer', message: 'hi', email: 'nope' }).ok, false);
   assert.deepEqual(validate({ app: 'ceevee', message: '  crash on start  ', email: ' a@b.co ' }).item,
     { app: 'ceevee', message: 'crash on start', category: 'other', email: 'a@b.co' });

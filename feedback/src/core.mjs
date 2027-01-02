@@ -6,7 +6,8 @@ import { validateUsage, usageCounters, USAGE_LIMITS } from './usage.mjs';
 import { validateProblem, PROBLEM_LIMITS } from './problem.mjs';
 
 export const APPS = ['backer', 'ceevee', 'golden', 'timebox', 'highturtle-site', 'turtlebox-site'];
-export const CATEGORIES = ['feature', 'issue', 'praise', 'other'];
+// failed_file: an app's report on a file it couldn't read (Golden's "Report it").
+export const CATEGORIES = ['feature', 'issue', 'praise', 'other', 'failed_file'];
 
 export const DEFAULT_ORIGINS = [
   'https://highturtle.com', 'https://www.highturtle.com',
