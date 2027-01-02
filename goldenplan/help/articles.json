@@ -952,7 +952,7 @@
        },
        {
         "kind": "text",
-        "text": " the mortgage ending, or selling and moving somewhere smaller. A home and loan you added on Net worth are already here. Say whether your yearly spending includes the mortgage payment, so the plan counts it once."
+        "text": " the mortgage ending, or selling and moving somewhere smaller. A home and loan you added on Accounts are already here. Say whether your yearly spending includes the mortgage payment, so the plan counts it once."
        }
       ],
       [
@@ -1951,7 +1951,7 @@
       },
       {
        "kind": "text",
-       "text": " to see only the lines Golden couldn't file. To save a search, choose "
+       "text": " to see only the lines Golden couldn't file. To save it, choose "
       },
       {
        "kind": "bold",
@@ -1984,7 +1984,7 @@
      "parts": [
       {
        "kind": "text",
-       "text": "To see more of a store's name, drag the edge of a column heading. A double-click puts it back."
+       "text": "To see more of a store's name, drag the edge of a column heading."
       }
      ]
     },
@@ -1996,6 +1996,28 @@
      "kind": "list",
      "ordered": false,
      "items": [
+      [
+       {
+        "kind": "bold",
+        "text": "Cancel or dispute:"
+       },
+       {
+        "kind": "text",
+        "text": " point at it and choose "
+       },
+       {
+        "kind": "link",
+        "text": "either one",
+        "link": {
+         "to": "article",
+         "slug": "cancel-or-dispute"
+        }
+       },
+       {
+        "kind": "text",
+        "text": "."
+       }
+      ],
       [
        {
         "kind": "bold",
@@ -2248,7 +2270,7 @@
       },
       {
        "kind": "text",
-       "text": " on a line to see every change, who made it, and an "
+       "text": " on a line to see every change, with "
       },
       {
        "kind": "bold",
@@ -2256,7 +2278,7 @@
       },
       {
        "kind": "text",
-       "text": " button."
+       "text": "."
       }
      ]
     }
@@ -3602,24 +3624,27 @@
      "parts": [
       {
        "kind": "text",
-       "text": "The colors match the groups of accounts below. "
+       "text": "The colors match "
       },
       {
        "kind": "bold",
-       "text": "Summary"
+       "text": "What it's made of today"
       },
       {
        "kind": "text",
-       "text": " shows assets and liabilities as dollars or percents."
-      }
-     ]
-    },
-    {
-     "kind": "text",
-     "parts": [
+       "text": " below the chart. It adds up what you own and owe by kind, as dollars or percents. To see each account and how it has moved, open "
+      },
+      {
+       "kind": "link",
+       "text": "Accounts",
+       "link": {
+        "to": "screen",
+        "target": "Accounts"
+       }
+      },
       {
        "kind": "text",
-       "text": "The arrows show which way a balance moved. For a card or loan, a down arrow means you owe less, which is good news."
+       "text": "."
       }
      ]
     },
@@ -4261,6 +4286,308 @@
       {
        "kind": "text",
        "text": " and the estate report show the plan you're viewing. If a figure looks unfamiliar, check which plan is picked on Retirement."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "cancel-or-dispute",
+   "title": "Cancel a subscription or dispute a charge",
+   "kind": "how-to",
+   "section": "everyday",
+   "summary": "Mark a charge, get the message to send, and keep track until it's sorted.",
+   "since": "0.31",
+   "picture": "To-do",
+   "blocks": [
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Spotted something you don't want to pay for, or never bought? Mark it and carry on. Golden keeps it on a list with the message already written, so it's ready whenever you are."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Mark a charge"
+    },
+    {
+     "kind": "list",
+     "ordered": true,
+     "items": [
+      [
+       {
+        "kind": "text",
+        "text": "Open "
+       },
+       {
+        "kind": "link",
+        "text": "Transactions",
+        "link": {
+         "to": "screen",
+         "target": "Transactions"
+        }
+       },
+       {
+        "kind": "text",
+        "text": " and point at a charge."
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "Choose "
+       },
+       {
+        "kind": "bold",
+        "text": "Cancel"
+       },
+       {
+        "kind": "text",
+        "text": " to stop paying that company, or "
+       },
+       {
+        "kind": "bold",
+        "text": "Dispute"
+       },
+       {
+        "kind": "text",
+        "text": " if the charge itself is wrong."
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "You can also click the charge and use "
+      },
+      {
+       "kind": "bold",
+       "text": "Mark to cancel"
+      },
+      {
+       "kind": "text",
+       "text": " or "
+      },
+      {
+       "kind": "bold",
+       "text": "Mark to dispute"
+      },
+      {
+       "kind": "text",
+       "text": ". Marking never changes the transaction or your totals, and "
+      },
+      {
+       "kind": "bold",
+       "text": "Undo"
+      },
+      {
+       "kind": "text",
+       "text": " takes it back."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Work through the list"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Open "
+      },
+      {
+       "kind": "link",
+       "text": "To-do",
+       "link": {
+        "to": "screen",
+        "target": "To-do"
+       }
+      },
+      {
+       "kind": "text",
+       "text": " and click one."
+      }
+     ]
+    },
+    {
+     "kind": "list",
+     "ordered": true,
+     "items": [
+      [
+       {
+        "kind": "text",
+        "text": "For a dispute, pick "
+       },
+       {
+        "kind": "bold",
+        "text": "What's wrong with it"
+       },
+       {
+        "kind": "text",
+        "text": "."
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "Read the message, change what you like, and click "
+       },
+       {
+        "kind": "bold",
+        "text": "Copy message"
+       },
+       {
+        "kind": "text",
+        "text": " or "
+       },
+       {
+        "kind": "bold",
+        "text": "Copy letter"
+       },
+       {
+        "kind": "text",
+        "text": ". Fill in the parts in brackets before you send it."
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "Under "
+       },
+       {
+        "kind": "bold",
+        "text": "How far along"
+       },
+       {
+        "kind": "text",
+        "text": ", say when you've sent it, and again when it's sorted."
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Use "
+      },
+      {
+       "kind": "bold",
+       "text": "Add a note"
+      },
+      {
+       "kind": "text",
+       "text": " for a confirmation number or who you spoke to. Golden never contacts anyone for you."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Dispute in time"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Golden shows a day to send each dispute by. Card companies and banks usually need to hear from you within 60 days of sending the first statement that shows the charge. Golden counts from the charge itself, so you have some room. If someone else used your debit card, call your bank the same day."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Your bank may have its own form or phone line for this. Its website says which, and where letters go."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Hand it to an assistant"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Under "
+      },
+      {
+       "kind": "bold",
+       "text": "Who does it"
+      },
+      {
+       "kind": "text",
+       "text": ", choose "
+      },
+      {
+       "kind": "bold",
+       "text": "An assistant"
+      },
+      {
+       "kind": "text",
+       "text": ". One "
+      },
+      {
+       "kind": "link",
+       "text": "connected to Golden",
+       "link": {
+        "to": "article",
+        "slug": "connect-an-assistant"
+       }
+      },
+      {
+       "kind": "text",
+       "text": " can read the to-do, find out how the company takes cancellations, and go through it with you. To use any other, click "
+      },
+      {
+       "kind": "bold",
+       "text": "Copy for an assistant"
+      },
+      {
+       "kind": "text",
+       "text": " and paste."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Golden asks it to get your yes before it sends or cancels anything. How well it follows that is up to the assistant, so keep an eye on what it does, and never give it a password."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "If it charges you again"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Once you mark something canceled, Golden watches for it. A new charge from the same company goes back to the top of the list, with "
+      },
+      {
+       "kind": "bold",
+       "text": "Mark to dispute"
+      },
+      {
+       "kind": "text",
+       "text": " beside it. A charge soon after you canceled can be for the time before."
       }
      ]
     }
@@ -5136,6 +5463,302 @@
    ]
   },
   {
+   "slug": "worth-a-look",
+   "title": "Get alerts about your transactions",
+   "kind": "how-to",
+   "section": "everyday",
+   "summary": "What Golden watches for, how to make your own alerts, and what to do when one finds something.",
+   "since": "",
+   "picture": "Transactions",
+   "blocks": [
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Golden watches your transactions for things worth a second look, like a charge made twice. You can add alerts of your own. An alert never changes or removes a transaction, and your totals stay the same."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "See what was found"
+    },
+    {
+     "kind": "list",
+     "ordered": true,
+     "items": [
+      [
+       {
+        "kind": "text",
+        "text": "Open "
+       },
+       {
+        "kind": "link",
+        "text": "Transactions",
+        "link": {
+         "to": "screen",
+         "target": "Transactions"
+        }
+       },
+       {
+        "kind": "text",
+        "text": ". If an alert found something, a line above the list says so."
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "Choose "
+       },
+       {
+        "kind": "bold",
+        "text": "Show it"
+       },
+       {
+        "kind": "text",
+        "text": " to list just those transactions."
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "Click one to see why it's there and what you can do."
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "If a charge is wrong, choose "
+      },
+      {
+       "kind": "bold",
+       "text": "Mark to dispute"
+      },
+      {
+       "kind": "text",
+       "text": ". It goes on your "
+      },
+      {
+       "kind": "link",
+       "text": "to-do list",
+       "link": {
+        "to": "article",
+        "slug": "cancel-or-dispute"
+       }
+      },
+      {
+       "kind": "text",
+       "text": " with a letter to your card company."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "If nothing is wrong, choose "
+      },
+      {
+       "kind": "bold",
+       "text": "It's right, don't flag it"
+      },
+      {
+       "kind": "text",
+       "text": ". That alert won't flag it again. "
+      },
+      {
+       "kind": "bold",
+       "text": "Undo"
+      },
+      {
+       "kind": "text",
+       "text": " takes that back."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "The alerts that come with Golden"
+    },
+    {
+     "kind": "list",
+     "ordered": false,
+     "items": [
+      [
+       {
+        "kind": "bold",
+        "text": "Charged twice"
+       },
+       {
+        "kind": "text",
+        "text": ": the same place, day and amount, more than once."
+       }
+      ],
+      [
+       {
+        "kind": "bold",
+        "text": "Price went up"
+       },
+       {
+        "kind": "text",
+        "text": ": a regular charge costs more than last time."
+       }
+      ],
+      [
+       {
+        "kind": "bold",
+        "text": "Charged after canceling"
+       },
+       {
+        "kind": "text",
+        "text": ": something charges you after you chose "
+       },
+       {
+        "kind": "bold",
+        "text": "I canceled this"
+       },
+       {
+        "kind": "text",
+        "text": " on "
+       },
+       {
+        "kind": "link",
+        "text": "Recurring",
+        "link": {
+         "to": "screen",
+         "target": "Recurring"
+        }
+       },
+       {
+        "kind": "text",
+        "text": "."
+       }
+      ],
+      [
+       {
+        "kind": "bold",
+        "text": "Much more than usual"
+       },
+       {
+        "kind": "text",
+        "text": ": a charge far over what you usually pay at that place."
+       }
+      ],
+      [
+       {
+        "kind": "bold",
+        "text": "Bank fees and card interest"
+       },
+       {
+        "kind": "text",
+        "text": ": late, overdraft and foreign fees, and interest you don't usually pay."
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Make your own"
+    },
+    {
+     "kind": "list",
+     "ordered": true,
+     "items": [
+      [
+       {
+        "kind": "text",
+        "text": "On "
+       },
+       {
+        "kind": "link",
+        "text": "Transactions",
+        "link": {
+         "to": "screen",
+         "target": "Transactions"
+        }
+       },
+       {
+        "kind": "text",
+        "text": ", open "
+       },
+       {
+        "kind": "bold",
+        "text": "More"
+       },
+       {
+        "kind": "text",
+        "text": " and choose "
+       },
+       {
+        "kind": "bold",
+        "text": "Alerts"
+       },
+       {
+        "kind": "text",
+        "text": "."
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "Choose "
+       },
+       {
+        "kind": "bold",
+        "text": "New alert"
+       },
+       {
+        "kind": "text",
+        "text": " and pick what to watch for."
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "Fill in only what matters, like a store, an amount, an account or a category. It saves as you type."
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Golden shows what the alert would have flagged in the last 12 months. If that's too much, raise the amount. Your alert looks at transactions from the day you make it."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Turn one off or change it"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Use the switch beside an alert to turn it off. Click the alert to change its limits. "
+      },
+      {
+       "kind": "bold",
+       "text": "Put back Golden's limits"
+      },
+      {
+       "kind": "text",
+       "text": " returns one that came with Golden to how it was."
+      }
+     ]
+    }
+   ]
+  },
+  {
    "slug": "loans",
    "title": "Loans and payoff dates",
    "kind": "how-to",
@@ -5726,7 +6349,7 @@
       },
       {
        "kind": "text",
-       "text": " and works out what you owed in earlier months. Without the rate, it uses the first amount it knows for the months before. That's a guess, so it's drawn fainter, with a note. Older loan statements fill in the real past."
+       "text": " and works out what you owed in earlier months. Without the rate, it uses the first amount it knows for the months before. That's an estimate, so it's drawn fainter, with a note. Older loan statements fill in the real past."
       }
      ]
     },
@@ -7534,7 +8157,35 @@
       },
       {
        "kind": "text",
-       "text": " on Accounts within 30 days. See "
+       "text": " on Accounts within 30 days. If you closed that note, it's under "
+      },
+      {
+       "kind": "bold",
+       "text": "Recently deleted"
+      },
+      {
+       "kind": "text",
+       "text": " in the "
+      },
+      {
+       "kind": "bold",
+       "text": "More"
+      },
+      {
+       "kind": "text",
+       "text": " menu on "
+      },
+      {
+       "kind": "link",
+       "text": "Transactions",
+       "link": {
+        "to": "screen",
+        "target": "Transactions"
+       }
+      },
+      {
+       "kind": "text",
+       "text": ". See "
       },
       {
        "kind": "link",
@@ -7658,7 +8309,15 @@
       },
       {
        "kind": "text",
-       "text": ". Put the last four digits of the account number in the name. If you add a statement later, Golden sees it's the same account."
+       "text": ". Then open it and type its "
+      },
+      {
+       "kind": "bold",
+       "text": "Account number"
+      },
+      {
+       "kind": "text",
+       "text": ". If you add a statement later, Golden sees it's the same account."
       }
      ]
     },
@@ -7675,10 +8334,10 @@
       },
       {
        "kind": "link",
-       "text": "Net worth",
+       "text": "Accounts",
        "link": {
         "to": "screen",
-        "target": "Net worth"
+        "target": "Accounts"
        }
       },
       {
@@ -8091,6 +8750,15 @@
       {
        "kind": "text",
        "text": "If your computer was off on Sunday, Golden makes the backup the next time you open it."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "An update sometimes changes how Golden keeps your data. Golden saves a backup just before that, too, in the same place."
       }
      ]
     },
@@ -8569,10 +9237,10 @@
       },
       {
        "kind": "link",
-       "text": "Net worth",
+       "text": "Accounts",
        "link": {
         "to": "screen",
-        "target": "Net worth"
+        "target": "Accounts"
        }
       },
       {
@@ -8821,7 +9489,7 @@
      "parts": [
       {
        "kind": "text",
-       "text": "Some loans end with one big payment, called a balloon. When your payments won't clear the loan by its last month, Golden works out what will be left and fills in "
+       "text": "Some loans end with one big payment, a balloon. When your payments won't clear the loan by its last month, Golden works out what will be left and fills in "
       },
       {
        "kind": "bold",
@@ -8846,7 +9514,19 @@
      "parts": [
       {
        "kind": "text",
-       "text": "If your papers give another date or amount, type over them. When yours doesn't match what the payments leave, Golden says how far apart they are."
+       "text": "If your papers give another date or amount, type over them. When yours doesn't match what the payments leave, Golden says how far apart they are. No balloon? Switch it off on "
+      },
+      {
+       "kind": "link",
+       "text": "Loans",
+       "link": {
+        "to": "screen",
+        "target": "Loans"
+       }
+      },
+      {
+       "kind": "text",
+       "text": "."
       }
      ]
     },
@@ -8859,7 +9539,7 @@
      "parts": [
       {
        "kind": "text",
-       "text": "It can be. Type 0 and Golden counts no interest, so every payment lowers what you owe. If you leave the rate empty, the whole payment also counts as paying the loan down, but Golden warns you: the loan will really last longer. Add the rate as soon as you find it."
+       "text": "Type 0 and Golden counts no interest, so every payment lowers what you owe. If you leave the rate empty, the whole payment also counts as paying the loan down, but Golden warns you: the loan will really last longer. Add the rate when you find it."
       }
      ]
     },
@@ -9292,10 +9972,10 @@
        },
        {
         "kind": "link",
-        "text": "Net worth",
+        "text": "Accounts",
         "link": {
          "to": "screen",
-         "target": "Net worth"
+         "target": "Accounts"
         }
        },
        {
@@ -10739,6 +11419,15 @@
      ]
     },
     {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Until someone picks an age, Golden starts at 67 and the card says so. The card leads with what your plan pays each year at the ages you claim, the same amount its chart shows. The amount at full retirement age sits below it when the two differ."
+      }
+     ]
+    },
+    {
      "kind": "heading",
      "text": "Compare the ages"
     },
@@ -11239,6 +11928,12 @@
        {
         "kind": "text",
         "text": "\"Which subscriptions went up?\""
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "\"Help me with the charges on my to-do list.\""
        }
       ]
      ]
@@ -14268,7 +14963,25 @@
       [
        {
         "kind": "text",
-        "text": "a payment to put on your to-cancel list"
+        "text": "a charge to put on your "
+       },
+       {
+        "kind": "link",
+        "text": "to-do list",
+        "link": {
+         "to": "article",
+         "slug": "cancel-or-dispute"
+        }
+       },
+       {
+        "kind": "text",
+        "text": ", to cancel or dispute"
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "how far along a to-do is, and what happened"
        }
       ],
       [
@@ -14378,7 +15091,7 @@
      "parts": [
       {
        "kind": "text",
-       "text": "Sam asks Claude to look for payments they've forgotten. It finds a streaming service nobody has watched since spring, and suggests adding it to the to-cancel list. Sam clicks Approve. Golden adds it to the list, and Sam cancels it on the company's website."
+       "text": "Sam asks Claude to look for payments they've forgotten. It finds a streaming service nobody has watched since spring, and suggests putting it on the to-do list to cancel. Sam clicks Approve. Golden adds it with a message to send, and Sam cancels it on the company's website."
       }
      ]
     },
@@ -14622,15 +15335,15 @@
      "parts": [
       {
        "kind": "text",
-       "text": "The returns come from your plan. Click "
+       "text": "The returns come from your plan. While they are Golden's own they are marked "
       },
       {
        "kind": "bold",
-       "text": "Change assumptions"
+       "text": "Estimate"
       },
       {
        "kind": "text",
-       "text": " to open it."
+       "text": ". Click the mark to set yours."
       }
      ]
     },
@@ -16368,6 +17081,27 @@
      "parts": [
       {
        "kind": "text",
+       "text": "Move a slider beside the graph to see what retiring later or spending less would do. Your plan stays as it is until you keep the change. See "
+      },
+      {
+       "kind": "link",
+       "text": "How much you can spend",
+       "link": {
+        "to": "article",
+        "slug": "safe-spending"
+       }
+      },
+      {
+       "kind": "text",
+       "text": "."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
        "text": "Click "
       },
       {
@@ -17132,7 +17866,19 @@
      "parts": [
       {
        "kind": "text",
-       "text": "You see the company, the type, the last four digits, whose it is, and the balance with the date it's from."
+       "text": "You see the company, the type, the last four digits, whose it is, and the balance with the date it's from. "
+      },
+      {
+       "kind": "link",
+       "text": "The small graph",
+       "link": {
+        "to": "article",
+        "slug": "how-accounts-moved"
+       }
+      },
+      {
+       "kind": "text",
+       "text": " shows how it moved."
       }
      ]
     },
@@ -19224,7 +19970,19 @@
      "parts": [
       {
        "kind": "text",
-       "text": "This one is different. If you let Claude or another app read Golden, it can see your accounts, transactions, budgets and plan, and it sends what it reads to its own company. It's off until you turn it on. See "
+       "text": "This one is different. If you let Claude or another app read Golden, it can see your accounts, transactions, budgets, plan and "
+      },
+      {
+       "kind": "link",
+       "text": "to-dos",
+       "link": {
+        "to": "article",
+        "slug": "cancel-or-dispute"
+       }
+      },
+      {
+       "kind": "text",
+       "text": ", and it sends what it reads to its own company. It's off until you turn it on. See "
       },
       {
        "kind": "link",
@@ -19760,18 +20518,6 @@
         "link": {
          "to": "screen",
          "target": "Accounts"
-        }
-       },
-       {
-        "kind": "text",
-        "text": " or "
-       },
-       {
-        "kind": "link",
-        "text": "Net worth",
-        "link": {
-         "to": "screen",
-         "target": "Net worth"
         }
        },
        {
@@ -21759,6 +22505,191 @@
    ]
   },
   {
+   "slug": "how-accounts-moved",
+   "title": "See how each account has moved",
+   "kind": "how-to",
+   "section": "accounts",
+   "summary": "The small graphs on Accounts, and how to list only one person's accounts or the business's.",
+   "since": "",
+   "picture": "",
+   "blocks": [
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Which accounts are growing, and which loans are shrinking? One look down your list tells you."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Read the small graphs"
+    },
+    {
+     "kind": "list",
+     "ordered": true,
+     "items": [
+      [
+       {
+        "kind": "text",
+        "text": "Open "
+       },
+       {
+        "kind": "link",
+        "text": "Accounts",
+        "link": {
+         "to": "screen",
+         "target": "Accounts"
+        }
+       },
+       {
+        "kind": "text",
+        "text": "."
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "Look at the graph beside a balance. It covers the last 12 months, or less if your statements start later. The line at the top says since when."
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "The arrow under the balance says by how much it moved. The heading of each section adds its accounts up."
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "For a card or loan, a down arrow means you owe less, which is good news."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "A flat line means Golden has only one balance for the account, or that it didn't change. Adding older statements fills in the past. An account whose balance is "
+      },
+      {
+       "kind": "bold",
+       "text": "Unknown"
+      },
+      {
+       "kind": "text",
+       "text": " has no graph until you add one."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "List only some accounts"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "If two people share your household, choose whose accounts to list. With a business, choose "
+      },
+      {
+       "kind": "bold",
+       "text": "Personal"
+      },
+      {
+       "kind": "text",
+       "text": " or "
+      },
+      {
+       "kind": "bold",
+       "text": "Business"
+      },
+      {
+       "kind": "text",
+       "text": ". The totals at the top follow your choice. "
+      },
+      {
+       "kind": "bold",
+       "text": "Everyone"
+      },
+      {
+       "kind": "text",
+       "text": " and "
+      },
+      {
+       "kind": "bold",
+       "text": "All"
+      },
+      {
+       "kind": "text",
+       "text": " bring the rest back."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Change several at once"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Click "
+      },
+      {
+       "kind": "bold",
+       "text": "Edit balances, holdings, groups and owners"
+      },
+      {
+       "kind": "text",
+       "text": " above the list. For one account, click it instead."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "See everything together"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "link",
+       "text": "Net worth",
+       "link": {
+        "to": "screen",
+        "target": "Net worth"
+       }
+      },
+      {
+       "kind": "text",
+       "text": " draws all your accounts in one chart, from your first statement on. See "
+      },
+      {
+       "kind": "link",
+       "text": "Your net worth",
+       "link": {
+        "to": "article",
+        "slug": "net-worth"
+       }
+      },
+      {
+       "kind": "text",
+       "text": "."
+      }
+     ]
+    }
+   ]
+  },
+  {
    "slug": "social-security-math",
    "title": "Social Security and required withdrawals",
    "kind": "how-it-works",
@@ -22754,7 +23685,7 @@
    "section": "accounts",
    "summary": "Count the things you own that don't come with a statement.",
    "since": "",
-   "picture": "Net worth",
+   "picture": "Accounts",
    "blocks": [
     {
      "kind": "text",
@@ -22954,10 +23885,10 @@
       },
       {
        "kind": "link",
-       "text": "Net worth",
+       "text": "Accounts",
        "link": {
         "to": "screen",
-        "target": "Net worth"
+        "target": "Accounts"
        }
       },
       {
@@ -23112,18 +24043,6 @@
       {
        "kind": "text",
        "text": "Click its name on "
-      },
-      {
-       "kind": "link",
-       "text": "Net worth",
-       "link": {
-        "to": "screen",
-        "target": "Net worth"
-       }
-      },
-      {
-       "kind": "text",
-       "text": " or "
       },
       {
        "kind": "link",
@@ -24183,10 +25102,10 @@
   },
   {
    "slug": "safe-spending",
-   "title": "How much is safe to spend",
+   "title": "How much you can spend",
    "kind": "how-it-works",
    "section": "how-it-works",
-   "summary": "The most you could spend each year in retirement, and how flexible spending helps.",
+   "summary": "The most your plan could spend each year, next to what you spend now, and sliders to try ideas.",
    "since": "",
    "picture": "",
    "blocks": [
@@ -24195,7 +25114,7 @@
      "parts": [
       {
        "kind": "text",
-       "text": "\"Can we afford it?\" is a much nicer question once you have a number. Golden can turn your plan around and tell you the most you could spend."
+       "text": "\"Can we afford it?\" is a much nicer question once you have a number. Golden can turn your plan around and tell you."
       }
      ]
     },
@@ -24204,61 +25123,98 @@
      "text": "Find your number"
     },
     {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Open "
+      },
+      {
+       "kind": "link",
+       "text": "Retirement",
+       "link": {
+        "to": "screen",
+        "target": "Retirement"
+       }
+      },
+      {
+       "kind": "text",
+       "text": " and click "
+      },
+      {
+       "kind": "bold",
+       "text": "How much can we spend?"
+      },
+      {
+       "kind": "text",
+       "text": " above the graph."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "The big number is a year of everyday living once you've stopped working, in today's dollars. Loans, health care and home costs come on top of it. Below the graph, "
+      },
+      {
+       "kind": "bold",
+       "text": "Next to what you spend now"
+      },
+      {
+       "kind": "text",
+       "text": " compares it with your life today."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Try things out"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "The sliders are on the right. In a narrow window, click "
+      },
+      {
+       "kind": "bold",
+       "text": "Adjust"
+      },
+      {
+       "kind": "text",
+       "text": " to open them. You can move:"
+      }
+     ]
+    },
+    {
      "kind": "list",
-     "ordered": true,
+     "ordered": false,
      "items": [
       [
        {
         "kind": "text",
-        "text": "Open "
-       },
-       {
-        "kind": "link",
-        "text": "Retirement",
-        "link": {
-         "to": "screen",
-         "target": "Retirement"
-        }
-       },
-       {
-        "kind": "text",
-        "text": ", then "
-       },
-       {
-        "kind": "bold",
-        "text": "Explore your plan"
-       },
-       {
-        "kind": "text",
-        "text": " at the bottom."
+        "text": "how sure you want to be"
        }
       ],
       [
        {
         "kind": "text",
-        "text": "Under "
-       },
-       {
-        "kind": "bold",
-        "text": "How much could you spend?"
-       },
-       {
-        "kind": "text",
-        "text": ", choose a comfort level."
+        "text": "what each stage of your life spends"
        }
       ],
       [
        {
         "kind": "text",
-        "text": "Click "
-       },
-       {
-        "kind": "bold",
-        "text": "Find my safe spending"
-       },
+        "text": "when each of you stops working and starts Social Security"
+       }
+      ],
+      [
        {
         "kind": "text",
-        "text": "."
+        "text": "what your investments earn"
        }
       ]
      ]
@@ -24268,7 +25224,45 @@
      "parts": [
       {
        "kind": "text",
-       "text": "You'll see a yearly and a monthly amount in today's dollars, and how it compares with what you plan now."
+       "text": "The small notch on a slider marks your plan. The words under it say what one more step would do. They work on "
+      },
+      {
+       "kind": "bold",
+       "text": "Will our money last?"
+      },
+      {
+       "kind": "text",
+       "text": " too."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Nothing changes in your plan while you try. When you like what you see, keep it in this plan or make it a new one. If you don't, "
+      },
+      {
+       "kind": "bold",
+       "text": "Put it back"
+      },
+      {
+       "kind": "text",
+       "text": "."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Who decides which stage"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Stages with a green slider are worked out for you, and they move together. Move one, or drag its amount on the graph, and it stays where you put it while the others adjust. While you're still working, today's spending stays as it is unless you ask Golden to work that out too."
       }
      ]
     },
@@ -24281,7 +25275,7 @@
      "parts": [
       {
        "kind": "text",
-       "text": "Golden tries one spending amount after another. Each time, it runs your whole plan through the simulated futures. It stops at the highest amount that still works in the share you picked, rounded down to $100."
+       "text": "Golden runs your whole plan through the simulated futures with one amount after another, and stops at the highest that still works in the share you picked. At 85%, that's 85 futures out of 100."
       }
      ]
     },
@@ -24290,7 +25284,7 @@
      "parts": [
       {
        "kind": "text",
-       "text": "At 85%, the plan works in 85 futures out of 100. A higher comfort level gives a lower amount."
+       "text": "The 4% rule is a quick guess from your savings alone. Golden also counts your other income, taxes and later costs, and shows you both."
       }
      ]
     },
@@ -24385,7 +25379,15 @@
      "parts": [
       {
        "kind": "text",
-       "text": "Just below, "
+       "text": "Open "
+      },
+      {
+       "kind": "bold",
+       "text": "Explore your plan"
+      },
+      {
+       "kind": "text",
+       "text": " at the bottom. "
       },
       {
        "kind": "bold",
@@ -24431,7 +25433,7 @@
      "parts": [
       {
        "kind": "text",
-       "text": "\"Safe\" means safe in most of the futures Golden tried. It isn't a guarantee. Come back once a year, since your balances and the answer will have moved."
+       "text": "An amount that works in most of the futures Golden tried isn't a guarantee. Come back once a year, since your balances and the answer will have moved."
       }
      ]
     }
@@ -24611,7 +25613,7 @@
       },
       {
        "kind": "text",
-       "text": " puts it back."
+       "text": " puts it back. To keep your budget as it is, close the note."
       }
      ]
     },
@@ -27275,7 +28277,35 @@
       },
       {
        "kind": "text",
-       "text": " only tidies the list. To cancel a subscription, you'll need to contact the company."
+       "text": " only tidies the list. To cancel something, click it and choose "
+      },
+      {
+       "kind": "bold",
+       "text": "Mark to cancel"
+      },
+      {
+       "kind": "text",
+       "text": ". It goes on your "
+      },
+      {
+       "kind": "link",
+       "text": "to-do list",
+       "link": {
+        "to": "article",
+        "slug": "cancel-or-dispute"
+       }
+      },
+      {
+       "kind": "text",
+       "text": " with the message to send. Canceled already? Choose "
+      },
+      {
+       "kind": "bold",
+       "text": "I canceled this"
+      },
+      {
+       "kind": "text",
+       "text": ", and Golden tells you if it charges you again."
       }
      ]
     },
@@ -27287,12 +28317,20 @@
      "kind": "text",
      "parts": [
       {
-       "kind": "bold",
-       "text": "Bills calendar"
+       "kind": "text",
+       "text": "Every bill, loan and payday on its day, and which ones are automatic, is on "
+      },
+      {
+       "kind": "link",
+       "text": "Payments",
+       "link": {
+        "to": "article",
+        "slug": "payments"
+       }
       },
       {
        "kind": "text",
-       "text": " shows the month ahead, with each bill and paycheck on its day. Click a day to see what's due."
+       "text": "."
       }
      ]
     },
@@ -28032,19 +29070,7 @@
        },
        {
         "kind": "text",
-        "text": " and click the account. You can also open it from "
-       },
-       {
-        "kind": "link",
-        "text": "Net worth",
-        "link": {
-         "to": "screen",
-         "target": "Net worth"
-        }
-       },
-       {
-        "kind": "text",
-        "text": ", or click its name in "
+        "text": " and click the account. You can also click its name in "
        },
        {
         "kind": "link",
@@ -28112,6 +29138,44 @@
       {
        "kind": "text",
        "text": "The names on your saved documents don't change, so you can still match a file to the bank it came from."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Add its account number"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Open the account and type under "
+      },
+      {
+       "kind": "bold",
+       "text": "Account number"
+      },
+      {
+       "kind": "text",
+       "text": ": all of it, or just the last four digits. If there isn't one, Golden says why. Many workplace plans, for example, never print theirs. Golden shows only the last four digits and never keeps the whole number, just a code that recognizes it."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "If there's a number already, Golden warns you before you change it. Statements with the old number may no longer match this account, and could start a new one. "
+      },
+      {
+       "kind": "bold",
+       "text": "Change back"
+      },
+      {
+       "kind": "text",
+       "text": " returns to the number Golden had."
       }
      ]
     },
@@ -28372,6 +29436,415 @@
       {
        "kind": "text",
        "text": " too, or in the table: point at a row and use the arrows beside its name to move it to the other group."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "payments",
+   "title": "Never miss a payment",
+   "kind": "how-to",
+   "section": "everyday",
+   "summary": "See what's due and when, which payments are automatic, and get told early.",
+   "since": "",
+   "picture": "Payments",
+   "blocks": [
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "link",
+       "text": "Payments",
+       "link": {
+        "to": "screen",
+        "target": "Payments"
+       }
+      },
+      {
+       "kind": "text",
+       "text": " puts every bill, card, loan, tax payment and payday on a calendar. The ones that need you are at the top, before they're due."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "See what needs you"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "bold",
+       "text": "Needs you"
+      },
+      {
+       "kind": "text",
+       "text": " lists payments due in the next 7 days that Golden doesn't know to be automatic, and ones whose day passed without showing in your account. Change the days next to "
+      },
+      {
+       "kind": "bold",
+       "text": "Tell me"
+      },
+      {
+       "kind": "text",
+       "text": "."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "When a date falls on a weekend or a bank holiday, Golden says which day to pay by instead."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Once you've paid, the payment shows as paid when its line comes in from your bank. Click "
+      },
+      {
+       "kind": "bold",
+       "text": "Mark paid"
+      },
+      {
+       "kind": "text",
+       "text": " if you don't want to wait."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "To put the calendar on top, drag the dots beside its title."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Say which ones are automatic"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Golden never assumes a payment is automatic. It says so only when:"
+      }
+     ]
+    },
+    {
+     "kind": "list",
+     "ordered": false,
+     "items": [
+      [
+       {
+        "kind": "text",
+        "text": "you said so,"
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "the bill prints that automatic payments are on, or"
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "your bank's own line for the last payment says it, such as \"AUTOPAY\"."
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "For the rest, choose "
+      },
+      {
+       "kind": "bold",
+       "text": "Automatic"
+      },
+      {
+       "kind": "text",
+       "text": " or "
+      },
+      {
+       "kind": "bold",
+       "text": "I pay it"
+      },
+      {
+       "kind": "text",
+       "text": " under "
+      },
+      {
+       "kind": "bold",
+       "text": "Automatic or not?"
+      },
+      {
+       "kind": "text",
+       "text": " Until you do, Golden reminds you as if you pay it yourself. A charge to your credit card, such as a streaming service, shows as "
+      },
+      {
+       "kind": "bold",
+       "text": "Charged to a card"
+      },
+      {
+       "kind": "text",
+       "text": " and doesn't remind you."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Where the dates come from"
+    },
+    {
+     "kind": "list",
+     "ordered": false,
+     "items": [
+      [
+       {
+        "kind": "bold",
+        "text": "A bill or statement:"
+       },
+       {
+        "kind": "text",
+        "text": " in "
+       },
+       {
+        "kind": "link",
+        "text": "Documents",
+        "link": {
+         "to": "screen",
+         "target": "Documents"
+        }
+       },
+       {
+        "kind": "text",
+        "text": ", the due date it prints."
+       }
+      ],
+      [
+       {
+        "kind": "bold",
+        "text": "What you paid before:"
+       },
+       {
+        "kind": "text",
+        "text": " marked as an estimate, because the real due date may be a few days away. Add the bill, or click the payment and choose the day of the month."
+       }
+      ],
+      [
+       {
+        "kind": "bold",
+        "text": "Estimated tax:"
+       },
+       {
+        "kind": "text",
+        "text": " the dates the IRS sets."
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "A loan with no payments in your accounts is under "
+      },
+      {
+       "kind": "bold",
+       "text": "No due date yet"
+      },
+      {
+       "kind": "text",
+       "text": ". Choose its day and it goes on the calendar."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Add one yourself"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Click "
+      },
+      {
+       "kind": "bold",
+       "text": "Add a payment"
+      },
+      {
+       "kind": "text",
+       "text": " for something your statements don't show, such as rent paid in cash. If it shows up in your account later, Golden matches it and still counts it once."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Get told early"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "bold",
+       "text": "Payment coming up"
+      },
+      {
+       "kind": "text",
+       "text": " and "
+      },
+      {
+       "kind": "bold",
+       "text": "Payment not seen"
+      },
+      {
+       "kind": "text",
+       "text": " are two of Golden's built-in alerts. While Golden is open, they show as a number beside Payments, and your computer shows a notice. The notice never names the payment or the amount."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "To change them, or make your own for one bill or one account, click "
+      },
+      {
+       "kind": "bold",
+       "text": "Change alerts"
+      },
+      {
+       "kind": "text",
+       "text": " on "
+      },
+      {
+       "kind": "link",
+       "text": "Payments",
+       "link": {
+        "to": "screen",
+        "target": "Payments"
+       }
+      },
+      {
+       "kind": "text",
+       "text": "."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Reminders when Golden is closed"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "Golden can't remind you while it's closed, but your calendar can."
+      }
+     ]
+    },
+    {
+     "kind": "list",
+     "ordered": true,
+     "items": [
+      [
+       {
+        "kind": "text",
+        "text": "Click "
+       },
+       {
+        "kind": "bold",
+        "text": "Reminders when Golden is closed"
+       },
+       {
+        "kind": "text",
+        "text": "."
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "Click "
+       },
+       {
+        "kind": "bold",
+        "text": "Add to my calendar"
+       },
+       {
+        "kind": "text",
+        "text": ", or "
+       },
+       {
+        "kind": "bold",
+        "text": "Export the file"
+       },
+       {
+        "kind": "text",
+        "text": " to add it somewhere else, such as Google Calendar."
+       }
+      ],
+      [
+       {
+        "kind": "text",
+        "text": "Put the payments in a calendar of their own."
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "The file holds the payments you make yourself for the next 12 months. Amounts are left out unless you turn them on. It's a copy, so when your bills change, delete that calendar and add the payments again."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Not seen"
+    },
+    {
+     "kind": "text",
+     "parts": [
+      {
+       "kind": "text",
+       "text": "If your account's lines go past a payment's day without it, Golden calls it "
+      },
+      {
+       "kind": "bold",
+       "text": "Not seen"
+      },
+      {
+       "kind": "text",
+       "text": ". When your statements stop before that day, it says "
+      },
+      {
+       "kind": "bold",
+       "text": "Can't tell yet"
+      },
+      {
+       "kind": "text",
+       "text": " instead."
       }
      ]
     }
@@ -29528,7 +31001,7 @@
      "parts": [
       {
        "kind": "text",
-       "text": "You might have a PDF statement and a CSV download for the same month. Golden compares the account, the amount, the date and the store's name. A match counts once, even when the two files spell the store differently or date it a day or two apart."
+       "text": "You might have a PDF statement and a CSV download for the same month. Golden compares the account, the amount, the date and the store's name. A match counts once, even when the two files spell the store differently or date it a few days apart."
       }
      ]
     },
@@ -29537,7 +31010,19 @@
      "parts": [
       {
        "kind": "text",
-       "text": "Two real purchases of the same amount on the same day both count, because both are on the statement."
+       "text": "Two real purchases of the same amount on the same day both count, because both are on the statement. If a business may have charged you twice, Golden "
+      },
+      {
+       "kind": "link",
+       "text": "points it out",
+       "link": {
+        "to": "article",
+        "slug": "worth-a-look"
+       }
+      },
+      {
+       "kind": "text",
+       "text": "."
       }
      ]
     },
@@ -30951,7 +32436,7 @@
        },
        {
         "kind": "text",
-        "text": " Cash, Investments, Retirement, Health savings, Home and property, then anything else."
+        "text": " Cash, Investments, Retirement, Health savings, Home and property, Vehicles, then Other assets."
        }
       ],
       [
@@ -31007,6 +32492,26 @@
         "kind": "text",
         "text": " holds your HSAs."
        }
+      ],
+      [
+       {
+        "kind": "bold",
+        "text": "Vehicles"
+       },
+       {
+        "kind": "text",
+        "text": " holds cars, trucks, boats and RVs."
+       }
+      ],
+      [
+       {
+        "kind": "bold",
+        "text": "Other assets"
+       },
+       {
+        "kind": "text",
+        "text": " holds the rest, such as gold, art or shares in a private company."
+       }
       ]
      ]
     },
@@ -31058,18 +32563,6 @@
         "link": {
          "to": "screen",
          "target": "Accounts"
-        }
-       },
-       {
-        "kind": "text",
-        "text": " or "
-       },
-       {
-        "kind": "link",
-        "text": "Net worth",
-        "link": {
-         "to": "screen",
-         "target": "Net worth"
         }
        },
        {
@@ -31251,10 +32744,10 @@
        },
        {
         "kind": "link",
-        "text": "Net worth",
+        "text": "Accounts",
         "link": {
          "to": "screen",
-         "target": "Net worth"
+         "target": "Accounts"
         }
        },
        {
@@ -32237,7 +33730,15 @@
       },
       {
        "kind": "text",
-       "text": " within 30 days if you change your mind. "
+       "text": " within 30 days if you change your mind, also in "
+      },
+      {
+       "kind": "bold",
+       "text": "Recently deleted"
+      },
+      {
+       "kind": "text",
+       "text": ". "
       },
       {
        "kind": "bold",
@@ -32422,7 +33923,7 @@
        },
        {
         "kind": "text",
-        "text": ". The transactions and accounts it added are taken back out."
+        "text": ". What it added is taken back out."
        }
       ],
       [
@@ -32458,7 +33959,7 @@
      "parts": [
       {
        "kind": "text",
-       "text": "Golden can watch a folder, such as Downloads, and import new statements while it's open. Set it up in "
+       "text": "Golden can watch a folder, such as Downloads, and import new ones while it's open. Set it up in "
       },
       {
        "kind": "link",

@@ -4,6 +4,32 @@
  "footnote": "Golden is educational and is not financial, tax or legal advice.",
  "versions": [
   {
+   "version": "0.31.0", "date": "2027-01-02",
+   "summary": "Golden points out charges worth a look and lets you make your own alerts. A new Payments page shows what's coming up, with reminders, and charges you mark to cancel or dispute go on your To-do list. Retirement can answer \"How much can we spend?\", and Golden saves an encrypted backup before an update changes your data.",
+   "groups": [
+    {"h": "New", "items": [
+     "Alerts for charges worth a look: charged twice, a price that went up, a charge after you canceled, much more than usual, and bank fees or card interest. Make your own under More > Alerts on Transactions.",
+     "Payments: a calendar of what's coming up, which payments are automatic, and reminders before the ones that aren't.",
+     "Cancel or dispute: mark a charge and it goes on the new To-do page, where a connected assistant can read it too.",
+     "Retirement answers \"How much can we spend?\", with sliders for spending in each stage and the year each of you stops working. Nothing changes until you keep it.",
+     "Type in an account number for an account."
+    ]},
+    {"h": "Improved", "items": [
+     "Golden saves an encrypted backup before an update changes how your data is kept. Once 0.31.0 has opened your data, older versions can't, but 0.30.0 can open that backup.",
+     "The account list is only on Accounts, and cars have their own Vehicles group.",
+     "The Social Security card shows what your plan really pays at the age you chose, the same as the chart.",
+     "The Estimate mark is on more screens, and the plan handles the home loan's last year.",
+     "Retirement's suggested spending no longer counts a loan's payment as everyday spending too, so it can drop."
+    ]},
+    {"h": "Fixed", "items": [
+     "Downloading the same charge twice could count it twice when the bank worded or dated it differently, or after you had deleted it.",
+     "The warning \"Golden holds a different balance\" no longer shows when the balances agree.",
+     "A loan's payment shows once on Payments.",
+     "A spending slider on Retirement changes only what is spent, so childcare still ends when it should."
+    ]}
+   ]
+  },
+  {
    "version": "0.30.0", "date": "2027-01-01",
    "summary": "Income gets its own screen for paychecks, stock pay and ESPP. Budget handles bills that aren't monthly, Cash flow looks years ahead, and Portfolio lets you choose your target mix. Photographed statements and pictures of checks are read, and every figure Golden read is shown.",
    "groups": [
