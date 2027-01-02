@@ -169,6 +169,22 @@ export function addUsage(series, items) {
   }
   const boards = {};
   for (const [app, b] of Object.entries(boardMap)) boards[app] = Object.values(b).sort((x, y) => y.total - x.total || x.domain.localeCompare(y.domain));
+  // Files an app couldn't read (counters "e:E_IMPORT_<kind>_<reason>"), over the last 30 days of data.
+  const unread = {};
+  for (const it of items) {
+    const [app, d] = String(it.pk).split('#');
+    if (!boardDays.includes(d)) continue;
+    for (const [k, v] of Object.entries(it)) {
+      const m = /^e:E_IMPORT_([A-Z]+)_([A-Z_]+)$/.exec(k);
+      if (!m || !(Number(v) > 0)) continue;
+      unread[app] ??= {};
+      const u = (unread[app][k] ??= { kind: m[1], reason: m[2], last7: 0, last30: 0, lastDay: d });
+      u.last30 += Number(v);
+      if (days.includes(d)) u.last7 += Number(v);
+      if (d > u.lastDay) u.lastDay = d;
+    }
+  }
+  for (const [app, u] of Object.entries(unread)) unread[app] = Object.values(u).sort((x, y) => y.last30 - x.last30 || (x.lastDay < y.lastDay ? 1 : -1));
   const cohorts = {};
   for (const [app, { it }] of Object.entries(latest)) {
     const n = it.n || 0;
@@ -192,7 +208,7 @@ export function addUsage(series, items) {
     featureList[app] = Object.entries(f).map(([id, v]) => ({ id, ...v }))
       .sort((a, b) => (b.reach ?? -1) - (a.reach ?? -1) || b.used - a.used);
   }
-  return { features: featureList, boards, cohorts, latestUsageDay: Object.fromEntries(Object.entries(latest).map(([a, v]) => [a, v.d])) };
+  return { features: featureList, boards, unread, cohorts, latestUsageDay: Object.fromEntries(Object.entries(latest).map(([a, v]) => [a, v.d])) };
 }
 
 // Feedback rows, read with a projection that never includes the message or email: { app, createdAt, rating, category }.

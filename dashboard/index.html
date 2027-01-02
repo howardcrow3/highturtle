@@ -10,7 +10,7 @@
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="/assets/fonts/Inter-Regular.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/assets/styles.css?v=hc6">
-  <link rel="stylesheet" href="/dashboard/dashboard.css?v=8">
+  <link rel="stylesheet" href="/dashboard/dashboard.css?v=9">
 </head>
 <body class="dash">
   <header class="dash-head">
@@ -153,6 +153,7 @@
           <select id="fb-type">
             <option value="all">All</option>
             <option value="issue">Issues</option>
+            <option value="failed_file">Failed statements</option>
             <option value="feature">Feature requests</option>
             <option value="praise">Praise</option>
             <option value="other">Other</option>
@@ -191,6 +192,14 @@
         <label class="fbx-check"><input type="checkbox" id="fb-team"> Show our own</label>
         <label class="fbx-search">Search <input type="search" id="fb-q" placeholder="Words in subject, message or email"></label>
       </div>
+      <section class="dash-card">
+        <div class="dash-card-head">
+          <h2>Statements and files that couldn't be read</h2>
+          <span class="dash-note">From the anonymous daily counts. The list below has the reports people chose to send.</span>
+          <button class="dash-btn ghost small" id="fb-failed" type="button">Show only these reports</button>
+        </div>
+        <div id="unread"></div>
+      </section>
       <section class="dash-card">
         <div class="dash-card-head">
           <h2>Feedback and issue reports</h2>
@@ -307,6 +316,6 @@
 
     <div class="dash-tip" id="tip" role="tooltip" hidden></div>
   </main>
-  <script src="/dashboard/dashboard.js?v=12" defer></script>
+  <script src="/dashboard/dashboard.js?v=13" defer></script>
 </body>
 </html>

@@ -121,6 +121,10 @@
 .fbx-dim { color: var(--grid); }
 .fbx-text .fb-subject { margin-top: 0; }
 .fbx-text .fb-msg { max-height: 12em; overflow-y: auto; }
+.fb-details { margin: 0; display: grid; gap: 4px; font-size: 14px; }
+.fb-details div { display: grid; grid-template-columns: 10rem minmax(0, 1fr); gap: 12px; }
+.fb-details dt { color: var(--muted); }
+.fb-details dd { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 .fbx-email { overflow-wrap: anywhere; max-width: 14rem; font-size: 13px; }
 /* Newsletter tab */
 .nl-stats { margin-bottom: 14px; flex-wrap: wrap; }

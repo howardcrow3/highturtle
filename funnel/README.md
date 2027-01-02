@@ -4,6 +4,8 @@ https://highturtle.com/dashboard/ shows the whole path for every app in `turtleb
 (Backer, CeeVee, Golden, and any app added there later): site visits and ad clicks (Google Analytics 4, once it is
 set up), download button clicks, checkouts opened, details entered, paid orders, renewals, revenue and refunds
 (Paddle), active installs, trials, feature reach and install-week cohorts (anonymous in-app usage), and feedback.
+The Feedback tab also counts files an app could not read, by kind and reason (`e:E_IMPORT_*` counters), and lists the
+reports people sent about them (category `failed_file`, shown as "Failed statement").
 
 **Privacy model.** Everything is joined as daily totals per app, never per person. No buyer, download, install or
 feedback entry is linked to another. The snapshot holds counts and money totals only (a unit test checks it holds no
