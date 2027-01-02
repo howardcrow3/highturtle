@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { secFilings, sourceFor, twelveData } from "../src/sources.mjs";
+import { historyOf, quoteOf, secFilings, twelveData } from "../src/sources.mjs";
 
 const NOW = Date.parse("2026-12-30T16:00:00Z");
 const answer = (body, status = 200) => ({ ok: status === 200, status, json: async () => body });
@@ -17,38 +17,53 @@ function vendor(replies) {
   return { seen, fetchImpl };
 }
 
-test("a quote is the latest close and the one before it, with the key out of the address", async () => {
-  const v = vendor(() => answer(bars(["2026-12-30", 318], ["2026-12-29", 315])));
-  const s = twelveData({ key: "k123", symbols: ["VTI"], fetchImpl: v.fetchImpl, now: () => NOW });
-  assert.deepEqual(await s.fetch("quotes", ["VTI"]), { VTI: { day: "2026-12-30", price: 318, prev: 315, prevDay: "2026-12-29" } });
+test("closes come oldest first, with the key out of the address", async () => {
+  const v = vendor(() => answer(VTI));
+  const { VTI: closes } = await twelveData({ key: "k123", fetchImpl: v.fetchImpl }).closes(["VTI"]);
+  assert.deepEqual(closes, [["2026-12-28", 312], ["2026-12-29", 315], ["2026-12-30", 318]]);
+  assert.deepEqual(quoteOf(closes), { day: "2026-12-30", price: 318, prev: 315, prevDay: "2026-12-29" });
+  // Today's day isn't over, so it isn't a close yet.
+  assert.deepEqual(historyOf(closes, NOW).closes, [["2026-12-28", 312], ["2026-12-29", 315]]);
   assert.ok(!v.seen[0].url.includes("k123"));
   assert.equal(v.seen[0].headers.authorization, "apikey k123");
   assert.equal(new URL(v.seen[0].url).searchParams.get("adjust"), "splits");
 });
 
-test("history is oldest first, without today's unfinished day, with splits as new shares for old", async () => {
-  const v = vendor((u) =>
-    answer(u.pathname === "/splits"
-      ? { VTI: { splits: [{ date: "2026-06-01", ratio: 0.25, from_factor: 4, to_factor: 1 }] }, BND: { splits: [] } }
-      : { VTI, BND: { status: "error", code: 404 } }));
-  const s = twelveData({ key: "k", symbols: [], splits: true, fetchImpl: v.fetchImpl, now: () => NOW });
-  // A ticker with an error of its own is left out; the others still come through.
-  assert.deepEqual(await s.fetch("history", ["VTI", "BND"]), {
-    VTI: { closes: [["2026-12-28", 312], ["2026-12-29", 315]], splits: [{ day: "2026-06-01", ratio: 4 }] },
-  });
-});
-
-test("tickers are asked for in batches", async () => {
-  const v = vendor(() => answer({}));
-  await twelveData({ key: "k", symbols: [], atOnce: 2, fetchImpl: v.fetchImpl }).fetch("quotes", ["A", "B", "C", "D"]);
+test("tickers are asked for in batches, and one it doesn't have is left out", async () => {
+  const v = vendor((u) => answer(Object.fromEntries(u.searchParams.get("symbol").split(",").map((s) => [s, s === "B" ? { status: "error", code: 404 } : VTI]))));
+  const got = await twelveData({ key: "k", atOnce: 2, fetchImpl: v.fetchImpl }).closes(["A", "B", "C", "D"]);
   assert.deepEqual(v.seen.map((x) => new URL(x.url).searchParams.get("symbol")), ["A,B", "C,D"]);
+  assert.deepEqual(Object.keys(got), ["A", "C", "D"]);
 });
 
-test("an error never repeats what the vendor said", async () => {
-  for (const reply of [answer({ message: "bad key k123" }, 401), answer({ status: "error", code: 429, message: "k123 is out of credits" })]) {
+test("an error never repeats what the vendor said, and over the limit is told apart", async () => {
+  for (const [reply, busy] of [[answer({ message: "bad key k123" }, 401), false], [answer({ status: "error", code: 429, message: "k123 is out of credits" }), true]]) {
     const v = vendor(() => reply);
-    await assert.rejects(twelveData({ key: "k123", symbols: [], fetchImpl: v.fetchImpl }).fetch("quotes", ["VTI"]), (e) => /401|429/.test(e.message) && !e.message.includes("k123"));
+    await assert.rejects(twelveData({ key: "k123", fetchImpl: v.fetchImpl }).closes(["VTI"]), (e) => /401|429/.test(e.message) && !e.message.includes("k123") && e.busy === busy);
   }
+});
+
+test("only a business plan may be shown to customers", async () => {
+  const plan = (plan_category, plan_limit = 610) => twelveData({ key: "k", fetchImpl: vendor(() => answer({ plan_category, plan_limit })).fetchImpl }).licensed();
+  assert.equal(await plan("venture"), 610);
+  for (const personal of ["basic", "Grow", "pro", "ultra", undefined]) assert.equal(await plan(personal), null);
+});
+
+test("the tickers are US stocks, ETFs and funds a person can hold", async () => {
+  const row = (symbol, exchange, type) => ({ symbol, exchange, type });
+  const v = vendor((u) => answer({
+    "/stocks": { data: [row("AAPL", "NASDAQ", "Common Stock"), row("AAPL", "BLUE OCEAN", "Common Stock"), row("BRK.B", "NYSE", "Common Stock"), row("ABR-D", "NYSE", "Preferred Stock"), row("PENNY", "OTC", "Common Stock"), row("ACMEW", "NASDAQ", "Warrant")] },
+    "/etfs": { data: [row("VTI", "NYSE"), row("AAMBAX", "NASDAQ")] },
+    "/funds": { result: { list: [row("VFIAX", "NASDAQ", "Mutual Fund"), row("0P00000AMG", "OTC", "Mutual Fund"), row("VTI", "NYSE", "ETF"), row("ADX", "NYSE", "Closed-end Fund")] } },
+  }[u.pathname]));
+  assert.deepEqual(await twelveData({ key: "k", fetchImpl: v.fetchImpl }).lists(), { trading: ["AAPL", "ADX", "BRK.B", "VTI"], daily: ["VFIAX"] });
+});
+
+test("splits come as new shares for each old one", async () => {
+  const v = vendor(() => answer([{ date: "2026-06-01", symbol: "VTI", ratio: 0.25, from_factor: 4, to_factor: 1 }]));
+  assert.deepEqual(await twelveData({ key: "k", fetchImpl: v.fetchImpl }).splits("2026-01-01", "2026-12-30", 2), [{ ticker: "VTI", day: "2026-06-01", ratio: 4 }]);
+  assert.equal(new URL(v.seen[0].url).searchParams.get("page"), "2");
+  await assert.rejects(twelveData({ key: "k", fetchImpl: vendor(() => answer({})).fetchImpl }).splits("a", "b", 1));
 });
 
 test("filings carry a plain title and a link, and a fund has none", async () => {
@@ -78,11 +93,4 @@ test("insider trades never crowd out the company's reports", async () => {
   const v = vendor((u) => answer(u.pathname.endsWith("company_tickers.json") ? { 0: { ticker: "AAPL", cik_str: 1 } } : { filings: { recent } }));
   const { AAPL } = await secFilings({ userAgent: "High Turtle test", gapMs: 0, fetchImpl: v.fetchImpl }).fetch("news", ["AAPL"]);
   assert.deepEqual(AAPL.map((x) => x.title), [...Array(3).fill("Insider trade reported (Form 4)"), "Quarterly report (10-Q)"]);
-});
-
-test("the free plan works in development and is refused once deployed", () => {
-  const env = { MARKET_SOURCE: "twelve-data-free", TWELVE_DATA_KEY: "k", SEC_USER_AGENT: "High Turtle test" };
-  assert.ok(sourceFor(env));
-  assert.equal(sourceFor({ ...env, AWS_LAMBDA_FUNCTION_NAME: "highturtle-market" }), null);
-  assert.equal(sourceFor({ ...env, AWS_EXECUTION_ENV: "AWS_Lambda_nodejs26.x" }), null);
 });

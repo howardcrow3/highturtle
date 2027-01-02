@@ -1,9 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { generateKeyPairSync, sign } from "node:crypto";
-import { createHandler, dayPass, groupOf, nextDue, passApp, GROUPS } from "../src/handler.mjs";
+import { gunzipSync } from "node:zlib";
+import { createHandler, dayPass, groupOf, keyOf, nextDue, passApp, sweepDay, GROUPS } from "../src/handler.mjs";
 import { APPS } from "../src/apps.mjs";
-import { madeUp, sourceFor } from "../src/sources.mjs";
 
 const at = (iso) => Date.parse(iso) / 1000;
 const raw = (k) => k.export({ format: "der", type: "spki" }).subarray(12);
@@ -17,35 +17,21 @@ function license(over = {}, key = seller.privateKey) {
   return `${body.toString("base64url")}.${sign(null, body, key).toString("base64url")}`;
 }
 
-function memory() {
-  const m = new Map();
-  return {
-    m,
-    get: async (k) => m.get(k) ?? null,
-    put: async (k, v) => void m.set(k, v),
-    claim: async (k) => !m.has(k) && !!m.set(k, ""),
-  };
-}
+const VTI = { next: OPEN + 900, items: { VTI: { day: "2026-12-30", price: 318, prev: 315, prevDay: "2026-12-29" } } };
 
 function setup(over = {}) {
-  const s = { t: OPEN, store: memory(), logs: [], fetched: [], down: false };
-  const inner = madeUp({ now: () => s.t * 1000 });
-  s.source = {
-    symbols: inner.symbols,
-    fetch: async (kind, list) => {
-      s.fetched.push(`${kind} ${list}`);
-      if (s.down) throw new Error("vendor said no to key=SECRET");
-      return inner.fetch(kind, list);
-    },
-  };
-  s.handler = createHandler({ store: s.store, source: s.source, env, now: () => s.t, log: (l) => s.logs.push(l), ...over });
+  const m = new Map();
+  const s = { t: OPEN, m, puts: 0, logs: [], mode: "on" };
+  const store = { get: async (k) => m.get(k) ?? null, put: async (k, v) => void (s.puts++, m.set(k, v)) };
+  for (const kind of ["quotes", "history"]) m.set(keyOf(GROUPS, kind, groupOf("VTI")), JSON.stringify(VTI));
+  s.handler = createHandler({ store, mode: async () => s.mode, env, now: () => s.t, log: (l) => s.logs.push(l), ...over });
   s.pass = async (body, headers = {}) => {
     const r = await s.handler({ rawPath: "/v1/pass", requestContext: { http: { method: "POST" } }, headers: { "x-ht-app": "golden", ...headers }, body });
     return { status: r.statusCode, ...JSON.parse(r.body) };
   };
-  s.get = async (path, pass = dayPass(env.PASS_SECRET, "golden", s.t).pass) => {
+  s.get = async (path, pass = dayPass(env.PASS_SECRET, "golden", s.t).pass, headers = {}) => {
     const r = await s.handler({
-      rawPath: path, requestContext: { http: { method: "GET", sourceIp: "203.0.113.9" } }, headers: { authorization: `Bearer ${pass}` },
+      rawPath: path, requestContext: { http: { method: "GET", sourceIp: "203.0.113.9" } }, headers: { authorization: `Bearer ${pass}`, ...headers },
     });
     return { status: r.statusCode, ...JSON.parse(r.body) };
   };
@@ -65,7 +51,7 @@ function install(t, body, keys = generateKeyPairSync("ed25519")) {
 
 // The same table is in golden, crates/fin-app/src/market_data.rs: every app must agree with it.
 test("groups match the apps", () => {
-  assert.deepEqual(["VTI", "AAPL", "BRK.B", "VFIAX"].map(groupOf), [178, 170, 117, 176]);
+  assert.deepEqual(["VTI", "AAPL", "BRK.B", "VFIAX"].map((s) => groupOf(s)), [178, 170, 117, 176]);
 });
 
 test("golden: every Investor customer gets the same pass, and only Investor", async () => {
@@ -81,7 +67,8 @@ test("golden: every Investor customer gets the same pass, and only Investor", as
   ];
   for (const l of refused) assert.equal((await s.pass(JSON.stringify({ license: l }))).status, 403, l.slice(0, 40));
   assert.equal((await s.pass("not json")).status, 400);
-  assert.equal(s.store.m.size, 0, "nothing about a customer is stored");
+  assert.equal(one.groups, GROUPS, "the app is told how many groups there are");
+  assert.equal(s.puts, 0, "nothing about a customer is stored");
 });
 
 test("a trial install gets a pass until its trial is over", async () => {
@@ -91,7 +78,7 @@ test("a trial install gets a pass until its trial is over", async () => {
   assert.equal((await s.pass(body, a.headers)).status, 200);
   assert.equal((await s.pass('{"x":1}', a.headers)).status, 403, "signature is for another body");
   assert.equal((await s.pass(body)).status, 403);
-  assert.ok(![...s.store.m.keys()].join().includes(a.headers["x-ht-install"]), "only a hash is kept");
+  assert.ok(![...s.m.keys()].join().includes(a.headers["x-ht-install"]), "only a hash is kept");
   s.t += 400;
   assert.equal((await s.pass(body, a.headers)).status, 403, "an old signature can't be used again");
   s.t += 17 * 86400;
@@ -108,55 +95,57 @@ test("a pass lasts the day, names only its app and can't be made up", () => {
     assert.equal(passApp(env.PASS_SECRET, p, OPEN), null);
 });
 
-test("each app has its own license rule, trial, data and limit", async () => {
-  const other = { needs: [], paid: (l) => l === "paid", trialDays: 0, kinds: ["quotes"], fetchesPerDay: 1 };
+test("each app has its own license rule, trial and data", async () => {
+  const other = { needs: [], paid: (l) => l === "paid", trialDays: 0, kinds: ["quotes"] };
   const s = setup({ apps: { golden: APPS.golden, other } });
   const as = { "x-ht-app": "other" };
   assert.equal((await s.pass(JSON.stringify({ license: license() }), as)).status, 403, "golden's license is no use to another app");
   assert.equal((await s.pass("{}", { ...install(s.t, "{}").headers, ...as })).status, 403, "no trial");
   assert.equal((await s.pass("{}", { "x-ht-app": "constructor" })).status, 403);
   const { pass } = await s.pass(JSON.stringify({ license: "paid" }), as);
-  const [vti, bnd] = ["VTI", "BND"].map(groupOf);
-  assert.equal((await s.get(`/v1/news/${vti}`, pass)).status, 403);
-  assert.equal((await s.get(`/v1/quotes/${vti}`, pass)).status, 200);
-  assert.equal((await s.get(`/v1/quotes/${bnd}`, pass)).status, 503, "its one fetch today is used up");
-  assert.equal((await s.get(`/v1/quotes/${vti}`, pass)).status, 200, "kept copies still come");
-  // Golden's own limit is untouched, and it shares the kept copy instead of paying again.
-  await s.get(`/v1/quotes/${vti}`);
-  assert.deepEqual(s.fetched, ["quotes VTI"]);
-  assert.equal((await s.get(`/v1/history/${bnd}`)).status, 200);
-  const lines = s.logs.map((l) => JSON.parse(l));
-  assert.deepEqual(lines.map((l) => [l.App, l.Kind, l.Tickers]), [["other", "quotes", 1], ["other", "quotes", undefined], ["golden", "history", 1]]);
+  assert.equal((await s.get(`/v1/history/${groupOf("VTI")}`, pass)).status, 403);
+  assert.equal((await s.get(`/v1/quotes/${groupOf("VTI")}`, pass)).status, 200);
 });
 
-test("a group comes from the vendor once, then from the kept copy", async () => {
+test("a request gets the kept copy, and one that is late is asked for again in five minutes", async () => {
   const s = setup();
   const path = `/v1/quotes/${groupOf("VTI")}`;
-  const first = await s.get(path);
-  assert.equal(first.status, 200);
-  assert.equal(first.items.VTI.day, "2026-12-30");
-  assert.equal(first.next, OPEN + 900);
-  for (let i = 0; i < 20; i++) assert.deepEqual(await s.get(path), first);
-  assert.deepEqual(s.fetched, ["quotes VTI"]);
-  s.t += 901;
-  await Promise.all(Array.from({ length: 20 }, () => s.get(path)));
-  assert.equal(s.fetched.length, 2, "twenty at once still make one fetch");
+  assert.deepEqual(await s.get(path), { status: 200, ...VTI });
+  s.t = VTI.next + 60;
+  assert.deepEqual(await s.get(path), { status: 200, items: VTI.items, next: s.t + 300 });
+  // Never filled: says so instead of inventing an answer.
+  assert.equal((await s.get(`/v1/quotes/${groupOf("BND")}`)).status, 503);
 });
 
-test("when the vendor is down the kept copy is served, and it is tried again every five minutes", async () => {
+test("a group someone asks for is marked once a day, by app and nothing else", async () => {
   const s = setup();
-  const path = `/v1/history/${groupOf("VTI")}`;
-  const good = await s.get(path);
-  s.t = good.next + 1;
-  s.down = true;
-  for (let i = 0; i < 5; i++) assert.deepEqual((await s.get(path)).items, good.items);
-  assert.equal(s.fetched.length, 2);
-  s.t += 300;
-  await s.get(path);
-  assert.equal(s.fetched.length, 3);
-  assert.equal(s.logs.filter((l) => l.includes("SourceFailed")).length, 2);
-  // Never seen before and down: says so instead of inventing an answer.
-  assert.equal((await s.get(`/v1/news/${groupOf("BND")}`)).status, 503);
+  for (let i = 0; i < 20; i++) await s.get(`/v1/quotes/${groupOf("VTI")}`);
+  await s.get(`/v1/history/${groupOf("VTI")}`);
+  assert.equal(s.puts, 1);
+  assert.equal(s.m.get(`want/2026-12-30/golden/${groupOf("VTI")}`), "");
+  s.t += 86400;
+  await s.get(`/v1/quotes/${groupOf("VTI")}`);
+  assert.equal(s.puts, 2);
+});
+
+test("a big answer is packed for an app that can open it", async () => {
+  const s = setup();
+  const big = { next: OPEN + 900, items: { VTI: { closes: Array.from({ length: 300 }, (_, i) => ["2026-12-30", i]), splits: [] } } };
+  s.m.set(keyOf(GROUPS, "history", groupOf("VTI")), JSON.stringify(big));
+  const ask = (encoding) => s.handler({ rawPath: `/v1/history/${groupOf("VTI")}`, headers: { authorization: `Bearer ${dayPass(env.PASS_SECRET, "golden", s.t).pass}`, "accept-encoding": encoding } });
+  const r = await ask("gzip, br");
+  assert.equal(r.headers["content-encoding"], "gzip");
+  assert.deepEqual(JSON.parse(gunzipSync(Buffer.from(r.body, "base64"))), big);
+  assert.deepEqual(JSON.parse((await ask(undefined)).body), big);
+});
+
+test("another number of groups needs a new pass and has its own copies", async () => {
+  const s = setup({ env: { ...env, GROUPS: "400" } });
+  assert.equal((await s.get("/v1/quotes/1")).status, 401, "a pass from before says 200");
+  const now = await s.pass(JSON.stringify({ license: license() }));
+  assert.equal(now.groups, 400);
+  assert.equal((await s.get(`/v1/quotes/${groupOf("VTI")}`, now.pass)).status, 503, "the copies for 200 groups aren't handed out");
+  assert.equal((await s.get("/v1/quotes/400", now.pass)).status, 404);
 });
 
 test("what is logged and stored says nothing about who asked", async () => {
@@ -164,11 +153,11 @@ test("what is logged and stored says nothing about who asked", async () => {
   const l = license();
   const { pass } = await s.pass(JSON.stringify({ license: l }));
   await s.get(`/v1/quotes/${groupOf("VTI")}`, pass);
-  s.down = true;
-  await s.get(`/v1/news/${groupOf("VTI")}`, pass);
-  const all = s.logs.join() + JSON.stringify([...s.store.m]);
+  const broken = setup({ store: { get: async () => { throw new Error("SECRET"); }, put: async () => {} } });
+  assert.equal((await broken.get(`/v1/quotes/${groupOf("VTI")}`)).status, 500);
+  const all = [...s.logs, ...broken.logs].join() + JSON.stringify([...s.m]);
   for (const secret of ["203.0.113.9", l, pass, "b1", "SECRET", env.PASS_SECRET]) assert.ok(!all.includes(secret), secret);
-  assert.ok(!s.logs.join().includes(`${groupOf("VTI")}`), "a log line never names a group");
+  assert.ok(!broken.logs.join().includes(`${groupOf("VTI")}`), "a log line never names a group");
 });
 
 test("only the listed paths answer, and only with a pass", async () => {
@@ -177,33 +166,47 @@ test("only the listed paths answer, and only with a pass", async () => {
   for (const p of ["/", "/v1/quotes", `/v1/quotes/${GROUPS}`, "/v1/quotes/01", "/v1/quotes/VTI", "/v1/claim/1", "/v1/../trial/1"])
     assert.equal((await s.get(p)).status, 404, p);
   assert.equal((await s.get("/v1/pass")).status, 405);
-  assert.deepEqual(s.fetched, []);
+  assert.ok(![...s.m.keys()].some((k) => k.startsWith("want/")));
 });
 
-test("a group with no tickers is empty, not an error", async () => {
-  const s = setup();
-  const used = new Set((await s.source.symbols()).map(groupOf));
-  const empty = [...Array(GROUPS).keys()].find((g) => !used.has(g));
-  const r = await s.get(`/v1/quotes/${empty}`);
-  assert.equal(r.status, 200);
-  assert.deepEqual(r.items, {});
-  assert.deepEqual(s.fetched, []);
-});
-
-test("nothing is served until it is set up", async () => {
-  assert.equal(sourceFor({}), null);
-  assert.equal((await setup({ source: null }).get("/v1/quotes/1")).status, 503);
+test("switched off, or not set up, it serves nobody", async () => {
+  for (const mode of ["off", "test", "", "ON "]) {
+    const s = setup();
+    s.mode = mode;
+    assert.equal((await s.get(`/v1/quotes/${groupOf("VTI")}`)).status, 503, mode);
+    assert.equal((await s.pass(JSON.stringify({ license: license() }))).status, 503, mode);
+    assert.deepEqual(await s.get("/v1/health"), { status: 200, on: false });
+    assert.equal(s.puts, 0);
+  }
+  assert.deepEqual(await setup().get("/v1/health"), { status: 200, on: true });
   assert.equal((await setup({ env: { ...env, PASS_SECRET: "short" } }).get("/v1/quotes/1")).status, 503);
+});
+
+test("only requests that came through its own address are answered", async () => {
+  const s = setup({ env: { ...env, ORIGIN_SECRET: "o".repeat(48) } });
+  assert.equal((await s.get("/v1/health")).status, 403);
+  assert.equal((await s.get("/v1/health", undefined, { "x-ht-origin": "o".repeat(48) })).status, 200);
 });
 
 test("quotes follow the market's hours, history comes once a day", () => {
   const due = (kind, iso) => new Date(nextDue(kind, at(iso)) * 1000).toISOString();
   assert.equal(due("quotes", "2026-12-30T16:00:00Z"), "2026-12-30T16:15:00.000Z");
-  // After the close, before the open, and over a weekend: 9:45 Eastern on the next weekday.
-  assert.equal(due("quotes", "2026-12-30T21:30:00Z"), "2026-12-31T14:45:00.000Z");
-  assert.equal(due("quotes", "2026-12-30T12:00:00Z"), "2026-12-30T14:45:00.000Z");
-  assert.equal(due("quotes", "2027-01-08T22:00:00Z"), "2027-01-11T14:45:00.000Z");
+  // After the close: when that day's closing prices are in. Then 9:45 Eastern on the next weekday.
+  assert.equal(due("quotes", "2026-12-30T21:30:00Z"), "2026-12-31T13:00:00.000Z");
+  assert.equal(due("quotes", "2026-12-31T13:00:00Z"), "2026-12-31T14:45:00.000Z");
+  assert.equal(due("quotes", "2026-12-30T13:15:00Z"), "2026-12-30T14:45:00.000Z");
+  assert.equal(due("quotes", "2027-01-08T22:00:00Z"), "2027-01-09T13:00:00.000Z", "Friday's are in on Saturday");
+  assert.equal(due("quotes", "2027-01-09T13:00:00Z"), "2027-01-11T14:45:00.000Z");
   // The weekend the clocks go forward.
-  assert.equal(due("quotes", "2027-03-12T22:00:00Z"), "2027-03-15T13:45:00.000Z");
-  assert.equal(due("history", "2026-12-30T16:00:00Z"), "2026-12-31T11:00:00.000Z");
+  assert.equal(due("quotes", "2027-03-13T22:00:00Z"), "2027-03-15T13:45:00.000Z");
+  assert.equal(due("history", "2026-12-30T16:00:00Z"), "2026-12-31T13:00:00.000Z");
+  assert.equal(due("history", "2027-01-09T13:00:00Z"), "2027-01-12T13:00:00.000Z", "nothing closes on a Sunday or is new on a Monday");
+});
+
+test("the closes are fetched once for each market day, from 6 AM after it", () => {
+  const day = (iso) => sweepDay(at(iso));
+  assert.equal(day("2026-12-30T10:59:00Z"), "2026-12-29");
+  assert.equal(day("2026-12-30T11:00:00Z"), "2026-12-30");
+  assert.equal(day("2027-01-09T11:00:00Z"), "2027-01-09", "Saturday, for Friday");
+  for (const t of ["2027-01-10T23:00:00Z", "2027-01-11T23:00:00Z", "2027-01-12T10:00:00Z"]) assert.equal(day(t), "2027-01-09");
 });

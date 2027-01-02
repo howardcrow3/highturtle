@@ -1,0 +1,323 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: >
+  The market service, https://market.turtlebox.studio: prices, price history and company filings for High Turtle's
+  apps. CloudFront in front of one Lambda that only hands out kept copies from S3, and a second Lambda on a one-minute
+  timer that refills them. README.md says what it keeps and why. Deployed by .github/workflows/market-deploy.yml.
+
+Parameters:
+  DomainName:
+    Type: String
+    Default: market.turtlebox.studio
+  HostedZoneId:
+    Type: String
+  CertificateArn:
+    Type: String
+    Description: us-east-1 certificate for DomainName (stack highturtle-market-cert, cert.yaml).
+  GoldenLicensePublicKey:
+    Type: String
+  AlertEmail:
+    Type: String
+    Description: Told when prices stop arriving, requests flood in, or the month's AWS cost passes MonthlyBudget.
+  MonthlyBudget:
+    Type: Number
+    Default: 25
+    Description: US dollars of AWS cost a month, for this service alone, that send an email. The vendor's plan is billed apart.
+  Groups:
+    Type: Number
+    Default: 200
+    Description: How many groups the tickers are in. Change it late at night, as every group is then fetched again.
+  CreditsPerMinute:
+    Type: Number
+    Default: 550
+    Description: The most to spend at Twelve Data in a minute. Venture at $149 a month has 610.
+  ModeParameterName:
+    Type: String
+    Default: /highturtle/market/mode
+    Description: SSM parameter holding on, test or off. The workflow creates it as "off" if missing. It takes effect within a minute.
+  ReservedConcurrency:
+    Type: Number
+    Default: 0
+    Description: The most requests answered at once, so a flood can't run up a bill. 0 sets no limit, for an account with none to spare.
+
+Conditions:
+  Reserve: !Not [!Equals [!Ref ReservedConcurrency, 0]]
+
+Globals:
+  Function:
+    Runtime: nodejs26.x
+    Architectures: [arm64]
+    CodeUri: src/
+    Environment:
+      Variables:
+        CACHE_BUCKET: !Ref Cache
+        MODE_PARAM: !Ref ModeParameterName
+        GROUPS: !Ref Groups
+
+Resources:
+  Cache:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      BucketName: !Sub highturtle-market-${AWS::AccountId}
+      PublicAccessBlockConfiguration:
+        { BlockPublicAcls: true, IgnorePublicAcls: true, BlockPublicPolicy: true, RestrictPublicBuckets: true }
+      LifecycleConfiguration:
+        Rules:
+          - { Id: wanted, Status: Enabled, Prefix: want/, ExpirationInDays: 7 }
+          - { Id: trials, Status: Enabled, Prefix: trial/, ExpirationInDays: 365 }
+          - { Id: tests, Status: Enabled, Prefix: test/, ExpirationInDays: 7 }
+
+  PassSecret:
+    Type: AWS::SecretsManager::Secret
+    Properties:
+      Name: highturtle/market-pass
+      Description: Signs the market service's day passes. Rotating it makes apps ask for a new one.
+      GenerateSecretString: { PasswordLength: 64, ExcludePunctuation: true }
+
+  # CloudFront sends this header to the Function URL; requests without it are refused, so the raw URL is useless.
+  OriginSecret:
+    Type: AWS::SecretsManager::Secret
+    Properties:
+      Name: highturtle/market-origin
+      Description: Shared header value between the market service's CloudFront distribution and its Lambda.
+      GenerateSecretString: { PasswordLength: 48, ExcludePunctuation: true }
+
+  VendorSecret:
+    Type: AWS::SecretsManager::Secret
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      Name: highturtle/market-vendor
+      Description: Twelve Data's key and the contact the SEC asks for. The deploy fills it from the repository's secrets.
+      SecretString: '{}'
+
+  AnswerLogs:
+    Type: AWS::Logs::LogGroup
+    Properties: { LogGroupName: /aws/lambda/highturtle-market, RetentionInDays: 30 }
+
+  RefillLogs:
+    Type: AWS::Logs::LogGroup
+    Properties: { LogGroupName: /aws/lambda/highturtle-market-refill, RetentionInDays: 30 }
+
+  AnswerFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: highturtle-market
+      Handler: index.handler
+      MemorySize: 1024
+      Timeout: 15
+      ReservedConcurrentExecutions: !If [Reserve, !Ref ReservedConcurrency, !Ref AWS::NoValue]
+      LoggingConfig: { LogGroup: !Ref AnswerLogs }
+      FunctionUrlConfig: { AuthType: NONE }
+      Environment:
+        Variables:
+          PASS_SECRET_ID: !Ref PassSecret
+          ORIGIN_SECRET_ID: !Ref OriginSecret
+          GOLDEN_LICENSE_PUBKEY: !Ref GoldenLicensePublicKey
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action: s3:GetObject
+              Resource: !Sub ${Cache.Arn}/*
+            - Effect: Allow
+              Action: s3:PutObject
+              Resource: [!Sub '${Cache.Arn}/want/*', !Sub '${Cache.Arn}/trial/*']
+            # Lets S3 say "no such key" instead of "denied" for a copy not made yet.
+            - Effect: Allow
+              Action: s3:ListBucket
+              Resource: !GetAtt Cache.Arn
+            - Effect: Allow
+              Action: secretsmanager:GetSecretValue
+              Resource: [!Ref PassSecret, !Ref OriginSecret]
+            - Effect: Allow
+              Action: ssm:GetParameter
+              Resource: !Sub arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter${ModeParameterName}
+
+  RefillFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: highturtle-market-refill
+      Handler: index.refill
+      MemorySize: 2048 # Twelve Data's list of funds is about 50 MB
+      Timeout: 58 # shorter than the timer, so two never run at once
+      LoggingConfig: { LogGroup: !Ref RefillLogs }
+      EventInvokeConfig: { MaximumRetryAttempts: 0 }
+      Events:
+        EveryMinute:
+          Type: Schedule
+          Properties: { Schedule: rate(1 minute), RetryPolicy: { MaximumRetryAttempts: 0 } }
+      Environment:
+        Variables:
+          VENDOR_SECRET_ID: !Ref VendorSecret
+          CREDITS_PER_MINUTE: !Ref CreditsPerMinute
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action: [s3:GetObject, s3:PutObject]
+              Resource: !Sub ${Cache.Arn}/*
+            - Effect: Allow
+              Action: s3:ListBucket
+              Resource: !GetAtt Cache.Arn
+            - Effect: Allow
+              Action: secretsmanager:GetSecretValue
+              Resource: !Ref VendorSecret
+            - Effect: Allow
+              Action: ssm:GetParameter
+              Resource: !Sub arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter${ModeParameterName}
+
+  # No access logs here, ever: see README.md.
+  Distribution:
+    Type: AWS::CloudFront::Distribution
+    Properties:
+      DistributionConfig:
+        Enabled: true
+        Comment: Market service
+        Aliases: [!Ref DomainName]
+        HttpVersion: http2and3
+        PriceClass: PriceClass_100
+        ViewerCertificate:
+          AcmCertificateArn: !Ref CertificateArn
+          SslSupportMethod: sni-only
+          MinimumProtocolVersion: TLSv1.2_2021
+        Origins:
+          - Id: fn
+            DomainName: !Select [2, !Split ['/', !GetAtt AnswerFunctionUrl.FunctionUrl]]
+            CustomOriginConfig:
+              OriginProtocolPolicy: https-only
+              OriginSSLProtocols: [TLSv1.2]
+            OriginCustomHeaders:
+              - HeaderName: x-ht-origin
+                HeaderValue: !Sub '{{resolve:secretsmanager:${OriginSecret}}}'
+        DefaultCacheBehavior:
+          TargetOriginId: fn
+          ViewerProtocolPolicy: https-only
+          AllowedMethods: [GET, HEAD, OPTIONS, PUT, POST, PATCH, DELETE]
+          CachedMethods: [GET, HEAD]
+          Compress: false # the Lambda packs its own answers, as CloudFront only packs what it caches
+          CachePolicyId: 4135ea2d-6df8-44a3-9df3-4b5a84be39ad        # Managed-CachingDisabled
+          OriginRequestPolicyId: b689b0a8-53d0-40ab-baf2-68738e2966ac # Managed-AllViewerExceptHostHeader
+
+  DnsRecord:
+    Type: AWS::Route53::RecordSet
+    Properties:
+      HostedZoneId: !Ref HostedZoneId
+      Name: !Ref DomainName
+      Type: A
+      AliasTarget: { DNSName: !GetAtt Distribution.DomainName, HostedZoneId: Z2FDTNDATAQYW2 }
+
+  DnsRecordV6:
+    Type: AWS::Route53::RecordSet
+    Properties:
+      HostedZoneId: !Ref HostedZoneId
+      Name: !Ref DomainName
+      Type: AAAA
+      AliasTarget: { DNSName: !GetAtt Distribution.DomainName, HostedZoneId: Z2FDTNDATAQYW2 }
+
+  Alerts:
+    Type: AWS::SNS::Topic
+    Properties:
+      TopicName: highturtle-market-alerts
+      Subscription: [{ Protocol: email, Endpoint: !Ref AlertEmail }]
+
+  Spending:
+    Type: AWS::Budgets::Budget
+    Properties:
+      Budget:
+        BudgetName: highturtle-market
+        BudgetType: COST
+        TimeUnit: MONTHLY
+        BudgetLimit: { Amount: !Ref MonthlyBudget, Unit: USD }
+        # The workflow puts this tag on everything in the stack and turns it on for billing.
+        CostFilters: { TagKeyValue: ['user:app$highturtle-market'] }
+      NotificationsWithSubscribers:
+        - Notification: { NotificationType: ACTUAL, ComparisonOperator: GREATER_THAN, Threshold: 80 }
+          Subscribers: [{ SubscriptionType: EMAIL, Address: !Ref AlertEmail }]
+        - Notification: { NotificationType: FORECASTED, ComparisonOperator: GREATER_THAN, Threshold: 100 }
+          Subscribers: [{ SubscriptionType: EMAIL, Address: !Ref AlertEmail }]
+
+  # Billing takes most of a day to show a cost. This shows a flood within the hour.
+  FloodAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmDescription: The market service had over 20,000 requests in an hour. Set /highturtle/market/mode to off to stop it.
+      Namespace: AWS/Lambda
+      MetricName: Invocations
+      Dimensions: [{ Name: FunctionName, Value: !Ref AnswerFunction }]
+      Statistic: Sum
+      Period: 3600
+      EvaluationPeriods: 1
+      Threshold: 20000
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref Alerts]
+
+  BehindAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmDescription: Customers are seeing market prices older than they should be.
+      Namespace: HighTurtleMarket
+      MetricName: Behind
+      Dimensions: [{ Name: Kind, Value: refill }]
+      Statistic: Sum
+      Period: 900
+      EvaluationPeriods: 1
+      Threshold: 10
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref Alerts]
+      OKActions: [!Ref Alerts]
+
+  NotLicensedAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmDescription: The Twelve Data key is for a personal plan, or the plan has lapsed, so no prices are being fetched.
+      Namespace: HighTurtleMarket
+      MetricName: NotLicensed
+      Dimensions: [{ Name: Kind, Value: refill }]
+      Statistic: Sum
+      Period: 900
+      EvaluationPeriods: 1
+      Threshold: 5
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref Alerts]
+
+  RefillErrorAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmDescription: The market service's timer keeps failing, so prices aren't being refilled.
+      Namespace: AWS/Lambda
+      MetricName: Errors
+      Dimensions: [{ Name: FunctionName, Value: !Ref RefillFunction }]
+      Statistic: Sum
+      Period: 900
+      EvaluationPeriods: 1
+      Threshold: 5
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref Alerts]
+
+  RefillStoppedAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmDescription: The market service's timer hasn't run for half an hour.
+      Namespace: AWS/Lambda
+      MetricName: Invocations
+      Dimensions: [{ Name: FunctionName, Value: !Ref RefillFunction }]
+      Statistic: Sum
+      Period: 900
+      EvaluationPeriods: 2
+      Threshold: 1
+      ComparisonOperator: LessThanThreshold
+      TreatMissingData: breaching
+      AlarmActions: [!Ref Alerts]
+
+Outputs:
+  Endpoint:
+    Value: !Sub https://${DomainName}/v1
+  FunctionUrl:
+    Value: !GetAtt AnswerFunctionUrl.FunctionUrl
+  Bucket:
+    Value: !Ref Cache

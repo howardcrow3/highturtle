@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { request } from "node:http";
 import { keptPrices, LIMITS, quoteMinutes } from "../local/prices.mjs";
-import { createLocal , saveKey } from "../local/server.mjs";
+import { createLocal, saveKey } from "../local/server.mjs";
 import { groupOf } from "../src/handler.mjs";
 import { twelveData } from "../src/sources.mjs";
 
@@ -57,13 +57,13 @@ test("what was spent is still counted after stopping and starting again", async 
   assert.equal(s.asked[1].list.filter((x) => s.asked[0].list.includes(x)).length, 0, "it carries on with the rest");
 });
 
-test("nothing is asked again overnight or at the weekend, and the day's close is fetched once", async () => {
+test("after a Friday's close it is asked once more, on Saturday when the closes are settled", async () => {
   const s = setup();
   s.prices.follow(["VTI"]);
   s.t = Date.parse("2027-01-08T21:30:00Z") / 1000; // Friday, 4:30 PM Eastern
   await s.prices.update();
-  await s.run(2 * 86_400);
-  assert.equal(s.asked.length, 1);
+  await s.run(2.5 * 86_400);
+  assert.equal(s.asked.length, 2);
 });
 
 test("a refusal is waited out and keeps the prices there were", async () => {
@@ -90,7 +90,7 @@ test("a ticker with no price is left out and not asked for again that day", asyn
 
 test("a ticker refused for being over the limit isn't taken for one with no price", async () => {
   const fetchImpl = async () => ({ ok: true, status: 200, json: async () => ({ VTI: { status: "error", code: 429 }, BND: { status: "error", code: 404 } }) });
-  await assert.rejects(twelveData({ key: "k", symbols: [], fetchImpl }).closes(["VTI", "BND"]), /429/);
+  await assert.rejects(twelveData({ key: "k", fetchImpl }).closes(["VTI", "BND"]), /429/);
 });
 
 test("the server answers a test copy of Golden, and no one else", async (t) => {
@@ -129,9 +129,9 @@ test("the server answers a test copy of Golden, and no one else", async (t) => {
   assert.equal(s.asked.length, 2);
 });
 
-test("it can't be deployed", () => {
-  assert.match(readFileSync(new URL("../deploy.sh", import.meta.url), "utf8"), /zip -q -r "\$WORK\/code\.zip" src package\.json/);
-  assert.ok(!/from "\.\.\/local/.test(["handler", "index", "sources", "apps"].map((f) => readFileSync(new URL(`../src/${f}.mjs`, import.meta.url), "utf8")).join()));
+test("it isn't deployed", () => {
+  assert.match(readFileSync(new URL("../template.yaml", import.meta.url), "utf8"), /CodeUri: src\//);
+  assert.ok(!/from "\.\.\/local/.test(["handler", "index", "refill", "sources", "apps"].map((f) => readFileSync(new URL(`../src/${f}.mjs`, import.meta.url), "utf8")).join()));
 });
 
 test("a key is saved only after Twelve Data takes it, and is never shown", async () => {

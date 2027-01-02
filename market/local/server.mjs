@@ -13,7 +13,7 @@ import { createInterface } from "node:readline";
 import { Writable } from "node:stream";
 import { pathToFileURL } from "node:url";
 import { APPS } from "../src/apps.mjs";
-import { createHandler } from "../src/handler.mjs";
+import { createHandler, groupOf, nextDue } from "../src/handler.mjs";
 import { secFilings, twelveData } from "../src/sources.mjs";
 import { keptPrices } from "./prices.mjs";
 
@@ -23,9 +23,31 @@ const TICKER = /^[A-Z]{1,5}(\.[A-Z]{1,2})?$/;
 const MOST = 300;
 const QUIET = 30 * 60 * 1000; // longer than Golden waits between looks in market hours
 
-function memory() {
-  const m = new Map();
-  return { get: async (k) => m.get(k) ?? null, put: async (k, v) => void m.set(k, v), claim: async (k) => !m.has(k) && !!m.set(k, "") };
+/** What the timer keeps filled on Amazon, here made when it is asked for and kept until it is due. */
+function madeOnAsking(source, now) {
+  const m = new Map(), asking = new Map();
+  async function make(key, kind, n) {
+    const old = m.get(key);
+    const t = now();
+    if (old && old.next > t) return old;
+    try {
+      const list = (await source.symbols()).filter((s) => groupOf(s) === n);
+      const items = list.length ? await source.fetch(kind, list) : {};
+      if (list.length && !Object.keys(items).length) return old ?? null;
+      m.set(key, { next: nextDue(kind, t, 5), items });
+    } catch { /* the last copy, or none yet */ }
+    return m.get(key) ?? null;
+  }
+  return {
+    async get(key) {
+      const found = /^g\d+\/([a-z]+)\/(\d+)$/.exec(key);
+      if (!found) return m.get(key) ?? null;
+      if (!asking.has(key)) asking.set(key, make(key, found[1], Number(found[2])).finally(() => asking.delete(key)));
+      const made = await asking.get(key);
+      return made && JSON.stringify(made);
+    },
+    put: async (key, value) => void m.set(key, value),
+  };
 }
 
 /** `prices` from keptPrices; `filings` from secFilings, or null for no news. */
@@ -40,8 +62,8 @@ export function createLocal({ prices, filings = null, port = PORT, now }) {
   // One developer's own copy, so it isn't asked to show it has paid.
   const apps = { golden: { ...APPS.golden, needs: [], paid: () => true, trialDays: 36_500 } };
   let heard = -Infinity;
-  const env = { PASS_SECRET: randomBytes(32).toString("hex"), QUOTE_MINUTES: "5" };
-  const handler = createHandler({ store: memory(), source, apps, env, now, log: () => {} });
+  const env = { PASS_SECRET: randomBytes(32).toString("hex") };
+  const handler = createHandler({ store: madeOnAsking(source, now ?? (() => Math.floor(Date.now() / 1000))), apps, env, now, log: () => {} });
 
   async function answer(req, body) {
     const own = [`127.0.0.1:${port}`, `localhost:${port}`].includes(req.headers.host);
@@ -109,7 +131,7 @@ const LOOKS_RIGHT = /^[A-Za-z0-9]{20,64}$/;
  * Ask for the key, try it on one price, and save it only if Twelve Data takes it.
  * `ask(question)` → what was typed; `vendor(key)` → a source; `store(key)` keeps it.
  */
-export async function saveKey({ ask = askHidden, vendor = (key) => twelveData({ key, symbols: [] }), store, say = console.log }) {
+export async function saveKey({ ask = askHidden, vendor = (key) => twelveData({ key }), store, say = console.log }) {
   const key = (await ask("Paste your Twelve Data API key and press Return (it stays hidden): ")).trim();
   if (!LOOKS_RIGHT.test(key)) {
     say(key ? "That doesn't look like a Twelve Data key, so nothing was saved. Copy it from your Twelve Data account and run this again." : "Nothing was pasted, so nothing was saved.");
@@ -148,7 +170,7 @@ function start() {
   mkdirSync(dir, { recursive: true, mode: 0o700 });
   const file = join(dir, "prices.json");
   const prices = keptPrices({
-    vendor: twelveData({ key, symbols: [], atOnce: 8 }),
+    vendor: twelveData({ key, atOnce: 8 }),
     load() {
       try {
         return JSON.parse(readFileSync(file, "utf8"));

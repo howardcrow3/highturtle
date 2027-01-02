@@ -1,5 +1,5 @@
-// Where the numbers come from. Only a source whose license lets us show its data to customers
-// belongs here. The licensed one is added once the vendor confirms our use in writing.
+// Where the numbers come from. Prices are Twelve Data's, which our customers may see on a business
+// plan (Venture and up) and never on a personal one: `licensed` is asked before anything is kept.
 
 /** Numbers made up from the ticker's letters, for trying the whole path without a vendor. */
 export function madeUp({ now = () => Date.now(), symbols = ["AAPL", "BND", "MSFT", "VTI", "VXUS"] } = {}) {
@@ -28,6 +28,13 @@ export function madeUp({ now = () => Date.now(), symbols = ["AAPL", "BND", "MSFT
   };
   return {
     symbols: async () => symbols,
+    licensed: async () => 610,
+    lists: async () => ({ trading: symbols.filter((x) => x.length < 5), daily: symbols.filter((x) => x.length === 5) }),
+    splits: async () => [],
+    closes: async (list) => {
+      const today = Math.floor(now() / 86400e3);
+      return Object.fromEntries(list.map((x) => [x, [...make.history(x, today).closes, [iso(today), price(x, today)]]]));
+    },
     fetch: async (kind, list) => {
       const today = Math.floor(now() / 86400e3);
       return Object.fromEntries(list.map((s) => [s, make[kind](s, today)]));
@@ -37,7 +44,12 @@ export function madeUp({ now = () => Date.now(), symbols = ["AAPL", "BND", "MSFT
 
 
 /** An error that says only what kind it was: a vendor's own message can repeat the key. */
-const failed = (who, what) => new Error(`${who} answered ${what}`);
+const failed = (who, what) => Object.assign(new Error(`${who} answered ${what}`), { busy: what === 429 });
+
+/** The plans that are for one person's own use. Their prices can't be shown to customers. */
+const PERSONAL = ["basic", "grow", "pro", "ultra"];
+const TICKER = /^[A-Z]{1,5}(\.[A-Z]{1,2})?$/;
+const EXCHANGES = ["NASDAQ", "NYSE", "CBOE", "IEX"];
 
 const easternDay = (ms) => new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York" }).format(ms);
 
@@ -60,63 +72,63 @@ export function historyOf(closes, nowMs) {
   return done.length ? { closes: done, splits: [] } : null;
 }
 
-/**
- * Prices from Twelve Data. `splits` needs a paid plan. One credit a ticker a call, so on the free
- * plan (8 a minute, 800 a day) keep `symbols` to 8 or fewer.
- */
-export function twelveData({ key, symbols, splits = false, atOnce = 120, fetchImpl = fetch, now = () => Date.now() }) {
-  async function ask(path, list, params = {}) {
+/** Prices from Twelve Data, at one credit a ticker. The free plan has 8 credits a minute and 800 a day. */
+export function twelveData({ key, atOnce = 120, fetchImpl = fetch, now = () => Date.now() }) {
+  async function ask(path, params = {}, seconds = 12) {
     const url = new URL(`https://api.twelvedata.com/${path}`);
-    url.search = new URLSearchParams({ symbol: list.join(","), ...params });
+    url.search = new URLSearchParams(params);
     // In a header, so the key is never part of an address.
-    const r = await fetchImpl(url, { headers: { authorization: `apikey ${key}` }, signal: AbortSignal.timeout(20_000) });
-    // Asked for by itself, a ticker it doesn't have is a 404; among others it is only left out.
-    if (r.status === 404 && list.length === 1) return {};
+    const r = await fetchImpl(url, { headers: { authorization: `apikey ${key}` }, signal: AbortSignal.timeout(seconds * 1000) });
+    if (r.status === 404) return {};
     if (!r.ok) throw failed("Twelve Data", r.status);
     const body = await r.json();
-    if (body.status === "error") throw failed("Twelve Data", body.code);
-    // One ticker comes back by itself, several under their names.
-    return list.length === 1 ? { [list[0]]: body } : body;
+    if (body?.status === "error") throw failed("Twelve Data", body.code);
+    return body;
   }
 
-  const series = (list, outputsize) => ask("time_series", list, { interval: "1day", outputsize, adjust: "splits" });
-
-  const make = {
-    async quotes(list) {
-      const got = await series(list, 2);
-      return list.flatMap((s) => {
-        const q = quoteOf(closesOf(got[s]));
-        return q ? [[s, q]] : [];
-      });
-    },
-    async history(list) {
-      const got = await series(list, 300);
-      const when = splits ? await ask("splits", list, { range: "5y" }) : {};
-      return list.flatMap((s) => {
-        const h = historyOf(closesOf(got[s]), now());
-        const sp = (when[s]?.splits ?? [])
-          .map((x) => ({ day: x.date, ratio: x.from_factor / x.to_factor }))
-          .filter((x) => x.ratio > 0 && Number.isFinite(x.ratio));
-        return h ? [[s, { ...h, splits: sp }]] : [];
-      });
-    },
-  };
+  /** { TICKER: its daily closes, oldest first, today's price included }, without the ones it doesn't have. */
+  async function closes(list, days = 300) {
+    const parts = [];
+    for (let i = 0; i < list.length; i += atOnce) parts.push(list.slice(i, i + atOnce));
+    const got = await Promise.all(parts.map(async (part) => {
+      const body = await ask("time_series", { symbol: part.join(","), interval: "1day", outputsize: days, adjust: "splits" });
+      // One ticker comes back by itself, several under their names.
+      const each = part.length === 1 ? { [part[0]]: body } : body;
+      // One ticker can be refused for a reason that will pass, which isn't the same as not having it.
+      const busy = part.map((s) => each[s]?.code).find((c) => c === 429 || c >= 500);
+      if (busy) throw failed("Twelve Data", busy);
+      return part.map((s) => [s, closesOf(each[s])]).filter(([, c]) => c.length);
+    }));
+    return Object.fromEntries(got.flat());
+  }
 
   return {
-    symbols: async () => symbols,
-    /** Every close of the last 300 days, today's price included, at one credit a ticker. */
-    async closes(list) {
-      const got = await series(list, 300);
-      // One ticker can be refused for a reason that will pass, which isn't the same as not having it.
-      const busy = list.map((s) => got[s]?.code).find((c) => c === 429 || c >= 500);
-      if (busy) throw failed("Twelve Data", busy);
-      return Object.fromEntries(list.map((s) => [s, closesOf(got[s])]).filter(([, c]) => c.length));
+    closes,
+    /** Credits a minute, or null when this key's plan is for personal use only. */
+    async licensed() {
+      const u = await ask("api_usage");
+      return !u.plan_category || PERSONAL.includes(String(u.plan_category).toLowerCase()) ? null : Number(u.plan_limit) || null;
     },
-    async fetch(kind, list) {
-      if (!make[kind]) throw failed("Twelve Data", `nothing for ${kind}`);
-      const out = [];
-      for (let i = 0; i < list.length; i += atOnce) out.push(...(await make[kind](list.slice(i, i + atOnce))));
-      return Object.fromEntries(out);
+    /** US tickers: those that trade all day, and mutual funds, which have one price a day. */
+    async lists() {
+      const us = { country: "United States" };
+      const [stocks, etfs, funds] = [await ask("stocks", us, 25), await ask("etfs", us, 25), await ask("funds", us, 25)];
+      const tidy = (rows, keep) => rows.filter((x) => TICKER.test(x.symbol) && keep(x)).map((x) => x.symbol);
+      const listed = (x) => EXCHANGES.includes(x.exchange);
+      const all = funds.result?.list ?? [];
+      const trading = new Set([
+        ...tidy(stocks.data ?? [], (x) => listed(x) && !["Warrant", "Unit", "Right"].includes(x.type)),
+        ...tidy(etfs.data ?? [], listed),
+        ...tidy(all, (x) => listed(x) && x.type === "Closed-end Fund"),
+      ]);
+      const daily = new Set(tidy(all, (x) => ["Mutual Fund", "MONEY_MARKET_FUND"].includes(x.type) && /^[A-Z]{4}X$/.test(x.symbol)));
+      return { trading: [...trading].sort(), daily: [...daily].filter((s) => !trading.has(s)).sort() };
+    },
+    /** One page of the splits between two days, as new shares for each old one. 500 to a page, 40 credits. */
+    async splits(from, to, page) {
+      const rows = await ask("splits_calendar", { country: "United States", start_date: from, end_date: to, outputsize: 500, page });
+      if (!Array.isArray(rows)) throw failed("Twelve Data", "no list of splits");
+      return rows.map((x) => ({ ticker: x.symbol, day: x.date, ratio: x.from_factor / x.to_factor }));
     },
   };
 }
@@ -131,21 +143,23 @@ export function secFilings({ userAgent, fetchImpl = fetch, gapMs = 125, most = 1
   const wait = () => new Promise((done) => setTimeout(done, gapMs)); // under 10 requests a second
   async function ask(url) {
     const r = await fetchImpl(url, { headers: { "user-agent": userAgent }, signal: AbortSignal.timeout(10_000) });
+    if (r.status === 404) return null; // a company with nothing filed there
     if (!r.ok) throw failed("SEC", r.status);
     return r.json();
   }
-  let ids;
+  let ids, idsAt = 0;
   return {
     async fetch(_kind, list) {
-      ids ??= new Map(Object.values(await ask("https://www.sec.gov/files/company_tickers.json"))
-        .map((c) => [String(c.ticker).replace("-", "."), c.cik_str]));
+      if (!ids || Date.now() - idsAt > 86400e3) ids = new Map(Object.values((await ask("https://www.sec.gov/files/company_tickers.json")) ?? {})
+        .map((c) => [String(c.ticker).replace("-", "."), c.cik_str])), idsAt = Date.now();
       const out = {};
       for (const s of list) {
         out[s] = [];
         const cik = ids.get(s);
         if (!cik) continue;
         await wait();
-        const f = (await ask(`https://data.sec.gov/submissions/CIK${String(cik).padStart(10, "0")}.json`)).filings.recent;
+        const f = (await ask(`https://data.sec.gov/submissions/CIK${String(cik).padStart(10, "0")}.json`))?.filings.recent;
+        if (!f) continue;
         for (let i = 0; i < f.form.length && out[s].length < most; i++) {
           const what = FORMS[f.form[i]];
           if (!what || !f.primaryDocument[i]) continue;
@@ -161,24 +175,4 @@ export function secFilings({ userAgent, fetchImpl = fetch, gapMs = 125, most = 1
       return out;
     },
   };
-}
-
-/** The free plan's own words: "testing, evaluation, or development purposes only". */
-const DEV_ONLY = ["twelve-data-free"];
-
-/**
- * The source named in MARKET_SOURCE; null (the service answers 503) when there is none, or when it
- * may only be used in development and this is running on Amazon.
- */
-export function sourceFor(env = {}, deps = {}) {
-  const deployed = Boolean(env.AWS_LAMBDA_FUNCTION_NAME || env.AWS_EXECUTION_ENV);
-  if (deployed && DEV_ONLY.includes(env.MARKET_SOURCE)) return null;
-  let prices = null;
-  if (env.MARKET_SOURCE === "made-up") prices = madeUp();
-  if (env.MARKET_SOURCE === "twelve-data-free") {
-    prices = twelveData({ key: env.TWELVE_DATA_KEY || "from-network-secret", symbols: ["AAPL", "BND", "MSFT", "VFIAX", "VTI"], atOnce: 8, ...deps });
-  }
-  if (!prices || !env.SEC_USER_AGENT) return prices;
-  const filings = secFilings({ userAgent: env.SEC_USER_AGENT, ...deps });
-  return { symbols: prices.symbols, fetch: (kind, list) => (kind === "news" ? filings : prices).fetch(kind, list) };
 }
