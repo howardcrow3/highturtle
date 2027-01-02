@@ -79,6 +79,23 @@ optional aliases, channel, metric, cap, weeks, decide) and push; the deploy pick
 Meta) joins by writing `ads#perf#<channel>#<day>` items of the same shape and adding its name to `AD_CHANNELS` in
 `src/collect.mjs`.
 
+### Video views
+
+The Videos tab shows each YouTube video's views, likes and comments, beside the site visits and downloads its description
+links brought (`utm_source=youtube`, `utm_content=<slug>`). Channels come from `youtube/channels.json`, keyed by app.
+Every 3 hours `src/youtube.mjs` stores the counts as `yt#<app>#<day>`. YouTube gives only the count so far, so views per
+day start the day after it is connected. Views played on goldenplan.ai count too, and our own can't be told apart.
+
+One-time setup, in the Google Cloud project that runs YouTube posting:
+
+1. [Credentials](https://console.cloud.google.com/apis/credentials) > **Create credentials** > **API key**. Under API
+   restrictions, pick **Restrict key** and only **YouTube Data API v3**. The key reads public numbers and can't post.
+2. Add it as the repository secret `YOUTUBE_API_KEY`, then run "Funnel dashboard deploy". It goes to Secrets Manager
+   `highturtle/youtube`.
+
+A key can't list unlisted videos. Old cuts from before this was connected are in `earlier_cuts` in `channels.json`; any
+video unlisted later stays counted by itself. One run uses about 4 of the 10,000 free units a day.
+
 ### Reddit Ads
 
 Read-only (OAuth scope `adsread`): the function can't change campaigns, budgets or billing. One-time setup, owner only:

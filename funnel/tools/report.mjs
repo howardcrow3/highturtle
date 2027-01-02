@@ -12,7 +12,7 @@ import { pathToFileURL } from 'node:url';
 
 export const URL_DATA = 'https://highturtle.com/api/dashboard/data';
 const ATTR = ['impressions', 'clicks', 'cost_cents', 'visits', 'visits_mobile', 'visits_engaged', 'downloads', 'links', 'checkouts', 'paid', 'net_cents'];
-const DAILY = ['visits', 'visits_mobile', 'visits_engaged', 'ad_clicks', 'downloads_requested', 'downloads_mobile', 'link_requests', 'link_requests_mobile', 'checkout_opened', 'checkout_details', 'paid_new', 'net_cents', 'trials_started', 'active_installs', 'trials', 'paid_installs'];
+const DAILY = ['video_views', 'visits', 'visits_mobile', 'visits_engaged', 'ad_clicks', 'downloads_requested', 'downloads_mobile', 'link_requests', 'link_requests_mobile', 'checkout_opened', 'checkout_details', 'paid_new', 'net_cents', 'trials_started', 'active_installs', 'trials', 'paid_installs'];
 const LATEST = new Set(['active_installs', 'trials', 'paid_installs']); // standing counts: the newest day, not a sum
 
 export function summarize(snap, { app = 'backer', since, until } = {}) {
@@ -35,7 +35,12 @@ export function summarize(snap, { app = 'backer', since, until } = {}) {
     totals[f] = !vals.length ? null : LATEST.has(f) ? vals[vals.length - 1] : vals.reduce((a, b) => a + b, 0);
   }
   const tests = (snap.experiments || []).filter((t) => t.app === app).map(({ id, name, channel, metric, cap }) => ({ id, name, channel, metric, cap }));
-  return { generatedAt: snap.generatedAt, app, since: days[0] || null, until: days[days.length - 1] || null, status: snap.status || {}, totals, daily, byTest: rows, tests };
+  // Views in range: all of a video's views if it came out in the range, else what it gained on the days counted.
+  const videos = (snap.videos || []).filter((c) => c.app === app).flatMap((c) => c.videos).map((v) => ({
+    id: v.id, title: v.title, status: v.status, slug: v.slug, published: v.published, total: v.views,
+    views: !until && days[0] && v.published.slice(0, 10) >= days[0] ? v.views : Object.entries(v.daily).reduce((n, [d, x]) => n + (inRange.has(d) ? x : 0), 0),
+  })).sort((a, b) => b.views - a.views || b.total - a.total);
+  return { videos, generatedAt: snap.generatedAt, app, since: days[0] || null, until: days[days.length - 1] || null, status: snap.status || {}, totals, daily, byTest: rows, tests };
 }
 
 const money = (c) => `$${((Number(c) || 0) / 100).toFixed(2)}`;
@@ -48,6 +53,10 @@ export function asText(s) {
   L.push('', 'By test / channel / variant: impressions clicks cost visits (phone/engaged) downloads links checkouts paid net');
   if (!s.byTest.length) L.push('  (no tagged rows in this range)');
   for (const r of s.byTest) L.push(`  ${r.test || '-'} ${r.channel} ${r.variant || '-'}: ${r.impressions} ${r.clicks} ${money(r.cost_cents)} ${r.visits} (${r.visits_mobile}/${r.visits_engaged}) ${r.downloads} ${r.links} ${r.checkouts} ${r.paid} ${money(r.net_cents)}`);
+  if (s.videos.length) {
+    L.push('', 'Videos: views in range / all time, link tag, title');
+    for (const v of s.videos) L.push(`  ${v.views} / ${v.total} ${v.slug || '-'} ${v.title}${v.status === 'public' ? '' : ` (${v.status})`}`);
+  }
   L.push('', 'Daily: date visits downloads trials_started checkouts paid');
   for (const d of s.daily) L.push(`  ${d.date}: ${d.visits ?? '-'} ${d.downloads_requested} ${d.trials_started ?? '-'} ${d.checkout_opened} ${d.paid_new}`);
   return L.join('\n');

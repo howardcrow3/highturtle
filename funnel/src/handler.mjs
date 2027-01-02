@@ -15,6 +15,7 @@ import { ga4SiteRows, ga4AttrRows } from './ga4.mjs';
 import { newsletterRows } from './newsletter.mjs';
 import { authUrl, exchangeCode } from './google.mjs';
 import * as reddit from './reddit.mjs';
+import * as youtube from './youtube.mjs';
 import { dashboardFile, pageResponse } from './pages.mjs';
 import { publicRow, statusUpdate } from './support.mjs';
 import { teamSet, isTeamFeedback } from './team.mjs';
@@ -134,7 +135,7 @@ async function ga4Reader(slugs) {
   try {
     const cfg = await secret(env.GA4_SECRET);
     if (!cfg?.property_id || !cfg?.service_account?.private_key) return null;
-    return { site: (days) => ga4SiteRows(cfg, days, slugs), tags: (days) => ga4AttrRows(cfg, days, slugs) };
+    return { property: String(cfg.property_id), site: (days) => ga4SiteRows(cfg, days, slugs), tags: (days) => ga4AttrRows(cfg, days, slugs) };
   } catch (e) {
     if (e.name === 'ResourceNotFoundException') return null;
     const fail = async () => { throw e; };
@@ -173,6 +174,7 @@ export async function redditPull(experiments) {
 
 export async function collect() {
   const redditStatus = await redditPull(loadCatalog().experiments || { tests: [] });
+  const youtubeStatus = await youtube.pull(loadCatalog(), { store, readSecret: () => secret(env.YOUTUBE_SECRET) });
   let paddle = null;
   try { const k = await paddleKey(); if (k) paddle = paddleClient(k); } catch (e) { console.log(JSON.stringify({ paddleKey: e.message })); }
   const ga4 = await ga4Reader(loadCatalog().apps.map((a) => a.slug));
@@ -186,10 +188,13 @@ export async function collect() {
     usageItems: (keys) => batchGet(env.USAGE_TABLE, keys),
     feedbackRows,
     downloadItems: (keys) => batchGet(T, keys),
+    ga4Property: ga4?.property,
     siteRows: ga4?.site || null,
     attrVisitRows: ga4?.tags || null,
     adPerfItems: (keys) => batchGet(T, keys),
     redditStatus,
+    videoItems: (keys) => batchGet(T, keys),
+    youtubeStatus,
   });
   const data = gzipSync(JSON.stringify(snap));
   await store.put({ pk: 'snapshot#latest', data, generatedAt: snap.generatedAt });

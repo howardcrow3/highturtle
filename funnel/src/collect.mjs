@@ -7,6 +7,7 @@ import {
   netCents, appOfTransaction, day, emptyDay,
 } from './aggregate.mjs';
 import { makeResolver, AttrTable, addAdPerf, addDownloadTags, addCheckoutTags, addVisitTags } from './attribution.mjs';
+import { addVideoViews, videoHistory, viewsKey } from './youtube.mjs';
 import { teamCustomerIds, dropTeamPaddle, teamSet, isTeamFeedback } from './team.mjs';
 
 export const DAYS = 90;
@@ -16,7 +17,8 @@ export function loadCatalog(dir = new URL('.', import.meta.url)) {
   const apps = read('apps.json', []).map((a) => ({ slug: a.slug, name: a.name, price_id: a.price_id, plans: a.plans }));
   const extra = read('prices-extra.json', {});
   const experiments = read('experiments.json', { tests: [] });
-  return { apps, extra, experiments };
+  const channels = read('youtube-channels.json', {}); // youtube/channels.json, copied in by the deploy
+  return { apps, extra, experiments, channels };
 }
 
 async function paddleAll(fetchJson, path, max = 5000) {
@@ -42,6 +44,8 @@ export function paddleClient(key, base = 'https://api.paddle.com', fetchImpl = f
 
 // deps: { paddle (fetchJson) | null, usageItems(keys), feedbackRows(app, sinceIso), downloadItems(keys), siteRows(days) | null,
 //         adPerfItems(keys) | undefined, attrVisitRows(days) | null, redditStatus (string) | undefined, now,
+//         videoItems(keys) | undefined (stored YouTube counts), youtubeStatus (string) | undefined,
+//         ga4Property (numeric id) | undefined,
 //         teamEmails: [email] (dashboard owners and people; their own orders and feedback are left out, see team.mjs),
 //         countFrom: "YYYY-MM-DD" | undefined (an owner's "Count from" date: the Funnel tab shows nothing before it, so
 //         our own testing before launch drops out; the Experiments tab and ad spend keep the whole window) }
@@ -135,6 +139,19 @@ export async function buildSnapshot(deps, catalog = loadCatalog()) {
     out.countFrom = countFrom;
   }
 
+  // Video views: the stored daily counts (youtube.mjs), one channel per app. One day more than the window, so its first
+  // day has something to compare with.
+  out.videos = [];
+  try {
+    const withChannel = catalog.apps.map((a) => a.slug).filter((slug) => catalog.channels?.[slug]);
+    if (deps.videoItems && withChannel.length) {
+      const items = (await deps.videoItems(withChannel.flatMap((a) => lastDays(DAYS + 1, now).map((d) => viewsKey(a, d))))).map((it) => JSON.parse(it.json));
+      out.videos = withChannel.map((a) => videoHistory(items.filter((it) => it.app === a))).filter(Boolean);
+      addVideoViews(series, out.videos, days, counted);
+    }
+  } catch (e) { status.youtube = 'error: ' + e.message; }
+  if (deps.youtubeStatus && !status.youtube) status.youtube = deps.youtubeStatus;
+
   // Funnel by channel, test and variant (Experiments tab). Ad platform rows come first: they also teach the resolver
   // which experiment and variant each Google campaign id and ad id belongs to.
   let perf = [];
@@ -160,6 +177,7 @@ export async function buildSnapshot(deps, catalog = loadCatalog()) {
   try {
     if (deps.attrVisitRows) addVisitTags(table, await deps.attrVisitRows(days));
   } catch (e) { status.site_tags = 'error: ' + e.message; }
+  if (/^\d+$/.test(deps.ga4Property || '')) out.ga4Property = deps.ga4Property; // for the dashboard's links into GA4
   out.attribution = table.list();
   out.experiments = experiments.tests || [];
   out.visitTags = !!deps.attrVisitRows && !status.site_tags;
