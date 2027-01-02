@@ -61,7 +61,7 @@ class AttrTests(unittest.TestCase):
     def test_counted_redirect_adds_the_tag_counter(self):
         calls.clear()
         r = downloads.counted_redirect({"headers": BROWSER, "queryStringParameters": {
-            "app": "backer", "os": "mac", "src": "ad", "ch": "google", "t": "123", "v": "456",
+            "app": "backer", "os": "mac", "c": "1", "src": "ad", "ch": "google", "t": "123", "v": "456",
             "to": "https://github.com/howardcrow3/backer/releases/download/v1/Backer.dmg"}})
         self.assertEqual(r["statusCode"], 302)
         names = calls[0]["ExpressionAttributeNames"]
@@ -84,8 +84,17 @@ class AttrTests(unittest.TestCase):
         self.assertEqual(calls[0]["ExpressionAttributeNames"]["#f"], "untagged")
         self.assertNotIn("#x", calls[0]["ExpressionAttributeNames"])
 
+    def test_tags_without_a_click_are_not_a_download(self):
+        # What a link checker sends after opening a page from a video's description: every tag, but no c=1.
+        calls.clear()
+        downloads.counted_redirect({"headers": BROWSER, "queryStringParameters": {
+            "app": "golden", "os": "mac", "src": "other", "ch": "youtube", "t": "learn-golden", "v": "build-a-budget",
+            "to": "https://dl.turtlebox.studio/golden/x.dmg"}})
+        self.assertEqual(calls[0]["ExpressionAttributeNames"]["#f"], "untagged")
+        self.assertNotIn("#x", calls[0]["ExpressionAttributeNames"])
+
     def test_bots_and_head_requests_are_not_downloads(self):
-        q = {"app": "backer", "os": "mac", "src": "ad", "ch": "reddit", "t": "b3", "v": "x", "to": "https://dl.turtlebox.studio/backer/x.dmg"}
+        q = {"app": "backer", "os": "mac", "c": "1", "src": "ad", "ch": "reddit", "t": "b3", "v": "x", "to": "https://dl.turtlebox.studio/backer/x.dmg"}
         calls.clear()
         downloads.counted_redirect({"headers": {"User-Agent": "Mozilla/5.0 (compatible; Googlebot/2.1)"}, "queryStringParameters": q})
         self.assertEqual(calls[0]["ExpressionAttributeNames"], {"#f": "bot"})
@@ -137,7 +146,7 @@ class ReminderTests(unittest.TestCase):
         self.assertTrue(link.endswith("#download"))
 
     def test_clicks_record_phone_or_computer(self):
-        q = {"app": "backer", "os": "mac", "src": "ad", "to": "https://dl.turtlebox.studio/backer/x.dmg"}
+        q = {"app": "backer", "os": "mac", "c": "1", "src": "ad", "to": "https://dl.turtlebox.studio/backer/x.dmg"}
         calls.clear()
         downloads.counted_redirect({"headers": PHONE, "queryStringParameters": q})
         self.assertEqual(calls[0]["ExpressionAttributeNames"]["#d"], "dev:clicked:mobile")

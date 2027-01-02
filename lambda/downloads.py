@@ -316,7 +316,7 @@ def get_download(event):
 
 
 def counted_redirect(event):
-    """GET /api/dl?app=<slug>&os=mac|win&to=<installer URL>[&src=ad|community|direct|other][&ch=&t=&v=]: count, then
+    """GET /api/dl?app=<slug>&os=mac|win&to=<installer URL>[&src=ad|community|direct|other][&ch=&t=&v=][&c=1]: count, then
     redirect. ch, t and v are the channel, test and variant tags from the page (see turtlebox/dlcount.py).
     Only our own download hosts are allowed as targets, so this can't be used as an open redirect."""
     q = event.get("queryStringParameters") or {}
@@ -327,8 +327,9 @@ def counted_redirect(event):
         u.hostname == "dl.turtlebox.studio" or (u.hostname == "github.com" and u.path.startswith("/howardcrow3/")))
     if not ours or not SLUG_RE.match(slug) or len(to) > 600:
         return redirect(SITE + "/")
-    # Only a real click on one of our pages has src (added by SRC_JS in turtlebox/dlcount.py at click time). Hits
-    # without it (link previews, ad-review and other bots, copied links) are counted apart, so "clicked" is people.
+    # Only a click on one of our pages has c=1 (added by SRC_JS in turtlebox/dlcount.py at click time). src and the
+    # other tags are on the link from page load, so they don't show a click: a link checker that opens the page like a
+    # browser sends them too. Hits without c=1 (those, link previews, copied links) are counted apart as "untagged".
     method = event.get("requestContext", {}).get("http", {}).get("method", "GET")
     if method == "GET":
         src = (q.get("src") or "").strip().lower()
@@ -336,7 +337,7 @@ def counted_redirect(event):
             pass  # our own browser (turtlebox/gtag.py marks it): redirect without counting
         elif BOT_RE.search(headers_of(event).get("user-agent", "")):
             count_download(slug, "bot")
-        elif src not in SOURCES:
+        elif q.get("c") != "1" or src not in SOURCES:
             count_download(slug, "untagged", None, (q.get("os") or "").strip().lower())
         else:
             count_download(slug, "clicked", src, (q.get("os") or "").strip().lower(),
