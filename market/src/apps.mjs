@@ -1,5 +1,5 @@
-// The apps that may use the service. Each has its own way to show it is paid for, its own data and
-// its own limit. To add one, add an entry: nothing else in the service names an app.
+// The apps that may use the service. Each has its own way to show it is paid for, and its own
+// data. To add one, add an entry: nothing else in the service names an app.
 import { createPublicKey, verify } from "node:crypto";
 
 const DAY = 86400;
@@ -27,7 +27,6 @@ export function openLicense(token, publicKey) {
  * paid(license, env, now): whether the license pays for market data today.
  * trialDays: how long an install with no license may use it (0: not at all).
  * kinds: the data this app may show, which is what the vendors licensed for it.
- * fetchesPerDay: the most vendor fetches this app may set off in a day; past it, kept copies only.
  */
 export const APPS = {
   golden: {
@@ -39,6 +38,5 @@ export const APPS = {
     },
     trialDays: 16, // the 14-day trial, and a little for time zones and late starts
     kinds: ["quotes", "history", "news"],
-    fetchesPerDay: 12_000,
   },
 };

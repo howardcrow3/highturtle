@@ -1,0 +1,143 @@
+name: Market service deploy
+
+# Deploys market/ (stack highturtle-market, us-east-2, plus its certificate stack highturtle-market-cert in us-east-1,
+# which CloudFront requires): https://market.turtlebox.studio. Safe to re-run.
+#
+# It is switched OFF when first made, and a deploy never switches it. To change it, run this by hand and choose:
+#   on    serves customers, and fetches prices from Twelve Data. Needs a business plan (Venture, $149 a month).
+#   test  fetches made-up prices into a corner of their own, to check the timer. Serves nobody.
+#   off   serves nobody and fetches nothing. Takes effect within a minute.
+#
+# Repository secrets (both optional until it goes live; neither is ever printed):
+#   MARKET_TWELVE_DATA_KEY   the key of the business plan. A personal plan's key is refused by the service.
+#   MARKET_SEC_USER_AGENT    a name and contact address, which the SEC asks for, for company filings
+
+on:
+  push:
+    branches: [main]
+    paths: ["market/**", ".github/workflows/market-deploy.yml"]
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "Switch the service"
+        type: choice
+        options: [leave as it is, "off", test, "on"]
+        default: leave as it is
+
+permissions:
+  contents: read
+
+concurrency:
+  group: market-deploy
+  cancel-in-progress: false
+
+env:
+  AWS_REGION: us-east-2
+  ZONE: turtlebox.studio
+  DOMAIN: market.turtlebox.studio
+  MODE_PARAM: /highturtle/market/mode
+  STACK: highturtle-market
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+      - name: Unit tests
+        working-directory: market
+        run: npm test
+      - uses: aws-actions/setup-sam@v2
+        with:
+          use-installer: true
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ env.AWS_REGION }}
+      - name: Deploy
+        env:
+          GOLDEN_PUB: ${{ vars.GOLDEN_LICENSE_PUBKEY || 'ofH9FJZB5YRcB5rMcdfzcT3BQzaopuqblrj0bFquEg0' }}
+          ALERT_EMAIL: ${{ vars.MARKET_ALERT_EMAIL || 'info@turtlebox.studio' }}
+        run: |
+          set -euo pipefail
+          ZONE_ID=$(aws route53 list-hosted-zones-by-name --dns-name "$ZONE." --query "HostedZones[?Name=='$ZONE.'].Id | [0]" --output text | sed 's#/hostedzone/##')
+          aws cloudformation deploy --region us-east-1 --template-file market/cert.yaml --stack-name "$STACK-cert" \
+            --no-fail-on-empty-changeset --parameter-overrides "HostedZoneId=$ZONE_ID" "DomainName=$DOMAIN"
+          CERT_ARN=$(aws cloudformation describe-stacks --region us-east-1 --stack-name "$STACK-cert" \
+            --query "Stacks[0].Outputs[?OutputKey=='CertificateArn'].OutputValue" --output text)
+
+          # Created once as "off"; a deploy never changes it.
+          if cur=$(aws ssm get-parameter --name "$MODE_PARAM" --query Parameter.Value --output text 2>/tmp/ssm.err); then
+            echo "$MODE_PARAM kept as $cur"
+          elif grep -q ParameterNotFound /tmp/ssm.err; then
+            aws ssm put-parameter --name "$MODE_PARAM" --type String --value off >/dev/null && echo "Created $MODE_PARAM=off"
+          else
+            cat /tmp/ssm.err; exit 1
+          fi
+
+          # Keep 20 at once for this service if the account can spare them (AWS wants 100 left for the rest).
+          reserve=0
+          mine=$(aws lambda get-function-concurrency --function-name "$STACK" --query ReservedConcurrentExecutions --output text 2>/dev/null || true)
+          spare=$(aws lambda get-account-settings --query AccountLimit.UnreservedConcurrentExecutions --output text)
+          if [ "$mine" = 20 ] || [ "$spare" -ge 120 ]; then reserve=20; else echo "::notice title=concurrency::only $spare free in this account, so no limit is set for this service"; fi
+
+          sam deploy --template-file market/template.yaml --stack-name "$STACK" \
+            --resolve-s3 --capabilities CAPABILITY_IAM --no-confirm-changeset --no-fail-on-empty-changeset \
+            --tags app=highturtle-market \
+            --parameter-overrides "HostedZoneId=$ZONE_ID" "DomainName=$DOMAIN" "CertificateArn=$CERT_ARN" \
+              "GoldenLicensePublicKey=$GOLDEN_PUB" "AlertEmail=$ALERT_EMAIL" "ReservedConcurrency=$reserve"
+
+          # The budget counts only what carries this tag, and AWS lets a tag be used for billing once it has seen it.
+          aws ce update-cost-allocation-tags-status --cost-allocation-tags-status TagKey=app,Status=Active >/tmp/tag.out 2>&1 \
+            && ! grep -q '"Code"' /tmp/tag.out && echo "::notice title=budget::the app tag counts toward the budget" \
+            || echo "::warning title=budget::AWS hasn't seen the app tag yet, so the budget counts nothing. Run this again tomorrow. $(tr -d '\n' </tmp/tag.out | head -c 300)"
+      - name: Vendor settings
+        env:
+          KEY: ${{ secrets.MARKET_TWELVE_DATA_KEY }}
+          SEC: ${{ secrets.MARKET_SEC_USER_AGENT }}
+        run: |
+          set -euo pipefail
+          old=$(aws secretsmanager get-secret-value --secret-id highturtle/market-vendor --query SecretString --output text)
+          (umask 077; echo "$old" | jq -c '. + (if env.KEY != "" then {twelveDataKey: env.KEY} else {} end) + (if env.SEC != "" then {secUserAgent: env.SEC} else {} end)' > "$RUNNER_TEMP/vendor.json")
+          if [ "$(echo "$old" | jq -cS .)" != "$(jq -cS . "$RUNNER_TEMP/vendor.json")" ]; then
+            aws secretsmanager put-secret-value --secret-id highturtle/market-vendor --secret-string "file://$RUNNER_TEMP/vendor.json" >/dev/null
+          fi
+          echo "::notice title=vendor::key $(jq -r 'if .twelveDataKey then "saved" else "not given yet" end' "$RUNNER_TEMP/vendor.json"), SEC contact $(jq -r 'if .secUserAgent then "saved" else "not given yet" end' "$RUNNER_TEMP/vendor.json")"
+          rm -f "$RUNNER_TEMP/vendor.json"
+      - name: Switch
+        if: github.event_name == 'workflow_dispatch' && inputs.mode != 'leave as it is'
+        env:
+          MODE: ${{ inputs.mode }}
+        run: |
+          aws ssm put-parameter --name "$MODE_PARAM" --type String --overwrite --value "$MODE" >/dev/null
+          echo "::notice title=mode::now $MODE"
+          sleep 70 # the service looks at the switch once a minute
+      - name: Smoke test
+        run: |
+          set -u
+          mode=$(aws ssm get-parameter --name "$MODE_PARAM" --query Parameter.Value --output text)
+          url="https://$DOMAIN/v1"
+          for i in $(seq 1 20); do
+            h=$(curl -s -w ' %{http_code}' "$url/health" || true); case "$h" in *" 200") break;; esac; sleep 30
+          done
+          fnurl=$(aws cloudformation describe-stacks --stack-name "$STACK" --query "Stacks[0].Outputs[?OutputKey=='FunctionUrl'].OutputValue" --output text)
+          direct=$(curl -s -o /dev/null -w '%{http_code}' "${fnurl}v1/health")
+          group=$(curl -s -o /dev/null -w '%{http_code}' "$url/quotes/1")
+          on=false want=503; [ "$mode" = on ] && on=true want=401
+          echo "::notice title=market smoke::mode=$mode health=$h direct-function-url=$direct (403) group-with-no-pass=$group ($want)"
+          [ "$h" = "{\"on\":$on} 200" ] && [ "$direct" = 403 ] && [ "$group" = "$want" ]
+      - name: Check the timer fills every group (made-up prices)
+        if: github.event_name == 'workflow_dispatch' && inputs.mode == 'test'
+        run: |
+          set -euo pipefail
+          bucket=$(aws cloudformation describe-stacks --stack-name "$STACK" --query "Stacks[0].Outputs[?OutputKey=='Bucket'].OutputValue" --output text)
+          for i in $(seq 1 16); do
+            n=$(aws s3 ls "s3://$bucket/test/g200/history/" | wc -l || true); [ "$n" = 200 ] && break; sleep 30
+          done
+          took=$(aws logs filter-log-events --log-group-name /aws/lambda/highturtle-market-refill --start-time $(( ($(date +%s) - 900) * 1000 )) --filter-pattern REPORT --query 'events[].message' --output text | grep -oE '	Duration: [0-9.]+ ms|Max Memory Used: [0-9]+ MB' | sort -u | tail -6 | tr '\n' ' ')
+          echo "::notice title=timer::$n of 200 groups filled. $took"
+          [ "$n" = 200 ]
