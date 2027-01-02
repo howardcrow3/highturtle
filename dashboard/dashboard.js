@@ -643,7 +643,7 @@
     $('tiles').innerHTML = [
       visits == null ? tile('Site visits', 'Not connected', 'Waiting on Google Analytics', true)
         : tile('Site visits', num(visits), total('visits_mobile') == null ? '' : `${pct(total('visits_mobile'), visits)} on phones · ${pct(total('visits_engaged') || 0, visits)} engaged`),
-      tile('Downloads', num(total('downloads_requested')), `Download button clicks · ${num(total('downloads_mobile'))} from phones` + (total('downloads_untagged') ? ` · ${num(total('downloads_untagged'))} link hits without a click not counted` : '')),
+      tile('Downloads', num(total('downloads_requested')), `Download button clicks · ${num(total('downloads_mobile'))} from phones` + (total('downloads_untagged') ? ` · ${num(total('downloads_untagged'))} link hits without page tags not counted` : '')),
       tile('Links emailed', num(total('link_requests')), `Visitors on a phone who asked for a link to open on their computer · ${num(total('downloads_delivered'))} opened`),
       tile('Checkouts opened', num(total('checkout_opened'))),
       tile('Paid orders', num(total('paid_new')), `${num(total('renewals'))} renewals`),
